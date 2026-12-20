@@ -38,3 +38,4 @@
 {"id":"d2_6386002c","ton":"crie","texte":"Je viens d'avoir une idée de génie !","entendu":"Je viens d'avoir une idée de génie.","score":1,"modele":"Je viens d'avoir une idée de génie !"}
 {"id":"d2_02b12ee2","ton":"normal","texte":"Aucune idée. Je l'ai déjà oubliée.","entendu":"aucune idée, je l'ai déjà oublié.","score":0.98,"modele":"Aucune idée. Je l'ai déjà oubliée."}
 {"id":"d2_5b6076e0","ton":"fache","texte":"C'est la nouvelle mode, Nina.","entendu":"C 'est la nouvelle mode nina  [coupé]","score":1,"modele":"C'est la nouvelle mode, Nina."}
+{"id":"d2_7410a149","ton":"crie","texte":"Dans le mien !","entendu":"Dans les miens.","score":0.92,"modele":"Dans le mien !"}
