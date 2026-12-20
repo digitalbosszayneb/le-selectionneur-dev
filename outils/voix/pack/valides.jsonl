@@ -34,3 +34,4 @@
 {"id":"d2_d2a12edf","ton":"content","texte":"J'ai gagné le trophée de la meilleure moustache de mon quartier.","entendu":"J'ai gagné l'etropé de la mêlure moustache de mon quartier.","score":0.94,"modele":"J'ai gagné le trophée de la meilleure moustache de mon quartier."}
 {"id":"d2_d215ba08","ton":"crie","texte":"Un détail administratif !","entendu":"un détail administratif,  [coupé]","score":1,"modele":"Un détail administratif !"}
 {"id":"d2_a7b841e4","ton":"normal","texte":"Nina, mets le replay de mon dernier but.","entendu":"Nina, met le replay de mon dernier but.","score":0.99,"modele":"Nina, mets le replay de mon dernier but."}
+{"id":"d2_729e2cb1","ton":"fache","texte":"Alors mets le replay de mon dernier presque-but.","entendu":"Alors, mais il a replayé de mon dernier presque bu.","score":0.9,"modele":"Alors mets le replay de mon dernier presque-but."}
