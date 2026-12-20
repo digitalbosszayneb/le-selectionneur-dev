@@ -1,9 +1,12 @@
 # Génère des phrases avec contrôle automatique (transcription) et nouvel essai si la phrase est ratée
 import json, sys, time, re, unicodedata, difflib, os, torch, torchaudio as ta
-torch.set_num_threads(4)
+from pathlib import Path
+torch.set_num_threads(int(os.environ.get("DEDE_CPU", 4)))
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 from transformers import pipeline
-m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
+local = os.environ.get("DEDE_MODELE")
+m = (ChatterboxMultilingualTTS.from_local(Path(local), "cpu") if local
+     else ChatterboxMultilingualTTS.from_pretrained(device="cpu"))
 # Garde-fou : une phrase courte ne doit jamais produire 40 s de son (sinon mémoire saturée)
 PLAFOND = [1000]
 _inf = m.t3.inference
@@ -11,7 +14,21 @@ def _inf_plafonnee(*a, **k):
     k["max_new_tokens"] = min(k.get("max_new_tokens", 1000), PLAFOND[0])
     return _inf(*a, **k)
 m.t3.inference = _inf_plafonnee
-asr = pipeline("automatic-speech-recognition", model="openai/whisper-small", device="cpu")
+if os.environ.get("DEDE_WHISPER"):
+    # Vérification locale hors connexion sur machine à mémoire limitée.
+    import numpy as np
+    from faster_whisper import WhisperModel
+    controle = WhisperModel(os.environ["DEDE_WHISPER"], device="cpu", compute_type="int8",
+                            cpu_threads=torch.get_num_threads(), local_files_only=True)
+    def asr(chemin, **options):
+        signal, hz = ta.load(chemin)
+        pcm = ta.functional.resample(signal.mean(0), hz, 16000).numpy()
+        segments, _ = controle.transcribe(pcm, language="fr", word_timestamps=True, beam_size=3)
+        mots = [w for segment in segments for w in segment.words]
+        return dict(text="".join(w.word for w in mots),
+                    chunks=[dict(text=w.word, timestamp=(w.start, w.end)) for w in mots])
+else:
+    asr = pipeline("automatic-speech-recognition", model="openai/whisper-small", device="cpu")
 REFS = {"calme": "ref/fabien.wav", "colere": "colere/c1_ex16.wav", "colere2": "test3/A2.wav"}
 PARAMS = {"content": ("calme", 0.7, 0.4), "normal": ("calme", 0.55, 0.45), "fache": ("calme", 0.75, 0.4), "crie": ("calme", 0.8, 0.4), "choc": ("calme", 1.1, 0.35)}
 liste, dossier = json.load(open(sys.argv[1])), sys.argv[2]
@@ -33,7 +50,7 @@ def score(attendu, entendu):
 ref_prete = None
 for item in liste:
     nom, txt, ton = item[0], item[1], item[2]
-    if nom in deja: continue
+    if (nom in deja and Path(dossier, nom + ".wav").exists()) or Path("../../voix", nom + ".mp3").exists(): continue
     ref, ex, cfg = PARAMS[ton] if len(item) < 6 else (item[3], item[4], item[5])
     meilleur = None
     prenom = nom.startswith("n_")
@@ -42,8 +59,8 @@ for item in liste:
     for essai in range(2 if prenom else 3):
         t = time.time()
         torch.manual_seed(1000 * essai + 7)
-        if ref_prete != REFS[ref]:
-            m.prepare_conditionals(REFS[ref], exaggeration=ex); ref_prete = REFS[ref]
+        if ref_prete != (REFS[ref], ex):
+            m.prepare_conditionals(REFS[ref], exaggeration=ex); ref_prete = (REFS[ref], ex)
         w = m.generate(txt, language_id="fr", exaggeration=ex, cfg_weight=cfg)
         t_gen = time.time() - t
         chemin = f"{dossier}/{nom}.e{essai}.wav"
