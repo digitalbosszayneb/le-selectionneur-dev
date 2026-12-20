@@ -29,7 +29,7 @@
         if (data.erreur || (t.texte && !data.pcm?.length)) return panne();
         charge = true; hz = data.hz; terminer(null,data.pcm);
       };
-      t.garde = setTimeout(panne, charge ? 7500 : 24000);
+      t.garde = setTimeout(panne, charge ? 10500 : 24000);
       w.postMessage({texte:t.texte});
     } catch (e) { terminer(e); }
   }
@@ -87,11 +87,11 @@
         lp.connect(dl); dl.connect(gv); gv.connect(sortie);
       });
       const fin = ok => {
-        clearTimeout(garde); src.onended = null;
+        clearInterval(garde); src.onended = null;
         try { src.stop(); src.disconnect(); } catch (_) {}
         if (ok) res(true); else rej(Error('lecture interrompue'));
       };
-      const garde = setTimeout(() => fin(false), dur * 1000 + 1400);
+      const garde = window.SELECTION.ctx.gardeLecture(AC,t1,dur,fin);
       src.onended = () => fin(AC.currentTime + 0.06 >= t1 + dur);
       src.start(); if (debut) debut();
     });

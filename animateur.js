@@ -78,11 +78,11 @@
   A.intro = function () {
     A.debut = maintenant(); derniereParole = maintenant();
     const sk = [];
-    for (let i = 0; i < 4; i++) {
-      sk.push({ m: OUVERTURE_NINA[i] });
-      sk.push({ d: dedePour(OUVERTURE_DEDE[i]), ton: 'content' });
-    }
-    marquerVus('dede', OUVERTURE_DEDE); marquerVus('regle', [OUVERTURE_NINA[1]]);
+    // Une entrée courte et une vraie chute. Le reste des règles arrive au fil du jeu.
+    sk.push({m:OUVERTURE_NINA[0]}, {d:dedePour(OUVERTURE_DEDE[0]),ton:'content'});
+    sk.push({m:"Sévère ? Hier, t’as recalé ton reflet ! Pour jouer, écris ton pays et dis-nous pourquoi le coach doit te choisir."});
+    marquerVus('dede',[OUVERTURE_DEDE[0]]); marquerVus('regle',[REGLES[0]]);
+    dernier.regle=A.debut;
     // si un vrai spectateur écrit pendant l'ouverture, elle s'arrête à la prochaine réplique et Dédé passe à lui
     const debut = X.revision();
     return { sketch: sk, arret: () => S.file.length > 0 || X.revision() !== debut || X.arrivees() > 0 || S.annonces.length > 0 };
@@ -140,7 +140,7 @@
     },
     // Dédé et Nina se répondent, se taquinent, se contredisent (repliques2.js : chamailleries). Seules celles dont toutes les phrases de Dédé ont leur voix passent.
     chamaille: async () => {
-      const l = ((RP.chamailleries && RP.chamailleries.sk) || []).filter(X.sketchOk); if (!l.length) return TYPES.sketch();
+      const l = ((RP.chamailleries && RP.chamailleries.sk) || []).filter(X.sketchOk).filter(sk => !X.actifs() || !/personne|vide|tout seul/i.test(sk[0]?.d || "")); if (!l.length) return TYPES.sketch();
       await X.jouerSketch(sac('chamaille', l), interrompre);
     },
     sketch: async () => {
@@ -186,16 +186,16 @@
     const ajoute = (id, poids, ok = true) => { if (ok && id !== A.dernierType && poids > 0 && !INTERDITS.has('type:' + id)) p.push([id, poids]); };
     const V = window.V2;
     const vide = !X.actifs();
-    ajoute('regle', m - dernier.regle > 55000 ? 4 : 1);
+    ajoute('regle', m - dernier.regle > 55000 ? 4 : 1, m - dernier.regle > 35000);
     ajoute('dede', 3);
     ajoute('chamaille', vide ? 9 : 5, ((RP.chamailleries && RP.chamailleries.sk) || []).some(X.sketchOk));
     ajoute('sketch', 2, (RP.sketchs || []).some(X.sketchOk));
     ajoute('gag', vide ? 5 : 2.2, !!(V && V.actif && V.gags && V.gags.libre && V.gags.libre() && m - dernier.gag > 100000));
     ajoute('chaos', 1.2, !!(window.SPECTACLE && window.SPECTACLE.chaos) && m - dernier.chaos > 130000);
-    ajoute('bilan', 1.6, m - dernier.bilan > 80000 && m - A.debut > 90000);
-    ajoute('passants', 2.4, nb() > 0 && m - dernier.passants > 75000);
+    ajoute('bilan', 1.6, !vide && m - dernier.bilan > 80000 && m - A.debut > 90000);
+    ajoute('passants', 2.4, vide && nb() > 0 && m - dernier.passants > 75000);
     // un rappel des règles au moins toutes les 80 secondes
-    if (m - dernier.regle > 80000 && A.dernierType !== 'regle' && !INTERDITS.has('type:regle')) return 'regle';
+    if (m - dernier.regle > 100000 && A.dernierType !== 'regle' && !INTERDITS.has('type:regle')) return 'regle';
     // et une petite scène (Dédé / Nina / équipe / stade) au moins toutes les 2 min 30 : on choisit alors entre celles qui sont possibles
     if (m - A.debut > 100000 && m - Math.max(dernier.gag, dernier.chaos) > 150000) {
       const sc = p.filter(x => x[0] === 'gag' || x[0] === 'chaos'); if (sc.length) return sc[Math.floor(Math.random() * sc.length)][0];

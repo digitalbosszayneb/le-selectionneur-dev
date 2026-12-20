@@ -116,7 +116,7 @@
     if (voulue && !M.timer) demarrer(ac);
     if (!voulue && M.timer) arreter();
     if (!M.g) return;
-    const parle = (coach() && coach().classList.contains('parle')) || (micro() && micro().classList.contains('on'));
+    const parle = window.V2?.nina?.api?.N?.parle || (coach() && coach().classList.contains('parle')) || (micro() && micro().classList.contains('on'));
     const niveau = (parle ? .03 : .11) * (document.hidden ? 0 : 1);
     M.g.gain.setTargetAtTime(niveau, ac.currentTime, parle ? .08 : .7);
     const m = MIX(); if (m) m.duck.gain.setTargetAtTime(parle ? .6 : 1, ac.currentTime, .12);

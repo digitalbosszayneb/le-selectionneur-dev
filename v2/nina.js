@@ -176,7 +176,7 @@
   }
   V2.parole = () => F.actif && Date.now() - F.dernier < 30000;   // le jeu laisse parler Nina sur le terrain : jamais deux voix en même temps
   V2.entretien = (a, e) => {
-    if (F.actif || !present(e) || window.SELECTION.ctx.occupe()) return false;
+    if (F.actif || !present(e) || window.SELECTION.finLive()) return false;
     if (Date.now() - F.dernier < 50000 || Math.random() > F.proba) return false;
     scene(a, e); return true;
   };

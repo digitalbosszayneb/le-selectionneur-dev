@@ -176,3 +176,10 @@ body.v2 #v2how{display:grid}
 #jv b{font:900 66px/1 "Arial Black",Impact,sans-serif;background:linear-gradient(180deg,#fff8c8,#ffc933 60%,#e08a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #ffb30088);position:static}
 #jv em{font:800 24px -apple-system,Arial,sans-serif;color:#cfe8ff;margin-top:8px;font-style:normal;position:static}
 .gp.eg{color:#ffe08a}
+
+/* Le remerciement reste sous Dédé, loin du tableau et du dialogue. */
+.salut-donateur{position:absolute;top:1376px;left:124px;max-width:780px;padding:12px 30px;border-radius:32px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;
+  font:800 36px/1.2 -apple-system,Arial,sans-serif;color:#ffe283;background:#09172fee;border:3px solid #ffd23f}
+body.v2:has(#micro.on) #bulle{visibility:hidden}
+body.paysage .salut-donateur{top:752px}

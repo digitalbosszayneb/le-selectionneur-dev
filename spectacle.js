@@ -110,13 +110,41 @@
     if (ok.length) x.annonces.splice(1, 0, { sketch: hasard(ok), expire: Date.now() + 40000 });
   }
 
+  // Un seul salut par série. Jamais de tarif, de promesse ou de montant à l'écran.
+  const recus = new Map();
+  let dernierSalut = 0;
+  function salut(info) {
+    const v = info.v, t = Date.now(), c = couche();
+    if (!v || !c || !v.id || v.id === 'anonyme' || INTERDITS.has('cadeau:merci')) return;
+    if (t - dernierSalut < 3500 || t - (recus.get(v.id) || 0) < 12000) return;
+    dernierSalut = t; recus.set(v.id,t);
+    if (recus.size > 200) recus.delete(recus.keys().next().value);
+    const el = document.createElement('div');
+    el.className='salut-donateur';
+    el.textContent = (info.g?.emoji || '🎁') + '  Merci ' + String(v.nom).slice(0,20) + ' !';
+    c.appendChild(el);
+    if (!sensible()) {
+      el.animate([{transform:'translateY(16px)',opacity:0},{transform:'translateY(-5px)',opacity:1,offset:.12},
+        {transform:'translateY(0)',opacity:1,offset:.20},{opacity:1,offset:.85},{opacity:0}],{duration:3200,fill:'forwards'});
+      if (!X().occupe() && !window.V2?.cerem?.enCours) {
+        const r = info.g?.emoji;
+        if (r==='🌹' && !INTERDITS.has('cadeau:petales')) pluie('🌹',7,1800);
+        else if (r==='🍩' && !INTERDITS.has('cadeau:donuts')) pluie('🍩',7,1800);
+        else if (window.V2?.vie) V2.vie.eclat(16,['#ffdf67','#fff','#6ff0b8'],183,502,58,900,4);
+      }
+    }
+    nettoyer(el,3300);
+  }
   // Un cadeau vient d'arriver : joue (peut-être) un moment. Renvoie true s'il a joué quelque chose.
   function cadeau(info) {
     const x = X(); if (!x || !info) return false;
+    salut(info);
+    if (x.occupe() || window.V2?.cerem?.enCours) return true;
     const niv = niveauDe(info.diamants || 1), maintenant = Date.now();
-    if (sensible()) return false;
+    if (sensible()) return true;
     if (niv < 2 && maintenant - dernierGlobal < 9000) return false;
     if (niv === 2 && maintenant - dernierGlobal < 4000) return false;
+    if (info.g?.emoji === '🌹' || info.g?.emoji === '🍩') return false;
     if (Math.random() > [0.35, 0.7, 1][niv]) return false;
     const cand = Object.entries(MOMENTS).filter(([id, m]) => m.niv.includes(niv) && maintenant - (dernierParMoment[id] || 0) > m.cd && !INTERDITS.has('cadeau:' + id));
     if (!cand.length) return false;
@@ -126,6 +154,7 @@
   }
   // Joue un moment précis (régie privée, tests) ou celui choisi par cadeau()
   function jouer(id, v, niv) {
+    if (v?.nom === 'Test' && !v.id && !X()?.demo) return false;
     const x = X(), m = MOMENTS[id]; if (!x || !m || INTERDITS.has('cadeau:' + id)) return false;
     const maintenant = Date.now();
     dernierGlobal = maintenant; dernierParMoment[id] = maintenant;
@@ -134,5 +163,5 @@
     if (x.annonces.length < 4 && Math.random() < [0.4, 0.75, 1][niv == null ? 1 : niv]) dialogue(id);
     return true;
   }
-  window.SPECTACLE = { cadeau, jouer, liste: () => Object.keys(MOMENTS), feux, pluie, faisceaux, mascotte, drame };
+  window.SPECTACLE = { cadeau, jouer, liste: () => [...Object.keys(MOMENTS),'petales'], feux, pluie, faisceaux, mascotte, drame };
 })();

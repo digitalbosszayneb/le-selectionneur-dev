@@ -26,6 +26,9 @@ for (const [id, dit, ton, t] of liste) {
   if (deja) { pack.phrases.push([t, deja[2], deja[0]]); index.add(t); continue; }
   const r = resultats.get(id);
   if (!r || r.texte !== dit || !(r.score >= .85)) continue;
+  const mots = t => String(t).toLowerCase().replace(/[^a-zà-ÿ ]/g,' ').trim().split(/\s+/);
+  const a = mots(dit), b = mots(r.entendu);
+  if (b.length > a.length && b.length >= 4 && b.slice(-2).join()===b.slice(-4,-2).join()) continue;
   const wav = path.join(prises, id+'.wav'), mp3 = path.join(base, id+'.mp3');
   if (!fs.existsSync(wav)) continue;
   if (!fs.existsSync(mp3)) {

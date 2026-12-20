@@ -39,8 +39,10 @@
       this.charger();
     }
     async charger() {
+      const avant = this.o.pays;
       const o = this.o, h = hash(o.id || o.nom || Math.random());
       const p = await G.pieces({ peau: G.PEAUX[h % 6], cheveux: G.CHEVEUX[(h >> 5) % 6], style: (h >> 3) % 6, barbe: ((h >> 9) % 3) === 0, pays: o.pays || '', num: o.num || ((h % 23) + 1) });
+      if (this.o.pays !== avant) return;
       this.p = p; this.jl.i.src = this.jr.i.src = p.ja; this.ti.src = p.to; this.bl.i.src = this.br.i.src = p.br;
       for (const k of ['n', 'j', 't']) this.hi[k].src = p[FACE[k]];
       this.pret = true; this.el.style.visibility = '';

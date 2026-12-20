@@ -193,7 +193,7 @@
     S(d("Nina, ils sont où les supporters ? Ils sont tous partis acheter du pain ?", 'fache'), m("Il est vingt heures, Dédé. La boulangerie est fermée.")),
     S(d("Je vais finir par recruter le gardien du parking.", 'fache'), m("Il a refusé. Il a vu ton dernier match.")),
     S(d("Nina, tu sais ce que j'adore chez moi ? Ma modestie.", 'content'), m("Elle est où ? Je la cherche depuis le début."), d("Elle est cachée. Elle est timide.", 'normal')),
-    S(m("Dédé, un spectateur demande si tu as déjà gagné un trophée."), d("J'ai gagné le trophée de la meilleure moustache de mon quartier.", 'content'), m("Tu étais le seul candidat."), d("Un détail administratif !", 'crie')),
+    S(m("Dédé, dis-moi, tu as déjà gagné un trophée ?"), d("J'ai gagné le trophée de la meilleure moustache de mon quartier.", 'content'), m("Tu étais le seul candidat."), d("Un détail administratif !", 'crie')),
     S(d("Nina, mets le replay de mon dernier but.", 'normal'), m("Tu n'as jamais marqué."), d("Alors mets le replay de mon dernier presque-but.", 'fache')),
     S(d("Je viens d'avoir une idée de génie !", 'crie'), m("Elle va durer combien de temps ?"), d("Aucune idée. Je l'ai déjà oubliée.", 'normal')),
     S(m("Dédé, ton pantalon de survêtement est à l'envers."), d("C'est la nouvelle mode, Nina.", 'fache'), m("Dans quel pays ?"), d("Dans le mien !", 'crie')),

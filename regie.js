@@ -102,12 +102,12 @@ html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:no
     // Scènes
     groupe('Scènes longues', [btn('🎤 Conférence de presse', () => S.conference()), btn('📺 VAR de la honte', () => S.var())]);
     // Cadeaux (réactions : aucun avantage de jeu)
-    groupe('Cadeaux (test, aucun avantage)', [
+    if (x.demo) groupe('Cadeaux (test, aucun avantage)', [
       btn('Petit', () => S.jouer(hasard(['merci', 'donuts', 'chaise']), { nom: 'Test' }, 0)),
       btn('Moyen', () => S.jouer(hasard(['feux', 'lumiere', 'mascotte', 'rouge']), { nom: 'Test' }, 1)),
       btn('Gros', () => S.jouer(hasard(['ola', 'declaration', 'feux']), { nom: 'Test' }, 2))
     ]);
-    groupe('Moments de spectacle', (S.liste ? S.liste() : []).map(id => btn(id, () => S.jouer(id, { nom: 'Test' }))));
+    if (x.demo) groupe('Moments de spectacle', (S.liste ? S.liste() : []).map(id => btn(id, () => S.jouer(id, { nom: 'Test' }))));
     groupe('Chaos du stade', [btn('🎲 Au hasard', () => S.chaos(null))].concat((S.chaosListe ? S.chaosListe() : []).map(id => btn(id, () => S.chaos(id)))));
     // Réglages en direct
     const R = () => (x.reglages ? x.reglages() : {}), sauver = () => x.sauverReglages && x.sauverReglages();

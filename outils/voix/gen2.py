@@ -45,7 +45,10 @@ def norm(s):
 def score(attendu, entendu):
     a, e = norm(attendu), norm(entendu)
     r = difflib.SequenceMatcher(None, " ".join(a), " ".join(e)).ratio()
-    if len(e) > len(a) + 2: r -= 0.15  # mots en trop (fin parasite)
+    if len(e) > len(a) + 2: r -= 0.15
+    # Une fin répétée reste très similaire au texte et passait parfois le seuil.
+    if len(e) > len(a) and len(e) >= 4 and e[-2:] == e[-4:-2] and e[-4:] != a[-4:]:
+        r = min(r, 0.70)
     return r
 ref_prete = None
 for item in liste:
@@ -70,7 +73,8 @@ for item in liste:
         # Fin parasite : on coupe l'audio après le dernier mot attendu
         mots = r.get("chunks") or []
         dernier = norm(txt)[-1] if norm(txt) else ""
-        j = max([i for i, c in enumerate(mots) if norm(c["text"]) and difflib.SequenceMatcher(None, norm(c["text"])[-1], dernier).ratio() > 0.6] or [-1])
+        fins = [i for i,c in enumerate(mots) if norm(c["text"]) and difflib.SequenceMatcher(None,norm(c["text"])[-1],dernier).ratio() > 0.6]
+        j = max(fins, key=lambda i: score(txt, " ".join(c["text"] for c in mots[:i+1])), default=-1)
         if 0 <= j < len(mots) - 1 and mots[j]["timestamp"][1]:
             fin = int((mots[j]["timestamp"][1] + 0.25) * m.sr)
             if fin < w.shape[-1]:

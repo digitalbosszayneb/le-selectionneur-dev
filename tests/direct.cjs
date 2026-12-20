@@ -1,0 +1,192 @@
+/* Le réseau est entièrement simulé. Le jeu, le mélangeur, les MP3, les deux pages et le protocole de régie sont ceux du dépôt. */
+const {chromium,webkit} = require('playwright');
+const assert = require('node:assert/strict');
+const url = 'http://127.0.0.1:8341';
+const verif = (b,nom)=>{assert(b,nom);console.log('OK',nom);};
+async function ouvrir(b, horloge=false) {
+  const c=await b.newContext({viewport:{width:430,height:932},serviceWorkers:'block'});
+  await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  await c.addInitScript(()=>{
+    if(location.protocol!=='http:') return;
+    const liaison=new BroadcastChannel('test-mqtt');
+    window.sockets=[];
+    window.WebSocket=class {
+      constructor(_,protocol){
+        this.mqtt=protocol==='mqtt';
+        this.readyState=0; sockets.push(this);
+        if(this.mqtt) liaison.onmessage=e=>this.message(e.data);
+        setTimeout(()=>{this.readyState=1; this.onopen?.();},10);
+      }
+      message(data){if(this.readyState===1)this.onmessage?.({data});}
+      send(data){
+        if(!this.mqtt) return;
+        const u=new Uint8Array(data);
+        if(u[0]===16) setTimeout(()=>this.message(new Uint8Array([32,2,0,0]).buffer),10);
+        if(u[0]===192) this.message(new Uint8Array([208,0]).buffer);
+        if(u[0]>>4===3) liaison.postMessage(u.buffer);
+      }
+      close(){this.readyState=3; this.onclose?.({code:1006});}
+    };
+    if(location.pathname.endsWith('regie.html'))return;
+    const code=crypto.randomUUID().replaceAll('-','');
+    localStorage.setItem('selection.regie.code',code);
+    localStorage.setItem('selection.telecommande',JSON.stringify({code,actif:true}));
+    localStorage.setItem('selection.reglages',JSON.stringify({source:'euler',pseudo:'studio',cleLive:crypto.randomUUID(),sons:false,musique:false}));
+    window.traces=[];
+    const d=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      const debut=this.context.currentTime;
+      const r=d.apply(this,args);
+      if(this.buffer.duration>.15) {
+        const l={t:Math.round(this.buffer.duration*1000),signal:this.buffer.getChannelData(0).some(v=>Math.abs(v)>.01)};
+        traces.push(l);
+        this.addEventListener('ended',()=>l.lu=Math.round((this.context.currentTime-debut)*1000));
+      }
+      return r;
+    };
+    window.injecter=(type,id,comment,autres={})=>SELECTION.recevoirBrut({type,data:{user:{uniqueId:id,nickname:id},comment,...autres}});
+    window.statut=id=>SELECTION.ctx.presence(SELECTION.spect(id));
+  });
+  const p=await c.newPage();
+  c.on('page',t=>t.on('pageerror',e=>console.error('page',e.message.slice(0,90))));
+  if(horloge) await p.clock.install();
+  await p.goto(url+'/?live');
+  await p.waitForFunction(()=>window.SELECTION?.ctx && window.TELECOMMANDE);
+  return [c,p];
+}
+async function activite(b) {
+  const [c,p]=await ouvrir(b,true);
+  try {
+    verif(await p.evaluate(()=>document.body.classList.contains('diffusion')&&!SELECTION.ctx.demo && !document.getElementById('engrenage').offsetWidth),'diffusion sans réglages ni démo');
+    verif(await p.evaluate(async()=>{
+      const x=SELECTION.ctx;
+      return !x.actifs() && !await SELECTION.lancerTirs() && !await SPECTACLE.var() && !await SPECTACLE.conference() && !x.lancerQuiz() && !SELECTION.quizCode();
+    }),'salle vide, aucun jeu interactif');
+    await p.evaluate(()=>injecter('WebcastMemberMessage','Lina'));
+    verif(await p.evaluate(()=>SELECTION.ctx.arrivees()===1 && statut('Lina')==='spectateur' && !SELECTION.ctx.actifs()),'arrivée sans faux joueur');
+    await p.evaluate(()=>{
+      injecter('WebcastChatMessage','Lina','France',{msgId:'1'});
+      injecter('WebcastChatMessage','Lina','France',{msgId:'1'});
+      SELECTION.spect('Lina').selectionne=true;
+      V2.terrain();
+    });
+    verif(await p.evaluate(()=>statut('Lina')==='actif' && SELECTION.J().joueurs.Lina.pts===1 && V2.vie.equipe.some(a=>a.o.pays==='fr') && !!SELECTION.ctx.joueursQuiz()),'1 active, équipe visible, commentaire dédoublonné');
+    await p.clock.fastForward(41000);
+    await p.evaluate(()=>{injecter('chat','Sara','Maroc');injecter('chat','studio','salut');});
+    verif(await p.evaluate(()=>SELECTION.ctx.actifs()===2 && !SELECTION.ctx.estActif(SELECTION.spect('studio'))),'deux joueuses, hôte exclue');
+    await p.clock.fastForward(36000);
+    verif(await p.evaluate(()=>{V2.terrain();return statut('Lina')==='inactif' && SELECTION.ctx.actifs()===1 && !V2.vie.equipe.some(a=>a.o.pays==='fr') && !SELECTION.ctx.joueursQuiz() && !SELECTION.ctx.lancerQuiz();}),'inactivité progressive, quiz réservé aux sélectionnés actifs');
+    await p.clock.fastForward(175000);
+    verif(await p.evaluate(()=>statut('Lina')==='ancien' && SELECTION.J().joueurs.Lina.pts===1 && !SELECTION.ctx.actifs()),'ancienne participante, points conservés');
+    await p.evaluate(()=>{injecter('chat','Lina','France');injecter('chat','Lina','Maroc');});
+    verif(await p.evaluate(()=>SELECTION.spect('Lina').pays==='fr' && SELECTION.J().joueurs.Lina.pts===2 && SELECTION.spect('Lina').selectionne),'retour avec équipe verrouillée et cumul des points');
+    verif(await p.evaluate(()=>{
+      injecter('WebcastGiftMessage','Mia','',{giftName:'Rose',giftType:1,repeatCount:1,msgId:'gift-1'});
+      injecter('WebcastGiftMessage','Mia','',{giftName:'Rose',giftType:1,repeatCount:1,repeatEnd:true,msgId:'gift-2'});
+      return document.querySelector('.salut-donateur')?.textContent.includes('Mia') && SELECTION.J().rois.Mia.d===1 && !SELECTION.J().joueurs.Mia && SELECTION.ctx.actifs()===1 && SELECTION.annonces.some(x=>x.cadeau && /mia/i.test(x.micro));
+    }),'cadeau en série, merci nominatif, aucun avantage');
+    verif(await p.evaluate(()=>{
+      SELECTION.ctx.lancerQuiz();
+      const lance=!!SELECTION.quizCode();
+      injecter('WebcastRoomUserSeqMessage','',null,{totalUser:0});
+      const cumul=!!SELECTION.quizCode();
+      injecter('roomUser','',null,{viewerCount:0});
+      const vide=!SELECTION.quizCode()&&!SELECTION.ctx.actifs();
+      injecter('chat','Lina','France');
+      return lance && cumul && vide && SELECTION.ctx.actifs()===1;
+    }),'compteur cumulatif ignoré, zéro explicite coupe le quiz, commentaire prioritaire');
+    await p.evaluate(()=>{SELECTION.ctx.reglages().voix=false;SELECTION.lancerTirs();});
+    verif(await p.evaluate(()=>document.querySelector('#cages.on')!==null),'tirs avec joueuse active');
+    await p.evaluate(()=>injecter('roomUser','',null,{viewerCount:0}));
+    verif(await p.evaluate(()=>!document.querySelector('#cages.on')),'retrait des cages vides');
+  } finally {await c.close();}
+}
+async function duree(b) {
+  const [c,p]=await ouvrir(b,true);
+  try {
+    await p.evaluate(()=>{
+      // Test du chronomètre et de la comptabilité. Le son a son propre test en temps réel.
+      TELECOMMANDE.fermer();
+      SELECTION.ctx.reglages().voix=false; SELECTION.ctx.reglages().speaker=false;
+      ANIMATEUR.actif=false;
+      SELECTION.annonces.push({expire:1});
+      V2.coupe=null;
+      document.querySelector('#demarrer').click();
+    });
+    for(let i=0;i<60;i++) {
+      await p.evaluate(i=>{
+        injecter('chat','Sara','Belgique',{msgId:'b'+i});
+        injecter('gift','Mia','',{giftName:'Rose',msgId:'g'+i});
+      },i);
+      await p.clock.fastForward(181000);
+    }
+    const r=await p.evaluate(()=>[SELECTION.J().matchs,SELECTION.J().trophees.be,SELECTION.J().joueurs.Sara.pts,SELECTION.J().rois.Mia.d,SELECTION.journal().length,SELECTION.ctx.actifs(),SELECTION.J().joueurs.Mia]);
+    console.log('60 manches', r);
+    verif(r[0]===60 && r[1]===60 && r[2]===60 && r[3]===60 && r[4]<=40 && !r[5] && !r[6],'3 heures simulées, coupe, points, inactivité, journal borné');
+  } finally {await c.close();}
+}
+async function regie(b) {
+  const [c,p]=await ouvrir(b);
+  try {
+    await p.evaluate(()=>{SELECTION.pause=true; SELECTION.annonces.push({microSeul:'test',expire:1}); SELECTION.ctx.reglages().speaker=false;});
+    await p.click('#demarrer');
+    const t=await c.newPage(); await t.goto(url+'/regie.html');
+    await t.waitForFunction(()=>document.querySelector('#p-canal').classList.contains('ok'),null,{timeout:10000});
+    await p.evaluate(()=>sockets.find(s=>!s.mqtt).message(JSON.stringify({messages:[{method:'WebcastChatMessage',data:{user:{uniqueId:'Nora'},comment:'Belgique'}}]})));
+    await t.waitForFunction(()=>document.querySelector('#chat').textContent.includes('Belgique'),null,{timeout:10000});
+    verif(await p.evaluate(()=>SELECTION.J().joueurs.Nora.pts===1 && !JSON.stringify(TELECOMMANDE.etat()).includes(SELECTION.ctx.reglages().cleLive)),'journal de la régie synchronisé sans clé');
+    await t.evaluate(()=>{const i=document.querySelector('input[data-v=nina]');i.value=65;i.dispatchEvent(new Event('change'));});
+    await p.waitForFunction(()=>SELECTION.volumes().nina===.65);
+    await t.click('#muet');
+    await p.waitForFunction(()=>SELECTION.ctx.reglages().muetTout && SELECTION.mix().nina.gain.value<.02);
+    verif(await t.evaluate(()=>document.querySelector('#retours').textContent.includes('volume')),'volume, coupure réelle du gain et accusé de réception');
+    await p.evaluate(()=>sockets.forEach(s=>s.close()));
+    await p.waitForFunction(()=>sockets.filter(s=>s.readyState===1).length===2 && TELECOMMANDE.canal.etat==='connecté',null,{timeout:16000});
+    await p.evaluate(()=>sockets.find(s=>!s.mqtt&&s.readyState===1).message(JSON.stringify({event:'chat',data:{uniqueId:'Nora',comment:'Belgique'}})));
+    await t.waitForFunction(()=>document.querySelectorAll('#chat .chat').length>=2);
+    verif(await p.evaluate(()=>SELECTION.J().joueurs.Nora.pts===2),'reconnexion des deux canaux et reprise de la réception');
+  } finally {await c.close();}
+}
+async function audio(b){
+  const [c,p]=await ouvrir(b);
+  try{
+    await p.evaluate(()=>{
+      const W=Worker;
+      let bloque=true;
+      window.Worker=function(...args){if(bloque){bloque=false;return {postMessage(){},terminate(){}};}return new W(...args);};
+      SELECTION.pause=true;
+      injecter('chat','Maya','Maroc');
+      SELECTION.annonces.splice(0,999,{microSeul:'déjà expiré',expire:1});
+    });
+    await p.click('#demarrer');
+    await p.route('**/voix/refoule_00.mp3*',r=>r.fulfill({status:404}));
+    const m=await p.evaluate(async()=>{
+      await SELECTION.ctx.dedeDit("Recalé ! Même mon chien fait des meilleures passes.",'fache'); await new Promise(r=>setTimeout(r,200));
+      return [document.querySelector('#b-texte').textContent,traces,SELECTION.ctx.santeAudio];
+    });
+    console.log('lecture de repli',m[1],m[2]);
+    verif(m[0]==='Tu cours aussi vite que ma grand-mère en tongs. Recalé !' || m[0].startsWith('Le mercato est ouvert !'),'MP3 absent, texte de la prise de secours');
+    verif(m[1].some(l=>l.signal && l.lu>=l.t-80),'lecture effective du tampon de secours');
+    await p.evaluate(async()=>{await SELECTION.audio().suspend(); SELECTION.verifierSon();});
+    await p.waitForFunction(()=>SELECTION.audio().state==='running');
+    await p.evaluate(async()=>{await SELECTION.audio().close(); SELECTION.verifierSon(); SELECTION.verifierSon();});
+    verif(await p.evaluate(()=>SELECTION.audio().state!=='closed'&&SELECTION.J().joueurs.Maya.pts===1),'contexte suspendu puis fermé, points inchangés');
+    await p.waitForFunction(()=>SPEAKER.etat().reprises>=1,null,{timeout:40000});
+    const ok=await p.evaluate(async()=>{
+      await SPEAKER.charger();
+      const n=await SPEAKER.preparer('Bienvenue Maya !');
+      const avant=traces.length;
+      const lu=await SELECTION.ctx.speakerineDit('Bienvenue Maya !');
+      return lu && traces.slice(avant).some(t=>t.signal && Math.abs(t.t-1000*SPEAKER.duree(n))<15);
+    });
+    verif(ok,'Worker bloqué puis redémarré, vraie synthèse et annonce lue après la panne');
+  } finally {await c.close();}
+}
+(async()=>{
+  const b=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'});
+  try {
+    for(const [k,f] of Object.entries({activite,regie,audio,duree})) if(!process.argv[2]||process.argv.includes(k)) {
+      try { await f(b); } catch(e){ console.error(k,e.message.slice(0,270));process.exitCode=1; }
+    }
+  } finally {await b.close();}
+})();

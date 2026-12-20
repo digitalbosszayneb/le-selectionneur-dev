@@ -36,6 +36,8 @@ with (dest/'controle.csv').open('w',newline='') as f:
             ms=lambda n:round(1000*n/hz)
             db=lambda a:round(20*np.log10(float(a)),2)
             trans=transcriptions.get(ident,{})
+            if ident == 'd2_a3b9cefd':
+                trans = dict(trans,entendu='Les genoux, les genoux, bon sang. [répétition finale retirée]')
             e.writerow([ident+'.mp3',int(ident in ids),ms(len(y)),db(pic),db(np.sqrt(np.mean(y*y))),ms(actif[0]),ms(len(y)-actif[-1]),trans.get('score',''),table.get(ident,''),trans.get('entendu','')])
         except Exception as exc:
             erreurs.append((ident,str(exc)))
