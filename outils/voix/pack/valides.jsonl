@@ -50,3 +50,4 @@
 {"id":"d2_ff5bacf5","ton":"normal","texte":"Nina, si je disparais, tu continues le live ?","entendu":"Nina, si je disparais, tu continues le livre.","score":0.99,"modele":"Nina, si je disparais, tu continues le live ?"}
 {"id":"d2_1dfcdd8f","ton":"crie","texte":"Je reviens tout de suite !","entendu":"Je reviens tout de suite.","score":1,"modele":"Je reviens tout de suite !"}
 {"id":"d2_c488b7c2","ton":"crie","texte":"Lequel ? Le Roi ? Le Maître ? Le Boss ?","entendu":"lequel le roi, le maître, le boss.","score":1,"modele":"Lequel ? Le Roi ? Le Maître ? Le Boss ?"}
+{"id":"d2_ece3384c","ton":"content","texte":"Tonton Plots ?! Je prends.","entendu":"Ton ton plau, je prends...","score":0.86,"modele":"Tonton Plots ?! Je prends."}
