@@ -42,3 +42,4 @@
 {"id":"d2_9b3e61c3","ton":"normal","texte":"Nina, j'ai une question. C'est quoi, un hors-jeu ?","entendu":"et Nina, j 'ai une question, c 'est quoi un au -jeu  [coupé]","score":0.9,"modele":"Nina, j'ai une question. C'est quoi, un hors-jeu ?"}
 {"id":"d2_1321fae5","ton":"fache","texte":"Justement, j'ai plus le temps d'apprendre.","entendu":"Justement j'ai plus le temps d'apprendre.","score":1,"modele":"Justement, j'ai plus le temps d'apprendre."}
 {"id":"d2_855ad4dd","ton":"content","texte":"Nina, tu me trouves comment aujourd'hui ?","entendu":"Nina, tu me trouves comment aujourd 'hui  [coupé]","score":1,"modele":"Nina, tu me trouves comment aujourd'hui ?"}
+{"id":"d2_9ed29627","ton":"crie","texte":"Dis-moi que je suis beau !","entendu":"D'y moque, je suis beau.","score":0.87,"modele":"Dis-moi que je suis beau !"}
