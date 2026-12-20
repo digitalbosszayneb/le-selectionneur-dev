@@ -18,3 +18,4 @@
 {"id":"d2_909c2af0","ton":"normal","texte":"Nina, tu me trouves comment, aujourd'hui ?","entendu":"Nina, tu me trouves comment aujourd 'hui  [coupé]","score":1,"modele":"Nina, tu me trouves comment, aujourd'hui ?"}
 {"id":"d2_cfbe308e","ton":"fache","texte":"Nina, tu parles comme un GPS.","entendu":"Nina, tu parles comme un jippé.","score":0.89,"modele":"Nina, tu parles comme un GPS."}
 {"id":"d2_07865217","ton":"crie","texte":"Quarante-huit ! Tu as raté celle-là !","entendu":"48, tu as raté celle-là.","score":1,"scoreBrut":0.73,"controle":"nombre en chiffres ou en lettres","modele":"Quarante-huit ! Tu as raté celle-là !"}
+{"id":"d2_9ba2f6f4","ton":"normal","texte":"Nina, dis un truc drôle.","entendu":"Nina, dis un truc de rôle.","score":0.96,"modele":"Nina, dis un truc drôle."}
