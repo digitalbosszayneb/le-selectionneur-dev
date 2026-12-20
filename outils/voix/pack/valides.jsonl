@@ -32,3 +32,4 @@
 {"id":"d2_cd2b9b3b","ton":"content","texte":"Nina, tu sais ce que j'adore chez moi ? Ma modestie.","entendu":"Nina, tu sais ce que j'adore chez moi, ma modesty.","score":0.97,"modele":"Nina, tu sais ce que j'adore chez moi ? Ma modestie."}
 {"id":"d2_fc13c11a","ton":"normal","texte":"Elle est cachée. Elle est timide.","entendu":"Elle est gâchée. Elle est timide.  [coupé]","score":0.97,"modele":"Elle est cachée. Elle est timide."}
 {"id":"d2_d2a12edf","ton":"content","texte":"J'ai gagné le trophée de la meilleure moustache de mon quartier.","entendu":"J'ai gagné l'etropé de la mêlure moustache de mon quartier.","score":0.94,"modele":"J'ai gagné le trophée de la meilleure moustache de mon quartier."}
+{"id":"d2_d215ba08","ton":"crie","texte":"Un détail administratif !","entendu":"un détail administratif,  [coupé]","score":1,"modele":"Un détail administratif !"}
