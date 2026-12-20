@@ -57,3 +57,4 @@
 {"id":"d2_4de2f282","ton":"crie","texte":"Non ! Un gardien de la paix !","entendu":"Non, un gardien de la paix.","score":1,"modele":"Non ! Un gardien de la paix !"}
 {"id":"d2_fdd69ebf","ton":"fache","texte":"Moi non plus. Je viens de comprendre que c'est nul.","entendu":"Moi, non plus, je viens de comprendre que c'est nulle.","score":0.98,"modele":"Moi non plus. Je viens de comprendre que c'est nul."}
 {"id":"d2_ff48ce21","ton":"fache","texte":"Je la dévoile jamais.","entendu":"Je la dévoie jamais.","score":0.97,"modele":"Je la dévoile jamais."}
+{"id":"d2_1e8dc936","ton":"crie","texte":"Parce qu'elle est secrète !","entendu":"Parce qu'elle est secrée.","score":0.98,"modele":"Parce qu'elle est secrète !"}
