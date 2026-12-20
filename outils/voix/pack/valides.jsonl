@@ -77,3 +77,4 @@
 {"id":"d2_ef6bc2b7","ton":"content","texte":"Merci !","entendu":"Merci.","score":1,"modele":"Merci !"}
 {"id":"d2_39fa8f85","ton":"content","texte":"Non, j'ai révisé la tactique.","entendu":"Non, j'ai révisé la tactique.","score":1,"modele":"Non, j'ai révisé la tactique."}
 {"id":"d2_4ea362a5","ton":"crie","texte":"De la tactique féline !","entendu":"de la tactique feline,  [coupé]","score":1,"modele":"De la tactique féline !"}
+{"id":"d2_beadc275","ton":"normal","texte":"Nina, est-ce que je suis drôle ?","entendu":"Nina est-ce que je suis drôle?","score":1,"modele":"Nina, est-ce que je suis drôle ?"}
