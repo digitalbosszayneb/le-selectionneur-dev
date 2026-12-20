@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Ajouté à l'écran d'accueil (iPhone, Android) : le jeu s'ouvre en plein écran, sans la barre du navigateur -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sélectionneur">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="manifest" href="manifest.json">
+<title>Le Sélectionneur</title>
+<meta name="claude:search" content="Jeu interactif pour live TikTok : Coach Dédé, un sélectionneur moustachu et de mauvaise foi, lit les messages du chat, répond à voix haute et tamponne chaque fiche joueur sélectionné ou recalé. Chaque joueur sélectionné rapporte des points à son pays dans des matchs de 5 minutes. Le jeu se joue uniquement avec les commentaires ; les cadeaux reçoivent un merci. Écran vertical de stade de nuit avec un banc de touche et une file de joueurs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--k:.4;--nuit:#07142e;--jaune:#ffd23f;--orange:#ff7a1a;--rouge:#e63946;--vert:#22b35e;--papier:#fbf1d6;--encre:#1d1b2e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#040b1c;color:#fff;font:16px/1.4 Rubik,Arial,sans-serif;overflow:hidden}
+#scene{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform:translate(-50%,-50%) scale(var(--k));overflow:hidden;background:var(--nuit)}
+#scene>*{position:absolute}
+#decor,#decor-g,#avant{left:0;top:0;width:1080px;height:1920px}
+#decor-g{display:none}
+#avant{pointer-events:none}
+
+#titre{top:152px;left:0;width:100%;text-align:center;font:82px/1 Bungee,Impact,sans-serif;color:var(--jaune);text-shadow:0 7px 0 #c1121f,0 12px 0 #0006;margin:0;white-space:nowrap;letter-spacing:-1px}
+#consigne{top:262px;left:50%;transform:translateX(-50%);background:var(--orange);color:var(--encre);font:800 36px/1 Rubik,Arial,sans-serif;padding:16px 32px;border-radius:40px;box-shadow:0 7px 0 #a4410a;white-space:nowrap;transition:opacity .25s}
+#consigne.change{opacity:0}
+
+#stats{top:356px;left:30px;right:30px;display:flex;justify-content:center;gap:14px}
+.pill{background:#040b1cd9;border:3px solid #ffffff26;border-radius:40px;padding:8px 22px;font:700 32px/1.2 Rubik,Arial,sans-serif;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.pill b{font-weight:800}
+.pt{width:20px;height:20px;border-radius:50%;flex:none}
+
+#guerre{top:430px;left:40px;width:1000px;height:114px;background:#040b1ce6;border:3px solid #ffd23f66;border-radius:26px;padding:10px 12px;display:grid;grid-template-columns:132px repeat(5,minmax(0,1fr));gap:8px;align-items:center}
+#guerre.rush{border-color:var(--rouge);box-shadow:0 0 0 4px #e6394666}
+#g-lab{font:800 26px/1.05 Rubik,Arial,sans-serif;color:var(--jaune)}
+#g-chrono{display:block;font:40px/1.1 Bungee,Impact,sans-serif;color:#fff;margin-top:4px}
+#guerre.rush #g-lab{color:#ff8fa3}
+#guerre.rush #g-chrono{color:#ff4d6d}
+.slot{position:relative;display:flex;align-items:center;gap:6px;background:#ffffff10;border-radius:16px;padding:6px 8px;height:86px}
+.slot.tete{background:#ffd23f26;box-shadow:inset 0 0 0 3px var(--jaune)}
+.slot .rg{font:800 24px Rubik,Arial,sans-serif;color:#ffffffaa;width:16px;text-align:center;flex:none}
+.slot img,.slot .drap-alt{width:56px;height:42px;border-radius:6px;object-fit:cover;box-shadow:0 0 0 2px #0008;flex:none}
+.slot .pts{font:800 28px/1 Rubik,Arial,sans-serif;white-space:nowrap;letter-spacing:-.5px}
+.slot.vide{opacity:.35;justify-content:center;font:700 24px/1.1 Rubik,Arial,sans-serif;text-align:center}
+.slot .susp{position:absolute;left:0;right:0;bottom:0;height:28px;border-radius:0 0 16px 16px;background:#e63946;display:grid;place-items:center;font:800 18px/1 Rubik,Arial,sans-serif}
+.slot:has(.susp) img{filter:grayscale(1)}
+.drap-alt{display:inline-grid;place-items:center;background:#445;color:#fff;font:800 22px Rubik,Arial,sans-serif;border-radius:6px}
+
+#passeport{top:560px;left:40px;width:1000px;height:248px;background:#0f5132;border-radius:24px;padding:12px;box-shadow:0 10px 0 #08311e}
+#page{position:relative;height:100%;background:var(--papier);background-image:repeating-linear-gradient(135deg,#00000008 0 2px,transparent 2px 14px);border-radius:14px;display:flex;gap:26px;padding:18px 24px;color:var(--encre);overflow:hidden}
+#p-gauche{flex:none;width:200px;text-align:center}
+#p-drapeau{width:200px;height:150px;border-radius:10px;object-fit:cover;box-shadow:0 0 0 4px #fff,0 0 0 6px #0003;background:#ddd;display:block}
+#p-pays{font:800 26px/1.1 Rubik,Arial,sans-serif;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-droite{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+#p-type{font:700 22px Rubik,Arial,sans-serif;color:#0f5132;letter-spacing:.06em}
+#p-nom{font:800 54px/1.05 Rubik,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:4px 0 8px}
+#p-raison{font:38px/1.2 "Special Elite","Courier New",monospace;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#tampon{position:absolute;right:26px;top:50px;font:66px/1 Bungee,Impact,sans-serif;padding:10px 20px;border:9px solid currentColor;border-radius:16px;transform:rotate(-11deg) scale(2.4);opacity:0;pointer-events:none;background:#fbf1d6cc}
+#tampon.admis{color:#18904a}
+#tampon.refoule{color:#c1121f}
+#tampon.frappe{animation:frappe .35s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes frappe{to{transform:rotate(-11deg) scale(1);opacity:.94}}
+#vip{position:absolute;right:-58px;top:20px;background:var(--jaune);color:var(--encre);font:800 24px Rubik,Arial,sans-serif;padding:6px 64px;transform:rotate(30deg);display:none;box-shadow:0 3px 0 #b8890b}
+#page.est-vip #vip{display:block}
+#page.ouvert #p-nom{font-size:58px;color:#0f5132}
+#page.ouvert #p-gauche{display:none}
+
+#suivant{top:822px;left:44px;right:44px;display:flex;justify-content:space-between;gap:20px;font:700 28px/1.2 Rubik,Arial,sans-serif;color:#ffffffd9}
+#suivant span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roi{color:var(--jaune)}
+
+#bulle{top:874px;left:30px;width:620px;min-height:214px;background:#fff;color:var(--encre);border:6px solid var(--encre);border-radius:36px;padding:20px 28px 22px;box-shadow:0 10px 0 #0005}
+#bulle::after{content:"";position:absolute;right:-44px;top:150px;border:22px solid transparent;border-left:40px solid var(--encre)}
+#bulle::before{content:"";position:absolute;right:-30px;top:156px;border:16px solid transparent;border-left:30px solid #fff;z-index:1}
+#b-qui{font:800 24px Rubik,Arial,sans-serif;color:#c1121f;margin-bottom:6px}
+#b-texte{font:700 42px/1.18 Rubik,Arial,sans-serif;min-height:100px}
+.foule circle{transform-box:fill-box;transform-origin:center}
+.foule.ola circle{animation:hop .3s ease-in-out 8 alternate;animation-delay:var(--d)}
+@keyframes hop{to{transform:translateY(-16px)}}
+
+#fenetre{left:684px;top:942px;width:332px;height:350px;overflow:hidden;border-radius:6px}
+#coach{position:absolute;left:-6px;bottom:-14px;width:344px;height:370px;animation:souffle 3.2s ease-in-out infinite}
+@keyframes souffle{50%{transform:translateY(4px)}}
+#coach *{transform-box:fill-box;transform-origin:center;transition:transform .25s}
+#yeux{animation:cligne 4.3s infinite}
+@keyframes cligne{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+#bouche-o{opacity:0}
+.parle #bouche-o{animation:bouche .32s steps(2) infinite}
+.parle #bouche-f{animation:bouche .32s steps(2) infinite reverse}
+@keyframes bouche{0%{opacity:1}100%{opacity:0}}
+.content #s-g{transform:translateY(-9px) rotate(-8deg)}
+.content #s-d{transform:translateY(-9px) rotate(8deg)}
+.fache #s-g{transform:translateY(5px) rotate(16deg)}
+.fache #s-d{transform:translateY(5px) rotate(-16deg)}
+.lit #pupilles{transform:translate(-8px,-5px)}
+.lit #s-g,.lit #s-d{transform:translateY(-3px)}
+.fache #sifflet{transform:translate(-18px,-40px) rotate(-30deg)}
+/* Dédé crie : visage rouge, fumée par les oreilles, il tremble */
+#rouge{opacity:0;transition:opacity .3s}
+#fumee{opacity:0}
+.crie #rouge{opacity:.45}
+.siffle #rouge{opacity:.25}
+.crie #fumee{opacity:1}
+.crie #fumee circle{animation:vapeur .7s ease-out infinite}
+.crie #fumee circle:nth-child(even){animation-delay:.35s}
+@keyframes vapeur{from{transform:translateY(0) scale(.5);opacity:.95}to{transform:translateY(-46px) scale(1.4);opacity:0}}
+.crie #s-g,.siffle #s-g{transform:translateY(9px) rotate(26deg)}
+.crie #s-d,.siffle #s-d{transform:translateY(9px) rotate(-26deg)}
+.crie #bouche-o{opacity:1;transform:scale(1.45)}
+.crie #bouche-f{opacity:0}
+#coach.crie{animation:tremble .14s linear infinite}
+#magie{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(.3);opacity:0;z-index:40;text-align:center;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .25s;white-space:nowrap}
+#magie.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#mg-icone{font-size:260px;line-height:1.1}
+#mg-texte{font:900 96px/1 Bungee,Impact,sans-serif;color:#fff;-webkit-text-stroke:6px #1d1b2e;paint-order:stroke;text-shadow:0 8px 0 #1d1b2e}
+#magie.rouge #mg-texte{color:#ff3b3b}#magie.var #mg-texte,#magie.or #mg-texte{color:#ffd23f}
+#magie.var #mg-icone{animation:clignote .5s steps(2) infinite}
+@keyframes clignote{50%{opacity:.25}}
+.ballon-tir{position:absolute;left:46%;bottom:24%;font-size:120px;z-index:41;animation:tir 1.1s cubic-bezier(.3,.7,.4,1) forwards;pointer-events:none}
+@keyframes tir{to{transform:translate(380px,-1150px) rotate(720deg) scale(.5);opacity:.2}}
+#coach.fesses{animation:fesses .3s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes fesses{0%,100%{transform:rotate(0) translateX(0)}25%{transform:rotate(-6deg) translateX(-12px)}75%{transform:rotate(6deg) translateX(12px)}}
+#acc{opacity:0;transition:opacity .35s;pointer-events:none}
+#acc.on{opacity:1}
+#sifflet-b,#ondes{opacity:0}
+.siffle #sifflet-b,.siffle #ondes{opacity:1}
+.siffle #sifflet{opacity:0}
+.siffle #ondes path{animation:onde .25s ease-out infinite alternate}
+@keyframes onde{to{transform:translateX(8px) scale(1.15)}}
+#coach.siffle{animation:tremble .2s linear 4}
+@keyframes tremble{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,2px) rotate(-1deg)}50%{transform:translate(4px,-2px) rotate(1deg)}75%{transform:translate(-3px,1px)}}
+/* Speaker du stade : bandeau pendant qu'il parle */
+#micro{left:50%;top:536px;transform:translate(-50%,-30px);opacity:0;z-index:9;display:flex;align-items:center;gap:16px;max-width:1000px;padding:12px 30px 12px 16px;border-radius:999px;background:#12122a;border:4px solid #ffd23f;box-shadow:0 10px 0 #0007;color:#fff;font:700 34px/1.15 Rubik,system-ui,sans-serif;white-space:nowrap;transition:opacity .25s,transform .25s;pointer-events:none}
+#micro b{flex:none;background:#ffd23f;color:#12122a;border-radius:999px;padding:6px 16px;font:30px/1 Bungee,Impact,sans-serif;animation:micro-clign 1s steps(2) infinite}
+#micro span{overflow:hidden;text-overflow:ellipsis}
+#micro.on{opacity:1;transform:translate(-50%,0)}
+@keyframes micro-clign{50%{background:#fff}}
+/* Chaque cadeau : il apparaît au-dessus de Dédé ; la nourriture, il la mange */
+.kdo{left:780px;top:850px;width:140px;text-align:center;font-size:130px;line-height:1;z-index:8;pointer-events:none;filter:drop-shadow(0 8px 0 #0006);animation:kdo 2.2s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes kdo{0%{transform:translateY(140px) scale(.2);opacity:0}22%{transform:translateY(-10px) scale(1.15);opacity:1}35%{transform:translateY(0) scale(1)}80%{transform:translateY(-30px) scale(1);opacity:1}100%{transform:translateY(-90px) scale(.9);opacity:0}}
+.kdo.mange{animation:kdo-mange 2s ease-in-out forwards}
+@keyframes kdo-mange{0%{transform:translateY(140px) scale(.2);opacity:0}20%{transform:translateY(-10px) scale(1.15);opacity:1}45%{transform:translateY(0) scale(1) rotate(-12deg)}72%{transform:translateY(300px) scale(.45) rotate(20deg);opacity:1}80%{transform:translateY(320px) scale(0);opacity:0}100%{opacity:0}}
+.miam{left:600px;top:1010px;font:76px/1 Bungee,Impact,sans-serif;color:#ffd23f;-webkit-text-stroke:8px #1d1b2e;paint-order:stroke fill;z-index:8;pointer-events:none;animation:miam 1.1s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes miam{0%{transform:scale(.2) rotate(-10deg);opacity:0}25%{transform:scale(1.15) rotate(-8deg);opacity:1}80%{opacity:1}100%{transform:scale(1) rotate(-8deg) translateY(-30px);opacity:0}}
+.mache #bouche-o{opacity:1;animation:mache .16s steps(2) infinite}
+.mache #bouche-f{opacity:0}
+@keyframes mache{50%{transform:scale(.4,.6)}}
+#coach.hop{animation:hop .5s cubic-bezier(.3,1.6,.5,1) 1}
+@keyframes hop{40%{transform:translateY(-26px)}}
+/* Gros cadeaux : choc, joie extrême, malaise */
+#yeux-rire,#yeux-x,#larmes,#bouche-rire,#exclam,#etoiles{opacity:0}
+#casquette{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.choc #yeux{transform:scale(1.4)}
+.choc #pupilles{transform:scale(.5)}
+.choc #s-g{transform:translateY(-26px) rotate(-14deg)}
+.choc #s-d{transform:translateY(-26px) rotate(14deg)}
+.choc #casquette{transform:translateY(-70px) rotate(-12deg)}
+.choc #bouche-o{opacity:1;transform:scale(1.7)}
+.choc #bouche-f{opacity:0}
+.choc #exclam{opacity:1}
+.choc #exclam text{animation:clignote .25s steps(2) infinite}
+@keyframes clignote{50%{opacity:.2}}
+#coach.choc{animation:sursaut .5s cubic-bezier(.2,1.8,.4,1) 1}
+@keyframes sursaut{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-44px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
+.joie #yeux{opacity:0}
+.joie #yeux-rire,.joie #larmes,.joie #bouche-rire{opacity:1}
+.joie #bouche-f{opacity:0}
+.joie #s-g{transform:translateY(-16px) rotate(-10deg)}
+.joie #s-d{transform:translateY(-16px) rotate(10deg)}
+.joie #casquette{transform:translateY(-24px) rotate(8deg)}
+.joie #larmes path{animation:larme .7s ease-in infinite}
+.joie #larmes path:nth-child(2){animation-delay:.35s}
+@keyframes larme{from{transform:translateY(0);opacity:1}to{transform:translateY(60px);opacity:0}}
+#coach.joie{animation:saute .32s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes saute{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-38px) rotate(6deg)}}
+.malaise #yeux{opacity:0}
+.malaise #yeux-x,.malaise #etoiles{opacity:1}
+.malaise #bouche-o{opacity:1;transform:scale(.8)}
+.malaise #bouche-f{opacity:0}
+.malaise #casquette{transform:translateY(-30px) rotate(-30deg)}
+.malaise #etoiles{animation:tourne 1s linear infinite;transform-box:view-box;transform-origin:200px 40px}
+@keyframes tourne{to{transform:rotate(360deg)}}
+#coach.malaise{animation:tombe-coach 2.6s ease-in-out 1 forwards;transform-origin:20% 100%}
+@keyframes tombe-coach{0%{transform:rotate(0)}30%{transform:rotate(-12deg)}55%{transform:rotate(58deg) translateY(30px)}80%{transform:rotate(52deg) translateY(30px)}100%{transform:rotate(0)}}
+#flash{inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20}
+#flash.on{animation:flash .6s ease-out 1}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+#scene.secousse{animation:secousse .7s linear 1}
+@keyframes secousse{0%,100%{translate:0 0}10%{translate:-26px 10px}20%{translate:22px -14px}30%{translate:-18px 12px}40%{translate:16px -8px}55%{translate:-10px 6px}70%{translate:8px -4px}85%{translate:-4px 2px}}
+#reaction{top:340px;left:0;width:1080px;text-align:center;z-index:21;pointer-events:none;opacity:0;transform:scale(.2) rotate(-8deg)}
+#reaction.on{animation:boum 4.2s cubic-bezier(.2,1.5,.4,1) 1 forwards}
+@keyframes boum{0%{opacity:0;transform:scale(.2) rotate(-8deg)}12%{opacity:1;transform:scale(1.12) rotate(-4deg)}20%{transform:scale(1) rotate(-4deg)}88%{opacity:1;transform:scale(1) rotate(-4deg)}100%{opacity:0;transform:scale(1.3) rotate(-4deg)}}
+#rx-mot{font:136px/1.02 Bungee,Impact,sans-serif;white-space:nowrap;color:#ffd23f;-webkit-text-stroke:12px #1d1b2e;paint-order:stroke fill;text-shadow:0 12px 0 #1d1b2e,0 0 60px #ff7a1a}
+#reaction.n1 #rx-mot{font-size:130px;color:#fff}
+#reaction.n3 #rx-mot{font-size:118px;color:#ff4d6d;text-shadow:0 12px 0 #1d1b2e,0 0 80px #ffd23f}
+#reaction.n3 #rx-mot{animation:arc .18s linear infinite alternate}
+@keyframes arc{to{filter:hue-rotate(60deg)}}
+#rx-qui{display:inline-flex;align-items:center;gap:16px;margin-top:22px;background:#fff;color:var(--encre);border:6px solid var(--encre);border-radius:60px;padding:10px 34px;font:800 48px/1.1 Rubik,Arial,sans-serif;box-shadow:0 8px 0 #0007}
+#rx-info[hidden]{display:none}
+#rx-info{display:table;margin:14px auto 0;background:var(--jaune);color:var(--encre);border:6px solid var(--encre);border-radius:20px;padding:8px 26px;font:800 40px/1.15 Rubik,Arial,sans-serif;max-width:960px;box-shadow:0 8px 0 #0007}
+#rx-qui img{width:72px;height:54px;border-radius:8px;object-fit:cover;box-shadow:0 0 0 3px var(--encre)}
+#bulle.cri{border-color:#c1121f;animation:secoue .5s linear 1}
+#bulle.cri::after{border-left-color:#c1121f}
+#bulle.cri #b-texte{color:#c1121f;text-transform:uppercase;font-size:44px;font-weight:800}
+@keyframes secoue{0%,100%{translate:0 0}20%{translate:-12px 4px}40%{translate:10px -4px}60%{translate:-7px 3px}80%{translate:5px -2px}}
+
+#file{left:0;top:1300px;width:1080px;height:240px}
+.perso{position:absolute;top:30px;width:90px;height:200px;transition:left 1.1s ease-in-out,opacity .6s,transform .6s}
+.perso svg{position:absolute;left:0;top:30px;width:90px;height:170px}
+.perso .mini{position:absolute;left:58px;top:20px;width:44px;height:33px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 2px #fff}
+.perso .baton{position:absolute;left:58px;top:20px;width:4px;height:100px;background:#6b4a2b;border-radius:2px}
+.perso .nom{display:none;position:absolute;left:50%;top:-14px;transform:translateX(-50%);font:700 22px Rubik,Arial,sans-serif;background:#000a;padding:2px 10px;border-radius:12px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.perso.devant .nom{display:block}
+.perso.marche svg{animation:pas .36s ease-in-out infinite alternate}
+@keyframes pas{to{transform:translateY(-8px) rotate(2deg)}}
+.perso.joie svg{animation:saute .4s ease-in-out infinite alternate}
+@keyframes saute{to{transform:translateY(-30px)}}
+.perso.demi svg{transform:scaleX(-1)}
+#barriere{left:360px;top:1340px;width:320px;height:180px;overflow:visible}
+#bras{transform-box:view-box;transform-origin:285px 62px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+#barriere.ouverte #bras{transform:rotate(78deg)}
+#plus{top:1306px;left:14px;font:800 26px Rubik,Arial,sans-serif;color:#ffffffcc}
+
+#toasts{left:30px;top:1150px;width:600px;display:flex;flex-direction:column;gap:10px}
+.toast{background:#040b1cf0;border:3px solid var(--jaune);border-radius:20px;padding:10px 18px;font:700 28px/1.2 Rubik,Arial,sans-serif;display:flex;align-items:center;gap:12px;animation:entre .4s ease-out}
+.toast img,.toast .drap-alt{width:48px;height:36px;border-radius:4px;object-fit:cover;flex:none}
+.toast.suivi{border-color:#7bdff2}
+.toast.rouge{border-color:var(--rouge)}
+@keyframes entre{from{transform:translateX(-40px);opacity:0}}
+
+#objectif{top:1600px;left:40px;width:1000px}
+#o-texte{font:800 32px/1.2 Rubik,Arial,sans-serif;margin-bottom:10px}
+#o-texte b{color:#ff8fa3}
+#o-barre{height:24px;background:#ffffff26;border-radius:12px;overflow:hidden}
+#o-rempli{height:100%;width:0;background:linear-gradient(90deg,#ff4d6d,#ff8fa3);border-radius:12px;transition:width .5s}
+#legende{top:1610px;left:40px;width:1000px;font:600 28px/1.38 Rubik,Arial,sans-serif;color:#ffffffe0}
+#legende b{color:var(--jaune)}
+#objectif,#defi{display:none!important}
+#defi{top:1818px;left:40px;width:1000px;padding:8px 22px 10px;border-radius:18px;background:linear-gradient(90deg,#ffd23f,#ffb703);color:#1d1b2e;box-shadow:0 5px 0 #b8890b}
+#defi b,#defi span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#defi b{font:800 30px/1.25 Rubik,Arial,sans-serif}
+#defi span{font:600 23px/1.25 Rubik,Arial,sans-serif}
+#coach.danse{animation:danse .3s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes danse{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-20px)}}
+
+#bandeau{top:100px;left:50%;transform:translateX(-50%);background:var(--rouge);color:#fff;font:800 26px Rubik,Arial,sans-serif;padding:6px 24px;border-radius:20px;display:none;white-space:nowrap}
+#bandeau.on{display:block}
+#bandeau.ok{background:var(--vert)}
+
+#mega{top:980px;left:0;width:1080px;height:236px;background:var(--jaune);color:var(--encre);display:flex;align-items:center;gap:30px;padding:0 44px;transform:translateX(-110%);transition:transform .5s cubic-bezier(.2,1.2,.4,1);box-shadow:0 12px 0 #b8890b;z-index:5}
+#mega.on{transform:none}
+#mega img,#mega .drap-alt{width:180px;height:135px;border-radius:12px;object-fit:cover;box-shadow:0 0 0 5px #fff;flex:none}
+#m-titre{font:58px/1 Bungee,Impact,sans-serif;color:#c1121f}
+#m-texte{font:800 36px/1.2 Rubik,Arial,sans-serif;margin-top:8px}
+
+#annonce{top:560px;left:0;width:1080px;background:var(--rouge);text-align:center;padding:30px 20px;transform:scaleY(0);transition:transform .4s;z-index:5;box-shadow:0 10px 0 #0006;display:flex;align-items:center;justify-content:center;gap:28px}
+#annonce.on{transform:none}
+#annonce.or{background:var(--jaune);color:var(--encre)}
+#annonce.vert{background:#18904a}
+#annonce img{width:170px;height:128px;border-radius:12px;object-fit:cover;box-shadow:0 0 0 5px #fff;flex:none}
+#a-titre{font:76px/1 Bungee,Impact,sans-serif;color:#fff}
+#annonce.or #a-titre{color:#c1121f}
+#a-texte{font:800 36px/1.2 Rubik,Arial,sans-serif;margin-top:12px}
+#consigne img{vertical-align:-5px;border-radius:5px;margin-left:4px}
+#coupe{top:560px;left:90px;width:900px;background:#14122a;border:6px solid var(--jaune);border-radius:30px;padding:26px 36px 24px;z-index:6;box-shadow:0 12px 0 #0007;transform:scale(0);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+#coupe.on{transform:none}
+#c-titre{font:58px/1 Bungee,Impact,sans-serif;color:var(--jaune);text-align:center;margin-bottom:18px;text-transform:uppercase}
+.c-ligne{display:flex;align-items:center;gap:20px;padding:10px 14px;border-radius:16px;font:800 40px/1 Rubik,Arial,sans-serif;color:#fff}
+.c-ligne:first-child{background:#ffd23f2e}
+.c-rg{width:40px;text-align:center;color:var(--jaune)}
+.c-ligne img{width:72px;height:54px;border-radius:8px;object-fit:cover;box-shadow:0 0 0 3px #fff;flex:none}
+.c-nom{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-tr{font-size:36px;white-space:nowrap}
+#c-pied{margin-top:16px;text-align:center;font:700 32px/1.2 Rubik,Arial,sans-serif;color:#ffffffd0}
+.confetti{position:absolute;top:-30px;width:18px;height:28px;z-index:6;animation:tombe linear forwards}
+@keyframes tombe{to{transform:translateY(2000px) rotate(720deg)}}
+.flotte{position:absolute;z-index:6;font:800 52px Rubik,Arial,sans-serif;color:var(--jaune);text-shadow:0 4px 0 #0008;animation:monte 1.6s ease-out forwards;pointer-events:none;white-space:nowrap}
+.flotte img{vertical-align:middle}
+@keyframes monte{to{transform:translateY(-150px);opacity:0}}
+.combo{position:absolute;z-index:7;right:40px;top:500px;display:flex;align-items:center;gap:14px;background:var(--rouge);color:#fff;font:64px/1 Bungee,Impact,sans-serif;padding:14px 26px;border-radius:24px;box-shadow:0 8px 0 #8d1a24;animation:pop 1.3s ease-out forwards;pointer-events:none}
+.combo img{width:80px;height:60px;border-radius:8px;box-shadow:0 0 0 3px #fff}
+@keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}15%{transform:scale(1.15) rotate(-4deg);opacity:1}30%{transform:scale(1) rotate(-4deg)}80%{opacity:1}100%{transform:scale(1) rotate(-4deg) translateY(-40px);opacity:0}}
+
+/* Interface du streamer (hors de l'écran du jeu) */
+/* Fin du live */
+#scene{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body,#scene,#guerre{touch-action:manipulation}
+#guerre{cursor:pointer}
+#guerre.dernier{border-color:var(--orange);box-shadow:0 0 0 4px #ff8c4266}
+#guerre.dernier #g-lab{color:var(--orange)}
+#fin{top:1290px;left:40px;width:1000px;background:#14122a;border:6px solid var(--jaune);border-radius:30px;padding:24px 34px 26px;z-index:6;box-shadow:0 12px 0 #0007;transform:translateY(720px);visibility:hidden;transition:transform .6s cubic-bezier(.2,1.3,.4,1),visibility 0s .6s;text-align:center;color:#fff}
+body.live-fini #fin{transform:none;visibility:visible;transition:transform .6s cubic-bezier(.2,1.3,.4,1)}
+body.live-fini #file,body.live-fini #plus,body.live-fini #objectif,body.live-fini #legende,body.live-fini #defi{visibility:hidden}
+#f-titre{font:64px/1 Bungee,Impact,sans-serif;color:var(--jaune);text-transform:uppercase;margin-bottom:16px}
+#f-champion{display:flex;align-items:center;justify-content:center;gap:18px;font:800 40px/1.1 Rubik,Arial,sans-serif;background:#ffd23f2e;border-radius:18px;padding:12px 16px}
+#f-champion img,#f-champion .drap-alt{width:84px;height:63px;border-radius:8px;object-fit:cover;box-shadow:0 0 0 3px #fff;flex:none}
+#f-top{margin-top:16px;font:700 32px/1.35 Rubik,Arial,sans-serif;color:#ffffffe8}
+#f-top b{color:var(--jaune)}
+#f-stats{margin-top:12px;font:600 28px/1.2 Rubik,Arial,sans-serif;color:#ffffffb0}
+#f-abo{display:inline-block;margin-top:18px;background:var(--rouge);color:#fff;font:800 36px/1 Rubik,Arial,sans-serif;padding:16px 30px;border-radius:40px;box-shadow:0 7px 0 #8d0f1a;animation:pouls 1.4s ease-in-out infinite}
+@keyframes pouls{50%{transform:scale(1.05)}}
+#reglages button.fin{display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:12px;font:800 17px Rubik,Arial,sans-serif;cursor:pointer;background:#c1121f;color:#fff}
+#reglages button.fin.doux{background:#eef;color:#16161d;border:2px solid #ccd}
+#reglages button.fin[hidden]{display:none}
+#engrenage{position:fixed;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#111;font:700 26px Rubik,Arial,sans-serif;cursor:pointer;opacity:0;transition:opacity .3s;z-index:20}
+body.souris #engrenage,#engrenage:focus-visible{opacity:.9}
+#reglages{position:fixed;top:0;right:0;height:100%;width:min(440px,100vw);background:#fff;color:#16161d;overflow:auto;padding:20px 22px 40px;z-index:30;transform:translateX(105%);transition:transform .3s;font:16px/1.45 Rubik,Arial,sans-serif;box-shadow:-10px 0 30px #0006}
+#reglages.on{transform:none}
+#reglages .journal{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#f1f3f8;border:1px solid #dde;border-radius:10px;padding:8px 10px;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#reglages h2{font:800 24px Rubik,Arial,sans-serif;margin:0 0 4px}
+#reglages h3{font:800 17px Rubik,Arial,sans-serif;margin:22px 0 8px;color:#c1121f}
+#reglages label{display:block;margin:10px 0 4px;font-weight:700}
+#reglages input[type=text],#reglages input[type=password],#reglages input[type=number],#reglages select{width:100%;font:16px Rubik,Arial,sans-serif;padding:10px 12px;border:2px solid #ccd;border-radius:10px;background:#fff;color:#16161d}
+#reglages .case{display:flex;align-items:center;gap:10px;font-weight:700;margin:10px 0;min-height:32px}
+#reglages .case input{width:22px;height:22px}
+#reglages button{font:700 16px Rubik,Arial,sans-serif;padding:11px 16px;border-radius:10px;border:0;background:#16161d;color:#fff;cursor:pointer;min-height:44px;margin:6px 6px 0 0}
+#reglages button.clair{background:#eceef4;color:#16161d}
+#reglages button:focus-visible,#reglages input:focus-visible,#reglages select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#reglages .aide{font-size:14px;color:#555;margin:4px 0}
+#reglages a{color:#c1121f}
+#r-etat,#r-test,#r-voixetat{font-weight:700}
+#reglages [hidden]{display:none}
+#reglages>p:first-of-type{padding-right:96px}
+#r-fermer{position:absolute;top:14px;right:14px}
+#sim{display:none}
+body.demo #sim{display:block}
+
+#lancer{position:fixed;inset:0;display:grid;place-items:center;background:#040b1cd9;z-index:25;padding:16px}
+#lancer .carte{background:#fff;color:#16161d;border-radius:24px;padding:28px;max-width:440px;text-align:center}
+#lancer h2{font:28px/1.1 Bungee,Impact,sans-serif;color:#c1121f;margin:0 0 10px}
+#lancer button{font:800 20px Rubik,Arial,sans-serif;padding:16px 28px;border-radius:14px;border:0;background:var(--orange);color:#16161d;cursor:pointer;margin-top:14px;min-height:44px}
+body.demo #lancer{inset:auto 0 16px 0;background:none;display:flex;justify-content:center;pointer-events:none}
+body.demo #lancer .carte{display:none}
+#son-demo{display:none;pointer-events:auto;font:800 17px Rubik,Arial,sans-serif;padding:12px 22px;border-radius:30px;border:0;background:var(--jaune);color:#16161d;cursor:pointer;box-shadow:0 4px 0 #b8890b;min-height:44px}
+body.demo #son-demo{display:block}
+#lancer.cache,body.demo #lancer.cache{display:none}
+
+@media (prefers-reduced-motion:reduce){#reaction.on{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.foule.ola circle,#coach,#coach.danse,#coach.joie,#coach.choc,#coach.malaise,#coach.hop,.kdo,.miam,#micro b,#scene.secousse,#reaction.on,#rx-mot,#flash.on,#yeux,#bulle,#fumee circle,.perso.marche svg,.perso.joie svg,.confetti,#f-abo{animation:none}}
+/* Tablette à l'horizontale (Jeu mobile TikTok) : deux colonnes, la fiche à gauche, le stade à droite */
+body.haut{background:linear-gradient(#050f26 50%,#1d7a3c 50%)}
+body.paysage #scene{width:2160px;height:var(--hp,1080px)}
+body.paysage #decor-g{display:block}
+body.paysage :is(#titre,#consigne,#bandeau,#stats,#guerre,#passeport,#suivant,#micro,#annonce,#coupe,#mega,#reaction,.flotte){translate:0 calc(var(--ex,0px) / 2)}
+body.paysage #decor{left:1080px;top:calc(var(--ex,0px) - 840px)}
+body.paysage #decor .projo-g{display:none}
+body.paysage #decor .rond{cx:0}
+body.paysage #avant{left:1080px;top:calc(var(--ex,0px) - 840px)}
+body.paysage #fenetre{left:1764px;top:calc(var(--ex,0px) + 102px)}
+body.paysage #bulle{left:1110px;top:calc(var(--ex,0px) + 34px)}
+body.paysage #toasts{left:1110px;top:calc(var(--ex,0px) + 310px)}
+body.paysage #file{left:1080px;top:calc(var(--ex,0px) + 460px);clip-path:inset(-300px 0 -300px 0)}
+body.paysage #barriere{left:1440px;top:calc(var(--ex,0px) + 500px)}
+body.paysage #plus{left:1094px;top:calc(var(--ex,0px) + 466px)}
+body.paysage #objectif{left:1120px;top:calc(var(--ex,0px) + 760px)}
+body.paysage #legende{left:1120px;top:calc(var(--ex,0px) + 790px)}
+body.paysage #defi{left:1120px;top:calc(var(--ex,0px) + 978px)}
+body.paysage #fin{left:1120px;top:calc(var(--ex,0px) + 450px)}
+body.paysage .kdo{left:1860px;top:calc(var(--ex,0px) + 10px)}
+body.paysage .miam{left:1680px;top:calc(var(--ex,0px) + 170px)}
+body.paysage .combo{top:calc(var(--ex,0px) + 300px)}
+body.paysage #titre{width:1080px}
+body.paysage #consigne,body.paysage #bandeau,body.paysage #micro{left:540px}
+body.paysage #stats{right:auto;width:1020px}
+body.paysage #suivant{right:auto;width:992px}
+body.paysage #mega{top:600px}
+body.paysage #reaction{left:540px}
+/* Tablette : le stade et la pelouse sur toute la largeur, les infos tout en haut, la fiche seulement quand quelqu'un passe */
+body.paysage #decor-g{top:calc(var(--ex,0px) - 840px)}
+body.paysage :is(#titre,#consigne,#bandeau,#stats,#guerre,#passeport,#suivant,#micro){translate:none}
+body.paysage #bandeau{top:6px}
+body.paysage #titre{top:40px;font-size:80px}
+body.paysage #consigne{top:140px}
+body.paysage #stats{top:232px}
+body.paysage #guerre{top:300px}
+body.paysage #micro{top:calc(var(--ex,0px) + 470px)}
+body.paysage #passeport{top:calc(var(--ex,0px) + 600px);transition:opacity .35s,transform .35s}
+body.paysage #passeport.vide{opacity:0;transform:translateY(50px) scale(.95)}
+body.paysage #suivant{top:calc(var(--ex,0px) + 884px);transition:opacity .35s}
+body.paysage #suivant.vide{opacity:0}
+#verdict{display:none}
+body.paysage #verdict{display:flex;left:0;width:2160px;top:calc(var(--ex,0px) + 890px);height:170px;align-items:center;justify-content:center;gap:34px;z-index:6;color:#fff;
+  background:#18904a;box-shadow:0 10px 0 #0006,0 -6px 0 #fff3 inset;transform:scaleY(0);transition:transform .3s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+body.paysage #verdict.refoule{background:#c1121f}
+body.paysage #verdict.on{transform:none}
+#verdict img{width:150px;height:112px;border-radius:12px;object-fit:cover;box-shadow:0 0 0 5px #fff;flex:none}
+#v-mot{font:120px/1 Bungee,Impact,sans-serif;text-shadow:0 7px 0 #0005;white-space:nowrap}
+#v-nom{font:800 70px/1 Rubik,Arial,sans-serif;max-width:700px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.95}
+
+/* Coupe du monde du tchat */
+#guerre .slot{overflow:visible}
+.slot .course{position:absolute;left:10px;right:10px;bottom:5px;height:8px;background:#ffffff22;border-radius:4px}
+.slot .course i{display:block;height:100%;background:var(--jaune);border-radius:4px}
+.slot .course b{position:absolute;top:50%;transform:translate(-50%,-55%);font-size:20px;line-height:1}
+.slot.pousse{animation:pousse .6s ease-out}
+@keyframes pousse{30%{transform:scale(1.1);background:#ffd23f55}}
+.pastille{position:absolute;top:118px;transform:translateX(-50%);z-index:7;font:800 28px/1 Rubik,Arial,sans-serif;color:#fff;background:#000c;border:2px solid var(--jaune);border-radius:22px;padding:6px 14px;white-space:nowrap;pointer-events:none;animation:pastille 1.5s ease-out forwards}
+.pastille img{width:36px;height:27px;border-radius:4px;vertical-align:middle}
+.pastille b{color:var(--jaune)}
+@keyframes pastille{0%{opacity:0;translate:0 30px}15%{opacity:1;translate:0 0}70%{opacity:1;translate:0 -40px}100%{opacity:0;translate:0 -90px}}
+#cages{position:absolute;left:90px;top:630px;width:900px;height:300px;z-index:8;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr auto;gap:0;border:14px solid #f4f4f4;border-bottom:none;border-radius:10px 10px 0 0;background:repeating-linear-gradient(45deg,#ffffff18 0 6px,transparent 6px 24px),repeating-linear-gradient(-45deg,#ffffff18 0 6px,transparent 6px 24px),#0b1a38;box-shadow:0 10px 40px #000a}
+#cages.on{display:grid}
+#cages .z{display:grid;place-items:center;font:130px/1 Bungee,Impact,sans-serif;color:var(--jaune);text-shadow:0 6px 0 #0009;border-right:4px dashed #ffffff44}
+#cages .z:nth-child(3){border-right:none}
+#cages.plonge-1 .z:nth-child(1),#cages.plonge-2 .z:nth-child(2),#cages.plonge-3 .z:nth-child(3){background:#e6394699;color:#fff}
+#cg-txt{grid-column:1/4;text-align:center;font:800 40px/1.2 Rubik,Arial,sans-serif;color:#fff;background:#c1121f;padding:10px}
+#cg-txt b{color:var(--jaune)}
+#cg-chrono{position:absolute;right:16px;top:10px;font:54px/1 Bungee,Impact,sans-serif;color:#fff}
+#cg-n{position:absolute;left:16px;top:16px;font:800 34px/1 Rubik,Arial,sans-serif;color:#fff}
+#cages .z{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding-top:8px;font:inherit;overflow:hidden}
+#cages .zn{font:100px/1 Bungee,Impact,sans-serif;color:var(--jaune);text-shadow:0 6px 0 #0009}
+#cages .tireurs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:0 6px;max-height:96px;overflow:hidden}
+#cages .tir{display:flex;align-items:center;gap:4px;font:700 19px/1 Rubik,Arial,sans-serif;color:#fff;background:#000a;border-radius:12px;padding:3px 8px}
+#cages .tir img{width:26px;height:20px;border-radius:3px}
+#cages .zr{font:34px/1 Bungee,Impact,sans-serif;color:#fff;text-shadow:0 3px 0 #0009}
+#cages .z.but{background:#22b35ecc}
+#cages .z.but .zn,#cages .z.arret .zn{color:#fff}
+</style>
+</head>
+<body>
+<div id="scene" aria-label="Écran du jeu Le Sélectionneur">
+  <svg id="decor" viewBox="0 0 1080 1920" aria-hidden="true">
+    <defs>
+      <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050f26"/><stop offset="1" stop-color="#132d5c"/></linearGradient>
+      <linearGradient id="interieur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#f5bd62"/></linearGradient>
+      <linearGradient id="faisceau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0" stop-opacity=".22"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect width="1080" height="1400" fill="url(#ciel)"/>
+    <g id="etoiles" fill="#fff"></g>
+    <g class="projo-g"><path d="M40 560 L-160 1400 L420 1400Z" fill="url(#faisceau)"/><rect x="34" y="560" width="12" height="540" fill="#0a1736"/></g>
+    <g class="projo-d"><path d="M1040 560 L660 1400 L1240 1400Z" fill="url(#faisceau)"/><rect x="1034" y="560" width="12" height="540" fill="#0a1736"/></g>
+    <g class="projo-g"><rect x="0" y="526" width="80" height="44" rx="6" fill="#1b2a4f"/><g fill="#fff6d0"><circle cx="16" cy="548" r="9"/><circle cx="40" cy="548" r="9"/><circle cx="64" cy="548" r="9"/></g></g>
+    <g class="projo-d"><rect x="1000" y="526" width="80" height="44" rx="6" fill="#1b2a4f"/><g fill="#fff6d0"><circle cx="1016" cy="548" r="9"/><circle cx="1040" cy="548" r="9"/><circle cx="1064" cy="548" r="9"/></g></g>
+    <path d="M0 1090 L1080 1060 L1080 1400 L0 1400Z" fill="#0f1f42"/>
+    <path d="M0 1090 L1080 1060 L1080 1074 L0 1104Z" fill="#26386a"/>
+    <g id="foule" class="foule"></g>
+    <rect y="1330" width="1080" height="70" fill="#0c1a38"/>
+    <rect y="1395" width="1080" height="525" fill="#1d7a3c"/>
+    <g fill="#22894a"><rect y="1455" width="1080" height="60"/><rect y="1575" width="1080" height="60"/><rect y="1695" width="1080" height="60"/><rect y="1815" width="1080" height="60"/></g>
+    <rect y="1398" width="1080" height="8" fill="#f2f2f2"/>
+    <circle class="rond" cx="540" cy="1980" r="230" fill="none" stroke="#f2f2f2" stroke-width="8" opacity=".85"/>
+    <g class="cabine">
+    <path d="M628 858 L1078 858 L1062 922 L644 922Z" fill="#20263a"/>
+    <text x="853" y="905" text-anchor="middle" font-family="Bungee, Impact, sans-serif" font-size="40" fill="#ffd23f">SÉLECTION</text>
+    <rect x="650" y="920" width="400" height="478" fill="#2f3650"/>
+    <rect x="1012" y="920" width="38" height="478" fill="#262c43"/>
+    <rect x="672" y="930" width="356" height="374" rx="10" fill="#151a2c"/>
+    <rect x="684" y="942" width="332" height="350" rx="6" fill="url(#interieur)"/>
+    <rect x="700" y="962" width="128" height="94" rx="6" fill="#fff" stroke="#6b7280" stroke-width="5"/>
+    <g stroke="#1d4ed8" stroke-width="4" fill="none" stroke-linecap="round"><path d="M716 980l12 12m0-12l-12 12"/><path d="M760 1010l12 12m0-12l-12 12"/><circle cx="804" cy="986" r="8"/><path d="M728 1000 C750 1040 790 1040 806 1000" stroke="#c1121f"/></g>
+    <text x="764" y="1048" text-anchor="middle" font-family="Rubik, Arial, sans-serif" font-weight="800" font-size="18" fill="#c1121f">4-4-2 ??</text>
+    <path d="M950 968 h44 v18 c0 20 -10 32 -22 34 c-12 -2 -22 -14 -22 -34z" fill="#ffd23f" stroke="#b8890b" stroke-width="3"/>
+    <rect x="962" y="1020" width="20" height="14" fill="#b8890b"/><rect x="954" y="1034" width="36" height="8" rx="3" fill="#8a6508"/>
+    </g>
+  </svg>
+
+  <div id="fenetre">
+    <svg id="coach" viewBox="0 0 400 430" aria-label="Coach Dédé">
+      <path d="M10 430 C14 352 70 318 140 306 L260 306 C330 318 386 352 390 430 Z" fill="#c1121f"/>
+      <path d="M260 306 C330 318 386 352 390 430 L306 430 C306 382 292 340 260 306Z" fill="#9e0e19"/>
+      <path d="M48 340 C70 322 100 312 138 306 L142 322 C108 326 80 336 58 352Z" fill="#fff"/>
+      <path d="M352 340 C330 322 300 312 262 306 L258 322 C292 326 320 336 342 352Z" fill="#fff"/>
+      <path d="M150 304 L200 344 L250 304 L250 318 L200 360 L150 318Z" fill="#fff"/>
+      <rect x="196" y="352" width="8" height="78" fill="#e8e8e8"/>
+      <path d="M168 300 C170 340 186 372 214 384" stroke="#1d1b2e" stroke-width="4" fill="none"/>
+      <g id="sifflet"><rect x="206" y="376" width="38" height="22" rx="10" fill="#c9ced8" stroke="#6b7280" stroke-width="3"/><rect x="240" y="380" width="16" height="10" rx="3" fill="#c9ced8" stroke="#6b7280" stroke-width="3"/></g>
+      <rect x="166" y="262" width="68" height="50" fill="#c4875c"/>
+      <ellipse cx="108" cy="200" rx="18" ry="27" fill="#d9a074"/>
+      <ellipse cx="292" cy="200" rx="18" ry="27" fill="#c4875c"/>
+      <ellipse cx="200" cy="190" rx="93" ry="106" fill="#d9a074"/>
+      <path d="M236 94 C302 124 302 268 222 294 C266 250 274 152 236 94Z" fill="#c4875c" opacity=".75"/>
+      <circle cx="140" cy="232" r="20" fill="#e88a74" opacity=".35"/>
+      <circle cx="262" cy="232" r="20" fill="#e88a74" opacity=".3"/>
+      <ellipse id="rouge" cx="200" cy="196" rx="92" ry="100" fill="#e0301e"/>
+      <g id="fumee" fill="#fff" stroke="#aab0bd" stroke-width="3"><circle cx="76" cy="186" r="19"/><circle cx="62" cy="156" r="14"/><circle cx="324" cy="186" r="19"/><circle cx="338" cy="156" r="14"/></g>
+      <g id="casquette">
+      <path d="M100 128 C96 66 146 40 200 40 C256 40 306 66 300 128Z" fill="#1d1b2e"/>
+      <path d="M200 40 C256 40 306 66 300 128 L262 128 C268 92 248 56 200 40Z" fill="#14121f"/>
+      <path d="M200 44 L200 126" stroke="#ffffff22" stroke-width="3"/>
+      <circle cx="200" cy="40" r="7" fill="#c1121f"/>
+      <path d="M96 128 C150 116 250 116 304 128 C320 140 318 156 300 158 C240 146 160 146 100 158 C82 156 80 140 96 128Z" fill="#c1121f"/>
+      <text x="200" y="104" text-anchor="middle" font-family="Bungee, Impact, sans-serif" font-size="40" fill="#ffd23f">D</text>
+      </g>
+      <path id="s-g" d="M136 172 C148 155 172 153 188 164" stroke="#3b2416" stroke-width="13" stroke-linecap="round" fill="none"/>
+      <path id="s-d" d="M212 164 C228 153 252 155 264 172" stroke="#3b2416" stroke-width="13" stroke-linecap="round" fill="none"/>
+      <g id="yeux">
+        <ellipse cx="162" cy="192" rx="16" ry="14" fill="#fff"/>
+        <ellipse cx="238" cy="192" rx="16" ry="14" fill="#fff"/>
+        <g id="pupilles"><circle cx="165" cy="194" r="7.5" fill="#1b1b1b"/><circle cx="241" cy="194" r="7.5" fill="#1b1b1b"/></g>
+      </g>
+      <g id="yeux-rire" stroke="#1b1b1b" stroke-width="7" stroke-linecap="round" fill="none"><path d="M146 198 C152 182 172 182 178 198"/><path d="M222 198 C228 182 248 182 254 198"/></g>
+      <g id="yeux-x" stroke="#1b1b1b" stroke-width="7" stroke-linecap="round"><path d="M150 182 L174 204 M174 182 L150 204"/><path d="M226 182 L250 204 M250 182 L226 204"/></g>
+      <g id="larmes" fill="#5ec8ff" stroke="#1d7fb8" stroke-width="2"><path d="M138 206 C132 220 132 228 138 230 C144 228 144 220 138 206Z"/><path d="M262 206 C256 220 256 228 262 230 C268 228 268 220 262 206Z"/></g>
+      <ellipse cx="200" cy="226" rx="23" ry="21" fill="#c98458"/>
+      <ellipse cx="193" cy="218" rx="7" ry="5" fill="#e6ad85"/>
+      <path id="bouche-f" d="M180 278 C193 286 207 286 220 278" stroke="#5a2a1a" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path id="bouche-rire" d="M168 270 C176 304 224 304 232 270 Z" fill="#5b1620" stroke="#5a2a1a" stroke-width="5" stroke-linejoin="round"/>
+      <g id="bouche-o"><ellipse cx="200" cy="278" rx="21" ry="14" fill="#5b1620"/><ellipse cx="200" cy="285" rx="11" ry="5" fill="#d9636b"/></g>
+      <path d="M200 248 C186 236 150 236 126 257 C120 268 133 276 146 269 C160 262 176 266 189 262 C195 260 198 258 200 256 C202 258 205 260 211 262 C224 266 240 262 254 269 C267 276 280 268 274 257 C250 236 214 236 200 248Z" fill="#3b2416"/>
+      <g id="sifflet-b"><rect x="168" y="266" width="42" height="24" rx="11" fill="#c9ced8" stroke="#6b7280" stroke-width="3"/><rect x="206" y="270" width="20" height="12" rx="3" fill="#c9ced8" stroke="#6b7280" stroke-width="3"/><circle cx="184" cy="278" r="4" fill="#6b7280"/></g>
+      <g id="exclam" font-family="Bungee, Impact, sans-serif" font-size="92" fill="#ffd23f" stroke="#1d1b2e" stroke-width="6" paint-order="stroke"><text x="40" y="96" transform="rotate(-14 60 60)">!</text><text x="318" y="90" transform="rotate(14 340 60)">!</text></g>
+      <g id="etoiles" font-size="44" fill="#ffd23f" stroke="#1d1b2e" stroke-width="3" paint-order="stroke"><text x="96" y="40">★</text><text x="186" y="18">★</text><text x="276" y="40">★</text></g>
+      <g id="ondes" stroke="#1d1b2e" stroke-width="6" stroke-linecap="round" fill="none"><path d="M234 290 L262 296"/><path d="M228 304 L252 322"/><path d="M214 310 L222 336"/></g>
+      <text id="acc" x="200" y="70" text-anchor="middle" dominant-baseline="central" font-size="120"></text>
+    </svg>
+  </div>
+
+  <svg id="avant" viewBox="0 0 1080 1920" aria-hidden="true">
+    <rect x="660" y="1288" width="380" height="36" rx="6" fill="#4b5675"/>
+    <rect x="660" y="1288" width="380" height="9" rx="4" fill="#6b789b"/>
+    <rect x="930" y="1258" width="64" height="30" rx="8" fill="#e8e8e8"/>
+    <rect x="938" y="1266" width="48" height="5" fill="#1d7a3c"/>
+    <rect x="642" y="1324" width="420" height="74" rx="6" fill="#0b0b12"/>
+    <text x="852" y="1372" text-anchor="middle" font-family="Rubik, Arial, sans-serif" font-weight="800" font-size="27" fill="#ffd23f">TON PAYS EN COMMENTAIRE</text>
+  </svg>
+
+  <div id="file"></div>
+  <div id="micro"><b>🎙️ SPEAKER</b><span></span></div>
+<div id="flash"></div>
+  <div id="reaction"><div id="rx-mot">DINGUERIE !!!</div><div id="rx-qui"><img id="rx-drap" alt=""><span id="rx-texte"></span></div><div id="rx-info" hidden></div></div>
+  <div id="plus"></div>
+  <svg id="barriere" viewBox="0 0 320 180" aria-hidden="true">
+    <rect x="268" y="40" width="34" height="140" fill="#20263a"/>
+    <rect x="258" y="36" width="54" height="58" rx="8" fill="#ffd23f" stroke="#1d1b2e" stroke-width="4"/>
+    <circle cx="285" cy="62" r="9" fill="#1d1b2e"/>
+    <g id="bras">
+      <rect x="16" y="50" width="272" height="24" rx="12" fill="#fff" stroke="#1d1b2e" stroke-width="4"/>
+      <g fill="#c1121f"><rect x="40" y="52" width="26" height="20"/><rect x="92" y="52" width="26" height="20"/><rect x="144" y="52" width="26" height="20"/><rect x="196" y="52" width="26" height="20"/></g>
+      <circle cx="30" cy="62" r="7" fill="#c1121f"/>
+    </g>
+  </svg>
+
+  <h1 id="titre">LE SÉLECTIONNEUR</h1>
+  <div id="consigne">Écris ton pays : il avance ! ⚽</div>
+  <div id="bandeau"></div>
+
+  <div id="stats">
+    <div class="pill"><span class="pt" style="background:#22b35e"></span><b id="n-admis">0</b> <span id="l-admis">sélectionné</span></div>
+    <div class="pill"><span class="pt" style="background:#e63946"></span><b id="n-refoules">0</b> <span id="l-refoules">recalé</span></div>
+    <div class="pill"><span class="pt" style="background:#fff"></span><b id="n-file">0</b> en attente</div>
+  </div>
+
+  <div id="guerre"><div id="g-lab">Match 1<span id="g-chrono">5:00</span></div></div>
+
+  <div id="passeport" class="vide">
+    <div id="page">
+      <div id="p-gauche"><img id="p-drapeau" alt=""><div id="p-pays"></div></div>
+      <div id="p-droite"><div id="p-type">FICHE JOUEUR</div><div id="p-nom"></div><div id="p-raison"></div></div>
+      <div id="tampon"></div>
+      <div id="vip">TITULAIRE</div>
+    </div>
+  </div>
+
+  <div id="suivant" class="vide"><span id="s-file">Suivant : personne</span><span id="roi"></span></div>
+
+  <div id="bulle"><div id="b-qui">Coach Dédé · sélectionneur</div><div id="b-texte"></div></div>
+  <div id="toasts"></div>
+
+  <div id="objectif"><div id="o-texte"></div><div id="o-barre"><div id="o-rempli"></div></div></div>
+  <div id="legende"><b>Écris ton pays</b> = ton pays avance ⚽ <b>+1</b><br><b>+ pourquoi</b> = Dédé peut te sélectionner <b>+10</b><br>Tous les 20 points : <b>BUT !</b> · 🏆 le 1er à la fin du match gagne</div>
+  <div id="defi"></div>
+  <div id="cages"><div class="z"><span class="zn">1</span><div class="tireurs"></div><div class="zr"></div></div><div class="z"><span class="zn">2</span><div class="tireurs"></div><div class="zr"></div></div><div class="z"><span class="zn">3</span><div class="tireurs"></div><div class="zr"></div></div><div id="cg-txt">TIRS AU BUT · écris <b>1</b>, <b>2</b> ou <b>3</b></div><div id="cg-chrono"></div><div id="cg-n"></div></div>
+  <div id="magie"><div id="mg-icone"></div><div id="mg-texte"></div></div>
+
+  <div id="mega"><img id="m-drapeau" alt=""><div><div id="m-titre"></div><div id="m-texte"></div></div></div>
+  <div id="verdict"><img id="v-drapeau" alt=""><span id="v-mot"></span><span id="v-nom"></span></div>
+  <div id="annonce"><img id="a-drapeau" alt=""><div><div id="a-titre"></div><div id="a-texte"></div></div></div>
+  <div id="fin"><div id="f-titre">Fin du live</div><div id="f-champion"></div><div id="f-top"></div><div id="f-stats"></div><div id="f-abo">➕ Abonne-toi pour le prochain live !</div></div>
+  <div id="coupe"><div id="c-titre">🏆 Coupe du jour</div><div id="c-liste"></div><div id="c-pied"></div></div>
+</div>
+
+<button id="engrenage" type="button" aria-label="Réglages" title="Réglages">⚙</button>
+
+<aside id="reglages" aria-label="Réglages du jeu">
+  <button id="r-fermer" class="clair" type="button">Fermer</button>
+  <h2>Réglages</h2>
+  <p class="aide">Ces réglages restent enregistrés dans ce navigateur. Mode d'emploi complet : <a href="GUIDE.html" target="_blank" rel="noopener">GUIDE.html</a></p>
+
+  <h3>Fin du live</h3>
+  <p class="aide">Pour finir proprement : Dédé annonce le dernier match (2 minutes au plus), siffle la fin, remercie tes meilleurs supporters et dit au revoir. Quand l'écran « Fin du live » apparaît, tu peux couper ton live.</p>
+  <p class="aide"><b>Pendant le live, sans ouvrir ce panneau</b> (tes spectateurs le verraient) : tape 3 fois rapidement sur la barre du match (« Match » et le chrono, en haut du jeu) = dernier match. Encore 3 tapes = fin tout de suite. La tablette vibre pour te confirmer.</p>
+  <button id="r-dernier" class="fin" type="button">🏁 Lancer le dernier match</button>
+  <button id="r-finir" class="fin doux" type="button">Terminer tout de suite</button>
+  <button id="r-reprendre" class="fin doux" type="button" hidden>Reprendre le jeu</button>
+  <p id="r-fin-etat" class="aide"></p>
+
+  <h3>Messages reçus</h3>
+  <p class="aide">Ce qui arrive vraiment dans le jeu, et ce que Dédé en a fait. Si un commentaire n'apparaît pas ici, c'est que TikTok ne l'a pas envoyé.</p>
+  <div id="r-journal" class="journal">Rien reçu pour l'instant.</div>
+
+  <h3>Connexion au live</h3>
+  <label for="r-source">D'où viennent le chat et les cadeaux ?</label>
+  <select id="r-source">
+    <option value="tikfinity">TikFinity (application sur ordinateur)</option>
+    <option value="tiktools">tik.tools (en ligne : tablette ou téléphone)</option>
+    <option value="euler">Euler Stream (en ligne : tablette ou téléphone)</option>
+  </select>
+  <div id="r-bloc-pc">
+    <label for="r-ws">Adresse TikFinity</label>
+    <input id="r-ws" type="text" spellcheck="false">
+    <p class="aide">TikFinity (application pour PC) doit être ouvert et connecté à ton live. Laisse l'adresse par défaut.</p>
+  </div>
+  <div id="r-bloc-ligne" hidden>
+    <label for="r-pseudo">Ton pseudo TikTok (le compte qui fait le live)</label>
+    <input id="r-pseudo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dede.selectionneur">
+    <label for="r-clelive">Clé API du service</label>
+    <input id="r-clelive" type="password" autocomplete="off" spellcheck="false">
+    <p class="aide">Crée un compte sur le site du service, copie ta clé API et colle-la ici. Le jeu se connecte tout seul dès que ton live commence.</p>
+  </div>
+  <p>État : <span id="r-etat">—</span></p>
+  <div class="case"><input id="r-demo" type="checkbox"><label for="r-demo" style="margin:0">Mode démo (faux spectateurs, pour tester)</label></div>
+  <button id="r-plein" class="clair" type="button">Plein écran</button>
+
+  <h3>Voix et sons</h3>
+  <div class="case"><input id="r-voix" type="checkbox"><label for="r-voix" style="margin:0">Le coach parle</label></div>
+  <div class="case"><input id="r-voixdede" type="checkbox"><label for="r-voixdede" style="margin:0">Voix enregistrée de Dédé (gratuite)</label></div>
+  <div class="case"><input id="r-speaker" type="checkbox"><label for="r-speaker" style="margin:0">Speaker du stade : annonce les pseudos et les pays (voix gratuite, sur l'appareil)</label></div>
+  <div class="case"><input id="r-lire" type="checkbox"><label for="r-lire" style="margin:0">Lire le message du spectateur à voix haute (par le speaker du stade)</label></div>
+  <div class="case"><input id="r-voixia" type="checkbox"><label for="r-voixia" style="margin:0">Voix réaliste pour le coach (ElevenLabs)</label></div>
+  <div id="r-bloc-voixia" hidden>
+    <label for="r-clevoix">Clé API ElevenLabs</label>
+    <input id="r-clevoix" type="password" autocomplete="off" spellcheck="false">
+    <label for="r-voixid">ID de la voix</label>
+    <input id="r-voixid" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="r-modelevoix">Style de la voix</label>
+    <select id="r-modelevoix"><option value="eleven_v3">Expressive : il crie, se moque, rigole (recommandé)</option><option value="eleven_flash_v2_5">Rapide : moins d'émotions, moins de crédits</option></select>
+    <p class="aide">Sur elevenlabs.io, choisis une voix d'homme grave et un peu rauque dans la bibliothèque de voix (ou crée celle de Dédé avec « Voice Design »), ajoute-la à tes voix, puis copie son ID ici. Avec la voix réaliste, la voix robot ne parle plus jamais.</p>
+  </div>
+  <label for="r-voixnom">Voix de l'appareil (sans voix réaliste, et pour lire les messages)</label>
+  <select id="r-voixnom"></select>
+  <label for="r-vitesse">Vitesse de la voix</label>
+  <input id="r-vitesse" type="number" min="0.6" max="1.6" step="0.05">
+  <div class="case"><input id="r-sons" type="checkbox"><label for="r-sons" style="margin:0">Bruitages (sifflet, trombone, foule…)</label></div>
+  <div class="case"><input id="r-ambiance" type="checkbox"><label for="r-ambiance" style="margin:0">Ambiance de stade (la foule murmure en fond)</label></div>
+  <button id="r-essai" class="clair" type="button">Tester la voix</button>
+  <p id="r-voixetat"></p>
+
+  <h3>Réponses intelligentes (IA)</h3>
+  <p class="aide">Sans clé, le coach pioche dans les répliques du fichier repliques.js. Avec une clé API Claude, il répond vraiment à ce que chaque spectateur écrit.</p>
+  <label for="r-cle">Clé API Claude</label>
+  <input id="r-cle" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+  <label for="r-modele">Modèle</label>
+  <select id="r-modele">
+    <option value="claude-opus-5-5">Claude Opus 5.5 (meilleures répliques)</option>
+    <option value="claude-haiku-5-5">Claude Haiku 5.5 (rapide, beaucoup moins cher)</option>
+  </select>
+  <button id="r-tester" class="clair" type="button">Tester l'IA</button>
+  <p id="r-test"></p>
+
+  <h3>Jeu</h3>
+  <label for="r-nom">Nom du coach</label>
+  <input id="r-nom" type="text">
+  <label for="r-manche">Durée d'un match (minutes)</label>
+  <input id="r-manche" type="number" min="1" max="30" step="1">
+  <label for="r-likes">Likes pour déclencher la ola</label>
+  <input id="r-likes" type="number" min="50" step="50">
+  <label for="r-rejouer">Délai avant de pouvoir rejouer (secondes)</label>
+  <input id="r-rejouer" type="number" min="0" step="10">
+  <label for="r-taux">Chance d'être sélectionné (%) : plus bas = Dédé plus dur</label>
+  <input id="r-taux" type="number" min="0" max="100" step="5">
+  <button id="r-raz" class="clair" type="button">Remettre le classement du jour à zéro</button>
+
+  <div id="sim">
+    <h3>Simulation (mode démo)</h3>
+    <button class="clair" type="button" data-sim="com">Commentaire</button>
+    <button class="clair" type="button" data-sim="rose">Rose</button>
+    <button class="clair" type="button" data-sim="moyen">Brassard (30)</button>
+    <button class="clair" type="button" data-sim="mercato">Cadeau 99</button>
+    <button class="clair" type="button" data-sim="waouh">Waouh (299)</button>
+    <button class="clair" type="button" data-sim="gros">Carton rouge (1000)</button>
+    <button class="clair" type="button" data-sim="enorme">Cadeau énorme (Lion)</button>
+    <button class="clair" type="button" data-sim="likes">200 likes</button>
+    <button class="clair" type="button" data-sim="suivi">Follow</button>
+    <button class="clair" type="button" data-sim="conteste">Quelqu'un conteste</button>
+    <button class="clair" type="button" data-sim="grossier">Gros mot</button>
+    <button class="clair" type="button" data-sim="fin">Finir le match</button>
+  </div>
+</aside>
+
+<div id="lancer">
+  <div class="carte">
+    <h2>LE SÉLECTIONNEUR</h2>
+    <p>Clique pour démarrer le jeu. Ça active la voix et les bruitages.</p>
+    <p class="aide" style="color:#555;font-size:14px">Bouge la souris ou touche l'écran : la roue des réglages apparaît en haut à droite.</p>
+    <button id="demarrer" type="button">Démarrer</button>
+  </div>
+  <button id="son-demo" type="button">Activer le son</button>
+</div>
+
+<script src="pays.js?v=12190934"></script>
+<script src="repliques.js?v=12190934"></script>
+<script src="ia.js"></script>
+<script src="voix/voix.js?v=12190934" onerror="void 0"></script>
+<script src="speaker/speaker.js?v=12190934" onerror="void 0"></script>
+<script src="jeu.js?v=12190934"></script>
+</body>
+</html>

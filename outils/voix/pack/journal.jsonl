@@ -1,0 +1,850 @@
+{"id": "video_kevin", "ton": "crie", "texte": "Le meilleur du quartier ? Ton quartier, c'est ton salon ! Recalé !", "entendu": "Le meilleur du quartier? Ton quartier, c'est ton salon! Recalez!", "score": 0.99}
+{"id": "video_rose", "ton": "content", "texte": "Une rose ? Titulaire direct !", "entendu": "une rose titulaire directe", "score": 0.98}
+{"id": "video_fin", "ton": "content", "texte": "Le Sélectionneur arrive en live ! Abonne-toi, et écris ton pays en commentaire !", "entendu": "Le sélectionneur arrive en live, abonne -toi et écris ton pays en commentaire,  [coupé]", "score": 1.0}
+{"id": "admis_00", "ton": "content", "texte": "Sélectionné ! Et ne me fais pas regretter ça au premier match.", "entendu": "sélectionnez et ne me fais pas regretter ça au premier match.", "score": 0.99}
+{"id": "admis_01", "ton": "content", "texte": "Ça, c'est une raison de champion. Titulaire !", "entendu": "Ça, c'est une raison de champion titulaire.", "score": 1.0}
+{"id": "admis_02", "ton": "content", "texte": "J'ai eu des frissons. Sélectionné. Va t'échauffer.", "entendu": "J'ai eu des frissons, sélectionnez, va t'échauffer.", "score": 0.99}
+{"id": "admis_03", "ton": "content", "texte": "T'as de la chance, mon genou va bien aujourd'hui. Sélectionné !", "entendu": "T'as de la chance, mon genoux va bien aujourd'hui sélectionner.", "score": 0.98}
+{"id": "admis_04", "ton": "content", "texte": "Validé. Ton pays prend dix points, cours au vestiaire !", "entendu": "Valider. Ton pays prend 10 points courts au vestiaire.", "score": 0.93}
+{"id": "admis_05", "ton": "content", "texte": "Sélectionné ! Prends un maillot, et pas celui avec la tache.", "entendu": "sélectionnez, prends un maillot et passe celui avec la tâche.", "score": 0.97}
+{"id": "admis_06", "ton": "content", "texte": "Celle-là, je la mets dans ma tactique. Sélectionné !", "entendu": "Celle-là, je la mets dans ma tactique, sélectionner.", "score": 0.99}
+{"id": "admis_07", "ton": "content", "texte": "Mouais... Je manque de joueurs. Sélectionné !", "entendu": "Mouais, je manque de joueurs. Sélectionnez.", "score": 0.99}
+{"id": "admis_08", "ton": "content", "texte": "Tu me convaincs à moitié. Mais ma moitié dit oui. Sélectionné !", "entendu": "Tu me convinses à moitié, mais ma moitié dit oui, sélectionnez.", "score": 0.96}
+{"id": "admis_09", "ton": "content", "texte": "J'ai vu jouer des pires. Beaucoup de pires. Sélectionné !", "entendu": "J'ai vu jouer des pires, beaucoup de pires, sélectionnés.", "score": 0.99}
+{"id": "admis_10", "ton": "content", "texte": "Sélectionné ! Et rends-moi mon sifflet après l'entraînement.", "entendu": "Sélectionnez et rends-moi mon sifflé après l'entraînement.", "score": 0.98}
+{"id": "admis_11", "ton": "content", "texte": "Ça sent le Ballon d'or. Ou au moins le ballon. Sélectionné !", "entendu": "Ça sent le ballon dehors, ou au moins le ballon, sélectionné.", "score": 0.96}
+{"id": "admis_12", "ton": "content", "texte": "Bienvenue dans l'équipe. Les tours de terrain, c'est à six heures.", "entendu": "Bienvenue dans l'équipe. Les tours de Terrain, c'est à 6 heures.", "score": 0.97}
+{"id": "admis_13", "ton": "content", "texte": "Rien à dire. Sélectionné avant que je change d'avis !", "entendu": "Rien à dire. Sélectionnez avant que je change d'avis.", "score": 0.99}
+{"id": "admis_14", "ton": "content", "texte": "Ma moustache dit oui. Sélectionné !", "entendu": "Ma moustache dit oui, sélectionnée.", "score": 0.98}
+{"id": "admis_15", "ton": "content", "texte": "Toi, je te mets en attaque. Ou au buffet. Sélectionné !", "entendu": "Toi, je te mets en attaque ou au buffet, sélectionnez.", "score": 0.99}
+{"id": "admis_16", "ton": "content", "texte": "Recalé !... Non, je rigole. Sélectionné. T'as eu peur, hein ?", "entendu": "No, je rigole, sélectionnez. T'as eu peur, hein?", "score": 0.9}
+{"id": "admis_17", "ton": "content", "texte": "Sélectionné. Mais c'est toi qui portes les plots.", "entendu": "sélectionner. Mais c'est toi qui portes les plots.", "score": 0.99}
+{"id": "admis_18", "ton": "content", "texte": "Sélectionné ! Mais une passe ratée et tu rentres à pied.", "entendu": "Sélectionnez, mais une passe ratée et tu rentres à pied.", "score": 0.99}
+{"id": "admis_19", "ton": "content", "texte": "Je dis oui. Mais je te surveille. Je te surveille.", "entendu": "Je dis oui, mais je te surveille, je te surveille.", "score": 1.0}
+{"id": "admis_20", "ton": "content", "texte": "Bon... Sélectionné. Mais je le fais pour ton pays, pas pour toi.", "entendu": "Bon, sélectionnez, mais je le fais pour ton pays, pas pour toi.", "score": 0.99}
+{"id": "admis_21", "ton": "content", "texte": "Oui ! Enfin quelqu'un de sérieux ce soir. Sélectionné !", "entendu": "Oui, enfin quelqu'un de sérieux ce soir, sélectionnez!", "score": 0.99}
+{"id": "admis_22", "ton": "content", "texte": "Sélectionné. Et arrête de sourire, on n'a encore rien gagné.", "entendu": "Sélectionnez et arrête de sourire, on n'a encore rien gagné.", "score": 0.99}
+{"id": "admis_23", "ton": "content", "texte": "C'est nul. Mais c'est tellement nul que ça m'a fait rire. Sélectionné !", "entendu": "C'est nul. Mais c'est tellement nul que ça m'a fait rire, sélectionnez.", "score": 0.99}
+{"id": "admis_24", "ton": "content", "texte": "Pas mal du tout. Sélectionné, file te changer !", "entendu": "pas mal du tout, sélectionner, fiches de changer.", "score": 0.92}
+{"id": "sansraison_02", "ton": "content", "texte": "Pas de raison ? Bon... Ton pays manque de remplaçants. Sélectionné !", "entendu": "Pas de raison, bon, ton pays manque de remplaçons, sélectionnez.", "score": 0.97}
+{"id": "sansraison_05", "ton": "content", "texte": "Court, efficace. Comme mes entraînements. Sélectionné !", "entendu": "court, efficace, comme mes entraînements sélectionnés.", "score": 0.99}
+{"id": "sanspays_00", "ton": "normal", "texte": "Tu joues pour quel pays ? Écris-le dans le chat, et je te reprends tout de suite !", "entendu": "Tu joues pour quel pays? Écris-le dans le chat et je te reprends tout de suite.", "score": 1.0}
+{"id": "sanspays_01", "ton": "normal", "texte": "Pas de pays, pas de maillot. Écris ton pays et tu repasses direct !", "entendu": "Pas de pays, pas de maillot! Écris ton pays et tu repasses direct.", "score": 1.0}
+{"id": "sanspays_02", "ton": "normal", "texte": "Joli... Mais tu veux jouer pour qui ? Écris ton pays, je t'attends.", "entendu": "Joli, mais tu veux jouer pour qui? Écris ton pays, je t'attends.", "score": 1.0}
+{"id": "sanspays_03", "ton": "normal", "texte": "Je ne trouve pas ton équipe dans mon carnet. Écris ton pays en toutes lettres !", "entendu": "Je ne trouve pas ton équipe dans mon carnet, écrit ton pays en toutes lettres.", "score": 0.99}
+{"id": "sanspays_04", "ton": "normal", "texte": "Un joueur sans pays ? C'est comme un but sans ballon. Écris ton pays !", "entendu": "Un joueur sans pays, c'est comme un but sans ballon. Écris ton pays.", "score": 1.0}
+{"id": "vip_00", "ton": "content", "texte": "Un titulaire ! Merci pour le cadeau. Sélectionné direct !", "entendu": "Intitulaires. Merci pour le cadeau. Sélectionnez Direct.", "score": 0.95}
+{"id": "vip_01", "ton": "content", "texte": "Avec un cadeau pareil, tu deviens capitaine. Sélectionné !", "entendu": "Avec un cadeau pareil, tu deviens capitaine, sélectionnez.", "score": 0.99}
+{"id": "vip_02", "ton": "content", "texte": "Place, place ! Voilà un titulaire. Je te garde ta place au chaud.", "entendu": "Place, place, voilà un titulaire, je te garde ta place au chaud.", "score": 1.0}
+{"id": "vip_03", "ton": "content", "texte": "Le président du club approuve. Sélectionné !", "entendu": "Le président du club approuve. Sélectionnez.", "score": 0.99}
+{"id": "vip_04", "ton": "content", "texte": "Avec ce cadeau ? Sélectionné, et je te porte ton sac !", "entendu": "Avec ce cadeau, sélectionnez et je te porte ton sac.", "score": 0.99}
+{"id": "rachat_00", "ton": "content", "texte": "Attends, attends... J'ai revu les images au ralenti. Finalement, sélectionné !", "entendu": "Attends! Attends! J'ai revu les images au ralenti, finalement, sélectionnée!", "score": 0.99}
+{"id": "rachat_01", "ton": "content", "texte": "La VAR vient de changer d'avis. Quelle coïncidence. Sélectionné !", "entendu": "Lavard vient de changer d'avis. Quelle coïncidence. Sélectionnez.", "score": 0.98}
+{"id": "rachat_02", "ton": "content", "texte": "Recalé, moi ? J'ai jamais dit ça. Sélectionné !", "entendu": "Recalez-moi, j'ai jamais dit ça, sélectionnez.", "score": 0.98}
+{"id": "rachat_03", "ton": "content", "texte": "Je retire tout ce que j'ai dit. T'es un génie. Sélectionné !", "entendu": "Je retire tout ce que j'ai dit, désingénie, sélectionné.", "score": 0.94}
+{"id": "rachat_04", "ton": "content", "texte": "Ah ben fallait le dire que t'étais un champion ! Sélectionné !", "entendu": "Ah ben, fallait lui dire que tu étais un champion, sélectionnez!", "score": 0.96}
+{"id": "rachat_05", "ton": "content", "texte": "J'avais mal lu. J'avais mes lunettes de soleil. Sélectionné !", "entendu": "J'avais mal lu, j'avais mes lunettes de soleil, sélectionnées.", "score": 0.98}
+{"id": "amnistie_00", "ton": "content", "texte": "La ola ! Je suis ému. Sélectionné sans discuter !", "entendu": "Là-haut, là, je suis ému. Sélectionnez sans discuter.", "score": 0.92}
+{"id": "amnistie_01", "ton": "content", "texte": "C'est la ola. Profite, ça n'arrive pas tous les jours. Sélectionné !", "entendu": "C'est là-haut, là! Profites n'arrivent pas tous les jours, sélectionnez!", "score": 0.9}
+{"id": "amnistie_02", "ton": "content", "texte": "La ola m'a rendu gentil. Sélectionné !", "entendu": "La holla m'a rendue gentille. Sélectionnez.", "score": 0.92}
+{"id": "attente_00", "ton": "normal", "texte": "Personne ? Écrivez votre pays et pourquoi vous méritez votre place !", "entendu": "Personne, écrivez votre pays et pourquoi vous méritez votre place?", "score": 1.0}
+{"id": "attente_01", "ton": "normal", "texte": "Le mercato est ouvert. Votre pays et votre raison dans le chat !", "entendu": "Le mercato est ouvert. Votre pays et votre raison dans le chat.", "score": 1.0}
+{"id": "attente_02", "ton": "normal", "texte": "Je m'ennuie... Il me faut des joueurs !", "entendu": "Je m'ennuie, il me faut des joueurs.", "score": 1.0}
+{"id": "attente_03", "ton": "normal", "texte": "Une rose et tu deviens titulaire, direct devant tout le monde.", "entendu": "Une rose étude bien titulaire, direct devant tout le monde.", "score": 0.94}
+{"id": "attente_04", "ton": "normal", "texte": "Quel pays va gagner le match ? Écrivez le vôtre !", "entendu": "Quel pays va gagner le match? Écrivez -le -votre.  [coupé]", "score": 1.0}
+{"id": "mercinom_00", "ton": "content", "texte": "Merci beaucoup !", "entendu": "Merci beaucoup.", "score": 1.0}
+{"id": "mercinom_01", "ton": "content", "texte": "Oh, merci !", "entendu": "Oh, merci!", "score": 1.0}
+{"id": "mercinom_02", "ton": "content", "texte": "Merci, merci !", "entendu": "Merci, merci.", "score": 1.0}
+{"id": "mercinom_03", "ton": "content", "texte": "Merci, ça me touche !", "entendu": "Merci, ça me touche.", "score": 1.0}
+{"id": "fixe_00", "ton": "normal", "texte": "Bonsoir ! Écrivez votre pays et pourquoi vous méritez votre place. Je lis tout.", "entendu": "Bonsoir, écrivez votre pays et pourquoi vous méritez votre place, je lis tout.", "score": 1.0}
+{"id": "fixe_01", "ton": "normal", "texte": "Temps additionnel ! Pendant trente secondes, tous les points comptent double !", "entendu": "Tense additionnelle, pendant 30 secondes, tous les points comptent double.", "score": 0.9}
+{"id": "fixe_02", "ton": "normal", "texte": "Coup de sifflet final ! Zéro partout, quel match nul. On recommence !", "entendu": "Coups de sifflet final, zéro partout, qu'elle matche nulle, on recommence.", "score": 0.95}
+{"id": "fixe_03", "ton": "normal", "texte": "La ola ! Les cinq prochains joueurs sont sélectionnés d'office !", "entendu": "Là-haut là, les cinq prochains joueurs sont sélectionnés d'Oshis.", "score": 0.89}
+{"id": "g_lit_0", "ton": "normal", "texte": "Voyons ta fiche...", "entendu": "Voyons-t'affiche!", "score": 0.9}
+{"id": "g_lit_1", "ton": "normal", "texte": "Fais voir ce que tu as écrit...", "entendu": "Fais voir ce que tu as écrit.", "score": 1.0}
+{"id": "g_lit_2", "ton": "normal", "texte": "Alors, qu'est-ce qu'on a là...", "entendu": "Alors, qu'est-ce qu'on a là?", "score": 1.0}
+{"id": "g_lit_3", "ton": "normal", "texte": "Montre-moi ça...", "entendu": "Montre-moi ça.", "score": 1.0}
+{"id": "g_lit_4", "ton": "normal", "texte": "Je lis, je lis...", "entendu": "Je lis, je lis.", "score": 1.0}
+{"id": "g_lit_5", "ton": "normal", "texte": "Bon. Voyons voir...", "entendu": "Bon, voyons voir.", "score": 1.0}
+{"id": "g_admis_0", "ton": "content", "texte": "Sélectionné !", "entendu": "sélectionner.", "score": 0.96}
+{"id": "g_admis_1", "ton": "content", "texte": "Allez, sélectionné !", "entendu": "Allez, sélectionnez.", "score": 0.97}
+{"id": "g_admis_2", "ton": "content", "texte": "C'est bon, tu es sélectionné !", "entendu": "C'est bon, tu es sélectionné.", "score": 1.0}
+{"id": "g_admis_3", "ton": "content", "texte": "Sélectionné, va t'échauffer !", "entendu": "Sélectionnez « Va t 'échauffer  [coupé]", "score": 0.98}
+{"id": "g_admis_4", "ton": "content", "texte": "Bienvenue dans l'équipe ! Sélectionné !", "entendu": "Bienvenue dans l'équipe, sélectionnez.", "score": 0.99}
+{"id": "g_admis_5", "ton": "content", "texte": "Ok, ok... Sélectionné !", "entendu": "Ok, ok, sélectionnez.", "score": 0.97}
+{"id": "g_fache_0", "ton": "fache", "texte": "Recalé !", "entendu": "Recalé,  [coupé]", "score": 1.0}
+{"id": "g_fache_1", "ton": "fache", "texte": "Non. Recalé !", "entendu": "Non, requalé.  [coupé]", "score": 0.86}
+{"id": "g_fache_2", "ton": "fache", "texte": "Désolé mon grand, recalé !", "entendu": "Désolé, mon grand, recalé.", "score": 1.0}
+{"id": "g_fache_3", "ton": "fache", "texte": "Pas cette fois. Recalé !", "entendu": "pas cette fois, recalée  [coupé]", "score": 0.98}
+{"id": "g_fache_4", "ton": "fache", "texte": "Recalé. Au suivant !", "entendu": "Regalez au suivant.", "score": 0.91}
+{"id": "g_fache_5", "ton": "fache", "texte": "Même pas en rêve. Recalé !", "entendu": "Même pas en rêve, requélé.", "score": 0.89}
+{"id": "g_crie_0", "ton": "crie", "texte": "Recalé !", "entendu": "Recalé,  [coupé]", "score": 1.0}
+{"id": "g_crie_1", "ton": "crie", "texte": "Non mais c'est quoi ça ?! Recalé !", "entendu": "Non, mais c'est quoi ça? Requel est?", "score": 0.87}
+{"id": "g_crie_2", "ton": "crie", "texte": "Dehors ! Recalé !", "entendu": "dehors, recalée!", "score": 0.96}
+{"id": "g_crie_3", "ton": "crie", "texte": "Au suivant ! Recalé !", "entendu": "au suivant, recalé.", "score": 1.0}
+{"id": "g_crie_4", "ton": "crie", "texte": "Je rêve ! Recalé !", "entendu": "Je rêve, recalée.", "score": 0.97}
+{"id": "g_crie_5", "ton": "crie", "texte": "Va t'entraîner ! Recalé !", "entendu": "va t'entraîner, recaler.", "score": 0.98}
+{"id": "g_capnouveau_0", "ton": "content", "texte": "Nouveau capitaine ! Le brassard change de bras !", "entendu": "Nouveau capitaine, le brassard change de bras.", "score": 1.0}
+{"id": "g_capnouveau_1", "ton": "content", "texte": "Oh ! On vient de piquer le brassard de capitaine !", "entendu": "Oh, on vient de piquer le brassard de Capitaine.", "score": 1.0}
+{"id": "g_capprend_0", "ton": "content", "texte": "On a un capitaine ! Qui va lui piquer le brassard ?", "entendu": "On a un capitaine qui va lui piquer le brassard.", "score": 1.0}
+{"id": "g_capattente_0", "ton": "normal", "texte": "Le brassard de capitaine est pris. Qui va le piquer ?", "entendu": "Le brasseur de Capitaine est pris, qui va le piquer. Ben le piquer.", "score": 0.69}
+{"id": "g_mercato_0", "ton": "content", "texte": "Mercato ! Toute l'équipe est recrutée !", "entendu": "Mercato, toute l'équipe est recoutée.", "score": 0.97}
+{"id": "g_mercato_1", "ton": "content", "texte": "Mercato ! Merci champion, tout le monde passe !", "entendu": "Mercato, merci champion, tout le monde passe.", "score": 1.0}
+{"id": "g_carton_0", "ton": "crie", "texte": "Carton rouge ! Suspendu une minute !", "entendu": "Cacton rouge. Suspendu une minute.", "score": 0.97}
+{"id": "g_appel_0", "ton": "content", "texte": "Appel gagné ! L'équipe revient sur le terrain !", "entendu": "Appelle gagner, l'équipe revient sous le terrain.", "score": 0.93}
+{"id": "g_transfert_0", "ton": "content", "texte": "Merci ! Quel transfert !", "entendu": "Merci. Quelle transfert.", "score": 0.95}
+{"id": "g_finmatch_0", "ton": "content", "texte": "Coup de sifflet final ! On a un vainqueur ! Nouveau match, tout le monde repart de zéro !", "entendu": "Coup de sifflet final, on a un vainqueur. Nouveau match, tout le monde repart de zéro.", "score": 1.0}
+{"id": "g_coupe_0", "ton": "content", "texte": "Et ça compte pour la Coupe du jour ! Qui va les rattraper ?", "entendu": "Et ça compte pour la coupe du jour qui va les rattraper  [coupé]", "score": 1.0}
+{"id": "kdo0_00", "ton": "content", "texte": "L'univers entier ? ! Plus rien ne sera jamais pareil !", "entendu": "L'univers entier, plus rien ne sera jamais pareil.", "score": 1.0}
+{"id": "kdo1_00", "ton": "content", "texte": "Un lion ? ! Le roi de la savane signe dans mon équipe !", "entendu": "Un yon, le roi de la savane signe dans mon équipe.", "score": 0.97}
+{"id": "kdo2_00", "ton": "content", "texte": "Une galaxie ? ! Le coach part dans l'espace !", "entendu": "Une galaxie, le coach part dans l'espace.", "score": 1.0}
+{"id": "kdo3_00", "ton": "content", "texte": "Des feux d'artifice ! Comme une finale de Coupe du monde !", "entendu": "des feux d'artifices, comme une finale de Coupe du Monde.", "score": 0.99}
+{"id": "kdo4_00", "ton": "content", "texte": "Une baleine ? ! Même elle veut jouer gardien !", "entendu": "une baleine, même elle veut jouer gardien.", "score": 1.0}
+{"id": "kdo5_00", "ton": "content", "texte": "Un jet privé ! L'équipe voyage en première classe !", "entendu": "Un jet privé. L'équipe voyage en première classe.", "score": 1.0}
+{"id": "kdo6_00", "ton": "content", "texte": "Une fusée ! Direction la Coupe du monde !", "entendu": "Une fusée, direction la Coupe du Monde.", "score": 1.0}
+{"id": "kdo7_00", "ton": "content", "texte": "Une voiture de sport ! C'est toi qui conduis le bus de l'équipe !", "entendu": "Une voiture de sport, c'est toi qui conduis le bus de l'équipe.", "score": 1.0}
+{"id": "kdo8_00", "ton": "content", "texte": "Une moto ! Le coach arrive à l'entraînement en roue arrière !", "entendu": "Une moto. Le coach arrive à l'entraînement en roue arrière.", "score": 1.0}
+{"id": "kdo9_00", "ton": "content", "texte": "Un château ! Voilà notre nouveau centre d'entraînement !", "entendu": "Un château, voilà notre nouveau centre d'entraînement.", "score": 1.0}
+{"id": "kdo10_00", "ton": "content", "texte": "Un train ! Tout le monde monte, on part en tournée !", "entendu": "Un train, tout le monde monte en part en tournée.", "score": 0.98}
+{"id": "kdo11_00", "ton": "content", "texte": "Il pleut des billets ! Le club est riche !", "entendu": "Il pleut des billets, le club est riche.", "score": 1.0}
+{"id": "kdo12_00", "ton": "content", "texte": "Une couronne ! Le roi du chat, c'est toi !", "entendu": "Une couronne, l'oroi du chat, c'est toi!", "score": 0.97}
+{"id": "kdo13_00", "ton": "content", "texte": "Un petit chien ! On l'engage comme mascotte !", "entendu": "Un petit chien en langage comme mascotte.", "score": 0.94}
+{"id": "kdo14_00", "ton": "content", "texte": "Un panda ! On le met dans les cages, personne ne passera !", "entendu": "Un panda, on le met dans les cages, personne ne passera.", "score": 1.0}
+{"id": "kdo15_00", "ton": "content", "texte": "Un cygne ! Ça, c'est de l'élégance. Comme mon jeu de jambes.", "entendu": "Un signe, ça c'est de l'élégance, comme mon jeu de jambes.", "score": 0.96}
+{"id": "kdo16_00", "ton": "content", "texte": "Des lunettes de soleil ! Le coach est trop stylé maintenant !", "entendu": "Des lunettes de soleil, le coach est trop stylé maintenant.", "score": 1.0}
+{"id": "kdo17_00", "ton": "content", "texte": "Des confettis ! C'est la fête au stade !", "entendu": "Des confétis, c'est la fête au stade.", "score": 0.99}
+{"id": "kdo18_00", "ton": "content", "texte": "Une moustache ? ! Tu veux me piquer mon style ?", "entendu": "Une moustache, tu veux me piquer mon style?", "score": 1.0}
+{"id": "kdo19_00", "ton": "content", "texte": "Une casquette ! Plus belle que la mienne, en plus !", "entendu": "Une casquette, plus belle que la mienne en plus.", "score": 1.0}
+{"id": "kdo20_00", "ton": "content", "texte": "Des cœurs avec les mains ! Toute l'équipe t'aime !", "entendu": "Des coeurs avec les mains, toute l'équipe t'aime.", "score": 0.97}
+{"id": "kdo21_00", "ton": "content", "texte": "Moi aussi je t'aime ! Mais je recale quand même les autres.", "entendu": "Moi aussi je t'aime, mais je recalque quand même les autres.", "score": 0.98}
+{"id": "kdo22_00", "ton": "content", "texte": "Du parfum ? Tu insinues que le coach sent le vestiaire ? !", "entendu": "du parfum. Tu insinues que le coach sent le vestiaire?", "score": 1.0}
+{"id": "kdo23_00", "ton": "content", "texte": "Un ballon ! Enfin quelqu'un qui pense au foot !", "entendu": "à Ballon, enfin quelqu'un qui pense au foot.", "score": 0.96}
+{"id": "kdo24_00", "ton": "content", "texte": "Des haltères ! Vingt pompes pour tout le monde !", "entendu": "Des halterres, un pompe pour tout le monde.", "score": 0.92}
+{"id": "kdo25_00", "ton": "content", "texte": "Un donut ? ! J'adore les donuts !", "entendu": "Un donut? J'adore les donuts!", "score": 1.0}
+{"id": "kdo26_00", "ton": "content", "texte": "Une glace ! Parfait, j'ai chaud à force de recaler !", "entendu": "Une glace, parfait, j'ai chaud à force de recaler.", "score": 1.0}
+{"id": "kdo27_00", "ton": "content", "texte": "Un gâteau ? ! C'est mon anniversaire ou quoi ?", "entendu": "un gâteau, c'est mon anniversaire ou quoi?", "score": 1.0}
+{"id": "kdo28_00", "ton": "content", "texte": "Une pizza ! Le régime du coach attendra demain.", "entendu": "Une pizza, le régime du coach attendra demain.", "score": 1.0}
+{"id": "kdo29_00", "ton": "content", "texte": "Un café ! Parfait, le coach commençait à s'endormir.", "entendu": "Un café, parfait, le coach commençait à s'endormir.", "score": 1.0}
+{"id": "kdo30_00", "ton": "content", "texte": "Une rose ? Pour moi ? Arrête, je vais rougir !", "entendu": "Une rose, pour moi. Arrête, je vais rougir.", "score": 1.0}
+{"id": "kdo31_00", "ton": "content", "texte": "Un petit cœur ! Moi aussi je t'aime bien. Un peu.", "entendu": "À petit cœur, moi aussi, je t'aime bien, un peu.", "score": 0.97}
+{"id": "kdo32_00", "ton": "content", "texte": "GG ! Bien joué à toi aussi !", "entendu": "Gugu est bien joué à toi aussi.", "score": 0.89}
+{"id": "kdo33_00", "ton": "content", "texte": "Le petit TikTok ! Ça fait toujours plaisir !", "entendu": "Le petit tik tok, ça fait toujours plaisir.  [coupé]", "score": 0.99}
+{"id": "n_mohamed", "ton": "content", "texte": "Mohamed !", "entendu": "Mohamed.", "score": 1.0}
+{"id": "n_sarah", "ton": "content", "texte": "Sarah !", "entendu": "Sarah,  [coupé]", "score": 1.0}
+{"id": "n_ines", "ton": "content", "texte": "Inès !", "entendu": "Inness", "score": 0.8}
+{"id": "n_yanis", "ton": "content", "texte": "Yanis !", "entendu": "Yannis!", "score": 0.91}
+{"id": "kdo18_01", "ton": "content", "texte": "Chapeau et moustache ! On dirait mon petit frère !", "entendu": "Chapeau et moustache? On dirait mon petit frère?", "score": 1.0}
+{"id": "kdo21_01", "ton": "content", "texte": "Oh, c'est trop mignon ! Le coach a un cœur, finalement.", "entendu": "Oh, c'est trop mignon. Le coach a un cœur finalement.", "score": 1.0}
+{"id": "kdo25_01", "ton": "content", "texte": "Mmmh, un donut ! Le carburant officiel du coach !", "entendu": "Hum, un donnu, le carburant officiel du coach.", "score": 0.92}
+{"id": "kdo25_02", "ton": "content", "texte": "Un donut ! Celui-là, je le partage avec personne.", "entendu": "Un donut celui-là, je le partage avec personne.", "score": 1.0}
+{"id": "kdo26_01", "ton": "content", "texte": "Une glace ! Vanille ou chocolat ? Les deux, je prends les deux !", "entendu": "Une glace, vanille ou chocolat, les deux, je prends les deux.", "score": 1.0}
+{"id": "kdo30_01", "ton": "content", "texte": "Une rose ! Ça sent bon le titulaire, ça !", "entendu": "Une rose, ça sent bon le titulaire, ça.", "score": 1.0}
+{"id": "kdo30_02", "ton": "content", "texte": "Une rose ! Je la mets dans le vestiaire, à côté de mes trophées.", "entendu": "Une rose, je la mets dans les vestiaires à côté de mes trophées.", "score": 0.98}
+{"id": "kdo31_01", "ton": "content", "texte": "Un cœur ? Attention, le coach a le cœur fragile !", "entendu": "Un cœur, attention, le coach a le cœur fragile.", "score": 1.0}
+{"id": "kdo32_01", "ton": "content", "texte": "GG ! Ça, c'est l'esprit d'équipe !", "entendu": "Cog, ça, c'est l'esprit d'équipe?", "score": 0.95}
+{"id": "kdo33_01", "ton": "content", "texte": "Un TikTok ! Le coach adore les petites attentions.", "entendu": "Un tic-toc, le coach adore les petites attentions.", "score": 0.95}
+{"id": "refoule_00", "ton": "fache", "texte": "Recalé ! Même mon chien fait des meilleures passes.", "entendu": "Récalé, même mon chien fait des meilleures passes.", "score": 1.0}
+{"id": "refoule_01", "ton": "fache", "texte": "C'est tout ? Recalé, retourne t'entraîner.", "entendu": "C'est tout, recalé, retourne t'entraîner.", "score": 1.0}
+{"id": "refoule_02", "ton": "fache", "texte": "J'ai bâillé en lisant. Recalé.", "entendu": "J'ai baillé en lisant, recalé.", "score": 1.0}
+{"id": "refoule_03", "ton": "fache", "texte": "Tu cours aussi vite que ma grand-mère en tongs. Recalé !", "entendu": "Tu cours aussi vite que ma grand-mère, Anton, requellez.", "score": 0.89}
+{"id": "cris_00", "ton": "crie", "texte": "Quoi ? ! C'est ça ta candidature ? Recalé !", "entendu": "Quoi? C'est ça ta conditature, recalée!", "score": 0.93}
+{"id": "cris_01", "ton": "crie", "texte": "Au vestiaire ! Tout de suite ! Recalé !", "entendu": "Au vestiaire, tout de suite, recalée, recalée!", "score": 0.88}
+{"id": "cris_02", "ton": "crie", "texte": "Non mais je rêve ! Recalé !", "entendu": "Non, mais je rêve! Récalé! Récalé!", "score": 0.87}
+{"id": "cris_03", "ton": "crie", "texte": "Tu te moques de moi ? ! Recalé, et vingt tours de terrain !", "entendu": "Tu te moques de moi, recaler et vingt tours de terrain.", "score": 0.99}
+{"id": "clash_00", "ton": "crie", "texte": "Oh ! On parle pas comme ça dans mon vestiaire ! Carton rouge, recalé !", "entendu": "Oh, on ne parle pas comme ça dans mon vestiaire, carton rouge recalé.", "score": 0.98}
+{"id": "clash_01", "ton": "crie", "texte": "Surveille ton langage ! Recalé, et c'est toi qui laves les maillots.", "entendu": "Surveille ton langage. Regalez, et c'est toi qui lave les maillots.", "score": 0.97}
+{"id": "clash_02", "ton": "crie", "texte": "T'as le clavier courageux, mais les jambes ? Recalé !", "entendu": "T'as le clavier courageux, mets les jambes, recalez.", "score": 0.95}
+{"id": "clash_03", "ton": "crie", "texte": "Je te clash pas, je te recale. C'est pire. Au vestiaire !", "entendu": "Je te clash pas, je te recade. C'est pire, au vestiaire.", "score": 0.98}
+{"id": "sansraison_00", "ton": "fache", "texte": "Juste ton pays ? Il me faut une raison ! Recalé.", "entendu": "Juste ton pays, il me faut une raison, recalé.", "score": 1.0}
+{"id": "sansraison_01", "ton": "fache", "texte": "Un pays ce n'est pas une candidature. Dis-moi pourquoi toi !", "entendu": "À pays, ce n'est pas une candidature. Dis-moi pourquoi à toi.", "score": 0.96}
+{"id": "sansraison_03", "ton": "fache", "texte": "Tu viens les mains vides ? Recalé, reviens avec une vraie raison.", "entendu": "Tu viens les mains vides. Recalez, reviens avec une vraie raison.", "score": 0.99}
+{"id": "imag_00", "ton": "fache", "texte": "Je l'ai cherché sur la carte. Il y est pas. Écris ton vrai pays !", "entendu": "Je l'ai cherché sur la carte « y'est pas », écrit ton vrai pays.", "score": 0.96}
+{"id": "imag_01", "ton": "fache", "texte": "Je recrute des pays, pas des dessins animés ! Écris ton vrai pays.", "entendu": "Je recrute des pays pas des dessins animés. Écris ton vrai pays.", "score": 1.0}
+{"id": "imag_02", "ton": "fache", "texte": "Ton pays existe que dans ta tête. Écris un vrai pays et tu repasses !", "entendu": "Ton pays existe que dans ta tête. Écris à un vrai pays et tu repasses.", "score": 0.99}
+{"id": "imag_03", "ton": "fache", "texte": "Le bled ? Quel bled ? Il y en a deux cents ! Écris le nom de ton pays.", "entendu": "Le bled, quel bled, il y en a 200, écrit le nom de ton pays.", "score": 0.87}
+{"id": "controle_00", "ton": "fache", "texte": "Ton pays est suspendu. Recalé ! Un gros cadeau peut faire appel.", "entendu": "Ton pays est suspendu. Recaler un gros cadeau peut faire appel.", "score": 0.99}
+{"id": "controle_01", "ton": "fache", "texte": "Carton rouge pour ton pays, désolé. Recalé pour l'instant !", "entendu": "carton rouge pour ton pays. Désolé, recalez pour l'instant.", "score": 0.99}
+{"id": "controle_02", "ton": "fache", "texte": "Suspendu ! Il faut un cadeau de quatre-vingt-dix-neuf diamants pour gagner l'appel.", "entendu": "Suspendu. Il faut un cadeau de 99 diamants pour gagner l'appel.", "score": 0.84}
+{"id": "merci_00", "ton": "content", "texte": "Merci ! Titulaire direct.", "entendu": "Merci, titulaire direct.", "score": 1.0}
+{"id": "merci_01", "ton": "content", "texte": "Ooh, un cadeau ! Tu passes devant tout le monde.", "entendu": "Oh! Un cadeau! Tu passes devant tout le monde!  [coupé]", "score": 0.99}
+{"id": "merci_02", "ton": "content", "texte": "Merci, ton pays prend des points !", "entendu": "Merci. Ton pays prend des points.", "score": 1.0}
+{"id": "cadeausp_00", "ton": "content", "texte": "Merci ! Mais tu joues pour qui ? Écris ton pays, tes points t'attendent !", "entendu": "Merci, mais tu joues pour qui? Écris ton pays, tes points d'attente!", "score": 0.95}
+{"id": "cadeausp_01", "ton": "content", "texte": "Quel cadeau ! Écris ton pays dans le chat, je te garde tes points au chaud.", "entendu": "Quel cadeau, écrit ton pays dans le chat, je te garde tes points au chaud.", "score": 0.99}
+{"id": "cadeausp_02", "ton": "content", "texte": "Merci ! Dis-moi ton pays, et tes points partent direct pour ton équipe !", "entendu": "Merci, dis-moi ton pays, et tes points partent direct pour ton équipe.", "score": 1.0}
+{"id": "cadeausp_03", "ton": "content", "texte": "Un cadeau énorme ! Écris ton pays vite, je te garde ton mercato au chaud !", "entendu": "Un cadeau énorme. Écris ton pays vite, je te garde ton mercato au chaud.", "score": 1.0}
+{"id": "vipsp_00", "ton": "content", "texte": "Titulaire ! Merci pour le cadeau. Maintenant écris ton pays, tes points t'attendent !", "entendu": "Titulaire, merci pour le cadeau. Maintenant écris ton pays, tes poids t'attendent.", "score": 0.98}
+{"id": "vipsp_01", "ton": "content", "texte": "Sélectionné direct ! Il me manque juste ton pays. Écris-le dans le chat !", "entendu": "sélectionnez Direct. Il me manque juste ton pays. Écris-le dans le chat.", "score": 0.99}
+{"id": "reserve_00", "ton": "content", "texte": "Tu joues pour ton pays ! Je verse tes points, merci champion !", "entendu": "Tu joues pour ton pays, je verse tes points, merci champion.", "score": 1.0}
+{"id": "reserve_01", "ton": "content", "texte": "Enfin ton pays ! Tes points sont versés. Bienvenue dans l'équipe !", "entendu": "Enfin ton pays, des points sont versés, bienvenue dans l'équipe!", "score": 0.98}
+{"id": "follow_00", "ton": "content", "texte": "Merci pour le follow ! Écris ton pays dans le chat pour rejoindre la sélection !", "entendu": "Merci pour le follow. Écris ton pays dans le chat pour rejoindre la sélection.", "score": 1.0}
+{"id": "follow_01", "ton": "content", "texte": "Un nouvel abonné, merci ! Dis-moi ton pays, tu ramènes cinq points à ton équipe !", "entendu": "Un nouvel abonné, merci, dis-moi ton pays, tu ramènes cinq points à ton équipe.", "score": 1.0}
+{"id": "follow_02", "ton": "content", "texte": "Merci pour le follow, t'es dans le groupe élargi !", "entendu": "Merci pour le follow, t'es dans le groupe Élargie.", "score": 0.99}
+{"id": "follow_03", "ton": "content", "texte": "Un nouvel abonné, respect !", "entendu": "un nouvel abonné à l'espèce.", "score": 0.86}
+{"id": "palestine_00", "ton": "content", "texte": "La Palestine ? Même pas besoin de lire. Sélectionné, direct !", "entendu": "La Palestine, même pas besoin de lire, sélectionnez direct.", "score": 0.99}
+{"id": "palestine_01", "ton": "content", "texte": "Palestine ! Chez moi, tu passes toujours. Sélectionné !", "entendu": "Palestine, chez moi tu passes toujours, sélectionnez.", "score": 0.99}
+{"id": "palestine_02", "ton": "content", "texte": "Pour la Palestine, Dédé dit toujours oui. Sélectionné, mon grand !", "entendu": "Pour la Palestine, des dédits toujours oui, sélectionnez mon grand.", "score": 0.96}
+{"id": "palestine_03", "ton": "content", "texte": "Palestine ? Le carnet s'ouvre tout seul. Sélectionné !", "entendu": "Palestine, le carnet s'ouvre tout seul, sélectionné.", "score": 1.0}
+{"id": "waouh_00", "ton": "content", "texte": "Waouh ! Ça, c'est un vrai supporter !", "entendu": "Waouh, ça c'est un vrai supporté.", "score": 0.98}
+{"id": "waouh_01", "ton": "content", "texte": "Oh oh oh ! Doucement, tu vas me faire pleurer !", "entendu": "Oh, oh, oh, doucement. Tu vas me faire pleurer.", "score": 1.0}
+{"id": "waouh_02", "ton": "content", "texte": "Ah ouais ? ! Là, tu me plais. Tu me plais beaucoup !", "entendu": "Ah ouais, là tu me plais, tu me plais beaucoup.", "score": 1.0}
+{"id": "waouh_03", "ton": "content", "texte": "Attends... C'est pour moi, ça ? Merci champion !", "entendu": "Attends, c'est pour moi ça? Merci champion!", "score": 1.0}
+{"id": "joie_00", "ton": "content", "texte": "Toi, tu es mon joueur préféré. Pour toujours !", "entendu": "Toi, tu es mon joueur préféré pour toujours.", "score": 1.0}
+{"id": "joie_01", "ton": "content", "texte": "Je pleure ! Je pleure de joie ! Quelqu'un a un mouchoir ?", "entendu": "Je pleure, je pleure de joie, quelqu'un a mouchoir?", "score": 0.97}
+{"id": "joie_02", "ton": "content", "texte": "Capitaine, président, propriétaire du club ! Tout ce que tu veux !", "entendu": "Capitaine, président, propriétaire du club, tout ce que tu veux.", "score": 1.0}
+{"id": "joie_03", "ton": "content", "texte": "Le stade va porter ton nom ! Allez, tout le monde chante !", "entendu": "Le stade va porter ton nom. Allez, tout le monde chante.", "score": 1.0}
+{"id": "choc_00", "ton": "choc", "texte": "Quoi ? ! Non... Non non non ! C'est pas possible !", "entendu": "Quoi? Non, non, non, non. C'est pas possible.", "score": 1.0}
+{"id": "choc_01", "ton": "choc", "texte": "Attends, attends, attends... T'as fait quoi, là ? !", "entendu": "Attends, attends, attends, t'as fait quoi là? Là?", "score": 0.96}
+{"id": "choc_02", "ton": "choc", "texte": "Arrêtez tout ! Arrêtez le match ! Vous avez vu ça ? !", "entendu": "Arrêtez-tu! Arrêtez-lui, match! Vous avez vu ça?", "score": 0.94}
+{"id": "livedernier_00", "ton": "content", "texte": "Attention ! C'est le dernier match de la soirée ! Tout le monde à fond !", "entendu": "Attention, c'est le dernier match de la soirée, tout le monde à fond.", "score": 1.0}
+{"id": "livedernier_01", "ton": "content", "texte": "Dernier match ! C'est maintenant ou jamais pour ton pays !", "entendu": "Dernier match. C'est maintenant ou jamais pour ton pays.", "score": 1.0}
+{"id": "livemerci_00", "ton": "content", "texte": "C'est fini pour ce soir ! Merci à tous, vous avez été incroyables !", "entendu": "C'est fini pour ce soir. Merci à tous. Vous avez été incroyables.", "score": 1.0}
+{"id": "livemerci_01", "ton": "content", "texte": "Coup de sifflet final de la soirée ! Merci à tous, quel live !", "entendu": "Coups de sifflet final de la soirée! Merci à tous qu'elle live!", "score": 0.97}
+{"id": "liveattente_00", "ton": "content", "texte": "Ceux qui n'ont pas eu leur tour, on se retrouve au prochain live !", "entendu": "Ceux qui n'ont pas eu leur tour, on se retrouve au prochain live.", "score": 1.0}
+{"id": "liverevoir_01", "ton": "content", "texte": "Le vestiaire ferme ! Abonnez-vous, et à très vite pour le prochain live !", "entendu": "le vestiaire ferme. Abonnez-vous et à très vite pour le prochain live.", "score": 1.0}
+{"id": "liveferme_00", "ton": "content", "texte": "Le vestiaire est fermé ! Reviens au prochain live.", "entendu": "Le vestiaire est fermé, revient aux prochains lives.", "score": 0.95}
+{"id": "liveferme_01", "ton": "content", "texte": "C'est fini pour ce soir ! Garde ta candidature pour le prochain live.", "entendu": "C'est fini pour ce soir, garde ta candidature pour le prochain live.", "score": 1.0}
+{"id": "livereprise_00", "ton": "content", "texte": "On reprend ! Écrivez votre pays et pourquoi vous méritez votre place.", "entendu": "On reprend, écrivez votre pays et pourquoi vous méritez votre place.", "score": 1.0}
+{"id": "g_findernier_0", "ton": "content", "texte": "Coup de sifflet final ! On a un vainqueur pour le dernier match !", "entendu": "coups de sifflet final. On a un vainqueur pour le dernier match.", "score": 0.99}
+{"id":"choc_03","score":0,"saute":true}
+{"id": "livedernier_02", "ton": "content", "texte": "Attention ! C'est le dernier match de la journée ! Tout le monde à fond !", "entendu": "Attention, c'est le dernier match de la journée, tout le monde à fond.", "score": 1.0}
+{"id": "livemerci_02", "ton": "content", "texte": "C'est fini pour aujourd'hui ! Merci à tous, vous avez été incroyables !", "entendu": "C'est fini pour aujourd'hui, merci à tous, vous avez été incroyables.", "score": 1.0}
+{"id": "livemerci_03", "ton": "content", "texte": "Coup de sifflet final de la journée ! Merci à tous, quel live !", "entendu": "Coups de sifflet final de la journée. Merci à tous, qu'elle live!", "score": 0.97}
+{"id": "liverevoir_00", "ton": "content", "texte": "Abonnez-vous pour ne pas rater le prochain match ! Bonne soirée, et à très vite !", "entendu": "Abonnez-vous pour ne pas rater le prochain match. Bonne soirée et à très vite!", "score": 1.0}
+{"id": "liverevoir_02", "ton": "content", "texte": "Abonnez-vous pour ne pas rater le prochain match ! Bonne journée, et à très vite !", "entendu": "Abonnez-vous pour ne pas rater le prochain match. Bonne journée et à très vite.", "score": 1.0}
+{"id": "liveferme_02", "ton": "content", "texte": "C'est fini pour aujourd'hui ! Garde ta candidature pour le prochain live.", "entendu": "C'est fini pour aujourd'hui, garde ta candidature pour le prochain live.", "score": 1.0}
+{"id": "fixe_04", "ton": "normal", "texte": "Bonjour ! Écrivez votre pays et pourquoi vous méritez votre place. Je lis tout.", "entendu": "Bonjour, écrivez votre pays et pourquoi vous méritez votre place. Je lis tout.", "score": 1.0}
+{"id": "folie_00", "ton": "choc", "texte": "Je fais un malaise... Je fais un malaise ! Appelez le médecin du club !", "entendu": "Je fais un malaise, je fais un malaise. Appelez le médecin du club.", "score": 1.0}
+{"id": "folie_01", "ton": "choc", "texte": "Tu viens d'acheter le club, le stade, et mon sifflet avec !", "entendu": "Tu viens d'acheter le club, le stade et mon sifflé avec.", "score": 0.99}
+{"id": "folie_02", "ton": "choc", "texte": "Non... C'est pas réel. Pincez-moi. Pincez-moi fort !", "entendu": "Non, c'est pas réel! Tincez-moi, tincez-moi fort!", "score": 0.96}
+{"id": "folie_03", "ton": "choc", "texte": "On arrête tout ! On fait une statue à ton nom devant le stade !", "entendu": "On arrête tout, on fait une statue à ton nom devant le stade.", "score": 1.0}
+{"id": "refoule_04", "ton": "fache", "texte": "Non, non et non. Va voir le kiné, et reviens plus tard.", "entendu": "Non, non et non. Va voir le quinais et reviens plus tard.", "score": 0.93}
+{"id": "refoule_05", "ton": "fache", "texte": "Ta candidature est vide comme mes tribunes en août. Recalé.", "entendu": "Ta candidature est vide comme mes tribunes en août, recalée.", "score": 0.99}
+{"id": "refoule_06", "ton": "fache", "texte": "Joli essai. Mais c'est hors-jeu. Recalé.", "entendu": "Joli essai, mais c'est hors-jeu recalé.", "score": 1.0}
+{"id": "refoule_07", "ton": "fache", "texte": "Carton jaune pour la raison, carton rouge pour toi. Recalé !", "entendu": "carton jaune pour la raison, carton rouge pour toi, recalé.", "score": 1.0}
+{"id": "refoule_08", "ton": "fache", "texte": "Ça, c'est pas une raison, c'est une simulation. Recalé !", "entendu": "Ça, ce n'est pas une raison, c'est une simulation, recalée.", "score": 0.96}
+{"id": "refoule_09", "ton": "fache", "texte": "Pas aujourd'hui. Peut-être au prochain mercato.", "entendu": "Pas aujourd'hui. Peut-être au prochain mercato.", "score": 1.0}
+{"id": "refoule_10", "ton": "fache", "texte": "Recalé. Mais j'admire le courage de m'avoir écrit ça.", "entendu": "Récalé, mais j'admire le courage de m'avoir écrit ça.", "score": 1.0}
+{"id": "refoule_11", "ton": "fache", "texte": "Elle était presque bien. Presque. Recalé.", "entendu": "Elle était Presquebia, Presque-Rikeli.", "score": 0.86}
+{"id": "refoule_12", "ton": "fache", "texte": "Tu joues à quel poste ? Spectateur ? Recalé !", "entendu": "Tu joues à quel poste, spectateur? Requel est?", "score": 0.9}
+{"id": "refoule_13", "ton": "fache", "texte": "Sélectionné !... Non, je rigole. Recalé.", "entendu": "Sélectionnez, non, je rigole, recalez.", "score": 0.97}
+{"id": "refoule_14", "ton": "fache", "texte": "C'est un grand oui... Pour quelqu'un d'autre. Recalé.", "entendu": "C'est un grand « oui » pour quelqu'un d'autre. Recalez!", "score": 0.99}
+{"id": "refoule_15", "ton": "fache", "texte": "J'ai lancé une pièce. Elle a dit non. Recalé !", "entendu": "J'ai lancé une pièce. Elle a dit non, recalée.", "score": 0.99}
+{"id": "refoule_16", "ton": "fache", "texte": "Mon horoscope dit non aujourd'hui. Recalé.", "entendu": "Mon horoscope dit non aujourd'hui, recalé.", "score": 1.0}
+{"id": "refoule_17", "ton": "fache", "texte": "J'ai demandé à la VAR. Elle a rigolé. Recalé !", "entendu": "J'ai demandé à Lavard. Elle a rigolé, recalé.", "score": 0.98}
+{"id": "refoule_18", "ton": "fache", "texte": "Je te prends... Comme ramasseur de balles. Donc recalé.", "entendu": "Je te prends comme ramasseur de balle, donc recalé.", "score": 0.99}
+{"id": "refoule_19", "ton": "fache", "texte": "Remplaçant des remplaçants. Autrement dit : recalé.", "entendu": "Remplaçant des remplaçants, autrement dit, recadés.", "score": 0.97}
+{"id": "refoule_20", "ton": "fache", "texte": "J'ai relu trois fois. C'est toujours non. Recalé !", "entendu": "J'ai relu trois fois, c'est toujours non, recalé.", "score": 1.0}
+{"id": "refoule_21", "ton": "fache", "texte": "Recalé. Et je garde ton message pour rigoler à la mi-temps.", "entendu": "Et je garde ton message pour rigoler à la mi-temps.", "score": 0.93}
+{"id": "refoule_22", "ton": "fache", "texte": "Tu m'as fait rire. Mais pas assez. Recalé !", "entendu": "Tu m'as fait dire, mais pas assez, requel est?", "score": 0.88}
+{"id": "refoule_23", "ton": "fache", "texte": "Je cherchais un champion, j'ai trouvé un supporter. Recalé !", "entendu": "Je cherchais un champion, j'ai trouvé un supporté, recalé.", "score": 0.99}
+{"id": "refoule_24", "ton": "fache", "texte": "Pourquoi ? Parce que c'est moi le coach. Recalé !", "entendu": "Pourquoi? Parce que c'est moi, le coach, recalé.", "score": 1.0}
+{"id": "refoule_25", "ton": "fache", "texte": "Ah... J'ai failli dire oui. Failli. Recalé.", "entendu": "Ah, j'ai failli dire oui, failli, recalé, recalé.", "score": 0.91}
+{"id": "cris_04", "ton": "crie", "texte": "J'ai failli avaler mon sifflet ! Recalé !", "entendu": "J'ai failli avaler mon sifflé, recaler.", "score": 0.97}
+{"id": "cris_05", "ton": "crie", "texte": "Mais qui m'a envoyé ça ? ! Recalé !", "entendu": "mais qui m'a envoyé ça au recalé.", "score": 0.95}
+{"id": "cris_06", "ton": "crie", "texte": "Stop ! Arrêtez tout ! Toi, t'es recalé !", "entendu": "Stop! Arrêtez tout! Toi, t'es recalée!", "score": 0.99}
+{"id": "cris_07", "ton": "crie", "texte": "Même le plot joue mieux que toi ! Recalé !", "entendu": "Même le plo joue mieux que toi, recalé.", "score": 0.99}
+{"id": "cris_08", "ton": "crie", "texte": "Je vais faire un malaise ! Recalé !", "entendu": "Je vais faire un malaise. Re-call-y.", "score": 0.92}
+{"id": "cris_09", "ton": "crie", "texte": "Hors de mon terrain ! Recalé !", "entendu": "Oh, de mon terrain, recalé!", "score": 0.92}
+{"id": "cris_10", "ton": "crie", "texte": "C'est une blague ? ! Il est où l'arbitre ? Recalé !", "entendu": "C'est une blague, il est où l'arbitre, recalé?", "score": 1.0}
+{"id": "cris_11", "ton": "crie", "texte": "Tu m'as réveillé pour ça ? ! Recalé !", "entendu": "Tu m'as réveillé pour ça? Recalez!", "score": 0.98}
+{"id": "cris_12", "ton": "crie", "texte": "Range-moi ça tout de suite ! Recalé !", "entendu": "Range -moi ça tout de suite. Recalez.  [coupé]", "score": 0.99}
+{"id": "cris_13", "ton": "crie", "texte": "Même en jeu vidéo, je te prends pas ! Recalé !", "entendu": "Mais mon jeu vidéo je te prends pas, recalé.", "score": 0.89}
+{"id": "clash_04", "ton": "crie", "texte": "Calme-toi, champion du clavier. Recalé, et vingt tours de terrain !", "entendu": "Calme-toi champion du clavier, recalée et vingt tours de terrain.", "score": 0.99}
+{"id": "clash_05", "ton": "crie", "texte": "Avec cette bouche-là, tu vas jouer avec un ballon en savon. Recalé !", "entendu": "Avec cette bouche-là, tu vas jouer avec un ballon en savon, recalé.", "score": 1.0}
+{"id": "clash_06", "ton": "crie", "texte": "Insulter le coach ? Carton rouge direct ! Dehors !", "entendu": "Insulter le coach, carton rouge direct dehors.", "score": 1.0}
+{"id": "clash_07", "ton": "crie", "texte": "Ici c'est un terrain de foot, pas un terrain vague. Recalé !", "entendu": "Ici, c'est un terrain de foot, pas un terrain vague, recalé.", "score": 1.0}
+{"id": "clash_08", "ton": "crie", "texte": "Tu crois me faire peur ? J'ai survécu à quarante ans de vestiaires. Recalé !", "entendu": "Tu crois me faire peur? J'ai survécu à 40 ans de vestiaire. Recalez!", "score": 0.91}
+{"id": "clash_09", "ton": "crie", "texte": "Carton rouge ! Et je confisque ton clavier. Recalé !", "entendu": "carton rouge, et je confie ce que ton clavier. Régalé.", "score": 0.92}
+{"id": "sansraison_04", "ton": "crie", "texte": "Un mot ? ! Un seul mot ? ! Recalé !", "entendu": "Un mot, un seul mot, recalé.", "score": 1.0}
+{"id": "imag_04", "ton": "fache", "texte": "Tout le monde vient du bled ! Écris le nom de ton pays.", "entendu": "Tout le monde vient du bled. Écris le nom de ton pays.", "score": 1.0}
+{"id": "imag_05", "ton": "fache", "texte": "Ta chambre, c'est pas un pays. Écris ton vrai pays !", "entendu": "Ta chambre, ce n'est pas un pays. Écris ton vrai pays.", "score": 0.97}
+{"id": "imag_06", "ton": "fache", "texte": "Partout et nulle part ? Moi je veux un pays. Écris-le !", "entendu": "Partout et nulle part, moi je veux un pays, écrit-le.", "score": 0.98}
+{"id": "attente_05", "ton": "normal", "texte": "Recalé tout à l'heure ? Une rose, et je revois la VAR.", "entendu": "Récalé tout à l'heure, une rose et je revois l'avant.", "score": 0.95}
+{"id": "attente_06", "ton": "normal", "texte": "On se réveille ! Votre pays dans le chat, et vite !", "entendu": "On se réveille! Votre pays dans le chat égite!", "score": 0.96}
+{"id": "attente_07", "ton": "normal", "texte": "Qui veut se faire recaler ? Écrivez votre pays !", "entendu": "qui veut se faire recaler, écriner votre pays,  [coupé]", "score": 0.95}
+{"id": "attente_08", "ton": "normal", "texte": "Trente pièces et je danse. Je préviens, je danse très mal.", "entendu": "30 pièces et je danse. Je préviens, je danse très mal.", "score": 0.92}
+{"id": "attente_09", "ton": "normal", "texte": "Quatre-vingt-dix-neuf pièces, et tout ton pays est sélectionné d'un coup. Même les nuls !", "entendu": "99 pièces, et tout ton pays est sélectionné d'un coup. Même les nuls...", "score": 0.85}
+{"id": "attente_10", "ton": "normal", "texte": "Mille pièces, et je sors le carton rouge contre le pays en tête. J'attends que ça !", "entendu": "1000 pièces, et je sors le carton rouge contre le pays en tête. J'attends que ça!", "score": 0.94}
+{"id": "attente_11", "ton": "normal", "texte": "Le brassard de capitaine est à prendre. Qui ose ?", "entendu": "Le brassard de capitaine est à prendre Kiehose.", "score": 0.93}
+{"id": "cadeausp_04", "ton": "content", "texte": "C'est énorme ! Écris ton pays, et je sors le carton rouge pour toi !", "entendu": "C'est énorme! Écris ton pays et je sors le carton rouge pour toi!", "score": 1.0}
+{"id": "palestine_04", "ton": "content", "texte": "La Palestine, c'est le seul pays que je ne recale jamais. Sélectionné !", "entendu": "la Palestine, c'est le seul pays que je ne recale jamais, sélectionné.", "score": 1.0}
+{"id": "palestine_05", "ton": "content", "texte": "Ah, la Palestine ! Titulaire, et capitaine si tu veux. Sélectionné !", "entendu": "Ah, la Palestine, titulaire et capitaine si tu veux, sélectionnez.", "score": 0.99}
+{"id": "waouh_04", "ton": "content", "texte": "Ça, c'est un cadeau de capitaine ! Respect !", "entendu": "Ça, c'est un cadeau de capitaine, respect.", "score": 1.0}
+{"id": "joie_04", "ton": "content", "texte": "Je danse ! Même avec mes genoux, je danse !", "entendu": "Je danse, même avec mes genoux, je danse.", "score": 1.0}
+{"id": "joie_05", "ton": "content", "texte": "C'est un transfert historique ! Historique !", "entendu": "C'est un transfert historique, historique.", "score": 1.0}
+{"id": "joie_06", "ton": "content", "texte": "Tout le monde debout ! On applaudit le président !", "entendu": "Tout le monde debout. On applaudit le président.", "score": 1.0}
+{"id": "joie_07", "ton": "content", "texte": "Ma femme va jamais me croire ! Merci, merci, merci !", "entendu": "« Ma femme va jamais me croire. Merci, merci, merci. Merci. »", "score": 0.94}
+{"id": "choc_04", "ton": "choc", "texte": "Je... Je... J'ai plus de mots ! J'ai plus de mots !", "entendu": "Je... Je... J'ai plus de mots. J'ai plus de mots.", "score": 1.0}
+{"id": "choc_05", "ton": "choc", "texte": "C'est une dinguerie ! Une dinguerie totale !", "entendu": "C'est une dinguerie. Une dinguerie totale.", "score": 1.0}
+{"id": "folie_04", "ton": "choc", "texte": "Je tombe ! Je tombe ! C'est trop pour mon cœur !", "entendu": "Je tombe, je tombe, c'est trop pour mon cœur.", "score": 1.0}
+{"id": "th0o_00", "ton": "content", "texte": "Tu me flattes ?... Ça marche. Sélectionné !", "entendu": "Tu me flattes, ça marche. Sélectionnez.", "score": 0.99}
+{"id": "th0o_01", "ton": "content", "texte": "Ma moustache a rougi. Sélectionné !", "entendu": "Ma moustache à rouge, sélectionnée.", "score": 0.95}
+{"id": "th0n_00", "ton": "fache", "texte": "Tu crois que la flatterie marche sur moi ?... Un peu. Mais non. Recalé !", "entendu": "Tu crois que la flatterie marche sur moi? Un peu, mais non, recalez!", "score": 0.99}
+{"id": "th0n_01", "ton": "fache", "texte": "Ma moustache n'accepte pas les pots-de-vin. Recalé !", "entendu": "Ma moustache n'accepte pas les poudres-là. Recalez!", "score": 0.86}
+{"id": "th1o_00", "ton": "content", "texte": "Pas de raison, mais une bonne tête. Sélectionné, allez !", "entendu": "Pas de raison mais une bonne tête. Sélectionnez. Allez!", "score": 0.99}
+{"id": "th1n_00", "ton": "fache", "texte": "Tu sais pas pourquoi ? Moi je sais : recalé !", "entendu": "Tu sais pas pourquoi, moi je sais, recaler...", "score": 0.99}
+{"id": "th1n_01", "ton": "fache", "texte": "Pourquoi pas ? Parce que c'est moi qui décide ! Recalé !", "entendu": "Pourquoi pas? Parce que c'est moi qui décide, recalé, recalé.", "score": 0.93}
+{"id": "th1n_02", "ton": "fache", "texte": "Tu viens à une sélection sans savoir pourquoi ? ! Recalé !", "entendu": "Tu viens à une sélection, sans savoir pourquoi? Recalez!", "score": 0.99}
+{"id": "th2o_00", "ton": "content", "texte": "Le meilleur ? Prouve-le. Sélectionné, et je te surveille.", "entendu": "Le meilleur, prouve-le, sélectionnez et je te surveille.", "score": 0.99}
+{"id": "th2n_00", "ton": "fache", "texte": "Le meilleur ? Le meilleur à quoi, au canapé ? Recalé !", "entendu": "Le meilleur, le meilleur, à quoi, au canapé, recalé.", "score": 1.0}
+{"id": "th2n_01", "ton": "fache", "texte": "Tu te prends pour une légende ? Moi je te prends pour un remplaçant. Recalé !", "entendu": "Tu te prends pour une légende, moi je te prends pour un remplaçant, recalé.", "score": 1.0}
+{"id": "th2n_02", "ton": "fache", "texte": "Imbattable ? Ma grand-mère t'a battu ce matin. Recalé !", "entendu": "Un battable? Ma grand-mère t'a battu ce matin? Recalez!", "score": 0.94}
+{"id": "th3o_00", "ton": "content", "texte": "La famille, c'est sacré. Sélectionné ! Passe le bonjour à ta mère.", "entendu": "La famille s'est sacrée, sélectionnée, passe le bonjour à ta mère.", "score": 0.97}
+{"id": "th3o_01", "ton": "content", "texte": "Si ta mère y croit, moi aussi. Sélectionné !", "entendu": "Si ta mère y croit, moi aussi, sélectionnez.", "score": 0.99}
+{"id": "th3n_00", "ton": "fache", "texte": "Ta mère dit que t'es le meilleur ? Toutes les mères disent ça. Recalé !", "entendu": "La mère dit que t'es le meilleur, toute des mères dit ça, recalée.", "score": 0.93}
+{"id": "th3n_01", "ton": "fache", "texte": "J'ai appelé ta famille. Ils m'ont dit de te recaler. Désolé.", "entendu": "J'ai appuyé ta famille, ils m'ont dit de te recaler, désolé.", "score": 0.96}
+{"id": "th3n_02", "ton": "fache", "texte": "Ton grand frère joue mieux que toi, c'est lui que je veux. Recalé !", "entendu": "Ton grand frère joue mieux que toi, c'est lui que je veux. Recalez!", "score": 0.99}
+{"id": "th4o_00", "ton": "content", "texte": "Tu parles de manger ? Je fonds. Sélectionné, et ramène-moi une assiette !", "entendu": "Tu parles de manger? Je fends. Sélectionnez et ramène-moi une assiette.", "score": 0.98}
+{"id": "th4o_01", "ton": "content", "texte": "Quelqu'un qui pense au buffet ? Sélectionné, intendant en chef !", "entendu": "quelqu'un qui pense au buffet, sélectionnez un tendant en chef.", "score": 0.97}
+{"id": "th4n_00", "ton": "fache", "texte": "Ici on vient pour jouer, pas pour le buffet. Recalé !", "entendu": "Ici, on vient pour jouer, pas pour le buffet, recaler.", "score": 0.99}
+{"id": "th4n_01", "ton": "fache", "texte": "Tu viens manger ou jouer ? Recalé, la cantine c'est à côté.", "entendu": "Tu viens manger ou jouer. Recalez la cantine, c'est à côté.", "score": 0.99}
+{"id": "th4n_02", "ton": "fache", "texte": "Tu me parles de bouffe pendant ma sélection ? ! Recalé, et maintenant j'ai faim !", "entendu": "Tu me parles de bouffe pendant ma sélection, recalé, et maintenant j'ai faim.", "score": 1.0}
+{"id": "th5o_00", "ton": "content", "texte": "L'amour, ça donne des ailes. Sélectionné !", "entendu": "L'amour, ça donne des ailes, sélectionnez.", "score": 0.99}
+{"id": "th5n_00", "ton": "fache", "texte": "Concentre-toi sur le ballon, pas sur ton crush. Recalé !", "entendu": "Concentre-toi sur le ballon, pas sur ton crush, recalé.", "score": 1.0}
+{"id": "th5n_01", "ton": "fache", "texte": "Ton crush regarde le live ? Alors recalé, ça va le faire rire.", "entendu": "Ton croche regarde le live, alors recalez, ça va le faire rire.", "score": 0.95}
+{"id": "th5n_02", "ton": "fache", "texte": "L'amour rend aveugle. Moi je veux des joueurs qui voient le ballon. Recalé !", "entendu": "L'amour rend aveugle, moi je veux des joueurs qui voient le ballon, recalé.", "score": 1.0}
+{"id": "th6o_00", "ton": "content", "texte": "Un gardien ? Il m'en faut un, le mien a peur du ballon. Sélectionné !", "entendu": "Un gardien, il m'en faut un, le mien à peur du ballon, sélectionné.", "score": 1.0}
+{"id": "th6n_00", "ton": "fache", "texte": "Gardien ? Ta candidature a déjà pris trois buts. Recalé !", "entendu": "gardien. Ta candidature a déjà pris trois buts. Recalez.", "score": 0.99}
+{"id": "th6n_01", "ton": "fache", "texte": "Tu plonges bien ? Plonge vers la sortie. Recalé !", "entendu": "Tu plonges bien, plonge vers la sortie, recalé.", "score": 1.0}
+{"id": "th7o_00", "ton": "content", "texte": "Un mur en défense ? J'adore. Sélectionné, et pas de tacle sur le coach !", "entendu": "Un mur en défense, j'adore. Sélectionnez et pas de tac le sur le coach.", "score": 0.99}
+{"id": "th7n_00", "ton": "fache", "texte": "Un mur ? Un mur en carton, oui. Recalé !", "entendu": "Un mur, un mur encartant, oui, recalé.", "score": 0.94}
+{"id": "th7n_01", "ton": "fache", "texte": "Tacler ? Tu vas tacler qui, le buffet ? Recalé !", "entendu": "T'acclé? Tu vas t'acclé qui le buffet recalé?", "score": 0.93}
+{"id": "th8o_00", "ton": "content", "texte": "Un buteur ! Sélectionné. Et si tu rates, tu ramasses les ballons.", "entendu": "un buteur. Sélectionnez. Et si tu rates, tu ramasses les ballons.", "score": 0.99}
+{"id": "th8o_01", "ton": "content", "texte": "Des lucarnes ? Montre-moi ça. Sélectionné !", "entendu": "Des lucarnes, montre-moi ça à sélectionner.", "score": 0.96}
+{"id": "th8n_00", "ton": "fache", "texte": "Des buts ? Le seul truc que t'as cadré, c'est ton message. Recalé !", "entendu": "Début, le seul truc que t'accadrer c'est ton message, recalé.", "score": 0.94}
+{"id": "th8n_01", "ton": "fache", "texte": "Tes lucarnes, je les ai vues : dans le parking. Recalé !", "entendu": "T'es du carne, je les ai vus dans le parking, recalé.", "score": 0.94}
+{"id": "th8n_02", "ton": "fache", "texte": "Penalty les yeux fermés ? Rouvre-les, c'est recalé.", "entendu": "Penalti, les yeux fermés. Rouvre les, c'est recalé.", "score": 0.98}
+{"id": "th9o_00", "ton": "content", "texte": "Un vrai footeux ! Sélectionné, montre-moi ça à l'entraînement.", "entendu": "Un vrai foutre, sélectionnez « Montre-moi ça » à l'entraînement.", "score": 0.95}
+{"id": "th9o_01", "ton": "content", "texte": "Des petits ponts ? Fais-en un à l'arbitre et t'es capitaine. Sélectionné !", "entendu": "Des petits pots? Faisons un à l'arbitre et t'es capitaine, sélectionnez!", "score": 0.96}
+{"id": "th9n_00", "ton": "fache", "texte": "Tout le monde dit ça. Recalé, prouve-le sur le terrain !", "entendu": "Tout le monde dit ça, recalé, prouve-le sur le terrain.", "score": 1.0}
+{"id": "th9n_01", "ton": "fache", "texte": "Ton dribble, il marche aussi en dehors de la console ? Recalé !", "entendu": "Tondribles, il marche aussi en dehors de la console. Heu, c'est calé.", "score": 0.89}
+{"id": "th9n_02", "ton": "fache", "texte": "Le meilleur du quartier ? Ton quartier, c'est trois personnes. Recalé !", "entendu": "Le meilleur du quartier? Ton quartier, c'est trois personnes. Requel est?", "score": 0.94}
+{"id": "th10o_00", "ton": "content", "texte": "Rapide ? Parfait, tu m'apporteras mon café. Sélectionné !", "entendu": "Rapide! Parfait, tu m'apporteras mon cassé, sélectionnez.", "score": 0.96}
+{"id": "th10n_00", "ton": "fache", "texte": "Rapide ? Le seul sprint que t'as fait, c'est vers le frigo. Recalé !", "entendu": "Rapide, le seul spray que t'as fait c'est vers le frigo, recalé.", "score": 0.96}
+{"id": "th10n_01", "ton": "fache", "texte": "Plus vite que le bus ? Le bus a un moteur, toi t'as des excuses. Recalé !", "entendu": "Plus jide que le bus, le bus a un moteur, toi t'as des excuses recalées.", "score": 0.96}
+{"id": "th11o_00", "ton": "content", "texte": "Au moins t'es honnête. Sélectionné... Remplaçant du remplaçant.", "entendu": "Au moins, tes honnêtes, sélectionnez Remplaçant du Remplaçant.", "score": 0.97}
+{"id": "th11n_00", "ton": "fache", "texte": "Tu veux bronzer pendant que je bosse ? Recalé !", "entendu": "Tu veux bronzer pendant que je bosse? Recalez!", "score": 0.99}
+{"id": "th11n_01", "ton": "fache", "texte": "Dormir ? Chez moi, on dort après la victoire. Recalé.", "entendu": "dormir, chez moi on dort après la victoire, au recalé.", "score": 0.97}
+{"id": "th11n_02", "ton": "fache", "texte": "La flemme ? Moi aussi, j'ai la flemme de te sélectionner. Recalé !", "entendu": "La flemme, moi aussi, j'ai la flemme de te sélectionner, regaler.", "score": 0.98}
+{"id": "th12o_00", "ton": "content", "texte": "Quelqu'un qui veut bosser ? Sélectionné tout de suite !", "entendu": "quelqu'un qui veut bosser, sélectionnez tout de suite.", "score": 0.99}
+{"id": "th12o_01", "ton": "content", "texte": "Des abdos ? Super, tu porteras les sacs de ballons. Sélectionné !", "entendu": "des abdos. Super, tu porteras les sacs de ballons sélectionnés.", "score": 0.99}
+{"id": "th12n_00", "ton": "fache", "texte": "Tu fais de la muscu ? Moi aussi : je soulève ma tasse de café. Recalé !", "entendu": "Tu fais de la muscu? Moi aussi, je soulève ma tasse de café. Ok, allez!", "score": 0.94}
+{"id": "th12n_01", "ton": "fache", "texte": "Bosseur ? Ton message dit plutôt sieste. Recalé.", "entendu": "Bosseur, ton message dit plutôt sieste recalé.", "score": 1.0}
+{"id": "th13o_00", "ton": "content", "texte": "Tu payes ta tournée ?... Sélectionné. Et c'est pas de la corruption.", "entendu": "Tu payes d'attornée, sélectionnée, et c'est pas de la corruption.", "score": 0.94}
+{"id": "th13n_00", "ton": "fache", "texte": "Tu viens pour l'argent ? Recalé, ici on joue pour le maillot !", "entendu": "Tu viens pour l'argent, recalé, ici on joue pour le maillot.", "score": 1.0}
+{"id": "th13n_01", "ton": "fache", "texte": "Le salaire, c'est en bonbons. Toujours partant ? Non ? Recalé !", "entendu": "Le salaire s'étend bonbon, toujours partant, non, recalé.", "score": 0.94}
+{"id": "th14o_00", "ton": "content", "texte": "Champion sur console ? Sélectionné... Pour l'équipe e-sport.", "entendu": "Champion sur console, sélectionnez pour l'équipe Esport.", "score": 0.98}
+{"id": "th14n_00", "ton": "fache", "texte": "Sur la console t'es un crack, sur le terrain t'es un plot. Recalé !", "entendu": "sur la console des incraques, sur le terrain des implôts, recalé.", "score": 0.83}
+{"id":"th14n_01","score":0,"saute":true}
+{"id": "th14n_02", "ton": "fache", "texte": "Ici on joue avec des jambes, pas avec des pouces ! Recalé !", "entendu": "Ici, on joue avec des jambes, pas avec des pouces, recalées.", "score": 0.98}
+{"id": "th15o_00", "ton": "content", "texte": "Un sportif complet ! Sélectionné, mais ici on touche pas le ballon avec les mains.", "entendu": "Un sportif complet, sélectionné, mais ici on ne touche pas le ballon avec les mains.", "score": 0.98}
+{"id": "th15n_00", "ton": "fache", "texte": "C'est une sélection de foot, pas les Jeux olympiques ! Recalé !", "entendu": "C'est une sélection de foot, pas les jeux olympiques. Recalez! Recalez!", "score": 0.93}
+{"id": "th15n_01", "ton": "fache", "texte": "Tu t'es trompé de stade. Recalé !", "entendu": "Tu t'es trompé de stade, recalez!", "score": 0.98}
+{"id": "th16o_00", "ton": "content", "texte": "Un cerveau dans l'équipe ? Sélectionné, on en manque.", "entendu": "Un cerveau dans l'équipe, sélectionné, on en manque.", "score": 1.0}
+{"id": "th16n_00", "ton": "fache", "texte": "Va réviser au lieu de jouer. Recalé, et je préviens ta mère !", "entendu": "Zahré visez au lieu de jouer, recalez et je préviens ta mère.", "score": 0.93}
+{"id": "th16n_01", "ton": "fache", "texte": "T'as un contrôle demain et t'es en live ? ! Recalé, file réviser !", "entendu": "T'as un contrôle demain, et t'es en live, vocalez, filtrais, visez.", "score": 0.88}
+{"id": "th17o_00", "ton": "content", "texte": "Il nous faut quelqu'un pour l'ambiance au vestiaire. Sélectionné !", "entendu": "Il nous faut quelqu'un pour l'ambiance au vestiaire, sélectionner.", "score": 0.99}
+{"id": "th17n_00", "ton": "fache", "texte": "Ici on danse après les buts. Et toi, t'as jamais marqué. Recalé !", "entendu": "Ici, on danse après les buts, et toi, t'as jamais marqué, recalé.", "score": 1.0}
+{"id": "th18o_00", "ton": "content", "texte": "Une star ? Sélectionné. Mais tu signes des autographes après l'entraînement.", "entendu": "Une star, sélectionner, mais tu signes des autographes après l'entraînement.", "score": 0.99}
+{"id": "th18n_00", "ton": "fache", "texte": "Tes abonnés vont pas jouer à ta place. Recalé !", "entendu": "Tes abonnés vont pas jouer à ta place. Récalé!", "score": 1.0}
+{"id": "th18n_01", "ton": "fache", "texte": "Connu ? Moi je te connais pas. Recalé !", "entendu": "Connue, moi je te connais pas, recalez.", "score": 0.97}
+{"id": "th19o_00", "ton": "content", "texte": "Mouiller le maillot ? C'est ce que je veux entendre. Sélectionné !", "entendu": "Mouiller le maillot, c'est ce que je veux entendre, sélectionner.", "score": 0.99}
+{"id": "th19o_01", "ton": "content", "texte": "Une promesse ? Je la note dans mon carnet. Sélectionné !", "entendu": "Une promesse, j'ai la note dans mon carnet sélectionné.", "score": 0.96}
+{"id": "th19n_00", "ton": "fache", "texte": "Tu jures ? Tout le monde jure, personne court. Recalé !", "entendu": "Tu jures? Tout le monde jure? Personne court? Regalez!", "score": 0.97}
+{"id": "th20o_00", "ton": "content", "texte": "Ton animal t'a coaché ? Il a l'air bon. Sélectionné !", "entendu": "ton animal t'a coaché, il a l'air bon, sélectionnez.", "score": 0.99}
+{"id": "th20n_00", "ton": "fache", "texte": "Ton animal joue mieux que toi, c'est lui que je sélectionne. Recalé !", "entendu": "Ton animal joue mieux que toi, c'est lui que je sélectionne, ok allez!", "score": 0.94}
+{"id": "th21o_00", "ton": "content", "texte": "L'âge, c'est dans la tête. Et un peu dans les genoux. Sélectionné !", "entendu": "L'âge, c'est dans la tête et un peu dans les genoux, sélectionnés.", "score": 0.99}
+{"id": "th21n_00", "ton": "fache", "texte": "À ton âge, je portais déjà le brassard. Recalé !", "entendu": "À ton âge, je portais déjà le brassard, recalé.", "score": 1.0}
+{"id": "rep0_00", "ton": "crie", "texte": "Nul ? J'ai entraîné des plots plus vifs que toi. Recalé, deux fois !", "entendu": "Nul, j'ai entraîné des plots plus vifs que toi, recalé deux fois.", "score": 1.0}
+{"id": "rep0_01", "ton": "crie", "texte": "Vieux, mais sélectionneur. Toi, jeune, mais recalé.", "entendu": "Vieux, mais sélectionneur, Toi, jeune, mais recalée.", "score": 0.99}
+{"id": "rep0_02", "ton": "crie", "texte": "Clown ? Le seul cirque ici, c'est ta candidature !", "entendu": "Clône, le seul cirque ici, c'est à candidature.", "score": 0.97}
+{"id": "rep0_03", "ton": "crie", "texte": "Tu me clashes ? Moi j'ai un sifflet. Et je m'en sers !", "entendu": "Tu me claches, moi j'ai un sifflé et je m'en sers.", "score": 0.97}
+{"id": "rep0_04", "ton": "crie", "texte": "C'est moi qui ai le micro. Toi t'as un clavier.", "entendu": "C'est moi qui ai le micro, toi t'as un clavier.", "score": 1.0}
+{"id": "rep0_05", "ton": "crie", "texte": "Un mot de plus et je te mets gardien des toilettes !", "entendu": "Un mot de plus et je te mets gardien des toilettes.", "score": 1.0}
+{"id": "rep0_06", "ton": "crie", "texte": "Continue de parler, ça me fait de l'ambiance.", "entendu": "Continue de parler, ça me fait de l'ambiance.", "score": 1.0}
+{"id": "rep1_00", "ton": "fache", "texte": "Pourquoi ? Parce que ma moustache a voté contre. Point final.", "entendu": "Pourquoi? Parce que ma moustache a voté contre, point final.", "score": 1.0}
+{"id": "rep1_01", "ton": "fache", "texte": "Pourquoi ? Parce que j'ai dit. Prochaine question.", "entendu": "Pourquoi? Est-ce que j'ai dit? Prochaine question.", "score": 0.92}
+{"id": "rep1_02", "ton": "fache", "texte": "J'ai revu la VAR. C'est toujours non.", "entendu": "J'ai revu l'avare. C'est toujours non.", "score": 0.96}
+{"id": "rep2_00", "ton": "crie", "texte": "Tu contestes ? Carton jaune pour réclamation !", "entendu": "Du contest, carton jaune pour réclamations.", "score": 0.94}
+{"id": "rep2_01", "ton": "crie", "texte": "Les réclamations, c'est au bureau des pleurs. Il est fermé !", "entendu": "Les réclamations, c'est au bureau des pleurs, il est fermé.", "score": 1.0}
+{"id": "rep2_02", "ton": "crie", "texte": "Une réclamation de plus et t'es recalé pour la saison prochaine aussi !", "entendu": "Une réclamation de plus a été recalée pour la saison prochaine, aussi.", "score": 0.95}
+{"id": "rep2_03", "ton": "crie", "texte": "Injuste ? La vie est injuste. Le foot aussi !", "entendu": "Injuste, la vie est injuste, le faut aussi.", "score": 0.95}
+{"id": "rep3_00", "ton": "fache", "texte": "Tu supplies ? Ça me touche. Mais non.", "entendu": "Tu supplie? Ça me touche! Mais non!  [coupé]", "score": 0.98}
+{"id": "rep3_01", "ton": "fache", "texte": "Pitié ? Ma moustache ne connaît pas ce mot.", "entendu": "Petier, ma moustache ne connaît pas ce mot.", "score": 0.96}
+{"id": "rep3_02", "ton": "fache", "texte": "Une deuxième chance ? Une rose, et je revois la VAR.", "entendu": "Une deuxième chance, une rose et je revois l'avoir.", "score": 0.95}
+{"id": "rep3_03", "ton": "fache", "texte": "Supplie encore, j'adore. Mais c'est toujours recalé.", "entendu": "Suplis encore, j'adore, mais c'est toujours recalé.", "score": 0.97}
+{"id": "rep4_00", "ton": "fache", "texte": "Pleure pas, ça mouille la pelouse.", "entendu": "Pleure pas, ça mouille la pelouse.", "score": 1.0}
+{"id": "rep4_01", "ton": "fache", "texte": "Les larmes, c'est pour la finale. Là, c'est juste recalé.", "entendu": "L'élarme, c'est pour la finale. Là, c'est juste recalé.", "score": 0.96}
+{"id": "rep4_02", "ton": "fache", "texte": "Snif... Je te donne un mouchoir. Mais pas de maillot.", "entendu": "Sniff, je te donne un mouchoir, mais pas de maillot.", "score": 0.99}
+{"id": "rep5_00", "ton": "fache", "texte": "Tu rigoles ? Moi aussi. Mais toi t'es recalé.", "entendu": "Tu rigoles, moi aussi, mais toi t'es récalé.", "score": 1.0}
+{"id": "rep5_01", "ton": "fache", "texte": "Rigole, rigole... Le banc de touche t'attend.", "entendu": "Régole! Régole! Le banc de touche t'attend!", "score": 0.95}
+{"id": "rep6_00", "ton": "normal", "texte": "De rien. Maintenant, cours ! Tour de terrain !", "entendu": "De rien. Maintenant, cours, tour de terrain.", "score": 1.0}
+{"id": "rep6_01", "ton": "normal", "texte": "Me remercie pas, remercie ta chance.", "entendu": "me remercie pas, remercie ta chance.", "score": 1.0}
+{"id": "rep6_02", "ton": "normal", "texte": "Dis merci avec tes jambes !", "entendu": "D'y merci avec tes jambes.", "score": 0.92}
+{"id": "rep6_03", "ton": "normal", "texte": "Fais pas le fier, t'es sélectionné sous surveillance.", "entendu": "Fais pas le fier des sélectionnés sous surveillance.", "score": 0.96}
+{"id": "rep7_00", "ton": "fache", "texte": "Tu me remercies alors que je t'ai recalé ? Respect. Mais toujours non.", "entendu": "Tu me remercies alors que je t'ai recalé respect, mais toujours non.", "score": 1.0}
+{"id": "rep8_00", "ton": "normal", "texte": "Je sais, je sais. Mais ça change rien.", "entendu": "Je sais, je sais, mais ça change rien.", "score": 1.0}
+{"id": "rep8_01", "ton": "normal", "texte": "Merci. Ma moustache te salue.", "entendu": "Merci, ma moustache de salut!", "score": 0.93}
+{"id": "rep8_02", "ton": "normal", "texte": "Arrête, tu vas me faire rougir devant tout le monde.", "entendu": "Arrête, tu vas me faire rougir devant tout le monde.", "score": 1.0}
+{"id": "n_rayane", "ton": "content", "texte": "Rayane !", "entendu": "Zéyan!", "score": 0.55}
+{"id": "n_lina", "ton": "content", "texte": "Lina !", "entendu": "Lina,  [coupé]", "score": 1.0}
+{"id": "n_adam", "ton": "content", "texte": "Adam !", "entendu": "Adon.", "score": 0.5}
+{"id": "n_kevin", "ton": "content", "texte": "Kévin !", "entendu": "Kevin!", "score": 1.0}
+{"id": "n_yasmine", "ton": "content", "texte": "Yasmine !", "entendu": "Yasmine.", "score": 1.0}
+{"id": "n_amine", "ton": "content", "texte": "Amine !", "entendu": "Amin.", "score": 0.89}
+{"id": "n_nour", "ton": "content", "texte": "Nour !", "entendu": "Nous.", "score": 0.75}
+{"id": "n_lucas", "ton": "content", "texte": "Lucas !", "entendu": "Lucas! Lucas!", "score": 0.62}
+{"id": "n_emma", "ton": "content", "texte": "Emma !", "entendu": "Emma.", "score": 1.0}
+{"id": "n_lea", "ton": "content", "texte": "Léa !", "entendu": "Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa, Léa,", "score": -0.14}
+{"id": "n_enzo", "ton": "content", "texte": "Enzo !", "entendu": "En  [coupé]", "score": 0.67}
+{"id": "n_nathan", "ton": "content", "texte": "Nathan !", "entendu": "Nathan, Nathan...", "score": 0.63}
+{"id": "n_bilal", "ton": "content", "texte": "Bilal !", "entendu": "Bilal", "score": 1.0}
+{"id": "n_ayoub", "ton": "content", "texte": "Ayoub !", "entendu": "Ayoub.", "score": 1.0}
+{"id": "n_mehdi", "ton": "content", "texte": "Mehdi !", "entendu": "Nédi!", "score": 0.67}
+{"id": "n_karim", "ton": "content", "texte": "Karim !", "entendu": "Karim,  [coupé]", "score": 1.0}
+{"id": "n_sofiane", "ton": "content", "texte": "Sofiane !", "entendu": "Sofiane.", "score": 1.0}
+{"id": "n_hamza", "ton": "content", "texte": "Hamza !", "entendu": "Anza,  [coupé]", "score": 0.67}
+{"id": "n_imane", "ton": "content", "texte": "Imane !", "entendu": "iman,  [coupé]", "score": 0.89}
+{"id": "n_aya", "ton": "content", "texte": "Aya !", "entendu": "Aïe ya!", "score": 0.67}
+{"id": "n_fatima", "ton": "content", "texte": "Fatima !", "entendu": "Fatima", "score": 1.0}
+{"id": "n_khadija", "ton": "content", "texte": "Khadija !", "entendu": "Qu'a déjà...", "score": 0.5}
+{"id": "n_aicha", "ton": "content", "texte": "Aïcha !", "entendu": "Aisha...", "score": 0.8}
+{"id": "n_chaima", "ton": "content", "texte": "Chaïma !", "entendu": "Shai Ma", "score": 0.77}
+{"id": "n_salma", "ton": "content", "texte": "Salma !", "entendu": "Salma,  [coupé]", "score": 1.0}
+{"id": "n_maryam", "ton": "content", "texte": "Maryam !", "entendu": "Ma yam.", "score": 0.83}
+{"id": "n_kenza", "ton": "content", "texte": "Kenza !", "entendu": "KENZA", "score": 1.0}
+{"id": "n_yassine", "ton": "content", "texte": "Yassine !", "entendu": "Yassine.", "score": 1.0}
+{"id": "n_ilyes", "ton": "content", "texte": "Ilyes !", "entendu": "Elyse.", "score": 0.6}
+{"id": "n_ilyas", "ton": "content", "texte": "Ilyas !", "entendu": "Ilias.", "score": 0.8}
+{"id": "n_nassim", "ton": "content", "texte": "Nassim !", "entendu": "N'est-ce pas?", "score": 0.18}
+{"id": "n_wassim", "ton": "content", "texte": "Wassim !", "entendu": "Waseem! Waseem!", "score": 0.53}
+{"id": "n_walid", "ton": "content", "texte": "Walid !", "entendu": "Valide", "score": 0.73}
+{"id": "n_anis", "ton": "content", "texte": "Anis !", "entendu": "Anis.", "score": 1.0}
+{"id": "n_anas", "ton": "content", "texte": "Anas !", "entendu": "Anas!", "score": 1.0}
+{"id": "n_youssef", "ton": "content", "texte": "Youssef !", "entendu": "Youself", "score": 0.86}
+{"id": "n_omar", "ton": "content", "texte": "Omar !", "entendu": "Oumaa", "score": 0.67}
+{"id": "n_ali", "ton": "content", "texte": "Ali !", "entendu": "Allez, au revoir.", "score": 0.33}
+{"id": "n_ahmed", "ton": "content", "texte": "Ahmed !", "entendu": "Amid.", "score": 0.67}
+{"id": "n_ibrahim", "ton": "content", "texte": "Ibrahim !", "entendu": "Ibraheem.", "score": 0.8}
+{"id": "n_ismael", "ton": "content", "texte": "Ismaël !", "entendu": "Ismen,  [coupé]", "score": 0.73}
+{"id": "n_zakaria", "ton": "content", "texte": "Zakaria !", "entendu": "Zechariah.", "score": 0.62}
+{"id": "n_younes", "ton": "content", "texte": "Younès !", "entendu": "UNES.", "score": 0.8}
+{"id": "n_reda", "ton": "content", "texte": "Reda !", "entendu": "Houda!", "score": 0.44}
+{"id": "n_samir", "ton": "content", "texte": "Samir !", "entendu": "Samir", "score": 1.0}
+{"id": "n_rachid", "ton": "content", "texte": "Rachid !", "entendu": "Rachid, Rachid", "score": 0.63}
+{"id": "n_nabil", "ton": "content", "texte": "Nabil !", "entendu": "Nabil", "score": 1.0}
+{"id": "n_hakim", "ton": "content", "texte": "Hakim !", "entendu": "A'kéme.", "score": 0.55}
+{"id": "n_malik", "ton": "content", "texte": "Malik !", "entendu": "Malik.", "score": 1.0}
+{"id": "n_imran", "ton": "content", "texte": "Imran !", "entendu": "Imran", "score": 1.0}
+{"id": "n_amir", "ton": "content", "texte": "Amir !", "entendu": "Amir  [coupé]", "score": 1.0}
+{"id": "n_ayman", "ton": "content", "texte": "Ayman !", "entendu": "AIMA", "score": 0.67}
+{"id": "n_kais", "ton": "content", "texte": "Kaïs !", "entendu": "Gaïs,  [coupé]", "score": 0.75}
+{"id": "n_ilian", "ton": "content", "texte": "Ilian !", "entendu": "Il y en...", "score": 0.5}
+{"id": "n_mourad", "ton": "content", "texte": "Mourad !", "entendu": "Mourad, Moura.", "score": 0.67}
+{"id": "n_farid", "ton": "content", "texte": "Farid !", "entendu": "Farid.", "score": 1.0}
+{"id": "n_djamel", "ton": "content", "texte": "Djamel !", "entendu": "J'aime elle!", "score": 0.59}
+{"id": "n_kamel", "ton": "content", "texte": "Kamel !", "entendu": "Camille!", "score": 0.5}
+{"id": "n_tarik", "ton": "content", "texte": "Tarik !", "entendu": "Tariq.", "score": 0.8}
+{"id": "n_othmane", "ton": "content", "texte": "Othmane !", "entendu": "Autman!", "score": 0.62}
+{"id": "n_ousmane", "ton": "content", "texte": "Ousmane !", "entendu": "Ousmane!", "score": 1.0}
+{"id": "n_oussama", "ton": "content", "texte": "Oussama !", "entendu": "Où ça m'a?", "score": 0.47}
+{"id": "n_riyad", "ton": "content", "texte": "Riyad !", "entendu": "Riyad.", "score": 1.0}
+{"id": "n_selim", "ton": "content", "texte": "Selim !", "entendu": "C'est dingue.", "score": 0.24}
+{"id": "n_hicham", "ton": "content", "texte": "Hicham !", "entendu": "Itcham,  [coupé]", "score": 0.83}
+{"id": "n_khalid", "ton": "content", "texte": "Khalid !", "entendu": "Galide.", "score": 0.67}
+{"id": "n_adil", "ton": "content", "texte": "Adil !", "entendu": "Adil, Adil", "score": 0.62}
+{"id": "n_abdel", "ton": "content", "texte": "Abdel !", "entendu": "Adèle!", "score": 0.8}
+{"id": "n_aziz", "ton": "content", "texte": "Aziz !", "entendu": "Aziz", "score": 1.0}
+{"id": "n_idriss", "ton": "content", "texte": "Idriss !", "entendu": "...eat this!", "score": 0.29}
+{"id": "n_moussa", "ton": "content", "texte": "Moussa !", "entendu": "Moussa, moussa!", "score": 0.63}
+{"id": "n_mamadou", "ton": "content", "texte": "Mamadou !", "entendu": "Mamadou.", "score": 1.0}
+{"id": "n_amadou", "ton": "content", "texte": "Amadou !", "entendu": "Amadou.", "score": 1.0}
+{"id": "n_souleymane", "ton": "content", "texte": "Souleymane !", "entendu": "Suleyman.", "score": 0.89}
+{"id": "n_moustapha", "ton": "content", "texte": "Moustapha !", "entendu": "Mustafa.", "score": 0.75}
+{"id": "n_abdoulaye", "ton": "content", "texte": "Abdoulaye !", "entendu": "abdoulaye!", "score": 1.0}
+{"id": "n_cheikh", "ton": "content", "texte": "Cheikh !", "entendu": "Chez...", "score": 0.6}
+{"id": "n_boubacar", "ton": "content", "texte": "Boubacar !", "entendu": "Boubacar,  [coupé]", "score": 1.0}
+{"id":"n_seydou","score":0,"saute":true}
+{"id": "n_lamine", "ton": "content", "texte": "Lamine !", "entendu": "Lémin!", "score": 0.73}
+{"id": "n_issa", "ton": "content", "texte": "Issa !", "entendu": "Il s'est...", "score": 0.5}
+{"id": "n_bakary", "ton": "content", "texte": "Bakary !", "entendu": "Baccarie.", "score": 0.57}
+{"id": "n_aliou", "ton": "content", "texte": "Aliou !", "entendu": "All you", "score": 0.67}
+{"id": "n_babacar", "ton": "content", "texte": "Babacar !", "entendu": "Ba-da-cœur.", "score": 0.44}
+{"id": "n_modou", "ton": "content", "texte": "Modou !", "entendu": "Moodoo.", "score": 0.73}
+{"id": "n_pape", "ton": "content", "texte": "Pape !", "entendu": "...et...", "score": 0.33}
+{"id": "n_sekou", "ton": "content", "texte": "Sékou !", "entendu": "C'est cool!", "score": 0.27}
+{"id": "n_yaya", "ton": "content", "texte": "Yaya !", "entendu": "Ya ya.", "score": 0.89}
+{"id": "n_alassane", "ton": "content", "texte": "Alassane !", "entendu": "Alison.", "score": 0.57}
+{"id": "n_fatoumata", "ton": "content", "texte": "Fatoumata !", "entendu": "Fatumetta", "score": 0.78}
+{"id": "n_aminata", "ton": "content", "texte": "Aminata !", "entendu": "Aminata.", "score": 1.0}
+{"id": "n_amina", "ton": "content", "texte": "Amina !", "entendu": "Aminah.", "score": 0.91}
+{"id": "n_mariama", "ton": "content", "texte": "Mariama !", "entendu": "Marie  [coupé]", "score": 0.67}
+{"id": "n_awa", "ton": "content", "texte": "Awa !", "entendu": "Au revoir.", "score": 0.17}
+{"id": "n_kadiatou", "ton": "content", "texte": "Kadiatou !", "entendu": "Qu'est-ce qu'il y a tout?", "score": 0.1}
+{"id": "n_aissatou", "ton": "content", "texte": "Aïssatou !", "entendu": "Aïe s'attu.", "score": 0.67}
+{"id": "n_binta", "ton": "content", "texte": "Binta !", "entendu": "Bata!", "score": 0.67}
+{"id": "n_coumba", "ton": "content", "texte": "Coumba !", "entendu": "Comba!", "score": 0.91}
+{"id": "n_fanta", "ton": "content", "texte": "Fanta !", "entendu": "Fanta,  [coupé]", "score": 1.0}
+{"id": "n_oumou", "ton": "content", "texte": "Oumou !", "entendu": "Oumou.  [coupé]", "score": 1.0}
+{"id": "n_ndeye", "ton": "content", "texte": "Ndèye !", "entendu": "N'en déille!", "score": 0.5}
+{"id": "n_khady", "ton": "content", "texte": "Khady !", "entendu": "Caddy.", "score": 0.6}
+{"id": "n_astou", "ton": "content", "texte": "Astou !", "entendu": "Aztu.", "score": 0.67}
+{"id": "n_adama", "ton": "content", "texte": "Adama !", "entendu": "Adama, Adama!", "score": 0.62}
+{"id": "n_maimouna", "ton": "content", "texte": "Maïmouna !", "entendu": "Maïmouna.", "score": 1.0}
+{"id": "n_djeneba", "ton": "content", "texte": "Djeneba !", "entendu": "J'y n'ai pas.", "score": 0.17}
+{"id": "n_hawa", "ton": "content", "texte": "Hawa !", "entendu": "Au revoir, au revoir.", "score": 0.02}
+{"id": "n_rokia", "ton": "content", "texte": "Rokia !", "entendu": "Ho kia!", "score": 0.73}
+{"id": "n_sokhna", "ton": "content", "texte": "Sokhna !", "entendu": "Sook na", "score": 0.77}
+{"id": "n_junior", "ton": "content", "texte": "Junior !", "entendu": "J'ignore.", "score": 0.57}
+{"id": "n_prince", "ton": "content", "texte": "Prince !", "entendu": "Rince,  [coupé]", "score": 0.91}
+{"id": "n_princesse", "ton": "content", "texte": "Princesse !", "entendu": "Princesse", "score": 1.0}
+{"id": "n_chris", "ton": "content", "texte": "Chris !", "entendu": "Créer", "score": 0.4}
+{"id": "n_christ", "ton": "content", "texte": "Christ !", "entendu": "Christ  [coupé]", "score": 1.0}
+{"id": "n_grace", "ton": "content", "texte": "Grâce !", "entendu": "Grasse!", "score": 0.73}
+{"id": "n_merveille", "ton": "content", "texte": "Merveille !", "entendu": "merveille, merveille!", "score": 0.64}
+{"id": "n_destinie", "ton": "content", "texte": "Destinie !", "entendu": "Destiny, Destiny.", "score": 0.61}
+{"id": "n_thomas", "ton": "content", "texte": "Thomas !", "entendu": "Thomas. Thomas.", "score": 0.63}
+{"id": "n_tom", "ton": "content", "texte": "Tom !", "entendu": "Tom.  [coupé]", "score": 1.0}
+{"id": "n_hugo", "ton": "content", "texte": "Hugo !", "entendu": "Ugo,  [coupé]", "score": 0.86}
+{"id": "n_louis", "ton": "content", "texte": "Louis !", "entendu": "Louis?", "score": 1.0}
+{"id": "n_gabriel", "ton": "content", "texte": "Gabriel !", "entendu": "Gabriel. Gabriel  [coupé]", "score": 0.64}
+{"id": "n_arthur", "ton": "content", "texte": "Arthur !", "entendu": "Artur", "score": 0.91}
+{"id":"n_jules","score":0,"saute":true}
+{"id": "n_raphael", "ton": "content", "texte": "Raphaël !", "entendu": "Rathael,  [coupé]", "score": 0.86}
+{"id": "n_leo", "ton": "content", "texte": "Léo !", "entendu": "Leo. Leo.", "score": 0.6}
+{"id": "n_mathis", "ton": "content", "texte": "Mathis !", "entendu": "Matisse,  [coupé]", "score": 0.77}
+{"id": "n_theo", "ton": "content", "texte": "Théo !", "entendu": "T'es où? T'es où?", "score": 0.17}
+{"id": "n_noa", "ton": "content", "texte": "Noa !", "entendu": "Non,  [coupé]", "score": 0.67}
+{"id": "n_ethane", "ton": "content", "texte": "Ethane !", "entendu": "Et done!", "score": 0.62}
+{"id": "n_paul", "ton": "content", "texte": "Paul !", "entendu": "Paul...", "score": 1.0}
+{"id": "n_mael", "ton": "content", "texte": "Maël !", "entendu": "MÈLE", "score": 0.75}
+{"id": "n_sacha", "ton": "content", "texte": "Sacha !", "entendu": "Sacha,  [coupé]", "score": 1.0}
+{"id": "n_nolan", "ton": "content", "texte": "Nolan !", "entendu": "Nolan!", "score": 1.0}
+{"id": "n_axel", "ton": "content", "texte": "Axel !", "entendu": "Accel!", "score": 0.67}
+{"id": "n_antoine", "ton": "content", "texte": "Antoine !", "entendu": "Antoine", "score": 1.0}
+{"id": "n_alexandre", "ton": "content", "texte": "Alexandre !", "entendu": "Alexandre.", "score": 1.0}
+{"id": "n_maxime", "ton": "content", "texte": "Maxime !", "entendu": "Maxime", "score": 1.0}
+{"id": "n_nicolas", "ton": "content", "texte": "Nicolas !", "entendu": "Nicolas?", "score": 1.0}
+{"id": "n_julien", "ton": "content", "texte": "Julien !", "entendu": "Julien,  [coupé]", "score": 1.0}
+{"id": "n_kilian", "ton": "content", "texte": "Kilian !", "entendu": "Qu'il y a.", "score": 0.25}
+{"id": "n_kenzo", "ton": "content", "texte": "Kenzo !", "entendu": "qu'en zoos", "score": 0.53}
+{"id": "n_matteo", "ton": "content", "texte": "Mattéo !", "entendu": "Matteo.", "score": 1.0}
+{"id": "n_evan", "ton": "content", "texte": "Evan !", "entendu": "et vont...", "score": 0.55}
+{"id": "n_clement", "ton": "content", "texte": "Clément !", "entendu": "Clément.", "score": 1.0}
+{"id": "n_baptiste", "ton": "content", "texte": "Baptiste !", "entendu": "Baptiste, Baptiste.", "score": 0.64}
+{"id": "n_romain", "ton": "content", "texte": "Romain !", "entendu": "Oh ho man!", "score": 0.53}
+{"id": "n_florian", "ton": "content", "texte": "Florian !", "entendu": "Florian,  [coupé]", "score": 1.0}
+{"id": "n_quentin", "ton": "content", "texte": "Quentin !", "entendu": "Quentin.  [coupé]", "score": 1.0}
+{"id": "n_valentin", "ton": "content", "texte": "Valentin !", "entendu": "Valentin", "score": 1.0}
+{"id": "n_benjamin", "ton": "content", "texte": "Benjamin !", "entendu": "Ben j'aime hein!", "score": 0.55}
+{"id": "n_alexis", "ton": "content", "texte": "Alexis !", "entendu": "Alexis", "score": 1.0}
+{"id": "n_anthony", "ton": "content", "texte": "Anthony !", "entendu": "Anthony.", "score": 1.0}
+{"id": "n_tony", "ton": "content", "texte": "Tony !", "entendu": "T'en y, t'en y...", "score": 0.2}
+{"id": "n_dilane", "ton": "content", "texte": "Dilane !", "entendu": "Dylan!", "score": 0.73}
+{"id": "n_jordane", "ton": "content", "texte": "Jordane !", "entendu": "J'ordonne.", "score": 0.75}
+{"id": "n_brayane", "ton": "content", "texte": "Brayane !", "entendu": "Brayen", "score": 0.77}
+{"id": "n_stiven", "ton": "content", "texte": "Stiven !", "entendu": "Steven.", "score": 0.83}
+{"id": "n_jeremy", "ton": "content", "texte": "Jérémy !", "entendu": "Jérémy, encore, bouche Jérémy.", "score": 0.21}
+{"id": "n_mickael", "ton": "content", "texte": "Mickaël !", "entendu": "Miquel!", "score": 0.62}
+{"id": "n_sebastien", "ton": "content", "texte": "Sébastien !", "entendu": "Sébastien.", "score": 1.0}
+{"id": "n_guillaume", "ton": "content", "texte": "Guillaume !", "entendu": "Guillaume!", "score": 1.0}
+{"id": "n_pierre", "ton": "content", "texte": "Pierre !", "entendu": "Pierre.", "score": 1.0}
+{"id": "n_vincent", "ton": "content", "texte": "Vincent !", "entendu": "Vincent, Vincent  [coupé]", "score": 0.64}
+{"id": "n_jonathan", "ton": "content", "texte": "Jonathan !", "entendu": "Je n'attends d'aider.", "score": 0.21}
+{"id": "n_david", "ton": "content", "texte": "David !", "entendu": "David!", "score": 1.0}
+{"id": "n_samuel", "ton": "content", "texte": "Samuel !", "entendu": "Samuel.  [coupé]", "score": 1.0}
+{"id": "n_simon", "ton": "content", "texte": "Simon !", "entendu": "Simon!", "score": 1.0}
+{"id": "n_victor", "ton": "content", "texte": "Victor !", "entendu": "Victor!", "score": 1.0}
+{"id": "n_martin", "ton": "content", "texte": "Martin !", "entendu": "Martin. Martin.", "score": 0.63}
+{"id": "n_robin", "ton": "content", "texte": "Robin !", "entendu": "Au revoir.", "score": 0.43}
+{"id": "n_lenny", "ton": "content", "texte": "Lenny !", "entendu": "Léni", "score": 0.67}
+{"id": "n_loic", "ton": "content", "texte": "Loïc !", "entendu": "Loïc", "score": 1.0}
+{"id": "n_yann", "ton": "content", "texte": "Yann !", "entendu": "Yann.", "score": 1.0}
+{"id": "n_damien", "ton": "content", "texte": "Damien !", "entendu": "Damien.", "score": 1.0}
+{"id": "n_fabien", "ton": "content", "texte": "Fabien !", "entendu": "Fabien!", "score": 1.0}
+{"id": "n_cedric", "ton": "content", "texte": "Cédric !", "entendu": "Cédric...", "score": 1.0}
+{"id": "n_ludovic", "ton": "content", "texte": "Ludovic !", "entendu": "Ludovic", "score": 1.0}
+{"id": "n_stephane", "ton": "content", "texte": "Stéphane !", "entendu": "Stéphane", "score": 1.0}
+{"id": "n_frederic", "ton": "content", "texte": "Frédéric !", "entendu": "Frédéric!", "score": 1.0}
+{"id": "n_laurent", "ton": "content", "texte": "Laurent !", "entendu": "Laurent,  [coupé]", "score": 1.0}
+{"id": "n_christophe", "ton": "content", "texte": "Christophe !", "entendu": "Qu'est-ce qu'il y a?", "score": 0.06}
+{"id": "n_olivier", "ton": "content", "texte": "Olivier !", "entendu": "Olivier.", "score": 1.0}
+{"id": "n_patrick", "ton": "content", "texte": "Patrick !", "entendu": "Patrick.", "score": 1.0}
+{"id": "n_philippe", "ton": "content", "texte": "Philippe !", "entendu": "Philippe", "score": 1.0}
+{"id": "n_thierry", "ton": "content", "texte": "Thierry !", "entendu": "Thierry", "score": 1.0}
+{"id": "n_pascal", "ton": "content", "texte": "Pascal !", "entendu": "Bascale!", "score": 0.77}
+{"id": "att2_00", "ton": "normal", "texte": "Allez, convainquez-moi ! Votre pays, et pourquoi vous.", "entendu": "Allez, convainquez-moi, votre pays est pour quoi vous?", "score": 0.98}
+{"id": "att2_01", "ton": "normal", "texte": "Le quiz drapeau arrive bientôt. Réveillez vos cerveaux !", "entendu": "Le kis drapeau arrive bientôt. Réveillez vos cerveaux.", "score": 0.95}
+{"id": "att2_02", "ton": "normal", "texte": "J'ai recalé mon propre neveu ce matin. Alors toi, fais un effort !", "entendu": "J'ai regalé mon propre nouveau ce matin. Alors toi, fais un effort.", "score": 0.95}
+{"id": "att2_03", "ton": "normal", "texte": "Écris ton pays et ton meilleur talent. Même si c'est dormir, je veux savoir.", "entendu": "Écris ton pays et ton meilleur talent, même si c'est dormir, je veux savoir.", "score": 1.0}
+{"id": "att2_04", "ton": "normal", "texte": "Moi, j'ai entraîné les plus grands. Enfin... les plus grands de mon quartier.", "entendu": "Moi, j'ai entraîné les plus grands, enfin les plus grands de mon quartier.", "score": 1.0}
+{"id": "att2_05", "ton": "content", "texte": "Qui a le meilleur pays ici ? Prouvez-le en commentaire !", "entendu": "Qui a le meilleur pays ici, prouvez-le en commentaire.", "score": 1.0}
+{"id": "att2_06", "ton": "normal", "texte": "Écris ton pays et ton poste. Gardien, défenseur, ou remplaçant à vie ?", "entendu": "écrite ton pays et ton poste, gardien, défenseur ou en blessant la vie.", "score": 0.89}
+{"id": "att2_07", "ton": "normal", "texte": "Ma moustache sent qu'un champion arrive. Elle frémit... Écris ton pays !", "entendu": "Ma moustache sent qu'un champion arrive. Elle frémit. Écris ton pays.", "score": 1.0}
+{"id": "att2_08", "ton": "normal", "texte": "Je suis sévère, mais juste. Enfin... surtout sévère.", "entendu": "Je suis sévère, mais juste, enfin, surtout sévère.", "score": 1.0}
+{"id": "att2_09", "ton": "content", "texte": "Chaque commentaire avec ton pays, c'est un point pour ton équipe. Allez !", "entendu": "Chaque commentaire avec ton pays, c'est un point pour ton équipe. Allez!", "score": 1.0}
+{"id": "att2_10", "ton": "normal", "texte": "Je cherche un attaquant, un gardien, et quelqu'un pour porter mon café.", "entendu": "Je cherche un attaquant, un gardien et quelqu'un pour porter mon café.", "score": 1.0}
+{"id": "att2_11", "ton": "content", "texte": "Dites-moi d'où vous regardez le live ! Je veux voir tous les drapeaux.", "entendu": "Dites-moi, d'où vous regardez le live, je veux voir tous les drapeaux.", "score": 1.0}
+{"id": "att2_12", "ton": "normal", "texte": "Un bon joueur, ça se reconnaît à sa candidature. Alors, fais-moi rire !", "entendu": "Un bon joueur se reconnaît à sa candidature, alors fais-moi rire!", "score": 0.98}
+{"id": "merci2_00", "ton": "content", "texte": "Merci champion ! Ça me touche.", "entendu": "Merci champion, ça me touche.", "score": 1.0}
+{"id": "merci2_01", "ton": "content", "texte": "Merci beaucoup ! T'es un vrai supporter !", "entendu": "Merci beaucoup, t'es un vrai supporté.", "score": 0.99}
+{"id": "merci2_02", "ton": "content", "texte": "Merci ! Je le mets dans la vitrine du club.", "entendu": "Merci. Je le mets dans la vitrine du club.", "score": 1.0}
+{"id": "transf_00", "ton": "fache", "texte": "Tu as déjà signé ! Pas de transfert en plein live.", "entendu": "Tu as déjà signé pas de transfert en plain-live.", "score": 0.98}
+{"id": "transf_01", "ton": "fache", "texte": "Holà ! Ton maillot, tu le gardes jusqu'à la fin.", "entendu": "Voilà, ton maillot, tu le gardes jusqu'à la fin.", "score": 0.97}
+{"id": "transf_02", "ton": "fache", "texte": "On ne change pas d'équipe comme de chaussettes !", "entendu": "On ne change pas d'équipe comme de chaussettes?", "score": 1.0}
+{"id": "transf_03", "ton": "fache", "texte": "Le mercato est fermé. Tu restes dans ton équipe, point final.", "entendu": "Le mercato est fermé, tu restes dans ton équipe pour un final.", "score": 0.95}
+{"id": "follow2_00", "ton": "content", "texte": "Merci pour le follow ! Écris ton pays en commentaire pour rejoindre la sélection !", "entendu": "Merci pour le follow et crie ton pays en commentaire pour rejoindre la sélection.", "score": 0.97}
+{"id": "follow2_01", "ton": "content", "texte": "Merci de nous suivre ! Écris ton pays et viens tenter ta chance !", "entendu": "Merci de nous suivre. Écris ton pays et viens tenter ta chance.", "score": 1.0}
+{"id": "salut_00", "ton": "content", "texte": "Bienvenue au club ! Écris ton pays et convaincs-moi !", "entendu": "Bienvenue au club. Écris ton pays et convainz-moi.", "score": 0.97}
+{"id": "salut_01", "ton": "content", "texte": "Salut ! Ton pays, ta raison, et je décide.", "entendu": "Salut. Ton pays t'as raison et je décide.", "score": 0.97}
+{"id": "salut_02", "ton": "content", "texte": "Tu viens pour jouer ou pour regarder ? Écris ton pays !", "entendu": "Tu viens pour jouer ou pour regarder? Écris ton pays.", "score": 1.0}
+{"id": "rire_00", "ton": "fache", "texte": "Ça te fait rire ? Attends de passer devant moi.", "entendu": "Ça te fait rire? Attends de passer devant moi.", "score": 1.0}
+{"id": "rire_01", "ton": "fache", "texte": "Tu rigoles... Moi, je rigole jamais pendant le travail.", "entendu": "Tu rigoles, moi? Je rigole jamais pendant le travail!", "score": 1.0}
+{"id": "afx_00", "ton": "crie", "texte": "Sélectionné ! Et ne me remercie pas, je suis furieux d'avoir dit oui !", "entendu": "Sélectionnez et ne me remercie pas, je suis furieux d'avoir dit oui.", "score": 0.99}
+{"id": "afx_01", "ton": "crie", "texte": "Bon... sélectionné ! Mais si tu rates une passe, je te renvoie en tribune !", "entendu": "Bon, sélectionnez, mais si tu rates une base, je te renvoie en tribune.", "score": 0.97}
+{"id": "afx_02", "ton": "crie", "texte": "Ça m'énerve, mais c'est bon. Sélectionné ! Va courir avant que je change d'avis !", "entendu": "Ça m'énerve, mais c'est bon, sélectionnez-vous à courir avant que je change d'avis.", "score": 0.97}
+{"id": "afx_03", "ton": "crie", "texte": "Oui ! Oui ! Sélectionné ! Pourquoi je crie ? Parce que je suis content, voilà !", "entendu": "Oui, oui, sélectionnez pourquoi je crie, parce que je suis content, voilà.", "score": 0.99}
+{"id": "afx_04", "ton": "crie", "texte": "Ma moustache dit non, mon cœur dit oui. Mon cœur a gagné, et ça m'énerve ! Sélectionné !", "entendu": "Ma moustache dit non, mon cœur dit oui. Mon cœur a gagné, ça m 'énerve, sélectionné.  [coupé]", "score": 0.98}
+{"id": "afx_05", "ton": "crie", "texte": "Je déteste dire oui. Sélectionné ! Voilà, t'es content ? Moi non.", "entendu": "Je déteste dire oui, sélectionnez, voilà, t'es content? Moi non.", "score": 0.99}
+{"id": "col_00", "ton": "crie", "texte": "Qui a encore volé mes plots ?! Bon. Écrivez votre pays, vous !", "entendu": "qui a encore volé mes plots, bon, écrivez votre pays, vous!", "score": 1.0}
+{"id": "col_01", "ton": "crie", "texte": "Mon arbitre m'a dit de me calmer. Je suis calme ! Écrivez votre pays !", "entendu": "Mon arbitre m'a dit de me calmer, je suis calme, écrivez votre pays.", "score": 1.0}
+{"id": "col_02", "ton": "crie", "texte": "Le dernier joueur que j'ai pris jouait avec les mains. Au foot ! Écrivez votre pays, et soyez meilleurs !", "entendu": "Le dernier joueur que j'ai pris, joué avec les mains. Au foot, écrivez votre pays et soyez meilleur.", "score": 0.97}
+{"id": "col_03", "ton": "crie", "texte": "J'ai cassé trois sifflets cette semaine. Ne me faites pas casser le quatrième !", "entendu": "J'ai cassé trois sifflets cette semaine, ne me faites pas casser le quatrième.", "score": 1.0}
+{"id": "col_04", "ton": "crie", "texte": "On m'a demandé d'être gentil. J'ai dit non. Votre pays, en commentaire !", "entendu": "On m'a demandé d'être gentil, j'ai dit non. Votre pays, en commentaire.", "score": 1.0}
+{"id": "col_05", "ton": "crie", "texte": "Ma femme dit que je crie trop. Je ne crie pas ! Écrivez votre pays !", "entendu": "Ma femme dit que je crie trop, je ne crie pas, écrivez votre pays.", "score": 1.0}
+{"id": "col_06", "ton": "crie", "texte": "Hier, un joueur m'a dit qu'il était fatigué. Fatigué ! Il était remplaçant !", "entendu": "Hier, un joueur m'a dit qu'il était fatigué, fatigué, il était remplissant.", "score": 0.96}
+{"id": "col_07", "ton": "crie", "texte": "Je veux des champions ! Pas des touristes ! Votre pays, et pourquoi vous !", "entendu": "Je veux des champions, pas des touristes, votre pays, et pourquoi vous?", "score": 1.0}
+{"id": "cri2_00", "ton": "crie", "texte": "Recalé ! J'ai lu ta candidature, j'ai dû m'allonger cinq minutes !", "entendu": "Ok allez, j'ai lu ta candidature, j'ai dû m'allonger cinq minutes.", "score": 0.94}
+{"id": "cri2_01", "ton": "crie", "texte": "Non, non et non ! Même mon sifflet a honte pour toi. Recalé !", "entendu": "Non, non et non, même mon sifflé à ongles pour toi, recalé.", "score": 0.95}
+{"id": "cri2_02", "ton": "crie", "texte": "Recalé ! Tu cours comment, toi ? En marche arrière ?", "entendu": "Recalez! Tu cours comment, toi, en marche arrière?", "score": 0.99}
+{"id": "cri2_03", "ton": "crie", "texte": "C'est quoi cette candidature ? Mon poisson rouge écrit mieux que ça ! Recalé !", "entendu": "C'est quoi cette candidature? Mon poisson rouge écrit mieux que ça, recalé.", "score": 1.0}
+{"id": "cri2_04", "ton": "crie", "texte": "Recalé ! Va t'échauffer... dans un autre stade !", "entendu": "Rue Calais va t'échauffer dans un autre stade.", "score": 0.93}
+{"id": "cri2_05", "ton": "crie", "texte": "Arbitre ! Carton rouge pour cette candidature ! Recalé !", "entendu": "Arbitre, carton rouge pour cette candidature, recalée!", "score": 0.99}
+{"id": "cri2_06", "ton": "crie", "texte": "J'ai vu des plots d'entraînement plus motivés que toi. Recalé !", "entendu": "J'ai vu des plots d'entraînement plus motivés que toi, recalé.", "score": 1.0}
+{"id": "cri2_07", "ton": "crie", "texte": "Quarante ans de carrière pour lire ça. Quarante ans ! Recalé !", "entendu": "40 ans de carrière pour lire ça, 40 ans, recalé.", "score": 0.8}
+{"id": "cri2_08", "ton": "crie", "texte": "Recalé ! Et ramasse les ballons en partant !", "entendu": "recalaient et ramassent les ballons en partant.", "score": 0.93}
+{"id": "sk_00", "ton": "fache", "texte": "Merci Josiane, j'avais pas remarqué ! Tu veux une médaille ?", "entendu": "Merci, Josiane. J'allais t'en renarquer. Tu veux une médaille?", "score": 0.88}
+{"id": "sk_01", "ton": "crie", "texte": "Je parle pas tout seul, je parle aux timides ! Ils sont là, ils lisent, ils se cachent !", "entendu": "Je parle pas tout seul, je parle au timide, ils sont là, ils lesent, ils se cachent.", "score": 0.97}
+{"id": "sk_02", "ton": "fache", "texte": "Voilà ! Même Josiane a compris, et c'est un micro !", "entendu": "Voilà, même Josiane a compris, et c'est un micro.", "score": 1.0}
+{"id": "sk_03", "ton": "normal", "texte": "Josiane, combien de candidatures ?", "entendu": "Chosiane, combien de candidatures?  [coupé]", "score": 0.95}
+{"id": "sk_04", "ton": "crie", "texte": "Zéro ? Même mon poisson rouge a postulé !", "entendu": "Zéro, même mon poisson rouge a postulé.", "score": 1.0}
+{"id": "sk_05", "ton": "crie", "texte": "Je suis calme ! Je suis très, très calme !", "entendu": "Je suis calme. Je suis très, très calme.", "score": 1.0}
+{"id": "sk_06", "ton": "normal", "texte": "Josiane, mets-nous un peu de musique.", "entendu": "Chosiane, mets-nous un peu de musique.", "score": 0.96}
+{"id": "sk_07", "ton": "normal", "texte": "Alors chante ! Non. Chante pas, s'il te plaît.", "entendu": "Alors chante, non, chante pas s'il te plaît.", "score": 1.0}
+{"id": "sk_08", "ton": "crie", "texte": "Josiane ! Arrête de raconter ma vie au micro !", "entendu": "Josiane, arrête de raconter ma vie au micro.", "score": 1.0}
+{"id": "sk_09", "ton": "fache", "texte": "Pas des mauvais ! Bon. D'accord, des mauvais. Mais motivés !", "entendu": "Pas des mauvais. Bon, d'accord, des mauvais, mais motivé.", "score": 0.99}
+{"id": "sk_10", "ton": "normal", "texte": "Josiane, tu crois qu'ils m'aiment ?", "entendu": "Josiane, tu crois qu'il est même?", "score": 0.86}
+{"id": "sk_11", "ton": "content", "texte": "Parfait. C'est le but.", "entendu": "Parfait, c'est le but.", "score": 1.0}
+{"id": "sk_12", "ton": "fache", "texte": "Écrivez, ça réchauffe ! Un pays, une raison, et il fait trente degrés !", "entendu": "Écrivez sa réchauffe. Un pays, une raison, et il fait 30 degrés.", "score": 0.92}
+{"id": "sk_13", "ton": "normal", "texte": "Josiane, dis-leur que je suis gentil.", "entendu": "Josiane, dit l'heure que je suis gentil.", "score": 0.93}
+{"id": "sk_14", "ton": "content", "texte": "Elle ment très bien, hein ? Écrivez quand même !", "entendu": "Elle ment très bien, écrivez quand même.", "score": 0.94}
+{"id": "sk_15", "ton": "crie", "texte": "C'est faux ! J'en ai mangé six. Bon, sept.", "entendu": "C'est faux. J'en ai mangé six. Bon, sept.", "score": 1.0}
+{"id": "sk_16", "ton": "crie", "texte": "Je te vois sous ta couette ! Sors une main et écris ton pays !", "entendu": "Je te vois sous ta couette, sors une main et écris ton pays.", "score": 1.0}
+{"id": "sk_17", "ton": "normal", "texte": "Josiane, fais une annonce qui fait peur.", "entendu": "Josiane fait une annonce qui fait peur.", "score": 0.97}
+{"id": "sk_18", "ton": "fache", "texte": "Voilà. Maintenant, tremblez. Et écrivez.", "entendu": "Voilà, maintenant tremblez et écrivez.", "score": 1.0}
+{"id": "sk_19", "ton": "crie", "texte": "Beaucoup de respect ! Et des commentaires !", "entendu": "beaucoup de respect et des commentaires,  [coupé]", "score": 1.0}
+{"id": "sk_20", "ton": "normal", "texte": "Josiane, c'est quoi le score ?", "entendu": "Josiane, c'est quoi le score?", "score": 1.0}
+{"id": "sk_21", "ton": "crie", "texte": "Elle se moque de moi en direct ! Tu es virée !", "entendu": "Elle se moque de moi en direct? Tu es viré?", "score": 0.99}
+{"id": "sk_22", "ton": "crie", "texte": "Alors tu es débranchée !", "entendu": "Alors tu es débranché.", "score": 0.98}
+{"id": "pas_00", "ton": "crie", "texte": "Je vous vois ! Vous passez, vous rentrez pas, vous dites même pas bonjour. Ok. Ça marche !", "entendu": "Je vous vois, vous passez, vous rentrez pas, vous dites même pas bonjour, ok, ça marche!", "score": 1.0}
+{"id": "pas_01", "ton": "fache", "texte": "Eh toi, là, qui regardes sans rien dire ! Oui, toi ! Écris ton pays !", "entendu": "Et toi, là, qui regarde sans rien dire? Oui, toi, écris ton pays!", "score": 0.97}
+{"id": "pas_02", "ton": "crie", "texte": "Vous regardez et vous écrivez rien ? C'est un match ici, pas un musée !", "entendu": "Vous regardez et vous écrivez des rien, c'est un match ici, pas amusé?", "score": 0.93}
+{"id": "pas_03", "ton": "fache", "texte": "Ceux qui passent sans commenter, je note vos têtes. Un sélectionneur, ça oublie rien !", "entendu": "Ceux qui passent sont commentés, je note vos têtes. Un sélectionneur, ça oublie rien!", "score": 0.96}
+{"id": "pas_04", "ton": "crie", "texte": "Tu scrolles, tu t'arrêtes, tu repars ? Reviens ici tout de suite !", "entendu": "Tu se calls, tu t'arrêtes, tu repas, reviens ici tout de suite!", "score": 0.94}
+{"id": "pas_05", "ton": "fache", "texte": "Vous me regardez comme à la télé ! Ici, on participe ! Un pays, une raison !", "entendu": "Vous me regardez comme à la télé, ici, on participe. Un pays, une raison.", "score": 1.0}
+{"id": "pas_06", "ton": "crie", "texte": "Vous êtes là, je vous entends respirer ! Écrivez !", "entendu": "Vous êtes là, je vous entends respirer et écriver.", "score": 0.95}
+{"id": "solo_00", "ton": "content", "texte": "Ha ha ha ! Je me fais rire tout seul. C'est grave, docteur ?", "entendu": "Ah, ah, ah, je me fais rire tout seul. C'est grave, docteur!", "score": 0.93}
+{"id": "solo_01", "ton": "content", "texte": "Hier, j'ai fait une sélection. J'ai recalé mon reflet. Il avait pas de raison.", "entendu": "Hier, j'ai fait une sélection. J'ai recalé mon reflet. Il avait pas de raison.", "score": 1.0}
+{"id": "solo_02", "ton": "content", "texte": "Mon sifflet, c'est mon meilleur ami. Lui au moins, il me répond.", "entendu": "mon sifflé, c'est mon meilleur ami, lui, au moins, il me répond.", "score": 0.99}
+{"id": "solo_03", "ton": "content", "texte": "Si personne n'écrit dans trente secondes, je sélectionne la plante verte !", "entendu": "Si personne écrit dans 30 secondes, je sélectionne la piande verte.", "score": 0.9}
+{"id": "solo_04", "ton": "content", "texte": "Mon équipe est tellement vide que le ballon joue tout seul !", "entendu": "Mon équipe est tellement vide que le ballon joue tout seul.", "score": 1.0}
+{"id": "solo_05", "ton": "content", "texte": "Je m'entraîne. Sélectionné ! Recalé ! Sélectionné ! Ça fait du bien, même dans le vide.", "entendu": "Je m'entraîne. Sélectionner, recaler, sélectionner, ça fait du bien, même dans le vide.", "score": 0.98}
+{"id": "solo_06", "ton": "content", "texte": "Ha ha ! J'ai pensé à un truc drôle. Je vous le dis pas, vous écrivez pas.", "entendu": "Ah ah, j'ai pensé à un truc drôle. Je vous dis pas, vous écrivez pas.", "score": 0.95}
+{"id": "qd_00", "ton": "content", "texte": "Celui-là, il est facile. Si vous trouvez pas, je vous recale tous !", "entendu": "Celui-là, il est facile. Si vous ne trouvez pas, je vous recalte tous.", "score": 0.97}
+{"id": "qd_01", "ton": "content", "texte": "Allez, les cerveaux ! Montrez-moi que vous avez pas séché la géographie !", "entendu": "Allez, les cerveaux, montrez-moi que vous n'avez pas séché la géographie.", "score": 0.99}
+{"id": "qd_02", "ton": "content", "texte": "Tu crois qu'ils vont vraiment trouver, Josiane ? Moi, j'y crois pas.", "entendu": "Tu crois qu'ils vont vraiment trouver Josiane? Moi, j'y crois pas!", "score": 1.0}
+{"id": "qd_03", "ton": "content", "texte": "Un drapeau, un pays. Ça va, c'est pas sorcier !", "entendu": "Un drapeau, un pays, ça va, c'est pas sorcier.", "score": 1.0}
+{"id": "qd_04", "ton": "content", "texte": "Regardez bien ce drapeau. Moi, je sais. Mais je dis rien.", "entendu": "Regardez bien ce drapeau, moi je sais, mais je dis rien.", "score": 1.0}
+{"id": "qd_05", "ton": "content", "texte": "Le premier qui trouve, je l'aime. Les autres, je les surveille.", "entendu": "Le premier qui trouve, je l'aime. Les autres, je les surveille.", "score": 1.0}
+{"id": "qp_00", "ton": "crie", "texte": "C'est trop facile ! Ceux qui trouvent pas, franchement, retournez à l'école !", "entendu": "C'est trop facile! Ceux qui trouvent pas, franchement, retourner à l'école.", "score": 0.99}
+{"id": "qp_01", "ton": "normal", "texte": "Josiane, tu le sais, toi ?", "entendu": "Josiane, tu le sais et toi?", "score": 0.94}
+{"id": "qp_02", "ton": "fache", "texte": "Même le micro hésite moins que vous !", "entendu": "Même le micro hésite moins que vous.", "score": 1.0}
+{"id": "qp_03", "ton": "fache", "texte": "Je vous laisse encore un peu. Mais je souffle fort, hein !", "entendu": "Je vous laisse encore un peu, mais je souffle fort, hein.", "score": 1.0}
+{"id": "qp_04", "ton": "crie", "texte": "Vous réfléchissez ou vous dormez ? Écrivez un pays, n'importe lequel !", "entendu": "vous réfléchissez ou vous dormez, écrivez un pays n'importe lequel.", "score": 1.0}
+{"id": "qp_05", "ton": "fache", "texte": "Comme mes joueurs à l'entraînement. Allez, trouvez !", "entendu": "Comme mes joueurs à l'entraînement. Allez, trouvez!", "score": 1.0}
+{"id": "qp_06", "ton": "crie", "texte": "Je vois des gens qui cherchent sur Google ! Je vous vois !", "entendu": "Je vois des gens qui cherchent sur Google. Je vous vois.", "score": 1.0}
+{"id": "qi_00", "ton": "fache", "texte": "Avec l'indice, même mon poisson rouge trouve ! Allez !", "entendu": "Avec l'indice, même mon poisson rouge trouve. Allez!", "score": 1.0}
+{"id": "qi_01", "ton": "fache", "texte": "Bon, je vous aide. Mais c'est la dernière fois !", "entendu": "Bon, je vous aide, mais c'est la dernière fois.", "score": 1.0}
+{"id": "qi_02", "ton": "fache", "texte": "L'indice, c'est cadeau. Si vous trouvez pas maintenant, je pleure.", "entendu": "L'indice, c'est cadeau. Si vous ne trouvez pas maintenant, je pleure.", "score": 0.98}
+{"id": "qn_00", "ton": "fache", "texte": "Non ! Regarde mieux ce drapeau !", "entendu": "Non, regarde mieux ce drapeau.", "score": 1.0}
+{"id": "qn_01", "ton": "fache", "texte": "Raté ! Qui dit mieux ?", "entendu": "Ah, t 'es qui de mieux?  [coupé]", "score": 0.79}
+{"id": "qn_02", "ton": "crie", "texte": "Mais non ! T'as regardé avec les yeux fermés ?", "entendu": "Mais non! T'as regardé avec les yeux fermés?", "score": 1.0}
+{"id": "qn_03", "ton": "fache", "texte": "Pas du tout ! Cherchez encore !", "entendu": "Pas du tout, cherchez encore.", "score": 1.0}
+{"id": "qb_00", "ton": "content", "texte": "Bravo ! Un cerveau dans ce live, enfin !", "entendu": "Bravo! Un servo dans ce live, enfin.", "score": 0.91}
+{"id": "qb_01", "ton": "content", "texte": "Trouvé ! Toi, tu as révisé. Respect.", "entendu": "Trouvez, toi, tu as révisé, respect, respect.", "score": 0.87}
+{"id": "qb_02", "ton": "content", "texte": "Bien joué ! Tu sais lire un drapeau, toi !", "entendu": "Bien joué, tu sais lire un drapeau, toi!", "score": 1.0}
+{"id": "qb_03", "ton": "content", "texte": "Ah ! Enfin quelqu'un qui écoutait en cours de géo !", "entendu": "Ah, enfin, quelqu'un qui écoutait en cours de géo.", "score": 1.0}
+{"id": "qr_00", "ton": "fache", "texte": "Personne ? Franchement. Je suis déçu. Très déçu.", "entendu": "Personne, franchement, je suis déçu, très déçu.", "score": 1.0}
+{"id": "qr_01", "ton": "crie", "texte": "Zéro ! Vous êtes tous recalés en géographie !", "entendu": "Zéro, vous êtes tous recalés en géographie.", "score": 1.0}
+{"id": "qr_02", "ton": "fache", "texte": "Même avec l'indice ! J'ai mal à ma moustache.", "entendu": "Même avec l'indice, j'ai mal à ma moustache.", "score": 1.0}
+{"id": "qr_03", "ton": "fache", "texte": "Bon. Écrivez votre pays en attendant le prochain quiz. Ça, vous savez faire.", "entendu": "Bon, écrivez votre pays en attendant le prochain quiz, ça vous savez faire.", "score": 1.0}
+{"id": "sd_00", "ton": "normal", "texte": "Josiane, tu fais quoi après le live ?", "entendu": "Josiane, tu fais quoi après le live?", "score": 1.0}
+{"id": "sd_01", "ton": "normal", "texte": "Ah. Moi, je regarde un match. Tout seul. Comme d'habitude.", "entendu": "Ah, moi, je regarde un match tout seul, comme d'habitude.", "score": 1.0}
+{"id": "sd_02", "ton": "content", "texte": "Josiane, ta voix, c'est la plus belle du stade.", "entendu": "Chousiane, ta voix, c'est la pibelle du stade.", "score": 0.9}
+{"id": "sd_03", "ton": "content", "texte": "Raison de plus !", "entendu": "Raison de plus!", "score": 1.0}
+{"id": "sd_04", "ton": "crie", "texte": "Josiane ! C'était un secret entre nous !", "entendu": "Josiane, c'était un secret entre nous.", "score": 1.0}
+{"id": "sd_05", "ton": "content", "texte": "Josiane, si tu étais un pays, tu serais sélectionnée direct.", "entendu": "Josiane, si tu étais un pays, tu serais sélectionné direct.", "score": 0.99}
+{"id": "sd_06", "ton": "normal", "texte": "Personne n'est parfait.", "entendu": "Personne n'est parfait.", "score": 1.0}
+{"id": "sd_07", "ton": "content", "texte": "Josiane, un dîner, toi et moi, après le match ?", "entendu": "Jouziane, indinez, toi et moi, après le match.", "score": 0.9}
+{"id": "sd_08", "ton": "content", "texte": "Parfait, ça me coûtera moins cher !", "entendu": "Parfait, ça me coûtera moins cher.", "score": 1.0}
+{"id": "sd_09", "ton": "crie", "texte": "Josiane ! Ça devait rester dans le vestiaire !", "entendu": "Josiane s'est devait rester dans le vestiaire.", "score": 0.92}
+{"id": "sd_10", "ton": "normal", "texte": "Josiane, tu me trouves comment, aujourd'hui ?", "entendu": "Josiane, tu me trouves comment aujourd'hui?", "score": 1.0}
+{"id": "sd_11", "ton": "content", "texte": "Énervé, mais beau gosse !", "entendu": "énervé, mes beaux gosses.", "score": 0.89}
+{"id": "sd_12", "ton": "fache", "texte": "Évidemment ! Une fois. J'étais remplaçant.", "entendu": "Évidemment, une fois, j'étais remplissant.", "score": 0.94}
+{"id": "sd_13", "ton": "fache", "texte": "Josiane, tu parles comme un GPS.", "entendu": "Josiane, tu parles comme un GP.", "score": 0.98}
+{"id": "sd_14", "ton": "crie", "texte": "Elle a répondu ! Elle a osé !", "entendu": "Elle a répondu, elle a osé.", "score": 1.0}
+{"id": "sd_15", "ton": "crie", "texte": "Quarante-huit ! Tu as raté celle-là !", "entendu": "48. Tu as raté celle-là.", "score": 0.73}
+{"id": "sd_16", "ton": "normal", "texte": "Josiane, dis un truc drôle.", "entendu": "Josiane dit un truc drôle.", "score": 0.96}
+{"id": "sd_17", "ton": "crie", "texte": "Pas la moustache ! On touche pas à la moustache !", "entendu": "Pas la moustache, on touche pas la moustache.", "score": 0.98}
+{"id": "sd_18", "ton": "fache", "texte": "J'ai jamais dit ça ! Je le pense très fort, c'est différent.", "entendu": "J'ai jamais dit ça, je le pense très fort, c'est différent.", "score": 1.0}
+{"id": "sd_19", "ton": "fache", "texte": "Josiane, tu es virée.", "entendu": "Josiane, tu es virée?", "score": 1.0}
+{"id": "sd_20", "ton": "crie", "texte": "Et tu reviens toujours ! C'est ça qui m'énerve !", "entendu": "Et tu reviens toujours, c'est ça qui m'énerve!", "score": 1.0}
+{"id": "sd_21", "ton": "fache", "texte": "Je porte pas de lunettes ! Attends. Elles sont où, mes lunettes ?", "entendu": "Je porte pas de lunette, attends. Es-s-on où mes lunettes?", "score": 0.95}
+{"id": "kdo2_01", "ton": "content", "texte": "Du feu ! Attention à ma moustache !", "entendu": "du feu, attention à ma moustache,  [coupé]", "score": 1.0}
+{"id": "kdo2_02", "ton": "content", "texte": "Un haut-parleur ? Josiane, voilà ta petite sœur !", "entendu": "Un haut-parleur, Josiane, voilà ta petite sœur.", "score": 1.0}
+{"id": "kdo2_03", "ton": "content", "texte": "Un collier de l'amitié ! On est potes. Mais le verdict, c'est toujours moi.", "entendu": "Un collier de l'amitié, on est potes, mais le verdict, c'est toujours moi.", "score": 1.0}
+{"id": "kdo2_04", "ton": "content", "texte": "Un micro ! Josiane, tu as de la concurrence !", "entendu": "Un micro, Josiane, tu as de la concurrence.", "score": 1.0}
+{"id": "kdo2_05", "ton": "content", "texte": "Une couronne ! Le roi du live, c'est toi !", "entendu": "Une couronne, le roi du live, c'est toi.", "score": 1.0}
+{"id": "kdo2_06", "ton": "content", "texte": "Une couronne ! Appelez-moi Sa Majesté Dédé !", "entendu": "Une couronne, appelez-moi sa majesté d'aider.", "score": 0.94}
+{"id": "kdo2_07", "ton": "content", "texte": "Une couronne ! Le roi du terrain, c'est moi. Merci !", "entendu": "Une couronne, le roi du terrain, c'est moi. Merci!", "score": 1.0}
+{"id": "kdo2_08", "ton": "content", "texte": "Un petit chien ! Il court plus vite que mon attaquant !", "entendu": "à petit chat, il court plus vite que mon attaquant.", "score": 0.92}
+{"id": "kdo2_09", "ton": "content", "texte": "Des lunettes de soleil ! Maintenant, je recale avec style.", "entendu": "Des lunettes de soleil, maintenant je recale avec style.", "score": 1.0}
+{"id": "kdo2_10", "ton": "content", "texte": "Avec ces lunettes, je vois même ceux qui écrivent pas !", "entendu": "Avec ces lunettes, je vois même ceux qui écrivent pas.", "score": 1.0}
+{"id": "kdo2_11", "ton": "content", "texte": "Des confettis ! Qui va balayer le terrain ? Pas moi !", "entendu": "des confettis qui va balayer le terrain, pas moi.", "score": 1.0}
+{"id": "kdo2_12", "ton": "content", "texte": "Deux moustaches dans le même live ? Le stade est trop petit !", "entendu": "Deux moustaches dans le même live, le stade est trop petit.", "score": 1.0}
+{"id": "kdo2_13", "ton": "content", "texte": "Une casquette ! Je la mets par-dessus l'autre. Double style !", "entendu": "Une casquette, je l'aimais par-dessus l'autre, double style.", "score": 0.94}
+{"id": "kdo2_14", "ton": "content", "texte": "Des cœurs avec les mains ! Le coach fond comme une glace.", "entendu": "Des coeurs avec les mains, le coach font comme une glace.", "score": 0.95}
+{"id": "kdo2_15", "ton": "content", "texte": "Un gros cœur ! Le coach est ému. Personne ne regarde ?", "entendu": "Un gros coeur! Le coach est ému! Personne ne regarde!", "score": 0.97}
+{"id": "kdo2_16", "ton": "content", "texte": "Du parfum ! Josiane, c'est toi qui leur as dit ?", "entendu": "du parfum. Josiane, c'est toi qui leur a dit.", "score": 0.99}
+{"id": "kdo2_17", "ton": "content", "texte": "Un donut ! Josiane, tu touches pas, il est à moi !", "entendu": "Un donu, Josiane, tu te touches pas, il est à moi.", "score": 0.96}
+{"id": "kdo2_18", "ton": "content", "texte": "Un donut ! Le régime commence demain. Comme d'habitude.", "entendu": "Un doughnut, le régime commence demain, comme d'habitude.", "score": 0.97}
+{"id": "kdo2_19", "ton": "content", "texte": "Une glace ! Le coach fond. Mais de plaisir.", "entendu": "Une glace, le coach font, mais de plaisir.", "score": 0.97}
+{"id": "kdo2_20", "ton": "content", "texte": "Une rose ! Ça sent bon dans le vestiaire, ça !", "entendu": "Une rose, ça se sent bon dans le vestiaire, ça.", "score": 0.96}
+{"id": "kdo2_21", "ton": "content", "texte": "Une rose ! Merci. Mais ça change rien au verdict, hein !", "entendu": "Une rose, merci, mais ça ne change rien au verdict, hein?", "score": 0.97}
+{"id": "kdo2_22", "ton": "content", "texte": "Une rose ? Je la garde entre les dents, comme un artiste !", "entendu": "Une rose, je la garde entre les dents comme un artiste.", "score": 1.0}
+{"id": "kdo2_23", "ton": "content", "texte": "Encore une rose ! Mon vestiaire ressemble à un fleuriste !", "entendu": "Encore une rose, mon vestiaire ressemble à un floriste.", "score": 0.97}
+{"id": "kdo2_24", "ton": "content", "texte": "Un petit cœur ! Arrête, je suis un coach sévère, moi !", "entendu": "A petit cœur! Arrête! Je suis un coach sévère, moi!", "score": 0.97}
+{"id": "kdo2_25", "ton": "content", "texte": "Un cœur ! Bon. Je souris. Mais juste une seconde.", "entendu": "Un cœur, bon, je souris, mais juste une seconde.", "score": 1.0}
+{"id": "kdo2_26", "ton": "content", "texte": "GG ! Mais le match est pas fini, hein !", "entendu": "Cog, mais le match n'est pas fini, hein.", "score": 0.93}
+{"id": "kdo2_27", "ton": "content", "texte": "Un TikTok ! Petit, mais costaud. Comme mon arrière gauche.", "entendu": "Un tic-toc petit, mais costaud, comme mon arrière gauche.", "score": 0.95}
+{"id": "kdo2_28", "ton": "content", "texte": "Merci pour le TikTok ! Je l'accroche dans le vestiaire.", "entendu": "Merci pour le TikTok, je l'accroche dans le vestiaire.", "score": 1.0}
+{"id": "qpe_0", "ton": "fache", "texte": "Bonne réponse ! Mais t'es même pas dans l'équipe ! Écris ton pays et pourquoi tu mérites ta place !", "entendu": "Bonne réponse, mais t'es même pas dans l'équipe, écris ton pays et pourquoi tu mérites ta place.", "score": 1.0}
+{"id": "qpe_1", "ton": "fache", "texte": "Bien vu, mais d'abord ta candidature ! Ton pays, et pourquoi tu mérites ta place !", "entendu": "Bien vu, mais d'abord ta candidature, ton pays et pourquoi tu mérites ta place.", "score": 1.0}
+{"id": "mg_00", "ton": "content", "texte": "Allô ? Doudou ? Wesh, je suis en plein match, rappelle-moi plus tard !", "entendu": "Allô, doux-doux, vèche, je suis en plein match, rappelle-moi plus tard.", "score": 0.94}
+{"id": "mg_01", "ton": "content", "texte": "Allô doudou ? Non, je danse pas ! Bon, vas-y, juste un peu.", "entendu": "Allô Doudou? Non, je danse pas. Bon, vas-y, juste un peu.", "score": 1.0}
+{"id": "mg_02", "ton": "crie", "texte": "Je frappe… poteau ! C'est le vent, je te jure !", "entendu": "Je frappe poteau, c'est le vent, je te jure.", "score": 1.0}
+{"id": "mg_03", "ton": "content", "texte": "Penalty ! Et… dans les tribunes. Personne a rien vu, ok ?", "entendu": "Plenality et dans les tribunes, personne n'a rien vu, ok?", "score": 0.96}
+{"id": "mg_04", "ton": "content", "texte": "But ! Ah non, c'était le filet d'à côté. La honte.", "entendu": "But. Ah non, c'était le filet des côtés. La honte.", "score": 0.95}
+{"id": "mg_05", "ton": "crie", "texte": "Carton rouge pour tout le tchat ! Oui, toi aussi, frérot !", "entendu": "Cartons rouges pour tout le chat. Oui, toi aussi, Fréro.", "score": 0.96}
+{"id": "mg_06", "ton": "crie", "texte": "Carton rouge ! Je sais pas pourquoi, mais c'est mérité !", "entendu": "Carton rouge, je sais pas pourquoi, mais c'est mérité.", "score": 1.0}
+{"id": "mg_07", "ton": "content", "texte": "VAR ! Josiane, envoie les images, vite !", "entendu": "Va, Josiane, envoie les images vite.", "score": 0.99}
+{"id": "mg_08", "ton": "content", "texte": "Le football a changé, frérot… De mon temps, on jouait avec une canette !", "entendu": "Le football a changé, frérot de mon temps, on jouait avec une canette.", "score": 1.0}
+{"id": "mg_09", "ton": "content", "texte": "Le football a changé. Avant, les joueurs avaient des moustaches, eux !", "entendu": "Le football a changé, avant, les joueurs avaient des moustaches, eux.", "score": 1.0}
+{"id": "mg_10", "ton": "crie", "texte": "Qui a sifflé, là ? Ici, c'est moi qui siffle, wesh !", "entendu": "Qui a sifflé, là? Ici, c'est moi qui siffle, ouèche!", "score": 0.93}
+{"id": "mg_11", "ton": "crie", "texte": "Tirs au but ! Je suis dans les cages, personne passe, c'est mort !", "entendu": "Tiens, au but, je suis dans les cages, personne passe, c'est mort.", "score": 0.98}
+{"id": "mg_12", "ton": "crie", "texte": "J'ai plongé du mauvais côté… C'est chaud. On recommence !", "entendu": "J'ai plongé du mauvais côté, c'est chaud. On recommence.", "score": 1.0}
+{"id": "mg_13", "ton": "content", "texte": "Arrêt de ouf ! Le mur, c'est moi, frérot !", "entendu": "Arrête de ouf! Le mur, c'est moi, frérot!", "score": 0.99}
+{"id": "mg_14", "ton": "content", "texte": "Wesh le tchat, vous êtes où ? Je vous vois pas, mais je vous sens !", "entendu": "Wesh le chat, vous êtes sous, je vous vois pas, mais je vous sens.", "score": 0.98}
+{"id": "mg_15", "ton": "content", "texte": "En vrai, je suis le meilleur coach de TikTok. Personne peut dire le contraire.", "entendu": "En vrai, je suis le meilleur coach de TikTok. Personne ne peut dire le contraire.", "score": 0.98}
+{"id": "mg_chant", "ton": "content", "texte": "Allô doudou !", "entendu": "Allô, doux-doux.", "score": 0.88}
+{"id": "jn1_00", "ton": "normal", "texte": "Le mercato est ouvert, la team ! Votre pays et votre raison en commentaire !", "entendu": "Le mercato est ouvert, la team. Votre pays et votre raison en commentaire.", "score": 1.0}
+{"id": "jn1_01", "ton": "normal", "texte": "Quel pays va gagner ? Écrivez le vôtre, on va voir qui a les crocs !", "entendu": "Quel pays va gagner? Écrivez-le vôtre, on va voir qui a l'écran.", "score": 0.94}
+{"id": "jn1_02", "ton": "normal", "texte": "Qui veut se faire recaler en direct ? Écrivez votre pays !", "entendu": "qui veut se faire recaler en direct et criser votre pays.", "score": 0.95}
+{"id": "jn1_03", "ton": "normal", "texte": "Allez la team, convainquez-moi ! Votre pays, et pourquoi vous.", "entendu": "Allez la team, convainquez-moi, votre pays, et pourquoi vous?", "score": 1.0}
+{"id": "jn1_04", "ton": "normal", "texte": "C'est quoi le meilleur pays ici ? En vrai, prouvez-le en commentaire !", "entendu": "C'est quoi, le meilleur pays ici? En vrai, prouvez-le en commentaire!", "score": 1.0}
+{"id": "jn1_05", "ton": "normal", "texte": "Wesh, vous regardez d'où ? Je veux voir tous les drapeaux dans le tchat !", "entendu": "Wesh, vous regardez -d 'où? Je veux voir tous les drapeaux dans le tchette.  [coupé]", "score": 0.97}
+{"id": "jn1_06", "ton": "normal", "texte": "Le tchat est plus calme qu'une bibliothèque. Réveillez-vous, la team !", "entendu": "Le chat est plus calme qu'une bibliothèque. Réveillez-vous, la team.", "score": 0.99}
+{"id": "jn1_07", "ton": "normal", "texte": "Écrivez votre pays, sinon je mets Josiane en attaque.", "entendu": "Écrivez votre pays sinon je mets Josiane en attaque.", "score": 1.0}
+{"id": "jn1_08", "ton": "normal", "texte": "Vous êtes timides ou quoi ? Écrivez votre pays, je mords pas. Enfin, un peu.", "entendu": "Vous êtes timide ou quoi? Écrivez votre pays, je mors pas. Enfin, un peu.", "score": 0.99}
+{"id": "jn1_09", "ton": "normal", "texte": "On m'a dit qu'il y avait des cracks dans ce live. Prouvez-le, écrivez votre pays !", "entendu": "On m'a dit qu'il y avait des craques dans ce live. Prouvez-le, écrivez votre pays!", "score": 0.97}
+{"id": "jn1_10", "ton": "crie", "texte": "Ça me saoule ! Vous regardez, vous écrivez rien. C'est quoi le délire ?!", "entendu": "Sam-soul, vous regardez, vous écrivez rien, c'est quoi le délire?", "score": 0.95}
+{"id": "jn1_11", "ton": "crie", "texte": "Wesh, j'ai pas mis mon plus beau survêt pour rien ! Écrivez votre pays !", "entendu": "Ouais, j'ai pas mis mon plus beau survet pour rien. Écrivez votre pays!", "score": 0.95}
+{"id": "jn1_12", "ton": "content", "texte": "Bienvenue dans la team ! Écris ton pays et convaincs-moi !", "entendu": "Bienvenue dans la team! Écris ton pays et convainc-moi!", "score": 0.99}
+{"id": "jn1_13", "ton": "content", "texte": "Wesh, bien ou quoi ? Ton pays, ta raison, et je décide.", "entendu": "Wesh, bien ou quoi? Ton pays, ta raison, et je décide?", "score": 1.0}
+{"id": "jn1_14", "ton": "content", "texte": "Merci frérot ! Ça me touche de ouf.", "entendu": "Merci frérot, ça me touche de ouf.", "score": 1.0}
+{"id": "jn1_15", "ton": "content", "texte": "Merci ! T'es un vrai de vrai !", "entendu": "Merci, t'es un vrai de vrai.", "score": 1.0}
+{"id": "jn2_00", "ton": "content", "texte": "Sélectionné ! Validé, frérot, va t'échauffer.", "entendu": "sélectionnez Valider, Frého va t'échauffer.", "score": 0.94}
+{"id": "jn2_01", "ton": "content", "texte": "Ça, c'est une raison de ouf. Titulaire !", "entendu": "Ça, c'est une raison d'ouvre, titulaire.", "score": 0.93}
+{"id": "jn2_02", "ton": "content", "texte": "J'ai eu des frissons, en vrai. Sélectionné !", "entendu": "J'ai eu des frissons en vrai, sélectionnés.", "score": 0.99}
+{"id": "jn2_03", "ton": "content", "texte": "Wesh, t'as les crocs, toi ! Sélectionné !", "entendu": "Wesh, t'as les crocs, toi! Sélectionnez!", "score": 0.99}
+{"id": "jn2_04", "ton": "content", "texte": "Validé ! Ça passe crème. Sélectionné !", "entendu": "Valider, ça passe crème, sélectionner.", "score": 0.97}
+{"id": "jn2_05", "ton": "content", "texte": "Sélectionné ! Prends un maillot, et pas celui qui pue.", "entendu": "Sélectionnez. Prends un maillot et pas celui qui pue.", "score": 0.99}
+{"id": "jn2_06", "ton": "content", "texte": "Masterclass. Sélectionné !", "entendu": "Masterclass, sélectionner.", "score": 0.98}
+{"id": "jn2_07", "ton": "content", "texte": "Mouais… j'avoue, il me manque des joueurs. Sélectionné !", "entendu": "Mouais, j'avoue, il me manque des joueurs, sélectionnez.", "score": 0.99}
+{"id": "jn2_08", "ton": "content", "texte": "Tu me convaincs à moitié. Mais la moitié, c'est déjà de ouf. Sélectionné !", "entendu": "Tu me convins à moitié, mais la moitié, c'est déjà de ouf, sélectionner.", "score": 0.98}
+{"id": "jn2_09", "ton": "content", "texte": "J'ai vu des pires. Grave des pires. Sélectionné !", "entendu": "J'ai vu des pires, grave des pires, sélectionnez, sélectionnez.", "score": 0.87}
+{"id": "jn2_10", "ton": "content", "texte": "Sélectionné ! Et rends-moi mon sifflet, frérot.", "entendu": "Sélectionnez et rends-moi mon sifflé, frérot.", "score": 0.98}
+{"id": "jn2_11", "ton": "content", "texte": "Bienvenue dans la team ! L'entraînement, c'est à six heures. Pas de retard.", "entendu": "Bienvenue dans la team, l'entraînement c'est à 6h, pas de retard.", "score": 0.92}
+{"id": "jn2_12", "ton": "content", "texte": "Rien à dire, c'est carré. Sélectionné avant que je change d'avis !", "entendu": "Rien à dire, c'est carré, sélectionnez avant que je change d'avis.", "score": 0.99}
+{"id": "jn2_13", "ton": "content", "texte": "Recalé ! … Non, je rigole. Sélectionné. T'as eu le seum, hein ?", "entendu": "Recalé, non, je rigole. Sélectionnez, t'as eu le somme, hein?", "score": 0.94}
+{"id": "jn2_14", "ton": "content", "texte": "Enfin quelqu'un de sérieux ce soir. Sélectionné, frère !", "entendu": "Enfin quelqu'un de sérieux ce soir, sélectionnez-y, frère.", "score": 0.97}
+{"id": "jn2_15", "ton": "content", "texte": "Sélectionné. Et arrête de flex, on n'a encore rien gagné.", "entendu": "Sélectionnez et arrête de flex, on n'a encore rien gagné.", "score": 0.99}
+{"id": "jn2_16", "ton": "content", "texte": "C'est éclaté. Mais tellement éclaté que ça m'a fait rire. Sélectionné !", "entendu": "C'est éclaté, mais tellement éclaté que ça m'a fait rire, sélectionné.", "score": 1.0}
+{"id": "jn2_17", "ton": "content", "texte": "C'est validé ! File te changer, et vite !", "entendu": "C'est valider. Fils de changer et vite.", "score": 0.93}
+{"id": "jn3_00", "ton": "fache", "texte": "C'est tout ? C'est mort, recalé.", "entendu": "C'est tout, c'est mort, ok les...", "score": 0.86}
+{"id": "jn3_01", "ton": "fache", "texte": "Wesh, non. Va voir le kiné, et reviens plus tard.", "entendu": "Wesh, non. L'avoir équiné et revient plus tard.", "score": 0.88}
+{"id": "jn3_02", "ton": "fache", "texte": "Ta candidature, c'est la hess. Recalé.", "entendu": "Ta candidature, c'est la S, recalée.", "score": 0.94}
+{"id": "jn3_03", "ton": "fache", "texte": "Recalé. Mais respect, t'as osé m'écrire ça.", "entendu": "Recalé, mais respect, tu as osé m'écrire ça.", "score": 0.99}
+{"id": "jn3_04", "ton": "fache", "texte": "Sélectionné ! … T'as cru ? Recalé.", "entendu": "Sélectionnez ta crue, recalée.", "score": 0.91}
+{"id": "jn3_05", "ton": "fache", "texte": "J'ai demandé à la VAR. Elle m'a laissé en vu. Recalé !", "entendu": "J'ai demandé à Lavard, elle m'a laissée en vue, recalée.", "score": 0.95}
+{"id": "jn3_06", "ton": "fache", "texte": "J'ai relu trois fois. C'est toujours non, frérot. Recalé !", "entendu": "J'évolue trois fois. C'est toujours non frérot. Récalé.", "score": 0.93}
+{"id": "jn3_07", "ton": "fache", "texte": "Recalé. Et ton message, je le garde en capture pour rigoler à la mi-temps.", "entendu": "Et ton message le garde en capture pour rigoler à la mi-temps.", "score": 0.92}
+{"id": "jn3_08", "ton": "fache", "texte": "Pourquoi ? Parce que c'est moi le boss. Recalé !", "entendu": "Pourquoi? Parce que c'est moi le boss, recadé!", "score": 0.98}
+{"id": "jn3_09", "ton": "fache", "texte": "Ton message, c'est un gros malaise. Recalé !", "entendu": "Ton message, c'est un gros malaise recalé.", "score": 1.0}
+{"id": "jn3_10", "ton": "fache", "texte": "Il a pas les codes, lui. Recalé !", "entendu": "Il n'a pas les codes lui, recalé.", "score": 0.97}
+{"id": "jn3_11", "ton": "fache", "texte": "C'est pas possible d'être aussi éclaté. Recalé !", "entendu": "C'est pas possible d'être aussi éclaté, recalé.", "score": 1.0}
+{"id": "jn3_12", "ton": "crie", "texte": "Sélectionné ! Et me remercie pas, j'ai le seum d'avoir dit oui !", "entendu": "sélectionnez. Et me remercie pas, j'ai le somme d'avoir dit oui.", "score": 0.95}
+{"id": "jn3_13", "ton": "crie", "texte": "Ça me saoule, mais c'est validé ! Va courir avant que je change d'avis !", "entendu": "Ça me soule, mais c'est validé, va courir à l'an que je change d'avis.", "score": 0.96}
+{"id": "jn3_14", "ton": "crie", "texte": "Calme-toi, frérot. Tu parles mal, tu dégages. Recalé !", "entendu": "Calme-toi, frérot, tu parles mal, tu dégages, recalez.", "score": 0.99}
+{"id": "jn4_00", "ton": "crie", "texte": "Quoi ?! C'est ça ta candidature ? T'es sérieux ? Recalé !", "entendu": "Quoi? C'est ça ta candidature? T'es sérieux? Regalez!", "score": 0.97}
+{"id": "jn4_01", "ton": "crie", "texte": "Non mais c'est abusé ! Recalé !", "entendu": "Non, mais c'est abusé, recalé.", "score": 1.0}
+{"id": "jn4_02", "ton": "crie", "texte": "Tu me prends pour qui ?! Recalé, et vingt tours de terrain !", "entendu": "Tu me prends pour qui recaler et vingt tours de terrain?", "score": 0.99}
+{"id": "jn4_03", "ton": "crie", "texte": "Mais c'est quoi ce délire ?! Recalé !", "entendu": "Mais c'est quoi ce délire au recalé?", "score": 0.96}
+{"id": "jn4_04", "ton": "crie", "texte": "Même à la console, je te prends pas ! Recalé !", "entendu": "Même à la console, je te prends pas. Ok, allez!", "score": 0.9}
+{"id": "jn4_05", "ton": "crie", "texte": "Wesh, non ! Même mon sifflet a le seum pour toi. Recalé !", "entendu": "Wesh, non, même mon sifflé à le somme pour toi, requalé.", "score": 0.91}
+{"id": "jn4_06", "ton": "crie", "texte": "C'est chaud, ce que tu m'as écrit ! Recalé direct !", "entendu": "C'est chaud, ce que tu m'as écrit, recalé direct!", "score": 1.0}
+{"id": "jn4_07", "ton": "crie", "texte": "Frérot, t'as craqué ! Recalé !", "entendu": "Frérot, t'as craqué, regalez, regalez!", "score": 0.81}
+{"id": "jn4_08", "ton": "content", "texte": "Waouh ! Ça, c'est un vrai de vrai !", "entendu": "Waouh ça, c'est un vrai de vrai.", "score": 1.0}
+{"id": "jn4_09", "ton": "content", "texte": "Ah ouais ?! Là, tu régales ! Tu régales de ouf !", "entendu": "Ah ouais, là tu regales, tu regales d'où?", "score": 0.97}
+{"id": "jn4_10", "ton": "content", "texte": "Ça, c'est la classe ! Gros respect, frérot !", "entendu": "Ça, c'est la classe, gros respect, frérot, frérot!", "score": 0.92}
+{"id": "jn4_11", "ton": "choc", "texte": "Wesh ! C'est quoi cette dinguerie ?! T'as craqué !", "entendu": "Wesh, c'est quoi cette dingue-là? T'as craqué?", "score": 0.93}
+{"id": "jn4_12", "ton": "choc", "texte": "Nan mais t'es un malade ! Merci frérot !", "entendu": "Non, mais tes amalades, merci Frérot.", "score": 0.89}
+{"id": "jn4_13", "ton": "choc", "texte": "C'est de la folie furieuse ! Je suis K.O. ! Josiane, appelle les secours !", "entendu": "C'est de la folie furieuse, je suis chaos, Josiane appelle les secours.", "score": 0.96}
+{"id": "jn4_14", "ton": "content", "texte": "T'es le boss du live ! Le vrai boss !", "entendu": "T'es le boss du live, le vrai boss.", "score": 1.0}
+{"id": "px_00", "ton": "fache", "texte": "Je cherchais un champion, j'ai trouvé un supporteur. Recalé !", "entendu": "Je cherchais un champion, j'ai trouvé un supporteur, recalé.", "score": 1.0}
+{"id": "px_01", "ton": "crie", "texte": "Carton rouge pour tout le tchatte ! Oui, toi aussi, frérot !", "entendu": "carton rouge pour tout le chat oui toi aussi frérot", "score": 0.97}
+{"id": "px_02", "ton": "content", "texte": "Wesh le tchatte, vous êtes où ? Je vous vois pas, mais je vous sens !", "entendu": "Wesh le chat, vous et tout. Je vous vois pas, mais je vous sens.", "score": 0.94}
+{"id": "px_03", "ton": "normal", "texte": "Le mercato est ouvert, la tim ! Votre pays et votre raison en commentaire !", "entendu": "Le mer-câteau est ouvert la thème. Votre pays et votre raison en commentaire.", "score": 0.94}
+{"id": "px_04", "ton": "normal", "texte": "Allez la tim, convainquez-moi ! Votre pays, et pourquoi vous.", "entendu": "Allez la team, covainquez-moi, votre pays et pourquoi vous.", "score": 0.96}
+{"id": "px_05", "ton": "normal", "texte": "Wesh, vous regardez d'où ? Je veux voir tous les drapeaux dans le tchatte !", "entendu": "Wesh, vous regardez-d'où? Je veux voir tous les drapeaux dans le chat.", "score": 0.98}
+{"id": "px_06", "ton": "normal", "texte": "Le tchatte est plus calme qu'une bibliothèque. Réveillez-vous, la tim !", "entendu": "Le chat est plus calme qu'une bibliothèque. Réveillez-vous la team.", "score": 0.95}
+{"id": "px_07", "ton": "content", "texte": "Bienvenue dans la tim ! Écris ton pays et convaincs-moi !", "entendu": "Bienvenue dans la Thème. Écris ton pays et convainc-moi.", "score": 0.95}
+{"id": "px_08", "ton": "content", "texte": "Bienvenue dans la tim ! L'entraînement, c'est à six heures. Pas de retard.", "entendu": "Bienvenue dans la team. L'entraînement, c'est à six heures. Pas de retard.", "score": 0.98}
+{"id": "jo1_00", "ton": "content", "texte": "Tu me flattes ? … Bon, ça passe. Sélectionné !", "entendu": "Tu me flattes? Bon, ça passe, sélectionnez.", "score": 0.99}
+{"id": "jo1_01", "ton": "fache", "texte": "Tu crois que me lécher les bottes, ça marche ? … Un peu. Mais non. Recalé !", "entendu": "Tu crois que me laisser les bottes ça marche? Un peu, mais non, recalez!", "score": 0.94}
+{"id": "jo1_02", "ton": "fache", "texte": "Ma moustache, elle se laisse pas acheter, frérot. Recalé !", "entendu": "Ma moustache, elle se laisse pas acheter frais haut. Regalez!", "score": 0.88}
+{"id": "jo1_03", "ton": "content", "texte": "Pas de raison, mais t'as une bonne tête. Allez, validé !", "entendu": "Pas de raison, mettez-vous une bonne tête. Allez, validez!", "score": 0.86}
+{"id": "jo1_04", "ton": "fache", "texte": "Pourquoi pas ? Parce que c'est moi qui décide, frérot ! Recalé !", "entendu": "Pourquoi pas? Parce que c'est moi qui décide, frérot, recalé.", "score": 1.0}
+{"id": "jo1_05", "ton": "fache", "texte": "Tu viens à une sélection sans savoir pourquoi ? C'est chaud. Recalé !", "entendu": "Tu viens à une sélection sans savoir pourquoi, c'est chaud, recalé.", "score": 1.0}
+{"id": "jo1_06", "ton": "content", "texte": "Le meilleur ? Prouve-le, frérot. Sélectionné, et je te surveille.", "entendu": "Le meilleur, prouve le frérot, sélectionnez et je te surveille.", "score": 0.99}
+{"id": "jo1_07", "ton": "fache", "texte": "Imbattable ? Ma grand-mère t'a mis une masterclass ce matin. Recalé !", "entendu": "Indatable, ma grand-mère t'as mis une masterclass ce matin au recalé.", "score": 0.93}
+{"id": "jo1_08", "ton": "content", "texte": "La famille, c'est sacré. Sélectionné ! Passe le bonjour à ta daronne.", "entendu": "La famille s'est sacrée, sélectionnée, pas ce le bonjour à Tadahon.", "score": 0.91}
+{"id": "jo1_09", "ton": "fache", "texte": "Ta daronne dit que t'es le meilleur ? Toutes les daronnes disent ça. Recalé !", "entendu": "La Daronne dit que t'es le meilleur, toutes les Daronnes disent ça en recalé.", "score": 0.97}
+{"id": "jo1_10", "ton": "fache", "texte": "J'ai appelé ta famille. Ils m'ont dit de te recaler. C'est mort.", "entendu": "J'ai appelé ta famille, ils m'ont dit de te recaler, c'est mort.", "score": 1.0}
+{"id": "jo1_11", "ton": "content", "texte": "Tu parles de grailler ? Je valide. Sélectionné, et ramène-moi une assiette !", "entendu": "Tu parles de griller, je valide, sélectionnez et ramène-moi une assiette.", "score": 0.99}
+{"id": "jo1_12", "ton": "content", "texte": "Quelqu'un qui pense au buffet ? Sélectionné, t'es responsable du goûter !", "entendu": "Quelqu'un qui pense au buffet, sélectionnez T'es responsable du goûter.", "score": 0.99}
+{"id": "jo1_13", "ton": "content", "texte": "L'amour, ça donne des ailes. Validé !", "entendu": "L'amour, ça donne des ailes. Valider.", "score": 0.99}
+{"id": "jo1_14", "ton": "content", "texte": "Un gardien ? En vrai, il m'en faut un, le mien a peur du ballon. Sélectionné !", "entendu": "un gardien. En vrai, il m'en faut un. Le mien a peur du ballon. Sélectionnez.", "score": 0.99}
+{"id": "jo1_15", "ton": "content", "texte": "Un mur en défense ? C'est carré. Sélectionné, mais tacle pas le coach !", "entendu": "Un nul en défense, c'est carré, sélectionné, mais t'attre pas le coach.", "score": 0.92}
+{"id": "jo1_16", "ton": "content", "texte": "Des lucarnes ? Wesh, montre-moi ça. Sélectionné !", "entendu": "Dévucarne. Wesh, montre-moi ça, sélectionnez.", "score": 0.93}
+{"id": "jo1_17", "ton": "fache", "texte": "Tout le monde dit ça, frérot. Recalé, prouve-le sur le terrain !", "entendu": "Tout le monde dit ça, frérot, recalé, prouve-le sur le terrain.", "score": 1.0}

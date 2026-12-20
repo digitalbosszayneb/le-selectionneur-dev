@@ -1,0 +1,2625 @@
+// LE SÉLECTIONNEUR — logique du jeu
+{
+const $ = id => document.getElementById(id);
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+const auHasardBrut = l => l[Math.floor(Math.random() * l.length)];
+// Mémoire des phrases déjà dites : Dédé choisit parmi celles qu'il n'a pas dites depuis le plus longtemps (pas de répétition)
+const DEJA_DIT = new Map();
+const cleTirage = x => typeof x === 'string' ? x : (x && typeof x.t === 'string') ? x.t : x;
+const auHasard = l => {
+  if (!l || l.length < 2) return l && l[0];
+  const age = x => DEJA_DIT.get(cleTirage(x)) || 0;
+  const tri = l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]).sort((a, b) => age(a) - age(b));
+  const neuves = tri.filter(x => !age(x)); // jamais dites : d'abord celles-là
+  const c = auHasardBrut(neuves.length ? neuves : tri.slice(0, Math.max(1, Math.ceil(l.length / 3))));
+  DEJA_DIT.set(cleTirage(c), Date.now());
+  if (DEJA_DIT.size > 3000) DEJA_DIT.delete(DEJA_DIT.keys().next().value);
+  return c;
+};
+// Le soir (18 h – 5 h) ou la journée : Dédé dit « Bonsoir » ou « Bonjour », « bonne soirée » ou « bonne journée »
+const leSoir = () => { const h = new Date().getHours(); return h >= 18 || h < 5; };
+const MOTS_SOIR = /ce soir|soirée|Bonsoir|Bonne nuit/, MOTS_JOUR = /pour aujourd'hui|de la journée|Bonjour !|Bonne journée/;
+const duMoment = l => {
+  const hors = leSoir() ? MOTS_JOUR : MOTS_SOIR;
+  const ok = l.filter(x => !hors.test(typeof x === 'string' ? x : (x && x.t) || ''));
+  return ok.length ? ok : l;
+};
+const bienvenue = () => (leSoir() ? 'Bonsoir' : 'Bonjour') + ' ! Écrivez votre pays et pourquoi vous méritez votre place. Je lis tout.';
+// Avec la voix enregistrée, Dédé choisit d'abord parmi les phrases qu'il sait dire
+let AVEC_VOIX = null;
+// Une liste de phrases, réduite à celles qui ont la voix de Dédé (null s'il n'y en a aucune : on prend une autre liste)
+function avecVoix(l) {
+  if (!l || !l.length) return null;
+  try {
+    if (!window.VOIX_DEDE || !voixDedePrete()) return l;
+    if (!AVEC_VOIX) AVEC_VOIX = new Set(window.VOIX_DEDE.phrases.map(x => x[0]));
+    const ok = l.filter(x => AVEC_VOIX.has(typeof x === 'string' ? x : x && x.t));
+    return ok.length ? ok : null;
+  } catch (e) { return l; }
+}
+const tirer = l => {
+  if (l && l.length > 1) l = duMoment(l);
+  if (l && l.length > 1 && window.VOIX_DEDE) {
+    try {
+      if (voixDedePrete()) {
+        if (!AVEC_VOIX) AVEC_VOIX = new Set(window.VOIX_DEDE.phrases.map(x => x[0]));
+        const ok = l.filter(x => AVEC_VOIX.has(typeof x === 'string' ? x : x && x.t));
+        if (ok.length) return auHasard(ok);
+      }
+    } catch (e) { /* jeu pas encore prêt */ }
+  }
+  return auHasard(l);
+};
+// Toujours la dernière version : si la page en ligne annonce un jeu.js plus récent, on recharge à une adresse neuve (pas de cache).
+// Seulement avant d'appuyer sur « Démarrer », jamais pendant le live ; deux essais au plus.
+(function majAuto() {
+  const moi = (document.querySelector('script[src*="jeu.js"]') || {}).getAttribute?.('src') || '';
+  const v = (moi.match(/v=(\d+)/) || [])[1];
+  if (!v || !/^https?:$/.test(location.protocol)) return;
+  let essais = 0;
+  try { essais = Number(sessionStorage.getItem('selection.maj') || 0); } catch (e) { /* rien */ }
+  if (essais >= 2) return;
+  fetch(location.pathname + '?frais=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(h => {
+    const n = (h.match(/jeu\.js\?v=(\d+)/) || [])[1];
+    if (!n || n === v || (typeof sonActif !== 'undefined' && sonActif)) return;
+    try { sessionStorage.setItem('selection.maj', String(essais + 1)); } catch (e) { /* rien */ }
+    location.replace(location.pathname + '?v=' + n);
+  }).catch(() => {});
+})();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- Réglages ----------
+const CLE_REGLAGES = 'selection.reglages';
+const DEFAUTS = {
+  ws: 'ws://localhost:21213/', demo: null, voix: true, lire: true, voixNom: '', vitesse: 1.05, sons: true,
+  cle: '', modele: 'claude-opus-5-5', nom: 'Coach Dédé', manche: 3, likes: 1000, rejouer: 60, taux: 45,
+  source: 'tikfinity', pseudo: '', cleLive: '', voixIA: false, cleVoix: '', voixId: '', modeleVoix: 'eleven_v3', voixDede: true, speaker: true
+};
+let R = { ...DEFAUTS };
+try { Object.assign(R, JSON.parse(localStorage.getItem(CLE_REGLAGES) || '{}')); } catch (e) { /* stockage indisponible */ }
+// Version 3 : un coach sévère mais pas trop (environ 45 % de sélectionnés sans IA)
+if (!R.v) { if (Number(R.taux) === 55) R.taux = 35; R.v = 2; }
+if (R.v < 3) { if (Number(R.taux) === 35) R.taux = 45; R.v = 3; }
+const sauverReglages = () => { try { localStorage.setItem(CLE_REGLAGES, JSON.stringify(R)); } catch (e) { /* rien */ } };
+sauverReglages();
+const local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const DEMO = R.demo === null ? !local : R.demo;
+if (DEMO) document.body.classList.add('demo');
+
+// ---------- Pays ----------
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/['’`]/g, ' ').replace(/[^a-z0-9+]+/g, ' ').trim();
+const PAR_CODE = {};
+const INDEX = new Map();
+let MAXMOTS = 1;
+for (const [code, nom, autres] of window.PAYS) {
+  PAR_CODE[code] = nom;
+  for (const a of [nom, ...autres.split('|')]) {
+    const n = norm(a);
+    if (!n) continue;
+    INDEX.set(n, code);
+    MAXMOTS = Math.max(MAXMOTS, n.split(' ').length);
+  }
+}
+function variantes(t) {
+  const v = [t];
+  if (t.length > 3 && !/^[+0-9]/.test(t)) {
+    let u = t;
+    if (/[sx]$/.test(u)) { u = u.slice(0, -1); v.push(u); }
+    if (u.endsWith('nne')) v.push(u.slice(0, -2));
+    if (u.endsWith('e')) v.push(u.slice(0, -1));
+  }
+  return v;
+}
+// Codes à 2 lettres qu'on ne reconnaît pas seuls (« re » veut souvent dire « re-bonjour »)
+const SANS_CODE = new Set(['re', 'gp', 'gf', 'yt', 'mq', 'pf']);
+// Fautes de frappe : un mot de 7 lettres ou plus à une lettre près d'un pays (« algerei », « senagal »)
+const arabe = t => String(t).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا');
+const ARABE = (window.PAYS_ARABE || []).flatMap(([code, mots]) => mots.split('|').map(m => [arabe(m), code])).sort((a, b) => b[0].length - a[0].length);
+const LONGS = [...INDEX].filter(([k]) => !k.includes(' ') && k.length >= 7 && !/[0-9+]/.test(k));
+const PAS_DES_PAYS = new Set(['malaise', 'malaises', 'maghrib']);
+function aUneLettrePres(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    const d = [];
+    for (let i = 0; i < a.length && d.length < 3; i++) if (a[i] !== b[i]) d.push(i);
+    if (d.length === 1) return true;
+    return d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]];
+  }
+  const [c, l] = a.length < b.length ? [a, b] : [b, a];
+  let i = 0;
+  while (i < c.length && c[i] === l[i]) i++;
+  return c.slice(i) === l.slice(i + 1);
+}
+function trouverPays(texte) {
+  const m = texte.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
+  if (m) {
+    const code = String.fromCharCode(...[...m[0]].map(c => c.codePointAt(0) - 0x1F1E6 + 97));
+    if (PAR_CODE[code]) return code;
+  }
+  if (/\u{1F3F4}\u{E0067}\u{E0062}/u.test(texte)) return 'gb';
+  const n = norm(texte);
+  if (!n && !/[\u0600-\u06FF]/.test(texte)) return null;
+  if (/^[a-z]{2}$/.test(n) && PAR_CODE[n] && !SANS_CODE.has(n)) return n;
+  const mots = n.split(' ');
+  for (let i = 0; i < mots.length; i++) {
+    for (let L = Math.min(MAXMOTS, mots.length - i); L >= 2; L--) {
+      const k = mots.slice(i, i + L).join(' ');
+      if (INDEX.has(k)) return INDEX.get(k);
+    }
+    for (const v of variantes(mots[i])) if (INDEX.has(v)) return INDEX.get(v);
+  }
+  if (/[\u0600-\u06FF]/.test(texte)) { const t = arabe(texte); for (const [k, code] of ARABE) if (t.includes(k)) return code; }
+  for (const w of mots) {
+    if (w.length < 7 || /[0-9]/.test(w) || PAS_DES_PAYS.has(w)) continue;
+    for (const [k, code] of LONGS) if (aUneLettrePres(w, k)) return code;
+  }
+  return null;
+}
+// Tous les pays cités dans un message (pour savoir si un joueur cite aussi son équipe)
+function tousLesPays(texte) {
+  const s = new Set();
+  const c1 = trouverPays(texte); if (c1) s.add(c1);
+  for (const m of texte.matchAll(/[\u{1F1E6}-\u{1F1FF}]{2}/gu)) { const c = String.fromCharCode(...[...m[0]].map(x => x.codePointAt(0) - 0x1F1E6 + 97)); if (PAR_CODE[c]) s.add(c); }
+  const mots = norm(texte).split(' ');
+  for (let i = 0; i < mots.length; i++) {
+    for (let L = Math.min(MAXMOTS, mots.length - i); L >= 2; L--) { const k = mots.slice(i, i + L).join(' '); if (INDEX.has(k)) s.add(INDEX.get(k)); }
+    for (const v of variantes(mots[i])) if (INDEX.has(v)) s.add(INDEX.get(v));
+  }
+  return s;
+}
+// Nombre de mots du message qui ne sont pas le pays lui-même
+function motsHorsPays(texte) {
+  const mots = norm(texte).split(' ').filter(Boolean);
+  return mots.filter(m => !variantes(m).some(v => INDEX.has(v)) && m.length > 1).length;
+}
+const drapeau = code => 'drapeaux/' + code + '.svg';
+function imgDrapeau(code, w, h) {
+  if (!code) return `<span class="drap-alt" style="width:${w}px;height:${h}px">?</span>`;
+  return `<img src="${drapeau(code)}" alt="${esc(PAR_CODE[code])}" style="width:${w}px;height:${h}px" onerror="this.outerHTML='<span class=&quot;drap-alt&quot; style=&quot;width:${w}px;height:${h}px&quot;>${code.toUpperCase()}</span>'">`;
+}
+
+// ---------- Modération ----------
+const INTERDITS = (window.MOTS_INTERDITS || []).map(norm).filter(Boolean);
+const GROSSIERS = (window.MOTS_GROSSIERS || []).map(norm).filter(Boolean);
+const contient = (liste, t) => { const n = ' ' + norm(t) + ' '; return liste.some(m => n.includes(' ' + m + ' ') || (m.length >= 6 && n.includes(m))); };
+function propre(t) {
+  if (/https?:|www\.|\.com\b|\.fr\b/i.test(t)) return false;
+  return !contient(INTERDITS, t);
+}
+// Gros mots : jamais affichés ni lus, mais Dédé recale en clashant
+const grossier = t => contient(GROSSIERS, t);
+const IGNORES = (window.PAYS_IGNORES || []).map(norm).filter(Boolean);
+const ignore = t => contient(IGNORES, t);
+const aMot = (n, mots) => mots.split('|').some(m => n.includes(' ' + norm(m) + ' '));
+// Pseudo lisible à voix haute
+function pseudoParle(nom, id) {
+  let p = String(nom).normalize('NFKC').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (!p) p = String(id).replace(/[._]+/g, ' ').replace(/[^\p{L}\p{N} ]+/gu, '').trim();
+  if (!propre(p) || grossier(p)) p = '';
+  if (p.length > 18) p = p.split(' ')[0].slice(0, 18);
+  return p || 'champion';
+}
+
+// ---------- État de la journée ----------
+// Le mode démo a son propre classement : ses faux spectateurs ne se mélangent jamais au vrai live
+const CLE_JOUR = DEMO ? 'selection.jour.demo' : 'selection.jour';
+const aujourdhui = () => new Date().toLocaleDateString('fr-CA');
+function jourVide() { return { v: 2, date: aujourdhui(), scores: {}, admis: 0, refoules: 0, rois: {}, trophees: {}, joueurs: {}, likeurs: {}, matchs: 0, vu: Date.now(), fini: false }; }
+let J = jourVide();
+// Un nouveau live repart de zéro : si le dernier a été terminé, ou s'il n'y a rien eu depuis 2 h
+try { const s = JSON.parse(localStorage.getItem(CLE_JOUR) || 'null'); if (s && s.date === J.date && s.v === 2 && !s.fini && Date.now() - (s.vu || 0) < 2 * 3600000) J = Object.assign(jourVide(), s); } catch (e) { /* rien */ }
+function sauverJour() {
+  if (J.date !== aujourdhui()) J = jourVide();
+  J.vu = Date.now();
+  try { localStorage.setItem(CLE_JOUR, JSON.stringify(J)); } catch (e) { /* rien */ }
+}
+setInterval(sauverJour, 60000); // garde l'heure du live à jour
+
+// ---------- Matchs ----------
+const dureeManche = () => Math.max(1, (Number(R.manche) === 5 ? 3 : Number(R.manche)) || 3) * 60000 * (DEMO ? 0.4 : 1);
+let dernierCap = 0;
+function capitaine() {
+  const e = Object.entries(manche.rois).sort((a, b) => b[1].d - a[1].d)[0];
+  return e ? { id: e[0], ...e[1] } : null;
+}
+function majDefi() { $('defi').innerHTML = ''; } // plus de brassard de capitaine : un cadeau ne donne rien dans le jeu
+// Chaque cadeau : il apparaît au-dessus de Dédé (et s'il se mange, Dédé le mange)
+const cadeauConnu = nom => { const n = ' ' + norm(nom) + ' '; return (REPLIQUES.cadeaux || []).find(g => aMot(n, g.mots)) || null; };
+let popA = 0;
+// Dédé porte certains cadeaux pendant 15 s : lunettes de soleil, couronne, rose entre les dents…
+const PLACES_ACC = { tete: [200, 58, 118], yeux: [200, 196, 150], bouche: [244, 286, 84], oreille: [310, 205, 96] };
+let accT = 0;
+function porter(emoji, ou) {
+  const a = $('acc');
+  if (!a) return;
+  const [x, y, f] = PLACES_ACC[ou] || PLACES_ACC.tete;
+  a.setAttribute('x', x); a.setAttribute('y', y); a.setAttribute('font-size', f);
+  a.textContent = emoji; a.classList.add('on');
+  clearTimeout(accT); accT = setTimeout(() => a.classList.remove('on'), 15000);
+}
+function popCadeau(nomCadeau, diamants) {
+  const g = cadeauConnu(nomCadeau);
+  if (g && g.porte) porter(g.emojiPorte || g.emoji, g.porte);
+  dinguerie(g); // chaque cadeau : une dinguerie de Dédé (jamais annoncée à l'avance, aucun avantage dans le jeu)
+  if (Date.now() - popA < 600) return;
+  popA = Date.now();
+  const el = document.createElement('div');
+  el.className = 'kdo' + (g && g.mange ? ' mange' : '');
+  el.textContent = g ? g.emoji : '🎁';
+  $('scene').appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+  const c = $('coach');
+  if (g && g.mange) {
+    setTimeout(() => {
+      c.classList.add('mache'); son('miam');
+      const m = document.createElement('div'); m.className = 'miam'; m.textContent = 'MIAM !';
+      $('scene').appendChild(m);
+      setTimeout(() => { m.remove(); c.classList.remove('mache'); }, 1100);
+    }, 1450);
+  } else if (diamants < 30 && !c.classList.contains('danse')) {
+    c.classList.remove('hop'); void c.getBBox(); c.classList.add('hop');
+    setTimeout(() => c.classList.remove('hop'), 600);
+  }
+}
+// Gros cadeau : Dédé danse de joie (ce n'est jamais annoncé ni promis)
+let danseT = 0;
+function danser() {
+  const c = $('coach');
+  c.classList.add('danse');
+  son('danse');
+  clearTimeout(danseT);
+  danseT = setTimeout(() => c.classList.remove('danse'), 3400);
+}
+// ---------- Coupe du jour ----------
+// Victoires de chaque pays dans la journée (à égalité : le plus de points de la journée)
+function classementCoupe() {
+  return Object.entries(J.trophees).filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1] || (J.scores[b[0]] || 0) - (J.scores[a[0]] || 0));
+}
+let coupeT = 0;
+function montrerCoupe(duree) {
+  const t = classementCoupe().slice(0, 5);
+  if (!t.length) return;
+  $('c-liste').innerHTML = t.map(([code, n], i) =>
+    `<div class="c-ligne"><span class="c-rg">${i + 1}</span>${imgDrapeau(code, 72, 54)}<span class="c-nom">${esc(PAR_CODE[code])}</span><span class="c-tr">${n <= 5 ? '🏆'.repeat(n) : '🏆 × ' + n}</span></div>`).join('');
+  $('c-pied').textContent = t.length > 1 ? `Prochain match : qui va rattraper ${PAR_CODE[t[0][0]]} ?` : 'Prochain match : qui va lui voler la place ?';
+  const c = $('coupe');
+  c.classList.add('on');
+  clearTimeout(coupeT);
+  coupeT = setTimeout(() => c.classList.remove('on'), duree || 9000);
+}
+function ligneCoupe() {
+  const t = classementCoupe().slice(0, 3);
+  return t.length ? '🏆 Coupe du jour : ' + t.map(([c, n]) => imgDrapeau(c, 44, 33) + ' ' + n).join(' · ') : null;
+}
+function nouvelleManche(n) { return { n, fin: Date.now() + dureeManche(), scores: {}, rois: {}, joueurs: {}, likeurs: {}, rush: false, alerte: false }; }
+let manche = nouvelleManche(J.matchs + 1);
+let finLive = 0; // 0 : jeu normal · 1 : dernier match en cours · 2 : live terminé
+let bloque = null; // pays suspendu par un carton rouge : { code, fin, par }
+const suspendu = code => !!(bloque && code && bloque.code === code && Date.now() < bloque.fin);
+
+function ajouterPoints(code, pts, montrer, qui) {
+  if (!code || pts <= 0) return 0;
+  if (manche.rush) pts *= 2;
+  const avant = manche.scores[code] || 0;
+  manche.scores[code] = avant + pts;
+  if (Math.floor((avant + pts) / BUT_PTS) > Math.floor(avant / BUT_PTS)) butPays(code, qui);
+  J.scores[code] = (J.scores[code] || 0) + pts;
+  if (qui && qui.id) noterJoueur(qui, code, pts);
+  if (montrer !== false) flotter('+' + court(pts), code);
+  majGuerre();
+  return pts;
+}
+// ---------- Coupe du monde du tchat ----------
+const BUT_PTS = 20;
+const poussees = {};
+function pousser(v, code) {
+  const t = Date.now();
+  if (!code || suspendu(code) || finLive === 2 || t - (v.pousse || 0) < 3000) return;
+  v.pousse = t; poussees[code] = t;
+  ajouterPoints(code, 1, false, v);
+  setTimeout(() => pastille(v, code), 160);
+}
+// Le nom du joueur et son drapeau montent dans la case de son pays
+function pastille(v, code) {
+  const g = $('guerre');
+  if (g.querySelectorAll('.pastille').length > 5) return;
+  const slot = g.querySelector(`.slot[data-code="${code}"]`);
+  const f = document.createElement('div');
+  f.className = 'pastille';
+  f.innerHTML = imgDrapeau(code, 36, 27) + ' ' + esc(String(v.nom || '').slice(0, 14)) + ' <b>+1</b>';
+  f.style.left = (slot ? slot.offsetLeft + slot.offsetWidth / 2 : g.offsetWidth / 2) + 'px';
+  g.appendChild(f);
+  setTimeout(() => f.remove(), 1500);
+}
+let dernierBut = 0;
+function butPays(code, qui) {
+  const t = Date.now();
+  manche.buts = manche.buts || {}; manche.buts[code] = (manche.buts[code] || 0) + 1;
+  if (t - dernierBut < 6000 || $('cages').classList.contains('on')) return; // pendant les tirs au but : les cages montrent déjà les buts
+  dernierBut = t;
+  grandEcran('⚽', 'BUT ! ' + String(PAR_CODE[code] || '').toUpperCase(), 'or', 2400);
+  son('fanfare'); confettis(60);
+  if (qui && qui.nom) toast(`${imgDrapeau(code, 48, 36)}<span>⚽ <b>${esc(qui.nom)}</b> marque pour ${esc(PAR_CODE[code])} !</span>`);
+  if (annonces.length < 3) annonces.unshift({ microSeul: tirer([`But ! ${PAR_CODE[code]} marque !`, `Et c'est le but pour ${PAR_CODE[code]} ! Le stade est en feu !`, `${PAR_CODE[code]} marque ! C'est une dinguerie !`]), expire: t + 15000 });
+}
+function classement() { return Object.entries(manche.scores).sort((a, b) => b[1] - a[1]); }
+// Les points de chaque joueur (match et journée) : on peut annoncer le meilleur joueur du pays gagnant
+function noterJoueur(qui, code, pts) {
+  for (const t of [manche.joueurs, J.joueurs || (J.joueurs = {})]) {
+    const j = t[qui.id] || (t[qui.id] = { nom: qui.nom, pts: 0 });
+    j.pts += pts; j.pays = code; j.nom = qui.nom;
+  }
+}
+// Le meilleur joueur d'un pays (ou de tous) dans une table de joueurs
+function meilleurJoueur(table, code) {
+  const l = Object.entries(table || {}).map(([id, j]) => ({ id, ...j })).filter(j => j.pts > 0 && (!code || j.pays === code));
+  return l.sort((a, b) => b.pts - a.pts)[0] || null;
+}
+// Les likes de chacun : un simple merci au plus gros supporter (jamais de points ni d'avantage)
+function noterLikes(u, n) {
+  if (!u || !u.id) return;
+  for (const t of [manche.likeurs, J.likeurs || (J.likeurs = {})]) {
+    const l = t[u.id] || (t[u.id] = { nom: u.nom, n: 0 });
+    l.n += n; l.nom = u.nom;
+  }
+}
+function roiDesLikes(table) {
+  return Object.entries(table || {}).map(([id, l]) => ({ id, ...l })).sort((a, b) => b.n - a.n)[0] || null;
+}
+
+function tic() {
+  if (finLive === 2) return;
+  const reste = manche.fin - Date.now();
+  if (bloque && Date.now() >= bloque.fin) {
+    toast(`${imgDrapeau(bloque.code, 48, 36)}<span>Fin de la suspension : <b>${esc(PAR_CODE[bloque.code])}</b> revient sur le terrain</span>`);
+    bloque = null; majGuerre(true);
+  }
+  if (reste <= 0) { finManche(); return; }
+  if (reste <= 60000 && !manche.alerte && dureeManche() > 90000) {
+    manche.alerte = true;
+    toast('<span><b>Dernière minute du match !</b> Écris ton pays pour faire gagner ton équipe</span>', 'rouge');
+  }
+  if (reste <= 30000 && !manche.rush) {
+    manche.rush = true;
+    $('guerre').classList.add('rush');
+    annonce('', null, 'TEMPS ADDITIONNEL', 'Tous les points comptent double pendant 30 secondes !', 3800);
+    annonces.unshift('Temps additionnel ! Pendant trente secondes, tous les points comptent double !');
+    son('sifflet');
+  }
+  majChrono(reste);
+}
+function majChrono(reste) {
+  const s = Math.max(0, Math.ceil(reste / 1000));
+  $('g-chrono').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  $('g-lab').firstChild.nodeValue = manche.rush ? 'Points ×2' : finLive ? 'Dernier match' : 'Match ' + manche.n;
+}
+function finManche() {
+  const top = classement();
+  const mvp = top.length ? meilleurJoueur(manche.joueurs, top[0][0]) : null; // celui qui a rapporté le plus de points à son pays
+  const likeur = roiDesLikes(manche.likeurs);
+  son('final');
+  if (top.length) {
+    const [code, pts] = top[0];
+    const ancienLeader = (classementCoupe()[0] || [])[0];
+    J.trophees[code] = (J.trophees[code] || 0) + 1;
+    const n = J.trophees[code];
+    annonce('or', code, 'VICTOIRE !', `${PAR_CODE[code]} gagne le match ${manche.n} avec ${court(pts)} points` +
+      (n > 1 ? ` · ${n}e victoire aujourd'hui` : '') + (mvp ? ` · MVP : ${mvp.nom}` : ''), 7000);
+    confettis(90);
+    ola();
+    annonces.unshift({ t: `Coup de sifflet final ! ${PAR_CODE[code]} gagne le ${finLive ? 'dernier ' : ''}match !` + (finLive ? '' : ' Nouveau match, tout le monde repart de zéro !'), expr: 'content',
+      micro: `Victoire : ${PAR_CODE[code]} !` + (mvp && nomMicro(mvp) ? ` Le boss du match, c'est ${nomMicro(mvp)} !` : '') +
+        (likeur && likeur.n >= 30 && nomMicro(likeur) ? ` Et merci à ${nomMicro(likeur)}, le plus gros supporter du match !` : '') });
+    if (likeur && likeur.n >= 30) toast(`<span>❤️ Plus gros supporter du match : <b>${esc(likeur.nom)}</b> · merci !</span>`);
+    // Coupe du jour : le classement des victoires de la journée, montré après la victoire
+    const coupe = classementCoupe();
+    const [lead, nLead] = coupe[0];
+    const vict = n => n + ' victoire' + (n > 1 ? 's' : '');
+    let phrase;
+    if (coupe.length === 1) phrase = `Coupe du jour : ${PAR_CODE[lead]} ouvre le compteur avec ${vict(nLead)} !`;
+    else if (lead !== ancienLeader) phrase = `Nouveau leader de la Coupe du jour : ${PAR_CODE[lead]}, ${vict(nLead)} ! Derrière : ${PAR_CODE[coupe[1][0]]}, ${vict(coupe[1][1])}.`;
+    else phrase = `Coupe du jour : ${PAR_CODE[lead]} toujours en tête avec ${vict(nLead)}, devant ${PAR_CODE[coupe[1][0]]}, ${vict(coupe[1][1])}. Qui va les rattraper ?`;
+    if (!finLive) {
+      annonces.splice(1, 0, { t: phrase, expr: 'content' });
+      clearTimeout(coupeT);
+      coupeT = setTimeout(montrerCoupe, 7300);
+    }
+  } else if (!finLive) {
+    annonces.unshift('Coup de sifflet final ! Zéro partout, quel match nul. On recommence !');
+  }
+  J.matchs = manche.n;
+  if (finLive) {
+    $('guerre').classList.remove('rush');
+    sauverJour(); cloturer();
+    return;
+  }
+  manche = nouvelleManche(manche.n + 1);
+  bloque = null;
+  $('guerre').classList.remove('rush');
+  sauverJour(); majGuerre(true); majDefi(); majChrono(manche.fin - Date.now());
+}
+
+// ---------- Fin du live ----------
+// Dernier match (2 minutes au plus), coup de sifflet, écran de fin, remerciements et au revoir
+const FIN = () => REPLIQUES.finLive || {};
+function majBoutonsFin() {
+  $('r-dernier').hidden = finLive !== 0;
+  $('r-finir').hidden = finLive === 2;
+  $('r-reprendre').hidden = finLive === 0;
+  $('r-fin-etat').textContent = ['', 'Dernier match en cours : Dédé sifflera la fin tout seul.', 'Live terminé : tu peux couper ton live quand Dédé a dit au revoir.'][finLive];
+  $('guerre').classList.toggle('dernier', finLive === 1);
+}
+function dernierMatch(toutDeSuite) {
+  if (finLive === 2) return;
+  const deja = finLive === 1;
+  finLive = 1;
+  $('reglages').classList.remove('on');
+  if (toutDeSuite) manche.fin = Date.now(); // le chrono siffle la fin à la prochaine seconde
+  else if (!deja) {
+    if (manche.fin - Date.now() > 120000) manche.fin = Date.now() + 120000;
+    annonce('', null, 'DERNIER MATCH !', `Dernière chance de faire gagner ton pays ${leSoir() ? 'ce soir' : 'aujourd\'hui'} !`, 4500);
+    son('sifflet');
+    annonces.unshift({ t: tirer(FIN().dernier || ['Dernier match !']), expr: 'content', micro: `Attention la team, c'est le dernier match de la ${leSoir() ? 'soirée' : 'journée'} ! On se donne à fond !` });
+  }
+  majBoutonsFin(); majChrono(manche.fin - Date.now());
+}
+function viderFile() {
+  for (const e of file.splice(0)) { const s = SPECT.get(e.id); if (s && s.entree === e) s.entree = null; }
+  majFile(); majStats();
+}
+const topSupporters = () => Object.entries(J.rois).map(([id, r]) => ({ id, ...r })).filter(r => r.d > 0).sort((a, b) => b.d - a.d).slice(0, 3);
+function montrerFin() {
+  const champ = classementCoupe()[0];
+  $('f-champion').innerHTML = champ
+    ? `<span>🏆 Champion du jour :</span>${imgDrapeau(champ[0], 84, 63)}<span>${esc(PAR_CODE[champ[0]])}</span>`
+    : '<span>🏆 Merci à tous d\'avoir joué !</span>';
+  const top = topSupporters();
+  const mvp = champ ? meilleurJoueur(J.joueurs, champ[0]) : null, likeur = roiDesLikes(J.likeurs);
+  $('f-top').innerHTML = (mvp ? `<div>⚽ Meilleur joueur : <b>${esc(String(mvp.nom).slice(0, 24))}</b> · ${court(mvp.pts)} pts</div>` : '') +
+    (likeur && likeur.n >= 30 ? `<div>❤️ Plus gros supporter : <b>${esc(String(likeur.nom).slice(0, 24))}</b></div>` : '') +
+    (top.length ? '<div>Merci à nos supporters</div>' + top.map((r, i) =>
+    `<div>💛 <b>${esc(String(r.nom).slice(0, 24))}</b></div>`).join('') : '');
+  const pl = (n, m) => `${n.toLocaleString('fr-FR')} ${m}${n > 1 ? 's' : ''}`;
+  $('f-stats').textContent = [[J.matchs, 'match'], [J.admis, 'sélectionné'], [J.refoules, 'recalé']].filter(([n]) => n > 0).map(([n, m]) => pl(n, m)).join(' · ');
+  document.body.classList.add('live-fini');
+  viderFile(); majPasseport(null);
+  $('g-lab').firstChild.nodeValue = 'Terminé';
+  $('g-chrono').textContent = 'FIN';
+}
+function cloturer() {
+  finLive = 2; majBoutonsFin();
+  J.fini = true; sauverJour(); // le prochain live repartira de zéro
+  const attendaient = file.length;
+  const champ = classementCoupe()[0];
+  const noms = topSupporters().map(r => nomMicro(r)).filter(Boolean);
+  const liste = noms.length > 1 ? noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1] : noms[0];
+  const mvp = champ ? meilleurJoueur(J.joueurs, champ[0]) : null, likeur = roiDesLikes(J.likeurs);
+  const nomMvp = mvp && nomMicro(mvp), nomLikeur = likeur && likeur.n >= 30 && nomMicro(likeur);
+  annonces.push({ t: tirer(FIN().merci || ['Merci à tous !']), expr: 'content', special: 'joie', faire: montrerFin,
+    micro: 'Et c\'est terminé pour ce live, la team !' + (champ ? ` Champion du jour : ${PAR_CODE[champ[0]]} !` : '') +
+      (nomMvp ? ` Meilleur joueur : ${nomMvp} !` : '') + (nomLikeur ? ` Plus gros supporter : ${nomLikeur} !` : '') + (liste ? ` Merci à nos supporters : ${liste} !` : '') });
+  if (attendaient && FIN().attente) annonces.push({ t: tirer(FIN().attente), expr: 'content' });
+  annonces.push({ t: tirer(FIN().revoir || ['À très vite !']), expr: 'content' });
+}
+let fermeA = 0;
+function vestiaireFerme(v) {
+  if (Date.now() - fermeA < 45000 || annonces.length || !FIN().ferme) return;
+  fermeA = Date.now();
+  annonces.push({ t: tirer(FIN().ferme), expr: 'content', qui: v });
+}
+function reprendre() {
+  if (!finLive) return;
+  const etaitFini = finLive === 2;
+  finLive = 0;
+  J.fini = false; sauverJour();
+  $('reglages').classList.remove('on');
+  document.body.classList.remove('live-fini');
+  majPasseport(null);
+  if (etaitFini) manche = nouvelleManche(J.matchs + 1);
+  else if (manche.fin - Date.now() < 60000) manche.fin = Date.now() + dureeManche();
+  majBoutonsFin(); majGuerre(true); majDefi(); majChrono(manche.fin - Date.now());
+  if (etaitFini) annonces.push({ t: tirer(FIN().reprise || ['On reprend !']), expr: 'content', micro: 'On est de retour, la team ! Le match reprend !' });
+}
+
+// ---------- Spectateurs et file ----------
+const SPECT = new Map();
+const file = [];
+let courant = null;
+let compteurId = 0;
+let olaReste = 0;
+let likes = 0;
+let objectif = DEMO ? Math.min(R.likes, 300) : R.likes;
+const annonces = [];
+
+function spect(u) {
+  let v = SPECT.get(u.id);
+  if (!v) { v = { id: u.id, nom: u.nom, pays: null, entree: null, dernier: 0, chant: 0, merci: 0 }; SPECT.set(u.id, v); }
+  v.nom = u.nom || v.nom;
+  return v;
+}
+const placeVip = () => { const i = file.findIndex(x => !x.vip); return i < 0 ? file.length : i; };
+function ajouterFile(v, raison, vip, pays) {
+  const e = { n: ++compteurId, id: v.id, nom: v.nom, parle: pseudoParle(v.nom, v.id), pays: pays === undefined ? v.pays : pays, raison: (raison || '').trim().slice(0, 150), vip: !!vip, t: Date.now(), premier: !(v.essais > 0) };
+  v.essais = (v.essais || 0) + 1;
+  if (finLive === 2) return e; // live terminé : plus personne n'entre dans la file
+  v.entree = e;
+  if (vip) file.splice(placeVip(), 0, e); else file.push(e);
+  if (file.length > 300) { const x = file.pop(); const s = SPECT.get(x.id); if (s) s.entree = null; }
+  majFile(); majStats();
+  return e;
+}
+// ---------- Événements du live ----------
+const series = new Map();
+function lireUser(d) {
+  const u = d.user || d;
+  const id = String(u.uniqueId || d.uniqueId || u.userId || d.userId || 'anonyme');
+  let nom = String(u.nickname || d.nickname || id);
+  if (!propre(nom) || grossier(nom)) nom = 'Champion';
+  return { id, nom: nom.slice(0, 30) };
+}
+function recevoir(ev, d) {
+  if (!d) return;
+  if (ev === 'chat') noter('chat', d, surCommentaire(lireUser(d), String(d.comment || d.content || '')));
+  else if (ev === 'gift') surCadeau(d);
+  else if (ev === 'like') { const n = Number(d.likeCount ?? d.count) || 1; noterLikes(lireUser(d), n); surLikes(n); }
+  else if (ev === 'follow') surSuivi(lireUser(d));
+  else if (ev === 'share') surPartage(lireUser(d));
+  else if (ev === 'subscribe') surCadeauSimple(lireUser(d), 'un abonnement', 100);
+  else if (ev === 'member') surArrivee(lireUser(d));
+  else if (ev === 'roomUser') surSpectateurs(Number(d.viewerCount ?? d.totalUser ?? d.total) || 0);
+}
+let dernierClash = 0;
+// Nombre de spectateurs (donné par TikTok) et dernier commentaire : quand des gens regardent sans écrire, Dédé les clashe
+let NB_SPECT = 0, recuSpect = false, dernierCommentaire = Date.now();
+function surSpectateurs(n) { NB_SPECT = n > 0 ? n : 0; recuSpect = true; }
+function surCommentaire(u, texte) {
+  if (!texte.trim()) return 'message vide';
+  dernierCommentaire = Date.now();
+  if (!propre(texte) || ignore(texte)) return 'filtré (lien ou mot interdit)';
+  const v = spect(u);
+  v.vu = Date.now();
+  if (finLive === 2) { vestiaireFerme(v); return 'live terminé'; }
+  let code = trouverPays(texte);
+  if (quiz && code === quiz.code && !grossier(texte)) {
+    if (!peutJouerQuiz(v)) { quizPasEquipe(v); return 'quiz : bonne réponse mais pas encore sélectionné'; }
+    quizGagne(v); return 'quiz drapeau gagné ✔';
+  }
+  // Tirs au but en cours : gauche, milieu, droite
+  if (tirs && !code && !grossier(texte)) { const c = choixTir(texte); if (c) { noterTir(v, c); return 'tirs au but : ' + c; } }
+  // Mots magiques (sans pays dans le message) : réaction immédiate de Dédé
+  if (!code && texte.trim().length <= 40 && !grossier(texte)) { const mm = motMagique(texte); if (mm && lancerMagie(mm, v)) return 'mot magique : ' + mm; }
+  // Pendant le quiz (et juste après), un message qui n'est qu'un nom de pays est une réponse au quiz, pas une candidature
+  if (code && !grossier(texte) && estReponseQuiz(texte)) {
+    if (quiz) { quizMauvaise(v, code); return 'quiz : mauvaise réponse'; }
+    if (quizFini && Date.now() - quizFini.t < 20000 && code === quizFini.code) { quizTropTard(v); return 'quiz : trop tard'; }
+  }
+  // Un joueur = une équipe pour tout le live : son premier pays reste le sien (et les points du quiz aussi)
+  if (code && v.pays && v.selectionne && code !== v.pays) {
+    if (tousLesPays(texte).has(v.pays)) code = v.pays; // il cite aussi son équipe : c'est bon
+    else if (!grossier(texte)) { transfertRefuse(v, code); return 'autre pays : reste avec ' + PAR_CODE[v.pays]; }
+    else code = v.pays;
+  }
+  if (code) v.pays = code;
+  const maintenant = Date.now();
+  if (grossier(texte)) { clasher(v); return 'gros mot : clash'; }
+  // Coupe du monde du tchat : chaque commentaire fait avancer ton pays tout de suite (+1, une fois toutes les 3 s)
+  if (code || v.pays) pousser(v, code || v.pays);
+  if (code && v.reserve) verserReserve(v, code);
+  // Recalé faute de pays, puis il écrit son pays : il repasse tout de suite avec sa raison du début
+  if (code && v.attentePays && (!v.entree || v.entree === courant) && maintenant - v.attentePays.t < 180000) {
+    const raison = v.attentePays.raison;
+    v.attentePays = null;
+    ajouterFile(v, raison, false);
+    toast(`${imgDrapeau(code, 48, 36)}<span><b>${esc(v.nom)}</b> a donné son pays : retour dans la file</span>`);
+    return 'retour dans la file ✔';
+  }
+  if (v.entree || maintenant - v.dernier < delaiRejouer(v) * 1000) {
+    if (code && v.entree && v.entree !== courant && v.entree.pays !== code) { v.entree.pays = code; majFile(); }
+    // Il répond au coach après son verdict : Dédé a de la répartie
+    if (!v.entree && !repartie(v, texte) && code) attenteRejouer(v, maintenant);
+    return v.entree ? 'déjà dans la file' : 'vient de passer : attend pour rejouer';
+  }
+  // Il interpelle le coach sans écrire de pays : répartie au lieu d'une candidature
+  if (!code && repartie(v, texte)) return 'répartie de Dédé';
+  if (!code && petitMot(v, texte)) return 'petit mot de Dédé';
+  if (!code) {
+    // Pas de pays dans ce message : on ne reprend pas un ancien pays ; on ne prend que les vraies phrases, quand la file est courte
+    if (texte.trim().length < 15 || file.length > 4) return 'pas de pays (message trop court)';
+  }
+  // Juste son pays, sans raison : +1 pour son pays (déjà compté), il ne passe pas devant le coach, donc jamais recalé pour ça
+  if (code && code !== 'ps' && motsHorsPays(texte) < 2) { astucePourquoi(v, code); return 'pays seul : +1 ✔'; }
+  ajouterFile(v, texte, false, code || null);
+  return code ? 'dans la file ✔ ' + PAR_CODE[code] : 'dans la file ✔ (sans pays)';
+}
+// Il a écrit juste son pays : on lui montre son +1 et on lui dit comment être sélectionné
+let dernierAstuce = 0;
+function astucePourquoi(v, code) {
+  const t = Date.now();
+  if (t - (v.astuce || 0) < 90000 || t - dernierAstuce < 4000) return;
+  v.astuce = t; dernierAstuce = t;
+  toast(`${imgDrapeau(code, 48, 36)}<span><b>${esc(v.nom)}</b> +1 pour ${esc(PAR_CODE[code])} · ajoute <b>pourquoi</b> pour être sélectionné (+10)</span>`, 'suivi');
+}
+// Petits messages sans pays (« salut », « mdr ») : Dédé répond de temps en temps, pour que le chat se sente écouté
+let dernierPetitMot = 0;
+function petitMot(v, texte) {
+  const maintenant = Date.now();
+  if (maintenant - dernierPetitMot < 15000 || maintenant - (v.petit || 0) < 120000 || annonces.length >= 2) return false;
+  const n = ' ' + norm(texte) + ' ';
+  const rire = /[😂🤣😹😆]/u.test(texte) || aMot(n, 'mdr|mdrr|mdrrr|ptdr|xptdr|lol|haha|hahaha|ahah|ahahah|hihi|jpp');
+  const salut = aMot(n, 'salut|slt|bonjour|bonsoir|bjr|bsr|cc|coucou|wesh|yo|hello|hey|salam|salem|saha|hola');
+  const l = rire ? REPLIQUES.rire : salut ? REPLIQUES.salut : null;
+  if (!l) return false;
+  dernierPetitMot = maintenant; v.petit = maintenant;
+  annonces.push({ t: remplir(tirer(l), pseudoParle(v.nom, v.id), v.pays), expr: rire ? 'fache' : 'content', qui: v });
+  return true;
+}
+// Il écrit un autre pays que son équipe : pas de changement d'équipe pendant le live
+let dernierTransfert = 0;
+function transfertRefuse(v, autre) {
+  const maintenant = Date.now();
+  if (autre === 'ps' || maintenant - (v.transfert || 0) < 60000) return; // un message pour la Palestine : pas de remarque
+  v.transfert = maintenant; v.juge = null;
+  toast(`${imgDrapeau(v.pays, 48, 36)}<span><b>${esc(v.nom)}</b> · équipe : ${esc(PAR_CODE[v.pays])} (une seule par live)</span>`, 'suivi');
+  if (maintenant - dernierTransfert < 12000 || annonces.length >= 2 || !REPLIQUES.transfert) return;
+  dernierTransfert = maintenant;
+  annonces.push({ t: remplir(tirer(REPLIQUES.transfert), pseudoParle(v.nom, v.id), v.pays), expr: 'fache', qui: v });
+}
+// Il réécrit son pays alors qu'il vient de passer : on lui dit quand il pourra rejouer (pour qu'il reste)
+let dernierToastRejouer = 0;
+// Recalé : il retente sa chance au bout de 20 s ; sélectionné : le délai des réglages
+const delaiRejouer = v => v.selectionne ? R.rejouer : Math.min(20, R.rejouer);
+function attenteRejouer(v, maintenant) {
+  const reste = Math.ceil((delaiRejouer(v) * 1000 - (maintenant - v.dernier)) / 1000);
+  if (reste < 3 || maintenant - (v.toastRejouer || 0) < 30000 || maintenant - dernierToastRejouer < 3000) return;
+  v.toastRejouer = maintenant; dernierToastRejouer = maintenant;
+  toast(`<span>⏳ <b>${esc(v.nom)}</b> déjà passé : tu rejoues dans ${reste} s</span>`, 'suivi');
+}
+// Gros mots : le message est censuré, la personne passe vite devant Dédé et se fait recaler en mode clash
+function clasher(v) {
+  const maintenant = Date.now();
+  if (v.entree) { if (v.entree !== courant && !v.entree.vip) { v.entree.grossier = true; v.entree.raison = ''; } return; }
+  if (maintenant - dernierClash < 25000 || maintenant - (v.clash || 0) < 180000) return;
+  dernierClash = maintenant; v.clash = maintenant;
+  const e = ajouterFile(v, '', false);
+  e.grossier = true;
+  file.splice(file.indexOf(e), 1);
+  file.splice(placeVip(), 0, e);
+  majFile();
+}
+// Répartie : Dédé répond à ceux qui contestent, supplient, le clashent ou le remercient
+let dernierRepartie = 0;
+function repartie(v, texte) {
+  const maintenant = Date.now();
+  if (maintenant - dernierRepartie < 8000 || maintenant - (v.rep || 0) < 40000 || annonces.length >= 2) return false;
+  const juge = v.juge && maintenant - v.juge.t < 60000 ? v.juge.verdict : null;
+  const n = ' ' + norm(texte) + ' ';
+  const auCoach = aMot(n, 'dede|coach|selectionneur');
+  for (const c of window.REPLIQUES.repartie || []) {
+    if (juge ? (c.pour && c.pour !== juge) : !(c.libre && auCoach)) continue;
+    if (!((c.mots && aMot(n, c.mots)) || (c.re && new RegExp(c.re, 'u').test(texte)))) continue;
+    dernierRepartie = maintenant; v.rep = maintenant;
+    const t = remplir(tirer(c.t), pseudoParle(v.nom, v.id), v.pays);
+    annonces.push({ t, expr: c.expr || (c.crie ? 'crie' : 'fache'), crie: !!c.crie, sifflet: !!c.sifflet, qui: v,
+      // une réplique pour un sélectionné n'est jamais dite si son dernier verdict a changé entre-temps
+      siJuge: juge && c.pour ? juge : null, expire: maintenant + 30000 });
+    return true;
+  }
+  return false;
+}
+function surCadeau(d) {
+  const u = lireUser(d);
+  const det = d.giftDetails || d.gift || {};
+  const diamants = Number(d.diamondCount ?? det.diamondCount ?? det.diamond_count ?? 1) || 1;
+  const type = d.giftType ?? det.giftType ?? det.type;
+  const nomCadeau = String(d.giftName || det.giftName || det.name || 'un cadeau');
+  const cle = u.id + ':' + (d.giftId ?? det.id ?? nomCadeau);
+  const total = Number(d.repeatCount) || 1;
+  let nb = total;
+  if (type === 1) {
+    nb = total - (series.get(cle) || 0);
+    series.set(cle, total);
+    if (d.repeatEnd) series.delete(cle);
+  }
+  if (nb > 0) surCadeauSimple(u, nomCadeau, diamants * nb);
+  // Réaction de Dédé : sur le total de la série (100 roses d'affilée comptent comme un gros cadeau)
+  if (nb > 0) reagirGros(spect(u), diamants * (type === 1 ? total : nb), nomCadeau, type === 1 ? cle : null);
+}
+// ---------- Gros cadeaux : Dédé choqué, puis joie extrême ----------
+// Niveau 1 : 199 pièces et plus (WAOUH), niveau 2 : 1000 et plus (DINGUERIE), niveau 3 : 5000 et plus (FOLIE TOTALE)
+const NIVEAUX = [[5000, 3], [1000, 2], [199, 1]];
+const MOTS_REACTION = { 1: 'WAOUH !', 2: 'DINGUERIE<br>!!!', 3: 'FOLIE<br>TOTALE !!!' };
+const niveauSerie = new Map();
+let reactionA = 0, reactionN = 0, reactionT = 0;
+function reagirGros(v, montant, nomCadeau, cleSerie) {
+  const niv = (NIVEAUX.find(([m]) => montant >= m) || [0, 0])[1];
+  if (!niv) return;
+  if (cleSerie) { if ((niveauSerie.get(cleSerie) || 0) >= niv) return; niveauSerie.set(cleSerie, niv); setTimeout(() => niveauSerie.delete(cleSerie), 120000); }
+  // Pas de réactions en rafale : une plus grosse passe toujours, sinon juste des confettis
+  if (Date.now() - reactionA < 7000 && niv <= reactionN) { confettis(30); return; }
+  reactionA = Date.now(); reactionN = niv;
+  // Tout de suite : flash, secousse, énorme mot à l'écran, bruitage
+  const sc = $('scene'), fl = $('flash'), rx = $('reaction');
+  if (niv >= 2) { fl.classList.remove('on'); sc.classList.remove('secousse'); void sc.offsetWidth; fl.classList.add('on'); sc.classList.add('secousse'); }
+  son('choc');
+  rx.className = 'n' + niv;
+  $('rx-mot').innerHTML = MOTS_REACTION[niv];
+  // Le bandeau mercato passerait sous la bulle de Dédé : son info va dans la réaction
+  const mega = $('mega');
+  let info = '';
+  if (mega.classList.contains('on')) {
+    const t = $('m-texte').textContent;
+    info = $('m-titre').textContent + ' ' + (t.includes(' : ') ? t.split(' : ').slice(1).join(' : ') : t);
+    mega.classList.remove('on');
+  }
+  $('rx-info').textContent = info;
+  $('rx-info').hidden = !info;
+  const code = v.pays;
+  $('rx-drap').style.display = code ? '' : 'none';
+  if (code) $('rx-drap').src = drapeau(code);
+  const g = cadeauConnu(nomCadeau);
+  $('rx-texte').innerHTML = `<b>${esc(v.nom)}</b> · ${g ? g.emoji + ' ' : ''}${esc(nomCadeau)}`;
+  void rx.offsetWidth; rx.classList.add('on');
+  clearTimeout(reactionT); reactionT = setTimeout(() => rx.classList.remove('on'), 4300);
+  confettis(niv === 3 ? 140 : niv === 2 ? 90 : 40);
+  $('coach').classList.remove('danse'); expression(niv === 3 ? 'malaise' : 'choc');
+  // Puis Dédé réagit à voix haute, avant le prochain joueur : choc, puis joie
+  const Q = REPLIQUES;
+  const merci = merciPour(v, nomCadeau, niv === 1 ? Q.waouh : Q.joie);
+  const a = niv === 1
+    ? [Object.assign(merci, { expr: 'choc', ton: 'joie', special: 'choc' })]
+    : [{ t: tirer(niv === 3 ? Q.folie : Q.choc), expr: niv === 3 ? 'malaise' : 'choc', ton: 'choc', gros: true, special: niv === 3 ? 'malaise' : 'choc' },
+       Object.assign(merci, { expr: 'joie', ton: 'joie', special: 'joie', micro: merci.micro && merci.micro.replace(/^Cadeau/, 'Énorme cadeau') })];
+  annonces.unshift(...a);
+  if (niv >= 2) ola();
+}
+// « Kevin, merci beaucoup ! Un donut ?! J'adore les donuts ! » : le prénom, merci, puis sa phrase sur le cadeau
+function merciPour(v, nomCadeau, sinon) {
+  const kdo = cadeauConnu(nomCadeau);
+  const phrase = tirer(kdo ? kdo.t : sinon || REPLIQUES.merciNom);
+  const merci = tirer(REPLIQUES.merciNom || ['Merci !']);
+  const parle = pseudoParle(v.nom, v.id);
+  const nm = nomMicro(v);
+  const micro = nm ? `Cadeau de ${nm}${kdo && kdo.fr ? ' : ' + kdo.fr : ''} !` : '';
+  if (!kdo && !sinon) return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)}`, morceaux: [merci], qui: v, micro, expr: 'content' };
+  return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)} ${phrase}`, morceaux: [merci, phrase], qui: v, micro, expr: 'content' };
+}
+// Cadeaux : un merci par le nom et une petite réaction de Dédé. AUCUN avantage dans le jeu
+// (pas de points, pas de passe-droit, pas de sélection) : c'est la règle TikTok LIVE.
+function surCadeauSimple(u, nomCadeau, diamants) {
+  const v = spect(u);
+  const parle = pseudoParle(v.nom, v.id);
+  // Seulement pour dire merci à la fin du live
+  const r = J.rois[v.id] || (J.rois[v.id] = { nom: v.nom, parle, d: 0 });
+  r.nom = v.nom; r.parle = parle; r.d += diamants;
+  if (diamants >= 30) danser();
+  popCadeau(nomCadeau, diamants);
+  son('cadeau');
+  toast(`<span>🎁 <b>${esc(v.nom)}</b> offre ${esc(nomCadeau)} · merci !</span>`);
+  // « prénom, merci ! » + sa phrase sur le cadeau (les très gros cadeaux ont leur propre réaction)
+  if (diamants < 199 && Date.now() - v.merci > 15000 && annonces.length < 3) {
+    v.merci = Date.now();
+    // Le merci passe avant les autres annonces ; s'il arrive trop tard (Dédé occupé), on le saute
+    const m = cadeauConnu(nomCadeau) ? merciPour(v, nomCadeau) : { t: remplir(tirer(REPLIQUES.merciCadeau), parle, v.pays), expr: 'content', qui: v, micro: nomMicro(v) && `Cadeau de ${nomMicro(v)} !` };
+    annonces.unshift(Object.assign(m, { expire: Date.now() + 25000 }));
+    // Josiane en rajoute une fois sur deux (après le merci de Dédé)
+    const kdo = cadeauConnu(nomCadeau), com = (kdo && kdo.m) || REPLIQUES.cadeauMicro;
+    if (com && Math.random() < 0.5 && annonces.length < 4) annonces.splice(1, 0, { microSeul: tirer(com), expire: Date.now() + 30000 });
+  }
+  sauverJour();
+}
+// Points du quiz gagnés avant d'avoir écrit son pays : gardés en réserve
+function mettreEnReserve(v, pts) {
+  const r = v.reserve || (v.reserve = { pts: 0 });
+  r.pts += pts;
+}
+function verserReserve(v, code) {
+  const r = v.reserve;
+  v.reserve = null;
+  const pts = ajouterPoints(code, r.pts, undefined, v);
+  toast(`${imgDrapeau(code, 48, 36)}<span><b>${esc(v.nom)}</b> joue pour ${esc(PAR_CODE[code])} : +${court(pts)} points du quiz</span>`);
+  sauverJour();
+}
+function surLikes(n) {
+  likes += n;
+  if (likes >= objectif) {
+    likes = 0;
+    objectif = Math.round(objectif * 1.5 / 50) * 50;
+    lancerOla();
+  }
+  majObjectif();
+}
+// Quelqu'un arrive dans le live : le speaker l'accueille par son nom et lui dit quoi faire.
+// Personne n'est oublié : les arrivées attendent leur tour (1 min 30 au plus) et sont accueillies par 3 au plus.
+// Quand c'est calme, chacun est accueilli tout de suite ; quand la file est longue, un accueil groupé toutes les 40 s.
+const ACCUEILLIS = new Map(), ARRIVEES = [];
+let dernierAccueil = 0, dernierToastArrivee = 0;
+function surArrivee(u) {
+  if (!u || u.id === 'anonyme' || finLive === 2) return;
+  const maintenant = Date.now();
+  if (maintenant - (ACCUEILLIS.get(u.id) || -1e9) < 15 * 60000) return; // déjà accueilli il y a moins de 15 min
+  ACCUEILLIS.set(u.id, maintenant);
+  const v = spect(u);
+  if (maintenant - dernierToastArrivee > 4000) { dernierToastArrivee = maintenant; toast(`<span>👋 <b>${esc(v.nom)}</b> arrive dans le stade</span>`, 'suivi'); }
+  if (!ARRIVEES.some(a => a.v.id === v.id)) ARRIVEES.push({ v, t: maintenant });
+}
+const listeNoms = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1];
+function accueilAFaire() {
+  if (!ARRIVEES.length || annonces.length || finLive === 2) return null;
+  const maintenant = Date.now();
+  // Trop vieux, ou déjà en train de jouer (il a écrit son pays) : pas besoin de l'accueillir
+  for (let i = ARRIVEES.length - 1; i >= 0; i--) { const a = ARRIVEES[i]; if (maintenant - a.t > 90000 || a.v.entree || a.v.pays) ARRIVEES.splice(i, 1); }
+  if (!ARRIVEES.length) return null;
+  const calme = file.length <= 3;
+  if (maintenant - dernierAccueil < (calme ? 5000 : 40000)) return null;
+  dernierAccueil = maintenant;
+  const groupe = ARRIVEES.splice(0, 3);
+  const reste = ARRIVEES.length;
+  if (!calme) ARRIVEES.length = 0; // file longue : on ne rattrape pas tout le monde
+  const noms = groupe.map(a => pseudoParle(a.v.nom, a.v.id));
+  const micros = groupe.map(a => nomMicro(a.v)).filter(Boolean);
+  const seul = groupe.length === 1 && !reste;
+  const fin = seul ? 'Commente ton pays, et pourquoi tu veux être recruté !' : 'Commentez votre pays, et pourquoi vous voulez être recrutés !';
+  const plus = reste ? ' et tous les nouveaux' : '';
+  return {
+    t: `Bienvenue ${listeNoms(noms)}${plus} ! ${fin.replace(', et', ' et')}`, expr: 'content', accueil: true,
+    micro: micros.length ? `Bienvenue ${listeNoms(micros)}${plus} ! ${fin}` : `Bienvenue aux nouveaux supporters ! ${fin}`
+  };
+}
+let dernierMerci = 0;
+function surSuivi(u) {
+  const v = spect(u);
+  toast(`<span><b>${esc(v.nom)}</b> suit le live · merci !</span>`, 'suivi');
+  if (Date.now() - dernierMerci > 20000 && annonces.length < 2) {
+    dernierMerci = Date.now();
+    annonces.push({ t: remplir(tirer(!v.pays && REPLIQUES.merciFollowSansPays ? REPLIQUES.merciFollowSansPays : REPLIQUES.merciFollow), pseudoParle(v.nom, v.id), v.pays), expr: 'content', qui: v, micro: nomMicro(v) && `${nomMicro(v)} rejoint le club !` });
+  }
+}
+function surPartage(u) {
+  const v = spect(u);
+  toast(`<span><b>${esc(v.nom)}</b> a partagé le live · merci !</span>`, 'suivi');
+}
+
+// ---------- Verdicts ----------
+function remplir(t, nom, code) {
+  return t.replace(/\{p\}/g, nom).replace(/\{pays\}/g, code ? PAR_CODE[code] : 'ton pays');
+}
+function verdictModele(e, olaActive) {
+  const Q = window.REPLIQUES;
+  const r = (t, v, crie) => ({ verdict: v, reponse: remplir(t, e.parle, e.pays), ton: crie ? 'crie' : '' });
+  // Palestine : toujours sélectionnée, point (même avec un gros mot : le message reste censuré)
+  if (e.pays === 'ps' && Q.palestine) return r(tirer(Q.palestine), 'admis');
+  if (e.grossier) return r(tirer(Q.clash), 'refoule', true);
+  if (olaActive) return r(tirer(Q.amnistie), 'admis');
+  if (!e.pays) {
+    const n0 = ' ' + norm(e.raison) + ' ';
+    const im = (Q.imaginaires || []).find(x => aMot(n0, x.mots));
+    return r(tirer(im ? im.t : Q.sansPays), 'refoule');
+  }
+  if (motsHorsPays(e.raison) < 2) { const x = tirer(Q.sansRaison); return r(x.t, x.v, x.crie); }
+  const n = ' ' + norm(e.raison) + ' ';
+  // Première candidature du live avec une vraie raison : toujours sélectionné (Dédé râle quand même). On ne fait pas fuir les nouveaux.
+  if (e.premier) {
+    const th = Q.themes.find(t => aMot(n, t.mots) && t.oui && t.oui.length);
+    if (th) return r(tirer(th.oui), 'admis');
+    const furax = avecVoix(Q.admisFurax);
+    return furax && Math.random() < 0.5 ? r(tirer(furax), 'admis', true) : r(tirer(Q.admis), 'admis');
+  }
+  // Ensuite : quand il y a peu de monde, Dédé est plus souple (70 % au moins)
+  const base = (file.length < 3 ? Math.max(R.taux, 70) : R.taux) / 100 + (e.raison.length > 50 ? 0.05 : 0);
+  for (const th of Q.themes) {
+    if (aMot(n, th.mots) && Math.random() < 0.9) {
+      const oui = Math.random() < base + (th.b || 0);
+      if (oui) return r(tirer(th.oui), 'admis');
+      return r(tirer(th.non), 'refoule', Math.random() < 0.5);
+    }
+  }
+  if (Math.random() < base) {
+    const furax = avecVoix(Q.admisFurax);
+    return furax && Math.random() < 0.4 ? r(tirer(furax), 'admis', true) : r(tirer(Q.admis), 'admis');
+  }
+  return Math.random() < 0.55 ? r(tirer(Q.cris), 'refoule', true) : r(tirer(Q.refoule), 'refoule');
+}
+let iaPause = 0;
+function verdictPour(e, olaActive) {
+  const secours = () => verdictModele(e, olaActive);
+  if (e.grossier || (e.vip && !e.pays) || !R.cle || !window.IA || Date.now() < iaPause) return Promise.resolve(secours());
+  const demande = { pseudo: e.parle, pays: e.pays ? PAR_CODE[e.pays] : null, raison: e.raison, vip: e.vip, rachat: !!e.rachat, amnistie: olaActive, nom: R.nom };
+  const ia = window.IA.juger(demande, R).then(x => {
+    if (!x) return secours();
+    if ((e.vip || olaActive || e.pays === 'ps' || (e.premier && e.pays && motsHorsPays(e.raison) >= 2)) && x.verdict !== 'admis') return secours();
+    if (!e.pays && x.verdict === 'admis') x.verdict = 'refoule';
+    return x;
+  }).catch(err => {
+    console.warn('IA :', window.IA.messageErreur(err));
+    if (err && (err.status === 401 || err.status === 403 || err.status === 429)) iaPause = Date.now() + 60000;
+    return secours();
+  });
+  return Promise.race([ia, attendre(11000).then(secours)]);
+}
+
+// ---------- Déroulement ----------
+// ---------- Quiz drapeau ----------
+// Quand le live est calme : un drapeau à deviner. Le premier qui écrit le bon pays gagne 10 points pour son équipe.
+// Ça fait commenter les gens qui passent (et TikTok montre davantage un live où ça commente).
+const QUIZ_PAYS = ['br', 'jp', 'ca', 'it', 'de', 'es', 'pt', 'ar', 'mx', 'us', 'gb', 'fr', 'be', 'nl', 'ch', 'se', 'no', 'dk', 'fi', 'gr', 'tr',
+  'ma', 'dz', 'tn', 'eg', 'sn', 'ci', 'cm', 'ng', 'gh', 'za', 'ke', 'et', 'cd', 'ml', 'kr', 'cn', 'in', 'pk', 'sa', 'qa', 'lb', 'ps', 'ir', 'iq',
+  'ru', 'ua', 'pl', 'hr', 'rs', 'al', 'co', 'uy', 'cl', 'pe', 've', 'jm', 'cu', 'ht', 'au', 'vn', 'th', 'ph', 'bd', 'np', 'kz', 'ga', 'bf', 'mr', 'km', 'cv', 'ao']
+  .filter(c => PAR_CODE[c]);
+let quiz = null, quizAffiche = false, dernierQuiz = Date.now(), quizFini = null;
+// « Turquie », « c'est la Turquie », « 🇹🇷 » : une réponse au quiz (rien d'autre que le pays et des petits mots)
+const MOTS_QUIZ = new Set('c est cest ca sa la le les l du de des au aux en un une je j pense crois dirais dis dit quiz drapeau facile trop ez mdr lol ptdr sur sure bien ouais oui ah hmm euh alors bah ben coach dede'.split(' '));
+const ALIAS_LONGS = [...INDEX.keys()].filter(k => k.includes(' ')).sort((a, b) => b.length - a.length);
+function estReponseQuiz(texte) {
+  let n = ' ' + norm(texte) + ' ';
+  for (const k of ALIAS_LONGS) if (n.includes(' ' + k + ' ')) n = n.split(' ' + k + ' ').join(' ');
+  return n.split(' ').filter(m => m && !MOTS_QUIZ.has(m) && !variantes(m).some(x => INDEX.has(x))).length === 0;
+}
+let dernierNon = 0, dernierToastNon = 0;
+function quizMauvaise(v, code) {
+  const maintenant = Date.now();
+  if (maintenant - dernierToastNon > 1500) { dernierToastNon = maintenant; toast(`${imgDrapeau(code, 48, 36)}<span>❌ <b>${esc(v.nom)}</b> : ${esc(PAR_CODE[code])} ? Non !</span>`, 'rouge'); }
+  if (maintenant - dernierNon > 9000 && !annonces.length) {
+    dernierNon = maintenant;
+    annonces.push({ t: tirer(REPLIQUES.quizNon), expr: 'fache', qui: v });
+  }
+}
+function quizTropTard(v) {
+  if (Date.now() - dernierToastNon < 1500) return;
+  dernierToastNon = Date.now();
+  toast(`<span>⏱️ <b>${esc(v.nom)}</b> : trop tard, c'était déjà fini ! Prochain quiz bientôt</span>`, 'suivi');
+}
+// Le quiz rapporte des points à son équipe : seuls les joueurs déjà sélectionnés (un pays, un verdict) peuvent le gagner,
+// et il n'est lancé que si au moins l'un d'eux est encore là (il a écrit dans les 10 dernières minutes)
+const peutJouerQuiz = v => !!(v && v.pays && v.selectionne);
+// La propriétaire du live (son propre compte) ne compte pas comme joueur présent ; un joueur parti depuis 4 min non plus
+const estHote = v => !!R.pseudo && String(v.id).toLowerCase() === String(R.pseudo).replace(/^@/, '').trim().toLowerCase();
+const joueursQuiz = () => {
+  if (recuSpect && NB_SPECT === 0) return 0; // TikTok dit qu'il n'y a personne
+  return [...SPECT.values()].filter(v => peutJouerQuiz(v) && !estHote(v) && Date.now() - (v.vu || 0) < 240000).length;
+};
+let dernierPasEquipe = 0;
+function quizPasEquipe(v) {
+  const maintenant = Date.now();
+  if (maintenant - dernierToastNon > 1500) { dernierToastNon = maintenant; toast(`<span>✋ <b>${esc(v.nom)}</b> : bonne réponse, mais pas encore sélectionné !</span>`, 'rouge'); }
+  if (maintenant - dernierPasEquipe < 12000 || annonces.length >= 2) return;
+  dernierPasEquipe = maintenant;
+  annonces.push({ t: tirer(REPLIQUES.quizPasEquipe), expr: 'fache', qui: v });
+}
+const QUIZ_RECENTS = [];
+function lancerQuiz() {
+  const choix = QUIZ_PAYS.filter(c => !QUIZ_RECENTS.includes(c));
+  const code = tirer(choix.length ? choix : QUIZ_PAYS);
+  QUIZ_RECENTS.push(code); if (QUIZ_RECENTS.length > 25) QUIZ_RECENTS.shift();
+  quiz = { code, t: Date.now() };
+  dernierQuiz = Date.now();
+  const page = $('page');
+  $('tampon').className = '';
+  page.classList.remove('est-vip', 'ouvert');
+  $('passeport').classList.remove('vide');
+  $('p-drapeau').style.visibility = 'visible';
+  $('p-drapeau').src = drapeau(code);
+  $('p-pays').textContent = '? ? ?';
+  $('p-type').textContent = 'QUIZ DRAPEAU 🧠';
+  $('p-nom').textContent = 'Quel est ce pays ?';
+  $('p-raison').textContent = 'Le premier joueur sélectionné qui trouve gagne 10 points pour son pays. Écris juste le nom du pays 👇';
+  quizAffiche = true;
+  son('sifflet');
+  annonces.push({ t: tirer(REPLIQUES.quizDebut), expr: 'content',
+    micro: 'Quiz drapeau ! C\'est quel pays, ça ? Le premier joueur sélectionné qui trouve, c\'est dix points pour son équipe !' });
+}
+// Personne n'a trouvé au bout de 22 s : un indice (la première lettre)
+function quizIndice() {
+  quiz.indice = true;
+  const nom = PAR_CODE[quiz.code], l = norm(nom)[0].toUpperCase();
+  $('p-pays').textContent = l + ' …';
+  $('p-raison').textContent = `Indice : ça commence par « ${l} ». Écris juste le nom du pays 👇`;
+  annonces.push({ t: tirer(REPLIQUES.quizIndice), expr: 'fache', micro: `Allez, je vous aide : ça commence par un ${l} !` });
+}
+function finQuiz(apres) {
+  setTimeout(() => { if (quizAffiche && !quiz) majPasseport(null); }, apres);
+}
+function quizGagne(v) {
+  const code = quiz.code;
+  quiz = null;
+  quizFini = { code, t: Date.now() };
+  dernierQuiz = Date.now();
+  const nm = nomMicro(v);
+  $('p-pays').textContent = PAR_CODE[code];
+  $('p-type').textContent = 'QUIZ DRAPEAU · TROUVÉ !';
+  $('p-nom').textContent = v.nom;
+  $('p-raison').textContent = `+10 points pour ${PAR_CODE[v.pays]} !`;
+  const t = $('tampon');
+  t.className = ''; t.textContent = 'TROUVÉ'; void t.offsetWidth; t.className = 'admis frappe';
+  son('tampon'); confettis(50);
+  ajouterPoints(v.pays, 10, undefined, v); sauverJour();
+  annonces.push({ t: tirer(REPLIQUES.quizBravo), expr: 'joie', qui: v,
+    micro: `Bien joué${nm ? ' ' + nm : ''} ! C'était : ${PAR_CODE[code]} ! Dix points pour ${PAR_CODE[v.pays]} !` });
+  finQuiz(9000);
+}
+function quizRate() {
+  const code = quiz.code;
+  quiz = null;
+  quizFini = { code, t: Date.now() };
+  dernierQuiz = Date.now();
+  $('p-pays').textContent = PAR_CODE[code];
+  $('p-type').textContent = 'QUIZ DRAPEAU';
+  $('p-nom').textContent = 'Personne ?';
+  $('p-raison').textContent = `C'était ${PAR_CODE[code]} ! Prochain quiz dans un moment…`;
+  annonces.push({ t: tirer(REPLIQUES.quizPersonne), expr: 'fache',
+    micro: `Personne a trouvé, sérieux ? C'était : ${PAR_CODE[code]} !` });
+  finQuiz(7000);
+}
+async function boucle() {
+  let calme = 0;
+  for (;;) {
+    if (!annonces.length) { const acc = accueilAFaire(); if (acc) annonces.push(acc); }
+    if (annonces.length) {
+      const a = annonces.shift();
+      const o = typeof a === 'string' ? { t: a } : a;
+      if (o.expire && Date.now() > o.expire) continue; // un merci arrivé trop tard : le message à l'écran a suffi
+      if (o.siJuge && !(o.qui && o.qui.juge && o.qui.juge.verdict === o.siJuge)) continue;
+      if (o.faire) o.faire();
+      if (o.microSeul) { await speakerineDit(o.microSeul); await attendre(300); continue; } // Josiane seule (un commentaire)
+      prechargerMicro();
+      let opt = o;
+      if (o.accueil) { expression('content'); bulle(o.t); } // le nom s'affiche pendant que le speaker parle
+      const ditMicro = !!o.micro && await direMicro(o.micro);
+      if (ditMicro) opt = Object.assign({}, o, { qui: null }); // le speaker a dit le nom : Dédé ne le répète pas
+      if (o.accueil) { // accueil d'un spectateur : le speaker a tout dit ; sinon Dédé le dit avec sa voix enregistrée
+        if (ditMicro) await attendre(900); else { await parler(bienvenue(), false, 'content'); await attendre(1200); }
+        await attendre(400);
+        continue;
+      }
+      if (o.sifflet) await coupDeSifflet();
+      expression(o.expr || 'content');
+      if (o.crie) son('colere');
+      if (o.special === 'choc') son('choc');
+      if (o.special === 'malaise') son('malaise');
+      if (o.special === 'joie') { son('fanfare'); confettis(90); }
+      const tonA = o.ton || (o.crie ? 'crie' : (o.expr || 'content'));
+      const idsA = await pretAParler(o.t, tonA, null, opt);
+      bulle(o.t, o.crie || o.gros);
+      await parler(o.t, false, tonA, null, idsA ? Object.assign({}, opt, { ids: idsA }) : opt);
+      if (o.apres) await o.apres();
+      await attendre(500);
+      continue;
+    }
+    if (window.SELECTION && window.SELECTION.pause) { await attendre(200); continue; } // pour les tests et les vidéos
+    if (finLive === 2) { await attendre(500); continue; } // live terminé : plus d'appels
+    // Tirs au but toutes les 2 min 30, même quand il y a du monde dans la file (sinon, avec du monde, ils n'arrivent jamais)
+    if (!quiz && finLive === 0 && Date.now() - dernierTirs > 150000 && actifs() > 0) { await lancerTirs(); calme = 0; continue; }
+    const e = file.shift();
+    if (!e) {
+      calme++;
+      if (calme === 1 && !quizAffiche) majPasseport(null);
+      if (quiz && Date.now() - quiz.t > 45000) quizRate();
+      else if (quiz && !quiz.indice && Date.now() - quiz.t > 22000 && !annonces.length) quizIndice();
+      else if (quiz && !annonces.length && (!quiz.vanne && Date.now() - quiz.t > 10000 || quiz.indice && quiz.vanne === 1 && Date.now() - quiz.t > 33000)) {
+        quiz.vanne = (quiz.vanne || 0) + 1; // une vanne pendant qu'ils cherchent, une autre après l'indice
+        await jouerSketch(tirer(REPLIQUES.quizPendant), () => !quiz || file.length > 0 || annonces.length > 0);
+        continue;
+      }
+      else if (!quiz && calme >= 15 && finLive === 0 && Date.now() - dernierQuiz > 50000 && Date.now() - dernierTirs > 40000 && joueursQuiz() > 0) { lancerQuiz(); continue; }
+      if (calme % 10 === 5 && !quiz) await momentCalme();
+      await attendre(1000);
+      continue;
+    }
+    calme = 0;
+    prechargerMicro(e);
+    await traiter(e);
+  }
+}
+// ---------- Mots magiques : n'importe qui écrit le mot, Dédé réagit tout de suite ----------
+let dernierMagie = 0, fessesT = 0, magieT = 0;
+const dernierParMagie = {};
+function motMagique(texte) {
+  const n = ' ' + norm(texte) + ' ';
+  for (const [id, M] of Object.entries(REPLIQUES.magie || {})) if (aMot(n, M.mots)) return id;
+  return null;
+}
+function fesses(ms, chant) {
+  if (Date.now() - fessesT < 5000) return attendre(0);
+  fessesT = Date.now();
+  const c = $('coach');
+  c.classList.remove('fesses'); void c.getBoundingClientRect(); c.classList.add('fesses');
+  son('doudou'); expression('content');
+  if (chant) chantDoudou();
+  setTimeout(() => c.classList.remove('fesses'), ms || 2600);
+  return attendre(ms || 2600);
+}
+// Dédé chante « Allô doudou ! » lui-même, deux fois, calé sur le temps fort de la petite musique (pas la chanson originale)
+function chantDoudou() {
+  if (!PACK || !AC || !R.voix || !sonActif) return;
+  const c = chargerClip('mg_chant');
+  const jouer = b => {
+    if (!b) return;
+    try {
+      const t0 = AC.currentTime + 0.03;
+      [0, 1.6].forEach(d => { const s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(t0 + d); });
+      const co = $('coach'); co.classList.add('parle'); setTimeout(() => co.classList.remove('parle'), 3000);
+    } catch (e) { /* pas grave : il danse sans chanter */ }
+  };
+  if (c && c.buf) jouer(c.buf); else if (c) c.pret.then(jouer);
+}
+// Une dinguerie au hasard pour chaque cadeau (la rose : il se dandine)
+let dingT = 0;
+function dinguerie(g) {
+  if (Date.now() - dingT < 4000) return;
+  dingT = Date.now();
+  if (g && g.fr === 'une rose') { fesses(); return; }
+  auHasardBrut([
+    () => fesses(),
+    () => danser(),
+    () => { grandEcran(g ? g.emoji : '🎁', 'DINGUERIE !', 'or', 2200); confettis(50); },
+    () => { ola(); confettis(30); },
+    () => { grandEcran('🔥', "C'EST CHAUD !", 'rouge', 2200); son('choc'); }
+  ])();
+}
+function grandEcran(icone, texte, classe, ms) {
+  const m = $('magie');
+  $('mg-icone').textContent = icone; $('mg-texte').textContent = texte;
+  m.className = classe || ''; void m.offsetWidth; m.classList.add('on');
+  clearTimeout(magieT); magieT = setTimeout(() => m.classList.remove('on'), ms || 2600);
+}
+function lancerMagie(id, v) {
+  const M = REPLIQUES.magie[id], maintenant = Date.now();
+  if (maintenant - dernierMagie < 5000 || maintenant - (dernierParMagie[id] || 0) < 12000 || maintenant - (v.magie || 0) < 8000 || annonces.length >= 3) return false;
+  dernierMagie = maintenant; dernierParMagie[id] = maintenant; v.magie = maintenant;
+  toast(`<span>✨ <b>${esc(v.nom)}</b> : ${esc(M.titre)}</span>`);
+  const c = $('coach');
+  if (id === 'doudou') { porter('📱', 'oreille'); son('telephone'); if (PACK && AC) chargerClip('mg_chant'); }
+  if (id === 'penalty') { const b = document.createElement('div'); b.className = 'ballon-tir'; b.textContent = '⚽'; $('scene').appendChild(b); setTimeout(() => b.remove(), 1300); son('tir'); }
+  if (id === 'carton') { grandEcran('🟥', 'CARTON ROUGE', 'rouge'); son('sifflet'); }
+  if (id === 'var') { grandEcran('📺', 'VAR EN COURS…', 'var', 3800); son('roulement'); }
+  if (id === 'ola') ola();
+  if (id === 'danse') danser();
+  if (id === 'sifflet') son('sifflet');
+  if (id === 'but') { grandEcran('⚽', 'BUUUT !', 'or'); son('fanfare'); confettis(80); }
+  if (id === 'josiane' || id === 'foot') { c.classList.add('hop'); setTimeout(() => c.classList.remove('hop'), 600); }
+  const a = [];
+  if (M.d) a.push({ t: tirer(M.d), expr: M.crie ? 'crie' : 'content', crie: !!M.crie, expire: maintenant + 20000, apres: id === 'doudou' ? () => fesses(3200, true) : null });
+  if (M.m) a.push({ microSeul: tirer(M.m), expire: maintenant + 25000 });
+  annonces.unshift(...a);
+  return true;
+}
+// ---------- Tirs au but : tout le monde tire en même temps (gauche, milieu, droite), Dédé plonge ----------
+let tirs = null, dernierTirs = Date.now() - 90000;
+const actifs = () => [...SPECT.values()].filter(v => !estHote(v) && Date.now() - (v.vu || 0) < 240000).length;
+function choixTir(texte) {
+  const ch = String(texte).trim().match(/^([123])(\uFE0F?\u20E3)?$/);
+  if (ch) return ['gauche', 'milieu', 'droite'][ch[1] - 1];
+  const n = ' ' + norm(texte) + ' ';
+  return aMot(n, 'gauche|a gauche|left') ? 'gauche' : aMot(n, 'droite|a droite|right') ? 'droite' : aMot(n, 'milieu|centre|au milieu|center') ? 'milieu' : null;
+}
+function noterTir(v, c) {
+  if (tirs.choix.has(v.id)) return;
+  tirs.choix.set(v.id, { v, c });
+  // Son nom et son drapeau s'affichent sous le numéro qu'il a choisi
+  const z = $('cages').querySelectorAll('.z')[{ gauche: 0, milieu: 1, droite: 2 }[c]];
+  if (z) z.querySelector('.tireurs').insertAdjacentHTML('beforeend', `<span class="tir">${v.pays ? imgDrapeau(v.pays, 26, 20) : '⚽'} ${esc(String(v.nom || '').slice(0, 10))}</span>`);
+}
+async function lancerTirs() {
+  tirs = { choix: new Map(), t: Date.now() };
+  dernierTirs = Date.now();
+  const cg = $('cages'); cg.className = 'on';
+  cg.querySelectorAll('.tireurs,.zr').forEach(x => { x.textContent = ''; });
+  cg.querySelectorAll('.z').forEach(z => z.classList.remove('arret', 'but'));
+  // Le compte à rebours et le nombre de tirs tournent dès l'apparition des cages
+  const majCg = setInterval(() => { if (!tirs) return; $('cg-chrono').textContent = Math.max(0, Math.ceil((tirs.t + 20000 - Date.now()) / 1000)) + ' s'; $('cg-n').textContent = tirs.choix.size ? tirs.choix.size + ' tir' + (tirs.choix.size > 1 ? 's' : '') : ''; }, 300);
+  son('sifflet');
+  await speakerineDit('Tirs au but ! Écrivez 1, 2 ou 3 pour choisir où vous tirez !', true);
+  await dedeDit(tirer(REPLIQUES.tirs.debut), 'crie', false);
+  while (Date.now() < tirs.t + 20000) await attendre(300);
+  clearInterval(majCg);
+  const cote = auHasardBrut(['gauche', 'milieu', 'droite']);
+  const num = { gauche: 1, milieu: 2, droite: 3 }[cote];
+  cg.className = 'on plonge-' + num; $('cg-chrono').textContent = '🧤';
+  // Là où Dédé plonge : arrêté. Ailleurs : but !
+  cg.querySelectorAll('.z').forEach((z, i) => {
+    const n = z.querySelectorAll('.tir').length;
+    if (i === num - 1) { z.classList.add('arret'); z.querySelector('.zr').textContent = n ? '🧤 ARRÊTÉ' : '🧤'; }
+    else if (n) { z.classList.add('but'); z.querySelector('.zr').textContent = '⚽ BUT ! +10'; }
+  });
+  setTimeout(() => { cg.className = ''; }, 6500);
+  const tous = [...tirs.choix.values()], buts = tous.filter(x => x.c !== cote);
+  tirs = null;
+  const parPays = {};
+  for (const { v } of buts) if (v.pays) { ajouterPoints(v.pays, 10, undefined, v); parPays[v.pays] = (parPays[v.pays] || 0) + 1; }
+  sauverJour();
+  const c = $('coach'); c.classList.add('hop'); setTimeout(() => c.classList.remove('hop'), 600);
+  const meilleur = Object.entries(parPays).sort((a, b) => b[1] - a[1])[0];
+  const pl = (n, m) => n + ' ' + m + (n > 1 ? 's' : '');
+  annonce(buts.length ? 'vert' : '', meilleur ? meilleur[0] : null, `DÉDÉ PLONGE SUR LE ${num}`,
+    tous.length ? `${pl(buts.length, 'but')} sur ${pl(tous.length, 'tir')}` + (meilleur ? ` · ${PAR_CODE[meilleur[0]]} +${meilleur[1] * 10}` : '') : 'Personne n\'a tiré !', 5000);
+  if (buts.length) confettis(50);
+  await speakerineDit(`Dédé plonge sur le ${num} ! ` + (!tous.length ? 'Personne n\'a tiré !' : buts.length ? pl(buts.length, 'but') + ' !' + (meilleur ? ` ${PAR_CODE[meilleur[0]]} marque le plus !` : '') : 'Il arrête tout !'));
+  if (tous.length) { const rate = buts.length * 2 >= tous.length; await dedeDit(tirer(rate ? REPLIQUES.tirs.rate : REPLIQUES.tirs.arret), rate ? 'crie' : 'content', rate); }
+  if (buts.some(x => !x.v.pays)) toast('<span>⚽ Écris ton pays pour que tes buts comptent pour ton équipe !</span>');
+}
+// ---------- Quand c'est calme : Dédé parle tout seul, clashe ceux qui regardent sans écrire, se dispute avec la speakerine ----------
+let dernierPassants = 0;
+const plusRien = () => file.length > 0 || annonces.length > 0 || !!quiz;
+async function dedeDit(t, ton, sifflet) {
+  const crie = ton === 'crie';
+  const ids = await pretAParler(t, ton);
+  if (crie) { if (sifflet) await coupDeSifflet(); son('colere'); }
+  expression(crie ? 'crie' : ton === 'content' ? 'content' : ton === 'fache' ? 'fache' : '');
+  bulle(t, crie);
+  await parler(t, false, ton, null, ids ? { ids } : undefined);
+}
+// La speakerine du stade (voix de synthèse) ; sans elle, sa phrase s'affiche quand même sur le bandeau du micro
+async function speakerineDit(t, gong) {
+  if (await direMicro(t, gong)) return;
+  const m = $('micro');
+  m.querySelector('span').textContent = t; m.classList.add('on');
+  await attendre(1300 + t.length * 45);
+  m.classList.remove('on');
+}
+const nbPersonnes = n => n === 1 ? 'une personne' : n + ' personnes';
+async function jouerSketch(sk, arreter = plusRien) {
+  let premierCri = true;
+  for (let i = 0; i < sk.length; i++) {
+    if (i && arreter()) return; // quelqu'un écrit : le sketch s'arrête, le jeu passe avant
+    const etape = sk[i];
+    if (etape.m) { await speakerineDit(etape.m.replace('{n}', nbPersonnes(NB_SPECT)), i === 0); await attendre(250); }
+    else { await dedeDit(etape.d, etape.ton || 'fache', etape.ton === 'crie' && premierCri); if (etape.ton === 'crie') premierCri = false; await attendre(400); }
+  }
+}
+// Les sketchs dont toutes les répliques de Dédé ont sa voix passent d'abord
+function sketchsDisponibles() {
+  const l = REPLIQUES.sketchs || [];
+  const ok = l.filter(sk => sk.every(e => !e.d || avecVoix([e.d])));
+  return ok.length ? ok : l;
+}
+async function momentCalme() {
+  const r = Math.random(), maintenant = Date.now();
+  // Des gens regardent, personne n'écrit : la speakerine compte, Dédé clashe
+  if (NB_SPECT > 0 && maintenant - dernierCommentaire > 40000 && maintenant - dernierPassants > 75000 && REPLIQUES.passants) {
+    dernierPassants = maintenant;
+    if (Math.random() < 0.6) await speakerineDit(tirer(REPLIQUES.passantsMicro).replace('{n}', nbPersonnes(NB_SPECT)), true);
+    if (!plusRien()) await dedeDit(tirer(REPLIQUES.passants), Math.random() < 0.6 ? 'crie' : 'fache', true);
+    return;
+  }
+  if (r < 0.45 && REPLIQUES.sketchs) return jouerSketch(tirer(sketchsDisponibles()));
+  const coleres = avecVoix(REPLIQUES.coleres);
+  if (r < 0.65 && coleres) return dedeDit(tirer(coleres), 'crie', true);
+  if (r < 0.85 && REPLIQUES.solo) return dedeDit(tirer(REPLIQUES.solo), 'content');
+  const t = tirer(REPLIQUES.attente);
+  if (Math.random() < 0.4) await coupDeSifflet();
+  return dedeDit(t);
+}
+const lecture = e => e.parle + ' : ' + e.raison;
+const tonVerdict = x => x.ton === 'crie' ? 'crie' : x.verdict === 'admis' ? 'content' : 'fache';
+const FREE_PALESTINE = 'Fri Palestine !'; // écrit comme ça pour que le speaker (voix française) le dise bien
+async function traiter(e) {
+  if (e.pays === 'ps' && speakerActif()) SPEAKER.preparer(FREE_PALESTINE).catch(() => {});
+  if (quiz) { toast(`${imgDrapeau(quiz.code, 48, 36)}<span>Quiz drapeau : c'était <b>${esc(PAR_CODE[quiz.code])}</b></span>`); quizFini = { code: quiz.code, t: Date.now() }; quiz = null; }
+  courant = e;
+  const susp = !e.vip && suspendu(e.pays);
+  const olaActive = !susp && !e.vip && olaReste > 0;
+  if (olaActive) { olaReste--; majObjectif(); }
+  const promesse = susp
+    ? Promise.resolve({ verdict: 'refoule', reponse: remplir(tirer(REPLIQUES.controle), e.parle, e.pays) })
+    : (!olaActive && e.promesse) || verdictPour(e, olaActive);
+  promesse.then(x => { preparerVoix(x.reponse, tonVerdict(x)); preparerClip(x.reponse, tonVerdict(x), 'verdict', e); });
+  if (file[0]) prechargerMicro(file[0]);
+  if (file[0] && !file[0].promesse) {
+    file[0].promesse = verdictPour(file[0], false);
+    if (R.lire && file[0].raison && !file[0].grossier) preparerVoix(lecture(file[0]), 'lit');
+  }
+  majFile(); majStats(); majPasseport(e);
+  expression('lit');
+  $('b-qui').textContent = R.nom + ' lit la fiche de ' + e.nom;
+  $('b-texte').textContent = '…';
+  await attendre(700);
+  const [appel] = morceauxAppel(e);
+  const appele = await direMicro(appel, true, []); // plus court : la candidature est affichée, pas relue
+  if (appele) await attendre(250);
+  else if (R.lire && e.raison && !e.grossier) await parler(lecture(e), !voixIAPrete(), 'lit');
+  else await attendre(1600);
+  const x = await promesse;
+  const admis = x.verdict === 'admis';
+  // Recalé faute de pays : s'il écrit son pays maintenant, il repassera avec sa raison
+  const sv = SPECT.get(e.id);
+  if (sv) sv.juge = { verdict: x.verdict, t: Date.now() }; // le verdict compte dès qu'il s'affiche (pour la répartie)
+  if (sv && admis) sv.selectionne = true; // il peut maintenant jouer au quiz drapeau pour son pays
+  if (sv) sv.attentePays = !e.pays && !e.grossier && e.raison && !admis ? { raison: e.raison, t: Date.now() } : null;
+  const crie = x.ton === 'crie';
+  const tonV = tonVerdict(x), optV = appele ? {} : { qui: e };
+  const pret = pretAParler(x.reponse, tonV, 'verdict', optV);
+  if (crie) { await coupDeSifflet(); son('colere'); }
+  else {
+    son('roulement');
+    $('bulle').classList.remove('cri');
+    $('b-texte').textContent = tirer(SUSPENSE);
+    expression('fache');
+    await attendre(900);
+  }
+  optV.ids = await pret;
+  expression(crie ? 'crie' : admis ? 'content' : 'fache');
+  bulle(x.reponse, crie);
+  const voix = parler(x.reponse, false, tonV, 'verdict', optV);
+  await attendre(900);
+  tamponner(admis);
+  montrerVerdict(admis, e);
+  const palestine = admis && e.pays === 'ps';
+  if (palestine) {
+    confettis(60);
+    if (!enPaysage()) annonce('vert', 'ps', 'FREE PALESTINE', `${e.nom} est sélectionné !`, 3500);
+  }
+  if (admis) {
+    J.admis++;
+    if (e.pays) ajouterPoints(e.pays, 10, undefined, e);
+    ouvrirBarriere(2600);
+    son('admis');
+    sortir(e, true, 500);
+  } else {
+    J.refoules++;
+    son('refoule');
+    sortir(e, false, 400);
+  }
+  sauverJour(); majStats();
+  await Promise.all([voix, attendre(1800)]);
+  if (palestine) await direMicro(FREE_PALESTINE, false, null, 'Free Palestine ! 🇵🇸'); // le speaker le crie à chaque fois
+  await attendre(600);
+  const v = SPECT.get(e.id);
+  if (v) {
+    if (v.entree === e) v.entree = null;
+    v.dernier = Date.now();
+    v.juge = { verdict: x.verdict, t: Date.now() };
+    v.recaleA = admis ? 0 : Date.now();
+  }
+  courant = null;
+}
+
+// ---------- Affichage ----------
+// Écran à l'horizontale (tablette en « Jeu mobile ») : TikTok envoie une image paysage, on passe en deux colonnes
+const enPaysage = () => document.body.classList.contains('paysage');
+function ajuster() {
+  const pays = innerWidth > innerHeight * 1.15;
+  document.body.classList.toggle('paysage', pays);
+  document.body.classList.toggle('haut', !pays && innerHeight > innerWidth * 1.8); // téléphone : le ciel en haut, la pelouse en bas, pas de bandes noires
+  if (pays && !$('decor-g')) {
+    const c = $('decor').cloneNode(true);
+    c.id = 'decor-g';
+    c.querySelectorAll('[id]').forEach(n => { if (!n.closest('defs')) n.removeAttribute('id'); });
+    c.querySelectorAll('.cabine,.projo-d').forEach(n => n.remove());
+    // Un seul stade sur toute la largeur : la foule continue là où était la cabine, le rond central au milieu
+    const fg = c.querySelector('.foule');
+    if (fg) fg.append(...fouleRangs(660, 1090));
+    const rond = c.querySelector('.rond');
+    if (rond) rond.setAttribute('cx', '1080');
+    $('scene').insertBefore(c, $('decor'));
+  }
+  const st = document.documentElement.style;
+  if (!pays) { st.setProperty('--k', Math.min(innerWidth / 1080, innerHeight / 1920)); return; }
+  // Hauteur adaptée à l'écran (16:10 sur tablette) : plus de stade au lieu de bandes noires
+  const H = Math.round(Math.min(1400, Math.max(1080, 2160 * innerHeight / innerWidth)));
+  st.setProperty('--hp', H + 'px');
+  st.setProperty('--ex', (H - 1080) + 'px');
+  st.setProperty('--k', Math.min(innerWidth / 2160, innerHeight / H));
+}
+function majStats() {
+  $('n-admis').textContent = J.admis.toLocaleString('fr-FR');
+  $('n-refoules').textContent = J.refoules.toLocaleString('fr-FR');
+  $('l-admis').textContent = J.admis > 1 ? 'sélectionnés' : 'sélectionné';
+  $('l-refoules').textContent = J.refoules > 1 ? 'recalés' : 'recalé';
+  $('n-file').textContent = file.length.toLocaleString('fr-FR');
+}
+function court(n) {
+  if (n < 1000) return String(n);
+  if (n < 1e6) return (n / 1000).toLocaleString('fr-FR', { maximumFractionDigits: n < 1e4 ? 1 : 0 }) + 'k';
+  return (n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + 'M';
+}
+let guerreSig = '', guerreT = 0;
+function majGuerre(tout) {
+  if (tout) { clearTimeout(guerreT); guerreT = 0; dessinerGuerre(); return; }
+  if (!guerreT) guerreT = setTimeout(() => { guerreT = 0; dessinerGuerre(); }, 120);
+}
+function dessinerGuerre() {
+  const top = classement().slice(0, 5);
+  const susp = bloque && Date.now() < bloque.fin ? bloque.code : '';
+  const sig = JSON.stringify(top) + susp;
+  if (sig === guerreSig) return;
+  guerreSig = sig;
+  let h = '';
+  for (let i = 0; i < 5; i++) {
+    const t = top[i];
+    if (!t) { h += `<div class="slot vide">${i === 0 ? 'Écris ton pays' : '?'}</div>`; continue; }
+    const pct = Math.round((t[1] % BUT_PTS) / BUT_PTS * 100), pulse = Date.now() - (poussees[t[0]] || 0) < 700;
+    h += `<div class="slot${i === 0 ? ' tete' : ''}${pulse ? ' pousse' : ''}" data-code="${t[0]}"><span class="rg">${i + 1}</span>${imgDrapeau(t[0], 56, 42)}<span class="pts">${court(t[1])}</span><span class="course"><i style="width:${pct}%"></i><b style="left:${pct}%">⚽</b></span>${t[0] === susp ? '<span class="susp">SUSPENDU</span>' : ''}</div>`;
+  }
+  const g = $('guerre');
+  g.querySelectorAll('.slot').forEach(s => s.remove());
+  g.insertAdjacentHTML('beforeend', h);
+}
+function majRoi() {
+  $('roi').textContent = ''; // plus de « Président du club » pour le plus gros donateur
+}
+function majObjectif() {
+  const reste = Math.max(0, objectif - likes);
+  $('o-texte').innerHTML = `<b>${reste.toLocaleString('fr-FR')}</b> avant la ola`;
+  $('o-rempli').style.width = Math.min(100, likes / objectif * 100) + '%';
+}
+function majPasseport(e) {
+  quizAffiche = false;
+  const page = $('page');
+  $('tampon').className = '';
+  page.classList.toggle('est-vip', !!(e && e.vip));
+  page.classList.toggle('ouvert', !e);
+  $('passeport').classList.toggle('vide', !e && finLive !== 2); // tablette : la fiche n'apparaît que quand quelqu'un passe
+  if (!e) {
+    $('p-pays').textContent = '';
+    $('p-type').textContent = finLive === 2 ? 'VESTIAIRE FERMÉ' : 'DÉTECTION OUVERTE';
+    $('p-nom').textContent = finLive === 2 ? 'Merci à tous !' : 'À qui le tour ?';
+    $('p-raison').textContent = finLive === 2 ? 'On se retrouve au prochain live. Abonne-toi pour ne pas le rater !' : 'Écris ton pays en commentaire 👇';
+    return;
+  }
+  $('p-drapeau').style.visibility = e.pays ? 'visible' : 'hidden';
+  if (e.pays) $('p-drapeau').src = drapeau(e.pays);
+  $('p-pays').textContent = e.pays ? PAR_CODE[e.pays] : 'Pays ?';
+  $('p-type').textContent = 'FICHE JOUEUR · N° ' + numero(e);
+  $('p-nom').textContent = e.nom;
+  $('p-raison').textContent = e.grossier ? '« Message censuré par l\'arbitre »' : e.raison ? '« ' + e.raison + ' »' : '« … »';
+}
+// Tablette : un grand bandeau sur la pelouse, lisible même sur un petit écran de téléphone
+let verdictT = 0;
+function montrerVerdict(admis, e) {
+  const v = $('verdict');
+  if (!v || !enPaysage()) return;
+  v.className = admis ? 'admis' : 'refoule';
+  $('v-drapeau').style.display = e.pays ? '' : 'none';
+  if (e.pays) $('v-drapeau').src = drapeau(e.pays);
+  $('v-mot').textContent = admis ? (e.pays === 'ps' ? 'FREE PALESTINE' : 'SÉLECTIONNÉ') : 'RECALÉ';
+  $('v-nom').textContent = e.nom;
+  void v.offsetWidth;
+  v.classList.add('on');
+  clearTimeout(verdictT);
+  verdictT = setTimeout(() => v.classList.remove('on'), 2800);
+}
+function tamponner(admis) {
+  const t = $('tampon');
+  t.className = '';
+  t.textContent = admis ? 'SÉLECTIONNÉ' : 'RECALÉ';
+  void t.offsetWidth;
+  t.className = (admis ? 'admis' : 'refoule') + ' frappe';
+  son('tampon');
+}
+let frappeur = 0;
+const SUSPENSE = ['Hmm…', 'Alors…', 'Voyons voir…', 'Attends…', 'Mmmh…', 'Bon…'];
+function bulle(texte, cri) {
+  $('b-qui').textContent = R.nom + ' · sélectionneur';
+  const bu = $('bulle');
+  bu.classList.remove('cri');
+  if (cri) { void bu.offsetWidth; bu.classList.add('cri'); }
+  const b = $('b-texte');
+  const id = ++frappeur;
+  let i = 0;
+  const pas = () => {
+    if (id !== frappeur) return;
+    i = Math.min(texte.length, i + 2);
+    b.textContent = texte.slice(0, i);
+    if (i < texte.length) setTimeout(pas, 28);
+  };
+  pas();
+}
+function expression(x) {
+  const d = $('coach');
+  d.classList.remove('content', 'fache', 'lit', 'crie', 'siffle', 'choc', 'joie', 'malaise');
+  if (x) d.classList.add(x);
+}
+// Dédé porte le sifflet à la bouche et siffle un bon coup
+async function coupDeSifflet() {
+  expression('siffle');
+  son('sifflet');
+  await attendre(850);
+}
+let barriereN = 0;
+function ouvrirBarriere(ms) {
+  barriereN++;
+  $('barriere').classList.add('ouverte');
+  setTimeout(() => { if (--barriereN <= 0) { barriereN = 0; $('barriere').classList.remove('ouverte'); } }, ms);
+}
+// Petits joueurs de la file
+const PEAUX = ['#f1c7a3', '#d9a074', '#b97a4e', '#8d5a36', '#5e3b24', '#e8b58f'];
+const MAILLOTS = ['#e63946', '#2a9d8f', '#f4a261', '#7b2cbf', '#3a86ff', '#ff006e', '#06d6a0', '#ffbe0b', '#8338ec', '#fb5607'];
+function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+const numero = e => (hash(e.id) % 23) + 1;
+function persoSvg(e) {
+  const h = hash(e.id);
+  const peau = PEAUX[h % PEAUX.length];
+  const maillot = MAILLOTS[(h >> 3) % MAILLOTS.length];
+  const cheveux = ['#1b1b1b', '#3b2416', '#7a4a21', '#c9a227'][(h >> 6) % 4];
+  const couronne = e.vip ? '<path d="M24 14 L30 0 L38 10 L45 -2 L52 10 L60 0 L66 14Z" fill="#ffd23f" stroke="#b8890b" stroke-width="2"/>' : '';
+  return `<svg viewBox="0 -4 90 174"><ellipse cx="45" cy="166" rx="32" ry="6" fill="#000" opacity=".35"/>
+<rect x="29" y="126" width="13" height="38" rx="6" fill="${peau}"/><rect x="48" y="126" width="13" height="38" rx="6" fill="${peau}"/>
+<rect x="27" y="146" width="17" height="18" rx="5" fill="#fff"/><rect x="46" y="146" width="17" height="18" rx="5" fill="#fff"/>
+<rect x="24" y="112" width="42" height="22" rx="8" fill="#1d1b2e"/>
+<rect x="20" y="62" width="50" height="60" rx="18" fill="${maillot}"/>
+<text x="45" y="104" text-anchor="middle" font-family="Rubik, Arial, sans-serif" font-weight="800" font-size="24" fill="#fff">${numero(e)}</text>
+<circle cx="45" cy="38" r="25" fill="${peau}"/>
+<path d="M20 36 C20 12 70 12 70 36 C62 26 30 26 20 36Z" fill="${cheveux}"/>
+<circle cx="37" cy="40" r="3.4" fill="#1b1b1b"/><circle cx="53" cy="40" r="3.4" fill="#1b1b1b"/>
+<path d="M38 50 C42 54 48 54 52 50" stroke="#1b1b1b" stroke-width="2.6" fill="none" stroke-linecap="round"/>${couronne}</svg>`;
+}
+const PERSOS = new Map();
+function placeX(i) { return i === -1 ? 468 : 380 - i * 76; }
+function majFile() {
+  const visibles = file.slice(0, 6);
+  const garder = new Set(visibles.map(e => e.n));
+  if (courant) garder.add(courant.n);
+  for (const [n, el] of PERSOS) if (!garder.has(n) && !el.dataset.sort) { el.remove(); PERSOS.delete(n); }
+  const tous = courant ? [[courant, -1], ...visibles.map((e, i) => [e, i])] : visibles.map((e, i) => [e, i]);
+  for (const [e, i] of tous) {
+    let el = PERSOS.get(e.n);
+    if (el && el.dataset.sort) continue;
+    const cle = (e.pays || '') + (e.vip ? 'v' : '');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'perso marche';
+      el.style.left = '-120px';
+      $('file').appendChild(el);
+      PERSOS.set(e.n, el);
+      void el.offsetWidth;
+    }
+    if (el.dataset.cle !== cle) {
+      el.dataset.cle = cle;
+      el.innerHTML = persoSvg(e) + (e.pays ? `<span class="baton"></span><img class="mini" src="${drapeau(e.pays)}" alt="">` : '') + `<span class="nom"></span>`;
+      el.querySelector('.nom').textContent = e.nom;
+    }
+    el.style.zIndex = String(20 - i);
+    el.classList.toggle('devant', i === -1);
+    const x = placeX(i);
+    if (el.style.left !== x + 'px') {
+      el.classList.add('marche');
+      el.style.left = x + 'px';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('marche'), 1150);
+    }
+  }
+  const reste = file.length - visibles.length;
+  $('plus').textContent = reste > 0 ? '+' + reste.toLocaleString('fr-FR') + ' dans la file' : '';
+  const noms = file.slice(0, 3).map(e => e.nom);
+  $('s-file').textContent = 'Suivant : ' + (noms.length ? noms.join(' · ') : 'personne');
+  $('suivant').classList.toggle('vide', !noms.length);
+}
+function sortir(e, admis, delai) {
+  const el = PERSOS.get(e.n);
+  if (!el) return;
+  el.dataset.sort = '1';
+  clearTimeout(el._t);
+  setTimeout(() => {
+    if (admis) {
+      el.classList.remove('marche');
+      el.classList.add('joie');
+      el.style.transition = 'left 2.2s linear, opacity .6s 1.8s';
+      el.style.left = '1180px';
+    } else {
+      el.classList.add('marche', 'demi');
+      el.style.transition = 'left 1.6s linear, opacity 1.2s .4s, transform 1.6s';
+      el.style.transform = 'translateY(60px)';
+      el.style.left = '300px';
+      el.style.opacity = '0';
+    }
+    setTimeout(() => { el.remove(); PERSOS.delete(e.n); }, 2600);
+  }, delai || 0);
+}
+function toast(html, cls) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (cls ? ' ' + cls : '');
+  t.innerHTML = html;
+  const box = $('toasts');
+  box.prepend(t);
+  while (box.children.length > 2) box.lastChild.remove();
+  setTimeout(() => t.remove(), 5000);
+}
+function flotter(texte, code) {
+  const f = document.createElement('div');
+  f.className = 'flotte';
+  f.innerHTML = (code ? imgDrapeau(code, 54, 40) + ' ' : '') + esc(texte);
+  f.style.left = (380 + Math.random() * 260) + 'px';
+  f.style.top = (600 + Math.random() * 60) + 'px';
+  $('scene').appendChild(f);
+  setTimeout(() => f.remove(), 1700);
+}
+function montrerCombo(code, n) {
+  document.querySelectorAll('.combo').forEach(c => c.remove());
+  const c = document.createElement('div');
+  c.className = 'combo';
+  c.innerHTML = imgDrapeau(code, 80, 60) + 'COMBO ×' + n;
+  $('scene').appendChild(c);
+  setTimeout(() => c.remove(), 1400);
+  son('combo', n);
+}
+let megaT = 0;
+function megaBandeau(code, titre, texte) {
+  const m = $('mega');
+  $('m-drapeau').style.display = code ? '' : 'none';
+  if (code) $('m-drapeau').src = drapeau(code);
+  $('m-titre').textContent = titre;
+  $('m-texte').textContent = texte;
+  m.classList.add('on');
+  confettis(40);
+  clearTimeout(megaT);
+  megaT = setTimeout(() => m.classList.remove('on'), 4500);
+}
+let annonceT = 0;
+function annonce(style, code, titre, texte, duree) {
+  const a = $('annonce');
+  a.className = style || '';
+  $('a-drapeau').style.display = code ? '' : 'none';
+  if (code) $('a-drapeau').src = drapeau(code);
+  $('a-titre').textContent = titre;
+  $('a-texte').textContent = texte;
+  void a.offsetWidth;
+  a.classList.add('on');
+  clearTimeout(annonceT);
+  annonceT = setTimeout(() => a.classList.remove('on'), duree || 4000);
+}
+function ola() {
+  const fs = document.querySelectorAll('.foule');
+  fs.forEach(f => { f.classList.remove('ola'); void f.getBoundingClientRect(); f.classList.add('ola'); });
+  son('foule');
+  setTimeout(() => fs.forEach(f => f.classList.remove('ola')), 4200);
+}
+function lancerOla() {
+  annonce('vert', null, 'LA OLA !', 'Le stade est en feu !', 3000);
+  confettis(70);
+  ola();
+  majObjectif();
+}
+function confettis(n) {
+  const cols = ['#ffd23f', '#e63946', '#22b35e', '#3a86ff', '#ff7a1a', '#fff'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * (enPaysage() ? 2160 : 1080) + 'px';
+    c.style.background = tirer(cols);
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.animationDelay = Math.random() * 0.8 + 's';
+    $('scene').appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+const CONSIGNES = [
+  'Écris ton pays : il avance ! ⚽',
+  'Chaque commentaire = +1 pour ton pays',
+  '20 points = BUT ! ⚽',
+  '+ pourquoi : Dédé peut te sélectionner (+10)',
+  'Le pays en tête à la fin du match gagne 🏆',
+  'Un joueur = un seul pays pour tout le live',
+  'Dédé est sévère : sois drôle pour le convaincre 😤'
+];
+let consigneI = 0, consigneTour = 0;
+function tournerConsigne() {
+  const c = $('consigne');
+  c.classList.add('change');
+  setTimeout(() => {
+    // Une fois sur trois, la Coupe du jour (dès qu'un pays a gagné un match)
+    const coupe = ++consigneTour % 3 === 0 ? ligneCoupe() : null;
+    if (finLive) c.textContent = finLive === 2 ? 'Merci à tous ! Abonne-toi pour le prochain live' : 'Dernier match : fais gagner ton pays !';
+    else if (coupe) c.innerHTML = coupe;
+    else { consigneI = (consigneI + 1) % CONSIGNES.length; c.textContent = CONSIGNES[consigneI]; }
+    c.classList.remove('change');
+  }, 260);
+}
+
+// ---------- Voix ----------
+let voixListe = [];
+function chargerVoix() {
+  if (!window.speechSynthesis) return;
+  voixListe = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
+  const sel = $('r-voixnom');
+  sel.innerHTML = '<option value="">Automatique</option>' + voixListe.map(v => `<option value="${esc(v.name)}">${esc(v.name)}</option>`).join('');
+  sel.value = R.voixNom;
+}
+function choisirVoix() {
+  if (R.voixNom) { const v = voixListe.find(x => x.name === R.voixNom); if (v) return v; }
+  return voixListe.find(v => /natural|online|premium|am[ée]lior|enhanced/i.test(v.name) && /fr-FR/i.test(v.lang))
+    || voixListe.find(v => /google/i.test(v.name) && /fr-FR/i.test(v.lang))
+    || voixListe.find(v => /paul|thomas|henri/i.test(v.name))
+    || voixListe.find(v => /fr-FR/i.test(v.lang)) || voixListe[0] || null;
+}
+let sonActif = false;
+const sansEmoji = t => t.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}]/gu, ' ').replace(/\s+/g, ' ').trim();
+// Voix réaliste (ElevenLabs) : le texte est transformé en son par internet
+const VOIX_CACHE = new Map();
+let voixIAPause = 0;
+const voixIAPrete = () => R.voix && sonActif && R.voixIA && R.cleVoix && R.voixId && Date.now() > voixIAPause;
+function messageVoix(err) {
+  const st = err && err.status;
+  if (st === 401) return 'Clé ElevenLabs refusée : vérifie-la.';
+  if (st === 404 || st === 400 && /voice/i.test(err.detail || '')) return 'Voix introuvable : vérifie l\'ID de la voix.';
+  if (st === 402 || st === 429 || /quota|credits/i.test(err.detail || '')) return 'Plus assez de crédits ElevenLabs, ou trop de demandes.';
+  if (st) return 'Erreur ElevenLabs (' + st + ').';
+  return 'Pas de connexion à ElevenLabs.';
+}
+// Modèle expressif (eleven_v3) : des balises entre crochets donnent l'émotion à la voix
+const BALISES = { crie: '[shouts]', fache: '[sarcastic]', content: '[excited]', lit: '[skeptical]', choc: '[gasps] [shouts]', joie: '[laughs] [excited]' };
+let voixRapide = false; // le compte refuse le modèle expressif : on passe au modèle rapide
+const modeleVoix = () => (R.modeleVoix === 'eleven_flash_v2_5' || voixRapide) ? 'eleven_flash_v2_5' : 'eleven_v3';
+function corpsVoix(t, ton, modele) {
+  if (modele !== 'eleven_v3') return { text: t, model_id: modele, language_code: 'fr' };
+  let x = t.replace(/(…|\.\.\.)\s*(non,? je rigole)/i, '… [laughs] $2');
+  if (BALISES[ton]) x = BALISES[ton] + ' ' + x;
+  return { text: x, model_id: modele, voice_settings: { stability: ton === 'crie' || ton === 'choc' ? 0 : 0.5 } };
+}
+function demanderVoix(t, ton, modele) {
+  return fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(R.voixId) + '?output_format=mp3_44100_128', {
+    method: 'POST',
+    headers: { 'xi-api-key': R.cleVoix, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    body: JSON.stringify(corpsVoix(t, ton, modele))
+  }).then(async r => {
+    if (!r.ok) {
+      const err = new Error('voix ' + r.status);
+      err.status = r.status;
+      err.detail = await r.text().catch(() => '');
+      throw err;
+    }
+    return URL.createObjectURL(await r.blob());
+  });
+}
+function preparerVoix(texte, ton) {
+  if (!voixIAPrete()) return null;
+  const t = sansEmoji(texte);
+  if (!t) return null;
+  const cle = (ton || '') + '|' + t;
+  if (VOIX_CACHE.has(cle)) return VOIX_CACHE.get(cle);
+  const m = modeleVoix();
+  const p = demanderVoix(t, ton, m).catch(err => {
+    if (m === 'eleven_v3' && (err.status === 400 || err.status === 422)) {
+      return demanderVoix(t, ton, 'eleven_flash_v2_5').then(u => {
+        voixRapide = true;
+        console.warn('Voix réaliste : modèle expressif refusé, passage au modèle rapide.', err.detail || '');
+        return u;
+      });
+    }
+    throw err;
+  });
+  p.catch(err => {
+    console.warn('Voix réaliste :', messageVoix(err), err.detail || '');
+    VOIX_CACHE.delete(cle);
+    if ([401, 402, 403, 429].includes(err.status)) voixIAPause = Date.now() + 60000;
+  });
+  VOIX_CACHE.set(cle, p);
+  if (VOIX_CACHE.size > 12) {
+    const [k, v] = VOIX_CACHE.entries().next().value;
+    VOIX_CACHE.delete(k);
+    v.then(u => setTimeout(() => URL.revokeObjectURL(u), 30000), () => {});
+  }
+  return p;
+}
+function jouerVoix(p, texte) {
+  const coach = $('coach');
+  return Promise.race([p, attendre(9000).then(() => { throw new Error('voix trop lente'); })]).then(url => new Promise((res, rej) => {
+    const a = new Audio(url);
+    let fini = false;
+    const stop = ok => { if (fini) return; fini = true; clearTimeout(t); coach.classList.remove('parle'); ok ? res() : rej(new Error('lecture impossible')); };
+    const t = setTimeout(() => stop(true), 5000 + texte.length * 120);
+    a.onended = () => stop(true);
+    a.onerror = () => stop(false);
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    coach.classList.add('parle');
+    a.play().catch(() => stop(false));
+  }));
+}
+// ---------- Voix enregistrée de Dédé (gratuite) ----------
+// Toutes les phrases toutes faites sont enregistrées à l'avance dans le dossier voix/ (voix/voix.js donne la liste).
+// Les prénoms courants sont enregistrés aussi : Dédé les dit avant sa phrase. Les autres pseudos restent écrits dans la bulle.
+const PACK = window.VOIX_DEDE || null;
+// Même numéro de version que voix.js : un enregistrement corrigé est rechargé tout de suite, pas l'ancien gardé en cache
+const VERSION_VOIX = (() => { try { const sc = document.querySelector('script[src*="voix/voix.js"]'); return sc && new URL(sc.src).search || ''; } catch (e) { return ''; } })();
+const NOMS_VOIX = (PACK && PACK.noms) || {};
+const SUFFIXES_NOM = new Set(['dz', 'off', 'offi', 'officiel', 'officielle', 'official', 'tv', 'yt', 'ytb', 'bzh', 'lpb', 'mrc', 'tn', 'ma', 'sn', 'ci', 'cm', 'du', 'pro', 'music', 'vlog', 'bb', 'love', 'fr', 'be', 'x', 'xx', 'xxx', 'gaming', 'gamer', 'tiktok', 'tkt', 'the', 'ttv', 'live', 'off', 'ofc', 'real', 'vrai', 'vraie', 'mlle', 'mr', 'mme', 'bae', 'baby', 'chou', 'dzz']);
+const motsNom = s => String(s || '').normalize('NFKD').replace(/([a-z\u0300-\u036f])([A-Z])/g, '$1 $2').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+function clipNom(qui) {
+  if (!qui) return null;
+  for (const src of [qui.nom, qui.id]) {
+    for (const mot of motsNom(src)) {
+      for (const m of [mot, mot.replace(/(.)\1{2,}/g, '$1'), mot.replace(/(.)\1+$/, '$1')]) if (NOMS_VOIX[m]) return NOMS_VOIX[m];
+      // prénom collé à un mot : « kevinoff », « sarahdz », « lemaxlpb »
+      for (let i = Math.min(mot.length - 1, 14); i >= 3; i--) if (NOMS_VOIX[mot.slice(0, i)] && SUFFIXES_NOM.has(mot.slice(i))) return NOMS_VOIX[mot.slice(0, i)];
+    }
+  }
+  return null;
+}
+const MODELES_VOIX = [];
+if (PACK) {
+  const echap = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const vus = new Map();
+  for (const [modele, ton, id] of PACK.phrases) {
+    if (!modele) continue;
+    let m = vus.get(modele);
+    if (!m) {
+      const re = new RegExp('^' + echap(modele.trim()).replace(/\\\{p\\\}|\\\{pays\\\}/g, '.+?') + '$');
+      m = { re, tons: {} };
+      vus.set(modele, m);
+      MODELES_VOIX.push(m);
+    }
+    m.tons[ton] = id;
+  }
+}
+const voixDedePrete = () => !!PACK && R.voix && R.voixDede && sonActif && !voixIAPrete();
+const ORDRE_TONS = { crie: ['crie', 'fache', 'normal', 'content'], fache: ['fache', 'crie', 'normal', 'content'], content: ['content', 'joie', 'normal', 'fache'], joie: ['joie', 'content', 'normal'], choc: ['choc', 'joie', 'content', 'normal'], lit: ['normal'] };
+// Phrases du jeu qui contiennent des pseudos ou des pays : une phrase générique enregistrée à la place
+const GENERIQUES = [
+  [/^Nouveau capitaine/, 'g_capnouveau'], [/prend le brassard de capitaine/, 'g_capprend'], [/est capitaine avec/, 'g_capattente'],
+  [/^Mercato|Mercato, tout le monde|recrute tout le monde/, 'g_mercato'], [/^Carton rouge pour .* Suspendu/, 'g_carton'],
+  [/^Appel gagné/, 'g_appel'], [/Quel transfert/, 'g_transfert'], [/^Coup de sifflet final ! .* gagne le dernier match/, 'g_findernier'], [/^Coup de sifflet final ! .* gagne le match/, 'g_finmatch'],
+  [/Coupe du jour/, 'g_coupe']
+];
+function clipPour(texte, ton, genre) {
+  if (!PACK) return null;
+  const t = String(texte || '').trim();
+  const prefs = ORDRE_TONS[ton] || ['normal', 'content', 'fache'];
+  if (ton !== 'lit') {
+    const m = MODELES_VOIX.find(x => x.re.test(t));
+    if (m) { for (const k of prefs) if (m.tons[k]) return m.tons[k]; return Object.values(m.tons)[0]; }
+  }
+  const tirerGen = k => { const l = PACK.generiques[k]; return l && l.length ? tirer(l) : null; };
+  if (ton === 'lit') return tirerGen('g_lit');
+  const g = GENERIQUES.find(([re]) => re.test(t));
+  if (g) return tirerGen(g[1]);
+  if (genre === 'verdict') return tirerGen(ton === 'content' ? 'g_admis' : ton === 'crie' ? 'g_crie' : 'g_fache');
+  return null;
+}
+// Les phrases enregistrées passent par le moteur audio du jeu (Web Audio) : sur iPhone, c'est ce qui marche
+// sans que chaque lecture demande un toucher de l'écran, et même en mode silencieux.
+const AUDIO_PRET = new Map();
+function chargerClip(id) {
+  if (!id) return null;
+  if (AUDIO_PRET.has(id)) return AUDIO_PRET.get(id);
+  const c = { url: 'voix/' + id + '.mp3' + VERSION_VOIX, buf: null };
+  const essai = () => fetch(c.url).then(r => { if (!r.ok) throw new Error('clip absent'); return r.arrayBuffer(); })
+    .then(ab => new Promise((ok, ko) => { if (!AC) return ko(new Error('pas de son')); AC.decodeAudioData(ab, ok, ko); }));
+  // Une deuxième tentative si la première échoue (réseau qui hoquette)
+  c.pret = essai().catch(() => attendre(300).then(essai))
+    .then(b => (c.buf = b)).catch(err => { console.warn('voix de Dédé : ' + id + ' illisible', err && err.message); return null; });
+  AUDIO_PRET.set(id, c);
+  if (AUDIO_PRET.size > 24) AUDIO_PRET.delete(AUDIO_PRET.keys().next().value);
+  return c;
+}
+function idsPour(texte, ton, genre, opt) {
+  const morceaux = (opt && opt.morceaux) || [texte];
+  const phrase = morceaux.map(m => clipPour(m, ton, genre)).filter(Boolean);
+  const nom = opt && opt.qui && ton !== 'lit' ? clipNom(opt.qui) : null;
+  return phrase.length ? (nom ? [nom, ...phrase] : phrase) : [];
+}
+// Charge la voix d'une phrase (3,5 s au plus) : la bulle s'affiche quand Dédé est prêt à la dire
+async function pretAParler(texte, ton, genre, opt) {
+  if (!voixDedePrete()) return null;
+  const ids = idsPour(texte, ton, genre, opt);
+  await Promise.race([Promise.all(ids.map(id => chargerClip(id).pret)), attendre(3500)]);
+  return ids;
+}
+function preparerClip(texte, ton, genre, qui) { if (voixDedePrete()) { chargerClip(clipNom(qui)); chargerClip(clipPour(texte, ton, genre)); } }
+async function jouerClips(ids, texte) {
+  ids.forEach(chargerClip);
+  for (let i = 0; i < ids.length; i++) {
+    if (i) await attendre(90);
+    await jouerUnClip(ids[i]);
+  }
+  await attendre(Math.max(0, Math.min(2500, texte.length * 25) - 1200));
+}
+function jouerUnClip(id) {
+  const coach = $('coach');
+  const c = chargerClip(id);
+  AUDIO_PRET.delete(id);
+  return new Promise(res => {
+    let fini = false;
+    const stop = () => { if (fini) return; fini = true; clearTimeout(t); coach.classList.remove('parle'); res(); };
+    const t = setTimeout(stop, 13000);
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    Promise.race([c.pret, attendre(5000).then(() => null)]).then(b => {
+      if (fini) return;
+      if (b && AC) {
+        try {
+          reveillerSon();
+          const src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination);
+          src.onended = stop; coach.classList.add('parle'); src.start();
+          return;
+        } catch (e) { /* secours ci-dessous */ }
+      }
+      // Secours : le lecteur audio classique
+      const a = new Audio(c.url);
+      a.onended = stop; a.onerror = stop;
+      coach.classList.add('parle');
+      a.play().catch(stop);
+    });
+  });
+}
+// ton : 'crie', 'fache', 'content', 'lit' ou rien ; genre 'verdict' pour la réponse de Dédé à une fiche
+// opt.qui : le spectateur (Dédé dit son prénom avant) ; opt.morceaux : la phrase en plusieurs bouts enregistrés
+function parler(texte, spectateur, ton, genre, opt) {
+  const crie = ton === 'crie' || ton === 'choc';
+  if (voixDedePrete()) {
+    // Quand il crie : il devient rouge, tremble et siffle, et lit sa réponse avec sa voix normale
+    const ids = opt && opt.ids ? opt.ids : idsPour(texte, ton, genre, opt);
+    if (ids.length) return jouerClips(ids, texte);
+    return parlerAppareil(texte, false, crie, true); // pas d'enregistrement : texte seulement, jamais la voix robot
+  }
+  if (!spectateur) {
+    const p = preparerVoix(texte, ton);
+    // Voix réaliste en panne sur une phrase : on ne repasse pas à la voix robot, on affiche juste le texte
+    if (p) return jouerVoix(p, texte).catch(() => parlerAppareil(texte, false, crie, true));
+  }
+  return parlerAppareil(texte, spectateur, crie);
+}
+function parlerAppareil(texte, spectateur, crie, muet) {
+  const duree = Math.min(7000, 900 + texte.length * 55);
+  const coach = $('coach');
+  if (muet || !R.voix || !sonActif || !window.speechSynthesis) {
+    if (!spectateur) coach.classList.add('parle');
+    return attendre(duree).then(() => coach.classList.remove('parle'));
+  }
+  const dit = sansEmoji(texte);
+  return new Promise(res => {
+    const u = new SpeechSynthesisUtterance(dit);
+    u.lang = 'fr-FR';
+    const v = choisirVoix();
+    if (v) u.voice = v;
+    u.rate = Number(R.vitesse) * (spectateur ? 1.1 : crie ? 1.12 : 1);
+    u.pitch = spectateur ? 1.15 : crie ? 0.8 : 0.95;
+    u.volume = 1;
+    let fini = false;
+    const fin = () => { if (fini) return; fini = true; clearTimeout(t); coach.classList.remove('parle'); res(); };
+    const t = setTimeout(fin, 2500 + texte.length * 110);
+    u.onend = fin; u.onerror = fin;
+    if (!spectateur) u.onstart = () => coach.classList.add('parle');
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  });
+}
+
+// ---------- Speaker du stade ----------
+// Une deuxième voix, gratuite, fabriquée sur l'appareil : elle peut dire n'importe quel pseudo et n'importe quel pays.
+const speakerActif = () => !!window.SPEAKER && R.voix && R.speaker !== false && sonActif && !!AC && !voixIAPrete();
+// Pseudo prêt à être dit : « xX_DarkKiller75_Xx » -> « dark killer 75 »
+function nomMicro(q) {
+  if (!q) return '';
+  let p = pseudoParle(q.nom, q.id);
+  if (p === 'champion') return '';
+  p = p.replace(/([a-zà-ÿ])([A-Z])/g, '$1 $2').replace(/([\p{L}])(\d)/gu, '$1 $2').replace(/(\d)([\p{L}])/gu, '$1 $2');
+  p = p.toLowerCase().replace(/(\p{L})\1{2,}/gu, '$1').split(/\s+/).filter(m => !/^x{1,4}$/.test(m)).join(' ').trim();
+  return p.length >= 2 ? p : '';
+}
+// Le message du spectateur, nettoyé pour être lu : sans émojis, sans lettres répétées, pas trop long
+// Le speaker vient d'annoncer le pays : on ne le relit pas dans la candidature (« Algérie, je dribble… » → « je dribble… »)
+function oterPays(texte, code) {
+  if (!code) return texte;
+  const mots = String(texte || '').replace(/[\u{1F1E6}-\u{1F1FF}]{2}/gu, m => {
+    const c = String.fromCharCode(...[...m].map(x => x.codePointAt(0) - 0x1F1E6 + 97));
+    return c === code ? ' ' : m;
+  }).split(/\s+/).filter(Boolean);
+  const cle = k => k.replace(/^(?:l|d|de|du|la|le|les|en|au) /, '');
+  const estLui = (k, seul) => INDEX.get(k) === code || INDEX.get(cle(k)) === code || (seul && variantes(cle(k)).some(v => INDEX.get(v) === code));
+  // Seulement au début et à la fin du message : au milieu (« je suis algérienne et… »), la phrase reste entière
+  const vide = m => !norm(m);
+  const auBout = (debut) => {
+    for (;;) {
+      if (!mots.length) return;
+      const idx = debut ? 0 : mots.length - 1;
+      if (vide(mots[idx])) { mots.splice(idx, 1); continue; }
+      let pris = 0;
+      for (let L = Math.min(MAXMOTS, mots.length); L >= 1; L--) {
+        const k = norm((debut ? mots.slice(0, L) : mots.slice(-L)).join(' '));
+        if (k && estLui(k, L === 1)) { pris = L; break; }
+      }
+      if (!pris) return;
+      if (debut) mots.splice(0, pris); else mots.splice(-pris, pris);
+    }
+  };
+  auBout(true); auBout(false);
+  return mots.join(' ').replace(/^[\s,;:.!?\-–—+&|/]+/u, '').trim();
+}
+function raisonDite(r) {
+  let t = sansEmoji(String(r || '')).replace(/(\p{L})\1{2,}/gu, '$1').replace(/([!?.])\1+/g, '$1').replace(/[#@*_~<>]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (t.length > 110) t = t.slice(0, 110).replace(/\s+\S*$/, '') + '…';
+  return t;
+}
+// L'appel du joueur : une phrase courte (prête vite), puis sa candidature lue en petits bouts.
+// Sur une tablette lente, une longue phrase d'un coup mettait trop de temps à être fabriquée : rien n'était lu.
+function decouper(t) {
+  const out = [];
+  for (let p of t.match(/[^.!?…]+[.!?…]*/g) || [t]) {
+    p = p.trim();
+    while (p.length > 75) { const i = p.lastIndexOf(' ', 60); const k = i > 20 ? i : 60; out.push(p.slice(0, k).trim()); p = p.slice(k).trim(); }
+    if (!p) continue;
+    if (out.length && out[out.length - 1].length + p.length < 60) out[out.length - 1] += ' ' + p; else out.push(p);
+  }
+  return out;
+}
+function morceauxAppel(e) {
+  const nm = nomMicro(e);
+  const appel = (nm ? `Au tour de ${nm}` : 'Joueur suivant') + (e.pays ? `. ${PAR_CODE[e.pays]} !` : ' !');
+  const r = R.lire && e.raison && !e.grossier ? raisonDite(oterPays(e.raison, e.pays)) : '';
+  // Il n'a écrit que son pays : pas besoin de le relire
+  const lecture = r && motsHorsPays(r) > 0 ? decouper('Sa candidature : ' + r) : [];
+  return [appel, ...lecture];
+}
+function prechargerMicro(e) {
+  if (!speakerActif()) return;
+  if (e) for (const t of morceauxAppel(e)) SPEAKER.preparer(t).catch(() => {});
+  for (const a of annonces.slice(0, 2)) if (a && a.micro) SPEAKER.preparer(a.micro).catch(() => {});
+}
+// Joue l'annonce si elle est prête à temps ; sinon on passe (Dédé dira le prénom s'il le connaît).
+// suite : d'autres bouts à dire juste après (chacun est fabriqué pendant que le précédent est joué)
+async function direMicro(texte, gong, suite, ecrit) {
+  if (!texte || !speakerActif()) return false;
+  let pcm = null;
+  try { pcm = await Promise.race([SPEAKER.preparer(texte), attendre(6000).then(() => null)]); } catch (e) { pcm = null; }
+  if (!pcm) return false;
+  (suite || []).forEach(t => SPEAKER.preparer(t).catch(() => {}));
+  const m = $('micro');
+  m.querySelector('span').textContent = ecrit || texte;
+  m.classList.add('on');
+  if (gong) { son('gong'); await attendre(650); }
+  try { await SPEAKER.jouer(pcm, AC); } catch (e) { /* rien */ }
+  for (const t of suite || []) {
+    let p = null;
+    try { p = await Promise.race([SPEAKER.preparer(t), attendre(9000).then(() => null)]); } catch (e) { p = null; }
+    if (!p) break;
+    m.querySelector('span').textContent = t;
+    try { await SPEAKER.jouer(p, AC); } catch (e) { /* rien */ }
+  }
+  m.classList.remove('on');
+  return true;
+}
+
+// ---------- Bruitages ----------
+let AC = null;
+function note(f, debut, duree, type, vol, glisse) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine';
+  const t = AC.currentTime + debut;
+  o.frequency.setValueAtTime(f, t);
+  if (glisse) o.frequency.linearRampToValueAtTime(glisse, t + duree);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.02);
+  g.gain.setValueAtTime(vol || 0.2, t + duree * 0.7);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  o.connect(g).connect(AC.destination);
+  o.start(t); o.stop(t + duree + 0.05);
+}
+function bruit(debut, duree, vol, freq, montee) {
+  const n = Math.floor(AC.sampleRate * duree), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) {
+    const x = i / n;
+    const env = montee ? Math.sin(Math.PI * x) : (1 - x) ** 3;
+    d[i] = (Math.random() * 2 - 1) * env;
+  }
+  const s = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter();
+  f.type = montee ? 'bandpass' : 'lowpass'; f.frequency.value = freq || 900; f.Q.value = montee ? 0.6 : 1;
+  g.gain.value = vol;
+  s.buffer = b; s.connect(f).connect(g).connect(AC.destination); s.start(AC.currentTime + debut);
+}
+// Sifflet d'arbitre : note aiguë qui roule
+function sifflet(debut, duree) {
+  const o = AC.createOscillator(), lfo = AC.createOscillator(), prof = AC.createGain(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.value = 2900;
+  lfo.frequency.value = 32; prof.gain.value = 180;
+  lfo.connect(prof).connect(o.frequency);
+  const t = AC.currentTime + debut;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+  g.gain.setValueAtTime(0.16, t + duree - 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  o.connect(g).connect(AC.destination);
+  o.start(t); lfo.start(t); o.stop(t + duree + 0.05); lfo.stop(t + duree + 0.05);
+}
+function son(nom, n) {
+  if (!R.sons || !sonActif) return;
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    if (nom === 'tampon') { bruit(0, 0.18, 0.9); note(90, 0, 0.2, 'sine', 0.5); }
+    if (nom === 'admis') { sifflet(0.2, 0.18); note(660, 0.45, 0.18, 'triangle'); note(880, 0.6, 0.3, 'triangle'); bruit(0.4, 1.6, 0.5, 1100, true); }
+    // Trombone triste : « wah wah wah waaah »
+    if (nom === 'refoule') [[392, 0.3], [370, 0.3], [349, 0.3], [330, 0.9]].reduce((t, [f, d], i) => {
+      note(f, t, d, 'sawtooth', 0.09, i === 3 ? 310 : 0); note(f / 2, t, d, 'triangle', 0.08); return t + d + 0.04;
+    }, 0.25);
+    if (nom === 'cadeau') [784, 988, 1175, 1568].forEach((f, i) => note(f, i * 0.07, 0.25, 'triangle', 0.15));
+    if (nom === 'combo') [0, 1, 2].forEach(i => note(520 * (1 + (n || 2) * 0.12) * (1 + i * 0.26), i * 0.06, 0.18, 'square', 0.07));
+    if (nom === 'sifflet') { sifflet(0, 0.22); sifflet(0.32, 0.5); }
+    if (nom === 'final') { sifflet(0, 0.25); sifflet(0.4, 0.25); sifflet(0.8, 1.1); bruit(1.6, 2.6, 0.7, 1000, true); }
+    if (nom === 'foule') bruit(0, 2.4, 0.7, 1000, true);
+    if (nom === 'danse') [523, 659, 784, 659, 523, 659, 784, 1047, 784, 1047].forEach((f, i) => { note(f, i * 0.17, 0.13, 'square', 0.06); if (i % 2 === 0) bruit(i * 0.17, 0.05, 0.35, 3000); });
+    // Gros cadeau : coup de cymbale + chute, fanfare + foule, malaise (« piouuu » + bonk)
+    if (nom === 'choc') { note(1400, 0, 0.45, 'sawtooth', 0.08, 140); note(55, 0, 0.7, 'sine', 0.6); bruit(0, 1.4, 0.7, 6000); bruit(0.05, 0.9, 0.5, 700); }
+    if (nom === 'fanfare') { [523, 659, 784, 1047].forEach((f, i) => { note(f, i * 0.12, 0.22, 'square', 0.07); note(f / 2, i * 0.12, 0.22, 'triangle', 0.08); }); [523, 659, 784, 1047].forEach(f => note(f, 0.5, 1.1, 'triangle', 0.07)); bruit(0.2, 3.2, 0.9, 1000, true); sifflet(0.5, 0.2); sifflet(0.8, 0.2); }
+    if (nom === 'malaise') { note(1300, 0, 1.3, 'sine', 0.18, 180); note(90, 1.35, 0.25, 'sine', 0.6); bruit(1.35, 0.2, 0.6, 400); }
+    if (nom === 'telephone') [0, 0.45].forEach(t => { for (let i = 0; i < 6; i++) note(1350 + (i % 2) * 180, t + i * 0.055, 0.05, 'square', 0.05); });
+    if (nom === 'doudou') for (let i = 0; i < 16; i++) {
+      const t = i * 0.2;
+      bruit(t, 0.03, i % 2 ? 0.1 : 0.16, 7000);
+      if (i % 4 === 0) note(130, t, 0.16, 'sine', 0.55, 45);
+      if (i === 4 || i === 12) bruit(t, 0.09, 0.45, 1800);
+      const basse = { 0: 98, 3: 98, 6: 131, 8: 110, 11: 110, 14: 147 }[i];
+      if (basse) note(basse, t, 0.17, 'triangle', 0.22);
+      const air = { 4: 659, 5: 587, 6: 494, 7: 587, 12: 659, 13: 784, 14: 659, 15: 587 }[i];
+      if (air) note(air, t, 0.13, 'square', 0.05);
+    }
+    if (nom === 'tir') { bruit(0, 0.08, 0.9, 2500); note(80, 0, 0.15, 'sine', 0.6); bruit(0.5, 1.2, 0.5, 900, true); }
+    if (nom === 'gong') { note(784, 0, 0.9, 'sine', 0.16); note(622, 0.32, 1.1, 'sine', 0.16); note(1568, 0, 0.5, 'sine', 0.03); }
+    if (nom === 'miam') { [0, 0.16, 0.32].forEach(t => bruit(t, 0.07, 0.7, 1100)); note(196, 0.5, 0.45, 'triangle', 0.14, 262); }
+    if (nom === 'colere') { note(70, 0, 0.18, 'sine', 0.7); bruit(0, 0.14, 0.8, 300); note(147, 0.08, 0.6, 'sawtooth', 0.11, 98); note(110, 0.08, 0.6, 'square', 0.06, 73); bruit(0.25, 1.6, 0.55, 420, true); }
+    if (nom === 'roulement') { for (let i = 0; i < 16; i++) bruit(i * 0.05, 0.06, 0.25 + i * 0.03, 700); note(196, 0.8, 0.25, 'triangle', 0.18); }
+  } catch (e) { /* audio indisponible */ }
+}
+
+// ---------- Connexion au live ----------
+// TikFinity sur ordinateur, ou un service en ligne (tik.tools, Euler Stream) pour jouer depuis une tablette
+const SOURCES = { tikfinity: 'TikFinity', tiktools: 'tik.tools', euler: 'Euler Stream' };
+const nomSource = () => SOURCES[R.source] || 'TikFinity';
+const enLigne = () => R.source === 'tiktools' || R.source === 'euler';
+function adresseLive() {
+  const u = encodeURIComponent(String(R.pseudo).replace(/^@/, '').trim());
+  const k = encodeURIComponent(String(R.cleLive).trim());
+  if (R.source === 'tiktools') return `wss://api.tik.tools?uniqueId=${u}&apiKey=${k}`;
+  if (R.source === 'euler') return `wss://ws.eulerstream.com?uniqueId=${u}&apiKey=${k}&features.bundleEvents=true&features.rawMessages=false`;
+  return R.ws;
+}
+let ws = null, essais = 0, connT = 0, recus = 0;
+function etat(t, ok) {
+  $('r-etat').textContent = t;
+  $('r-etat').style.color = ok ? '#18904a' : '#c1121f';
+  const b = $('bandeau');
+  if (DEMO) { b.textContent = 'MODE DÉMO · spectateurs simulés'; b.className = 'on'; return; }
+  b.textContent = nomSource() + (ok ? ' connecté' : ' non connecté');
+  b.className = ok ? 'on ok' : 'on';
+  if (ok) setTimeout(() => { if (ws && ws.readyState === 1) b.className = ''; }, 3000);
+}
+const FERMETURES = {
+  4401: 'clé refusée : vérifie ta clé (ou ton essai gratuit est fini)',
+  4403: 'cette clé n\'a pas accès (abonnement ?)',
+  4404: 'tu n\'es pas en live pour l\'instant',
+  4429: 'trop de connexions en même temps',
+  4555: 'durée maximale de connexion atteinte'
+};
+function connecter() {
+  if (DEMO) { etat('mode démo (pas de connexion)', true); return; }
+  clearTimeout(connT);
+  if (enLigne() && (!String(R.pseudo).trim() || !String(R.cleLive).trim())) { etat('écris ton pseudo TikTok et ta clé ' + nomSource() + ' dans les réglages'); return; }
+  let moi;
+  try { moi = ws = new WebSocket(adresseLive()); } catch (e) { etat('adresse invalide'); return; }
+  etat('connexion à ' + nomSource() + '…');
+  moi.onopen = () => { essais = 0; etat('connecté', true); };
+  moi.onclose = ev => {
+    if (moi !== ws) return;
+    const bloquant = ev.code === 4401 || ev.code === 4403;
+    essais++;
+    const delai = !enLigne() ? 3000 : ev.code === 4404 ? 20000 : Math.min(30000, 3000 * essais);
+    etat((FERMETURES[ev.code] || 'non connecté') + (bloquant ? '' : ', nouvel essai dans ' + Math.round(delai / 1000) + ' s'));
+    if (!bloquant) connT = setTimeout(connecter, delai);
+  };
+  moi.onerror = () => {};
+  moi.onmessage = m => {
+    if (typeof m.data !== 'string') return;
+    let o;
+    try { o = JSON.parse(m.data); } catch (e) { return; }
+    try { recevoirBrut(o); } catch (e) { console.warn(e); }
+  };
+}
+function reconnecter() {
+  if (!lance) return;
+  const ancien = ws;
+  ws = null;
+  if (ancien) try { ancien.close(); } catch (e) { /* rien */ }
+  essais = 0;
+  connecter();
+}
+// Les services n'emploient pas tous les mêmes noms : on les ramène à ceux de TikFinity
+const TYPES = {
+  WebcastChatMessage: 'chat', WebcastGiftMessage: 'gift', WebcastLikeMessage: 'like', WebcastMemberMessage: 'member',
+  WebcastSubNotifyMessage: 'subscribe', WebcastRoomUserSeqMessage: 'roomUser', roomUserSeq: 'roomUser'
+};
+// Journal des messages reçus (dans les réglages) : pour vérifier que tout le monde arrive bien jusqu'au jeu
+const JOURNAL = [], TYPES_RECUS = {};
+function noter(type, d, res) {
+  const u = (d && (d.user || d)) || {};
+  const qui = String(u.nickname || u.uniqueId || u.userId || '?').slice(0, 28);
+  const txt = type === 'chat' ? String(d.comment || d.content || '') : type === 'gift' ? String(d.giftName || (d.giftDetails || {}).giftName || 'cadeau') : '';
+  JOURNAL.unshift({ h: new Date().toLocaleTimeString('fr-FR'), type, qui, txt: txt.slice(0, 60), res: res || '' });
+  if (JOURNAL.length > 40) JOURNAL.pop();
+  if ($('reglages').classList.contains('on')) majJournal();
+}
+const NOMS_TYPES = { chat: 'commentaire', member: 'arrivée', gift: 'cadeau', follow: 'abonné', share: 'partage', subscribe: 'abonnement' };
+function majJournal() {
+  const el = $('r-journal');
+  if (!el) return;
+  const types = Object.entries(TYPES_RECUS).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${NOMS_TYPES[t] || t} ×${n}`).join(' · ');
+  el.textContent = (types ? 'Reçu : ' + types + '\n\n' : '') + (JOURNAL.length ? JOURNAL.map(j =>
+    `${j.h}  ${NOMS_TYPES[j.type] || j.type} · ${j.qui}${j.txt ? ' : « ' + j.txt + ' »' : ''}${j.res ? '\n        → ' + j.res : ''}`).join('\n') : 'Rien reçu pour l\'instant.');
+}
+function recevoirBrut(o) {
+  if (!o) return;
+  if (Array.isArray(o)) { o.forEach(recevoirBrut); return; }
+  if (Array.isArray(o.messages)) { o.messages.forEach(recevoirBrut); return; }
+  let type = String(o.event || o.type || o.method || '');
+  const d = o.data || o;
+  type = TYPES[type] || type;
+  if (/social/i.test(type)) {
+    // Follow ou partage : on regarde le texte affiché par TikTok (Euler Stream envoie aussi des champs « followCount » à chaque fois)
+    const c = d.common || {};
+    let t = JSON.stringify([d.displayType, d.label, d.action, c.displayText, c.describe, o.label]).toLowerCase();
+    if (!/follow|share/.test(t)) t = JSON.stringify(Object.assign({}, d, { user: null })).replace(/"\w+":/g, '').toLowerCase();
+    type = /follow/.test(t) ? 'follow' : /share/.test(t) ? 'share' : '';
+  }
+  if (!type) return;
+  recus++;
+  TYPES_RECUS[type] = (TYPES_RECUS[type] || 0) + 1;
+  // Tout ce qui n'est ni un like ni le compteur de spectateurs est noté (un commentaire est noté avec ce que le jeu en a fait)
+  if (type !== 'chat' && type !== 'like' && type !== 'roomUser' && (NOMS_TYPES[type] || /chat|comment|emote/i.test(type))) noter(type, d);
+  recevoir(type, d);
+}
+
+// ---------- Mode démo ----------
+const FAUX = ['lina.dz', 'yanis_213', 'sarah.bzh', 'mamadou221', 'ines_tn', 'kevin.bx', 'fatou.civ', 'rayan_212', 'chloe.ch', 'ibra.mali',
+  'nour.lb', 'lucas.be', 'aya.cmr', 'mehdi_13', 'emma.qc', 'samir.dz', 'awa.sn', 'hugo.paris', 'salma.ma', 'junior243', 'zineb.mtl', 'moussa.gn'];
+const PHRASES = [
+  'Maroc ! je fais des petits ponts à tout le quartier', '🇩🇿 je ramène des makrouts pour tout le vestiaire', 'France, je suis le meilleur gardien de ma cité',
+  'Sénégal, je cours plus vite que le bus', 'Tunisie parce que ma mère dit que je suis le meilleur', 'Belgique, je tire les penaltys les yeux fermés',
+  'Côte d\'Ivoire je fais la meilleure célébration du monde', 'Cameroun', 'Suisse, je promets de ne jamais faire de faute', 'Algérie !!! 213 je suis né avec un ballon',
+  'Canada, je joue même dans la neige', 'Mali je mets des lucarnes à l\'entraînement', 'Liban, je veux juste être sur la photo d\'équipe',
+  'RDC je suis le roi de la danse après les buts', 'Maroc 212 je suis venu pour le tajine du vestiaire', 'Guinée parce que t\'as une belle moustache coach',
+  'Haïti je ramène l\'ambiance dans les tribunes', 'Espagne, je fais des passes de 40 mètres', 'Comores, je suis le plus rapide de ma famille', 'Portugal je sais faire des retournés',
+  'Italie je défends comme un mur', 'Algérie je joue arrière gauche et droit en même temps', 'Tunisie je fais des jongles avec une orange', 'Brésil, je veux juste dormir sur le banc'
+];
+// Réponses des faux spectateurs après leur verdict (pour voir la répartie de Dédé)
+const REPONSES = {
+  refoule: ['pourquoi ??', 'c\'est injuste 😭', 'stp dédé une chance', 'arnaque !!', 'dédé t\'es nul', 'mdr ok', 'pk moi', 'vieux chauve va', 'snif'],
+  admis: ['merci coach !!', 'yesss', 'je savais', 'let\'s go', 'trop content']
+};
+const CADEAUX = [['Rose', 1], ['Rose', 1], ['Rose', 1], ['Cœur avec les doigts', 5], ['Donut', 30], ['Chapeau et moustache', 99], ['Galaxie', 1000]];
+function fauxUser(avecPays) {
+  if (avecPays) {
+    const l = [...SPECT.values()].filter(v => v.pays && FAUX.includes(v.id));
+    if (l.length) { const v = tirer(l); return { uniqueId: v.id, nickname: v.nom }; }
+  }
+  const id = tirer(FAUX);
+  return { uniqueId: id, nickname: id };
+}
+function cadeauDemo(nom, d) {
+  recevoir('gift', { ...fauxUser(true), giftName: nom, diamondCount: d, repeatCount: 1 + (d === 1 ? Math.floor(Math.random() * 5) : 0), giftType: 2 });
+}
+function simuler(type) {
+  if (type === 'com') {
+    const u = fauxUser(), v = SPECT.get(u.uniqueId), ph = tirer(PHRASES), c = trouverPays(ph);
+    recevoir('chat', { ...u, comment: v && v.pays && c && c !== v.pays ? PAR_CODE[v.pays] + ' ' + oterPays(ph, c) : ph });
+  }
+  if (type === 'rose') recevoir('gift', { ...fauxUser(true), giftName: 'Rose', diamondCount: 1, repeatCount: 1, giftType: 1, repeatEnd: true });
+  if (type === 'moyen') cadeauDemo('Donut', 30);
+  if (type === 'mercato') cadeauDemo('Chapeau et moustache', 99);
+  if (type === 'gros') cadeauDemo('Galaxie', 1000);
+  if (type === 'enorme') cadeauDemo('Lion', 29999);
+  if (type === 'waouh') cadeauDemo('Couronne', 299);
+  if (type === 'likes') recevoir('like', { ...fauxUser(), likeCount: 200 });
+  if (type === 'suivi') recevoir('follow', fauxUser());
+  if (type === 'fin') { manche.fin = Date.now(); tic(); }
+  if (type === 'conteste') {
+    const l = [...SPECT.values()].filter(v => v.juge && Date.now() - v.juge.t < 60000);
+    const v = l.length ? tirer(l) : null;
+    if (v) recevoir('chat', { uniqueId: v.id, nickname: v.nom, comment: tirer(REPONSES[v.juge.verdict] || REPONSES.refoule) });
+  }
+  if (type === 'grossier') recevoir('chat', { ...fauxUser(), comment: 'ta race le coach' });
+}
+function demoAuto() {
+  const cycle = () => {
+    if (window.SELECTION && window.SELECTION.calme) { setTimeout(cycle, 2000); return; } // pour tester les moments calmes
+    const r = Math.random();
+    if (tirs) for (let k = 0; k < 2; k++) { const u = fauxUser(true); recevoir('chat', { ...u, comment: tirer(['1', '2', '3']) }); }
+    else if (file.length < 9) simuler('com');
+    if (r < 0.5) recevoir('like', { ...fauxUser(), likeCount: 5 + Math.floor(Math.random() * 30) });
+    if (r > 0.93) cadeauDemo(...tirer(CADEAUX));
+    if (r > 0.8 && r < 0.84) simuler('suivi');
+    if (r > 0.42 && r < 0.6) {
+      const l = [...SPECT.values()].filter(v => v.juge && Date.now() - v.juge.t < 15000 && FAUX.includes(v.id));
+      if (l.length) { const v = tirer(l); recevoir('chat', { uniqueId: v.id, nickname: v.nom, comment: tirer(REPONSES[v.juge.verdict] || REPONSES.refoule) }); }
+    }
+    if (r > 0.985) simuler('grossier');
+    if (r > 0.6 && r < 0.75) {
+      const u = fauxUser(true), v = SPECT.get(u.uniqueId);
+      if (v && v.pays) recevoir('chat', { ...u, comment: tirer(['allez', 'on est là', 'vamos', 'allezzz']) + ' ' + PAR_CODE[v.pays] });
+    }
+    setTimeout(cycle, 1800 + Math.random() * 2600);
+  };
+  for (let i = 0; i < 4; i++) simuler('com');
+  setTimeout(cycle, 1500);
+}
+
+// ---------- Panneau de réglages ----------
+function montrerBlocs() {
+  const ligne = $('r-source').value !== 'tikfinity';
+  $('r-bloc-pc').hidden = ligne;
+  $('r-bloc-ligne').hidden = !ligne;
+  $('r-bloc-voixia').hidden = !$('r-voixia').checked;
+}
+function remplirReglages() {
+  $('r-ws').value = R.ws; $('r-demo').checked = DEMO;
+  $('r-source').value = R.source; $('r-pseudo').value = R.pseudo; $('r-clelive').value = R.cleLive;
+  $('r-voixia').checked = R.voixIA; $('r-clevoix').value = R.cleVoix; $('r-voixid').value = R.voixId; $('r-modelevoix').value = R.modeleVoix;
+  montrerBlocs();
+  $('r-voix').checked = R.voix; $('r-voixdede').checked = R.voixDede; $('r-speaker').checked = R.speaker !== false; $('r-lire').checked = R.lire; $('r-vitesse').value = R.vitesse; $('r-sons').checked = R.sons; $('r-ambiance').checked = R.fond === true;
+  $('r-cle').value = R.cle; $('r-modele').value = R.modele; $('r-nom').value = R.nom; $('r-manche').value = R.manche;
+  $('r-likes').value = R.likes; $('r-rejouer').value = R.rejouer; $('r-taux').value = R.taux;
+}
+function lireReglages() {
+  R.ws = $('r-ws').value.trim() || DEFAUTS.ws;
+  R.source = $('r-source').value;
+  R.pseudo = $('r-pseudo').value.trim().replace(/^@/, '');
+  R.cleLive = $('r-clelive').value.trim();
+  R.voixIA = $('r-voixia').checked;
+  R.cleVoix = $('r-clevoix').value.trim();
+  R.voixId = $('r-voixid').value.trim();
+  R.modeleVoix = $('r-modelevoix').value;
+  if (R.voixIA) { voixIAPause = 0; voixRapide = false; }
+  R.voix = $('r-voix').checked; R.voixDede = $('r-voixdede').checked; R.speaker = $('r-speaker').checked; R.lire = $('r-lire').checked; R.sons = $('r-sons').checked; R.fond = $('r-ambiance').checked; if (lance) { if (R.fond && R.sons) lancerAmbiance(); else couperAmbiance(); }
+  R.vitesse = Math.min(1.6, Math.max(0.6, Number($('r-vitesse').value) || 1.05));
+  R.voixNom = $('r-voixnom').value;
+  R.cle = $('r-cle').value.trim(); R.modele = $('r-modele').value;
+  R.nom = $('r-nom').value.trim() || DEFAUTS.nom;
+  R.manche = Math.min(30, Math.max(1, Math.round(Number($('r-manche').value) || 5)));
+  R.likes = Math.max(50, Number($('r-likes').value) || 1000);
+  R.rejouer = Math.max(0, Number($('r-rejouer').value) || 0);
+  R.taux = Math.min(100, Math.max(0, Number($('r-taux').value) || 0));
+  sauverReglages();
+}
+$('reglages').addEventListener('change', e => {
+  if (e.target.id === 'r-demo') {
+    R.demo = e.target.checked; sauverReglages(); location.reload(); return;
+  }
+  const ancien = adresseLive();
+  lireReglages();
+  montrerBlocs();
+  if (e.target.id === 'r-likes' && !DEMO) { objectif = R.likes; majObjectif(); }
+  if (e.target.id === 'r-manche') { manche.fin = Math.min(manche.fin, Date.now() + dureeManche()); }
+  if (adresseLive() !== ancien) reconnecter();
+  $('b-qui').textContent = R.nom + ' · sélectionneur';
+});
+$('engrenage').addEventListener('click', () => { remplirReglages(); chargerVoix(); majJournal(); $('reglages').classList.add('on'); });
+$('r-fermer').addEventListener('click', () => $('reglages').classList.remove('on'));
+$('r-essai').addEventListener('click', async () => {
+  sonActif = true; lireReglages(); son('sifflet');
+  const out = $('r-voixetat');
+  const phrase = 'Quoi ?! C\'est ça ta candidature ? Au vestiaire ! Recalé !';
+  if (voixDedePrete()) {
+    out.textContent = 'Voix enregistrée de Dédé (gratuite).'; out.style.color = '#18904a';
+    expression('crie'); bulle(phrase, true); await parler(phrase, false, 'crie', 'verdict'); expression('');
+    return;
+  }
+  const p = preparerVoix(phrase, 'crie');
+  if (!p) { out.textContent = R.voixIA ? 'Remplis la clé ElevenLabs et l\'ID de la voix.' : 'Voix de l\'appareil.'; out.style.color = R.voixIA ? '#c1121f' : '#555'; parlerAppareil(phrase); return; }
+  out.textContent = 'Chargement de la voix réaliste…'; out.style.color = '#555';
+  try {
+    await jouerVoix(p, phrase);
+    out.textContent = 'La voix réaliste marche' + (modeleVoix() === 'eleven_v3' ? ' (expressive).' : ' (rapide).'); out.style.color = '#18904a';
+  } catch (err) {
+    let msg = err.message;
+    try { await p; } catch (e) { msg = messageVoix(e); }
+    out.textContent = msg; out.style.color = '#c1121f';
+  }
+});
+$('r-plein').addEventListener('click', () => {
+  const d = document.documentElement;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (d.requestFullscreen) d.requestFullscreen().catch(() => {});
+});
+$('r-tester').addEventListener('click', async () => {
+  lireReglages();
+  const out = $('r-test');
+  if (!R.cle) { out.textContent = 'Colle d\'abord ta clé API.'; out.style.color = '#c1121f'; return; }
+  if (!window.IA) { out.textContent = 'Le fichier ia.js est introuvable.'; out.style.color = '#c1121f'; return; }
+  out.textContent = 'Test en cours…'; out.style.color = '#555';
+  try {
+    const r = await window.IA.tester(R);
+    out.textContent = 'Ça marche : « ' + r.reponse + ' » (' + (r.verdict === 'admis' ? 'sélectionné' : 'recalé') + ')';
+    out.style.color = '#18904a';
+  } catch (err) {
+    out.textContent = window.IA.messageErreur(err);
+    out.style.color = '#c1121f';
+  }
+});
+// Commande discrète pendant le live (le partage d'écran montre tout l'écran, réglages compris) :
+// 3 tapes rapides (ou un appui long) sur la barre du match = dernier match ; encore une fois = siffler la fin tout de suite.
+// La tablette vibre pour confirmer, sans rien afficher de plus aux spectateurs.
+(() => {
+  const g = $('guerre');
+  let t = 0, tapes = [];
+  const agir = () => {
+    tapes = [];
+    if (!lance || finLive === 2) return;
+    try { if (navigator.vibrate) navigator.vibrate(finLive ? [70, 90, 70] : 150); } catch (e) { /* rien */ }
+    dernierMatch(finLive === 1);
+  };
+  const stop = () => clearTimeout(t);
+  g.addEventListener('pointerdown', () => {
+    const maintenant = Date.now();
+    tapes = tapes.filter(x => maintenant - x < 1500);
+    tapes.push(maintenant);
+    stop();
+    if (tapes.length >= 3) { agir(); return; }
+    t = setTimeout(agir, 1500);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => g.addEventListener(ev, stop));
+})();
+// iPhone : taper vite plusieurs fois zoomait l'écran. Pendant le jeu, pas de zoom (sauf dans les réglages).
+const horsReglages = e => lance && !(e.target.closest && e.target.closest('#reglages'));
+$('guerre').addEventListener('touchend', e => e.preventDefault(), { passive: false });
+document.addEventListener('dblclick', e => { if (horsReglages(e)) e.preventDefault(); }, { passive: false });
+['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => { if (horsReglages(e)) e.preventDefault(); }, { passive: false }));
+// Pendant le jeu, pas de menu de Chrome sur un appui long (il se verrait dans le live) ; les réglages le gardent pour coller la clé
+document.addEventListener('contextmenu', e => { if (lance && !(e.target.closest && e.target.closest('#reglages'))) e.preventDefault(); });
+$('r-dernier').addEventListener('click', () => dernierMatch(false));
+$('r-finir').addEventListener('click', () => dernierMatch(true));
+$('r-reprendre').addEventListener('click', reprendre);
+$('r-raz').addEventListener('click', () => {
+  J = jourVide(); sauverJour();
+  manche = nouvelleManche(1); bloque = null; $('guerre').classList.remove('rush');
+  majGuerre(true); majStats(); majRoi(); majChrono(manche.fin - Date.now());
+});
+document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', () => simuler(b.dataset.sim)));
+let sourisT = 0;
+const montrerEngrenage = () => {
+  document.body.classList.add('souris');
+  clearTimeout(sourisT);
+  sourisT = setTimeout(() => document.body.classList.remove('souris'), 3000);
+};
+addEventListener('mousemove', montrerEngrenage);
+addEventListener('pointerdown', montrerEngrenage);
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = chargerVoix;
+
+// ---------- Démarrage ----------
+// iPhone : le son du jeu continue même en mode silencieux, et repart quand on revient sur le jeu
+// iPhone : le son peut se bloquer (TikTok, une notification ou un appel prend la main sur l'audio).
+// Toutes les 4 s, on vérifie que l'horloge du son avance ; sinon on relance, puis on repart d'un moteur audio neuf.
+// Un simple toucher de l'écran répare aussi le son (l'iPhone exige parfois un geste).
+let acVu = { t: 0, temps: 0 }, sonCasse = false;
+function debloquerAudio(ac) { try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); } catch (e) { /* rien */ } }
+function nouveauMoteurAudio() {
+  const vieux = AC;
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); debloquerAudio(AC); } catch (e) { AC = vieux; return; }
+  try { if (vieux) vieux.close(); } catch (e) { /* rien */ }
+  ambiance = null; lancerAmbiance();
+  acVu = { t: 0, temps: 0 };
+  console.warn('son : nouveau moteur audio');
+}
+function verifierSon() {
+  if (!AC || !sonActif || document.hidden) { acVu = { t: 0, temps: 0 }; return; }
+  const now = performance.now(), t = AC.currentTime;
+  const bloque = AC.state !== 'running' || (acVu.t > 0 && now - acVu.t > 3000 && t - acVu.temps < 0.5);
+  acVu = { t: now, temps: t };
+  if (!bloque) { sonCasse = false; return; }
+  if (sonCasse) { nouveauMoteurAudio(); return; } // deuxième contrôle raté : moteur neuf
+  sonCasse = true;
+  try { AC.resume(); } catch (e) { /* rien */ }
+}
+function reveillerSon(ev) {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* rien */ }
+  if (!AC) return;
+  if (sonCasse && ev && ev.type === 'pointerdown') { nouveauMoteurAudio(); sonCasse = false; return; }
+  try { if (AC.state !== 'running') AC.resume(); } catch (e) { /* rien */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reveillerSon(); });
+addEventListener('pointerdown', reveillerSon);
+addEventListener('focus', reveillerSon);
+setInterval(verifierSon, 4000);
+function activerSon() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* rien */ }
+  sonActif = true;
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) { /* rien */ }
+  if (window.speechSynthesis) { chargerVoix(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); }
+}
+// Ambiance de stade : un murmure de foule continu et bas, avec des vagues de temps en temps.
+// Un live calme sonne quand même vivant (désactivable dans les réglages).
+let ambiance = null;
+function lancerAmbiance() {
+  if (ambiance || !AC || R.fond !== true || !R.sons) return;
+  try {
+    const n = AC.sampleRate * 6, buf = AC.createBuffer(2, n, AC.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < n; i++) { // bruit rose
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913;
+        d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.18;
+      }
+    }
+    const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 650; bp.Q.value = 0.45;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+    const brouhaha = AC.createGain(); brouhaha.gain.value = 1; // le « bla-bla » de la foule : un léger tremblement
+    const lfo = AC.createOscillator(), prof = AC.createGain(); lfo.frequency.value = 4.3; prof.gain.value = 0.18;
+    lfo.connect(prof).connect(brouhaha.gain);
+    const g = AC.createGain(); g.gain.value = 0.0001;
+    src.connect(bp).connect(lp).connect(brouhaha).connect(g).connect(AC.destination);
+    src.start(); lfo.start();
+    g.gain.exponentialRampToValueAtTime(0.16, AC.currentTime + 3);
+    ambiance = { src, lfo, g };
+    const vague = () => {
+      if (!ambiance) return;
+      const t = AC.currentTime, haut = 0.24 + Math.random() * 0.1;
+      g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(haut, t + 1.4); g.gain.linearRampToValueAtTime(0.16, t + 4);
+      ambiance.t = setTimeout(vague, 7000 + Math.random() * 12000);
+    };
+    ambiance.t = setTimeout(vague, 6000);
+  } catch (e) { ambiance = null; }
+}
+function couperAmbiance() {
+  if (!ambiance) return;
+  clearTimeout(ambiance.t);
+  try { ambiance.src.stop(); ambiance.lfo.stop(); } catch (e) { /* rien */ }
+  ambiance = null;
+}
+let lance = false;
+function lancer() {
+  if (lance) return;
+  lance = true;
+  manche = nouvelleManche(manche.n);
+  if (!annonces.length) annonces.push({ t: bienvenue(), expr: 'content', micro: 'Bienvenue au stade, la team ! Coach Dédé est dans la place.' });
+  if (window.SPEAKER && R.voix && R.speaker !== false) SPEAKER.charger().catch(() => {});
+  connecter();
+  if (DEMO) demoAuto();
+  setInterval(tic, 1000);
+  setInterval(tournerConsigne, 6000);
+  lancerAmbiance();
+  boucle();
+}
+let verrou = null;
+async function garderEcranAllume() {
+  try { if (navigator.wakeLock && document.visibilityState === 'visible') verrou = await navigator.wakeLock.request('screen'); } catch (e) { /* rien */ }
+}
+document.addEventListener('visibilitychange', () => { if (lance && document.visibilityState === 'visible') garderEcranAllume(); });
+$('demarrer').addEventListener('click', () => {
+  activerSon(); $('lancer').classList.add('cache'); lancer(); garderEcranAllume();
+  if (matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+});
+$('son-demo').addEventListener('click', () => { activerSon(); $('lancer').classList.add('cache'); });
+
+// Décor : étoiles et public dans les tribunes
+const NS = 'http://www.w3.org/2000/svg';
+const etoiles = $('etoiles');
+for (let i = 0; i < 70; i++) {
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('cx', Math.random() * 1080);
+  c.setAttribute('cy', 90 + Math.random() * 450);
+  c.setAttribute('r', (0.8 + Math.random() * 2.2).toFixed(1));
+  c.setAttribute('opacity', (0.25 + Math.random() * 0.7).toFixed(2));
+  etoiles.appendChild(c);
+}
+const foule = $('foule');
+const TEINTES = ['#e63946', '#ffd23f', '#22b35e', '#3a86ff', '#fff', '#ff7a1a', '#ff006e', '#8ecae6', '#c77dff'];
+// Les supporters dans les tribunes, de x0 à x1 (la tablette en ajoute là où la cabine était)
+function fouleRangs(x0, x1) {
+  const l = [];
+  for (let rang = 0; rang < 9; rang++) {
+    for (let x = x0 + 8 + (rang % 2) * 12; x < x1; x += 24) {
+      const y = 1118 - x * 30 / 1080 + rang * 24;
+      if (y > 1322) continue;
+      const g = document.createElementNS(NS, 'circle');
+      g.setAttribute('cx', (x + Math.random() * 6).toFixed(0));
+      g.setAttribute('cy', (y + Math.random() * 5).toFixed(0));
+      g.setAttribute('r', (8 + Math.random() * 3).toFixed(1));
+      g.setAttribute('fill', tirer(TEINTES));
+      g.setAttribute('opacity', (0.55 + Math.random() * 0.4).toFixed(2));
+      g.setAttribute('style', `--d:${(x / 660 * 0.9).toFixed(2)}s`);
+      l.push(g);
+    }
+  }
+  return l;
+}
+foule.append(...fouleRangs(0, 660));
+addEventListener('resize', ajuster);
+ajuster();
+majStats(); majGuerre(true); majRoi(); majDefi(); majObjectif(); majPasseport(null); majChrono(dureeManche());
+bulle(bienvenue());
+etat(DEMO ? 'mode démo' : 'en attente', DEMO);
+if (DEMO) lancer();
+
+// Pour les tests
+window.SELECTION = { morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; } };
+}
