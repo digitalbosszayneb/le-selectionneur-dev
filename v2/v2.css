@@ -183,3 +183,13 @@ body.v2 #v2how{display:grid}
   font:800 36px/1.2 -apple-system,Arial,sans-serif;color:#ffe283;background:#09172fee;border:3px solid #ffd23f}
 body.v2:has(#micro.on) #bulle{visibility:hidden}
 body.paysage .salut-donateur{top:752px}
+
+/* Sur petit écran, réserver l'espace des chiffres, des questions et du résultat. */
+body.v2 #bulle.ancienne{visibility:hidden}
+body.v2 #b-texte,body.v2 #micro span{overflow-wrap:anywhere;max-height:none;overflow:visible}
+body.v2 #bulle.cri #b-texte{font-size:36px;line-height:1.16}
+body.v2 #bulle.longue #b-texte{font-size:32px;line-height:1.16}
+body.v2:has(#cages.on,#evt.on,#annonce.on) :is(#micro,#bulle){top:960px}
+body.v2:has(#cages.on) #annonce.on{top:405px;padding:12px 20px}
+/* Le décompte ne doit pas recouvrir le visage du coach. */
+body.v2 #jc10{left:10px;top:325px;width:87px;font-size:66px}

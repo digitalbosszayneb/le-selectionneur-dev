@@ -61,9 +61,11 @@ const tirer = l => {
   if (essais >= 2) return;
   fetch(location.pathname + '?frais=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(h => {
     const n = (h.match(/jeu\.js\?v=(\d+)/) || [])[1];
-    if (!n || n === v || (typeof sonActif !== 'undefined' && sonActif)) return;
+    if (!n || n === v || lance || sonActif) return;
     try { sessionStorage.setItem('selection.maj', String(essais + 1)); } catch (e) { /* rien */ }
-    location.replace(location.pathname + '?v=' + n);
+    const cible = new URL(location.href);
+    cible.searchParams.set('v', n);
+    location.replace(cible.href);
   }).catch(() => {});
 })();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -394,7 +396,7 @@ function tic() {
     manche.rush = true;
     $('guerre').classList.add('rush');
     annonce('', null, 'TEMPS ADDITIONNEL', 'Tous les points comptent double pendant 30 secondes !', 3800);
-    annonces.unshift('Temps additionnel ! Pendant trente secondes, tous les points comptent double !');
+    if (actifs()) annonces.unshift({microSeul:'Temps additionnel ! Pendant trente secondes, tous les points comptent double !', expire:Date.now()+5000});
     son('sifflet');
   }
   majChrono(reste);
@@ -442,7 +444,7 @@ function finManche() {
         if (liste && liste.length) annonces.splice(2, 0, { t: tirer(avecVoix(liste) || liste), expr: total >= 40 ? 'content' : 'fache', ton: total >= 40 ? 'content' : 'fache', expire: Date.now() + 45000 });
       }
     }
-  } else if (!finLive) {
+  } else if (!finLive && actifs()) {
     annonces.unshift('Coup de sifflet final ! Zéro partout, quel match nul. On recommence !');
   }
   J.matchs = manche.n;
@@ -844,7 +846,7 @@ function merciPour(v, nomCadeau, sinon) {
   return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)} ${phrase}`, morceaux: [merci, phrase], qui: v, micro, expr: 'content' };
 }
 // Cadeaux : un merci par le nom et une petite réaction de Dédé. AUCUN avantage dans le jeu
-// (pas de points, pas de passe-droit, pas de sélection) : c'est la règle TikTok LIVE.
+// Choix de prudence du jeu. Aucun point, passe-droit ou sélection lié à un cadeau.
 function surCadeauSimple(u, nomCadeau, diamants) {
   const v = spect(u);
   const parle = pseudoParle(v.nom, v.id);
@@ -1058,7 +1060,7 @@ function quizPasEquipe(v) {
 }
 const QUIZ_RECENTS = [];
 function lancerQuiz() {
-  if (!joueursQuiz() || occupe() || courant) return false;
+  if (!joueursQuiz() || occupe() || !placePour('quiz')) return false;
   const choix = QUIZ_PAYS.filter(c => !QUIZ_RECENTS.includes(c));
   const code = tirer(choix.length ? choix : QUIZ_PAYS);
   QUIZ_RECENTS.push(code); if (QUIZ_RECENTS.length > 25) QUIZ_RECENTS.shift();
@@ -1165,7 +1167,7 @@ async function boucle() {
     if (window.SELECTION && window.SELECTION.pause) { await attendre(200); continue; } // pour les tests et les vidéos
     if (finLive === 2) { await attendre(500); continue; } // live terminé : plus d'appels
     // Tirs au but toutes les 2 min 30, même quand il y a du monde dans la file (sinon, avec du monde, ils n'arrivent jamais)
-    if (!quiz && finLive === 0 && Date.now() - dernierTirs > 150000 && actifs() > 0) { await lancerTirs(); calme = 0; continue; }
+    if (!quiz && finLive === 0 && Date.now() - dernierTirs > 150000 && actifs() > 0 && placePour('tirs')) { await lancerTirs(); calme = 0; continue; }
     // Conférence de presse / VAR de la honte : seulement quand personne n'attend Dédé, et loin des tirs au but
     if (!quiz && finLive === 0 && !file.length && !annonces.length && window.SPECTACLE && window.SPECTACLE.planifier) {
       const sc = window.SPECTACLE.planifier(actifs(), Date.now() - dernierTirs);
@@ -1183,7 +1185,7 @@ async function boucle() {
         await jouerSketch(tirer(REPLIQUES.quizPendant), () => !quiz || file.length > 0 || annonces.length > 0);
         continue;
       }
-      else if (!quiz && calme >= 15 && finLive === 0 && Date.now() - dernierQuiz > 50000 && Date.now() - dernierTirs > 40000 && joueursQuiz() > 0) { lancerQuiz(); continue; }
+      else if (!quiz && calme >= 15 && finLive === 0 && Date.now() - dernierQuiz > 50000 && Date.now() - dernierTirs > 40000 && joueursQuiz() > 0 && placePour('quiz')) { lancerQuiz(); continue; }
       // l'animateur (animateur.js) regarde toutes les 3 s s'il est temps de parler ; sans lui, l'ancien rythme : toutes les 10 s
       if (!quiz && (window.ANIMATEUR && window.ANIMATEUR.actif ? calme % 3 === 2 : calme % 10 === 5)) await momentCalme();
       await attendre(1000);
@@ -1271,6 +1273,12 @@ function lancerMagie(id, v) {
 let tirs = null, dernierTirs = Date.now() - 90000;
 const actifs = () => joueursActifs().length;
 const occupe = () => !!(quiz || tirs || courant || finLive !== 0 || window.SPECTACLE?.evenementEnCours?.());
+// Le décompte et la remise de la coupe ont leur propre espace. On diffère
+// seulement le DÉPART d'une animation, sans déplacer un point ni écourter un tir.
+function placePour(type) {
+  const ms = {tirs:40000, quiz:58000, var:70000, conference:85000}[type];
+  return !window.V2?.cerem?.enCours && manche.fin-Date.now() > ms;
+}
 function choixTir(texte) {
   const ch = String(texte).trim().match(/^([123])(\uFE0F?\u20E3)?$/);
   if (ch) return ['gauche', 'milieu', 'droite'][ch[1] - 1];
@@ -1285,7 +1293,7 @@ function noterTir(v, c) {
   if (z) z.querySelector('.tireurs').insertAdjacentHTML('beforeend', `<span class="tir">${v.pays ? imgDrapeau(v.pays, 26, 20) : '⚽'} ${esc(String(v.nom || '').slice(0, 10))}</span>`);
 }
 async function lancerTirs() {
-  if (occupe() || courant || !actifs()) return false;
+  if (occupe() || !actifs() || !placePour('tirs')) return false;
   if (window.V2 && V2.ambiance) V2.ambiance('tirs');
   tirs = { choix: new Map(), t: Date.now() };
   dernierTirs = Date.now();
@@ -1405,6 +1413,8 @@ async function traiter(e) {
   }
   majFile(); majStats(); majPasseport(e);
   expression('lit');
+  ++frappeur;
+  $('bulle').classList.remove('ancienne','longue','cri');
   $('b-qui').textContent = R.nom + ' lit la fiche de ' + e.nom;
   $('b-texte').textContent = '…';
   await attendre(700);
@@ -1604,6 +1614,8 @@ function bulle(texte, cri) {
   bu.classList.remove('cri');
   if (cri) { void bu.offsetWidth; bu.classList.add('cri'); }
   const b = $('b-texte');
+  bu.classList.remove('ancienne');
+  bu.classList.toggle('longue',texte.length>78);
   const id = ++frappeur;
   let i = 0;
   const pas = () => {
@@ -1613,6 +1625,13 @@ function bulle(texte, cri) {
     if (i < texte.length) setTimeout(pas, 28);
   };
   pas();
+  // Ne pas faire ressurgir la dernière vanne du coach au départ de Nina.
+  function effacer() {
+    if (id !== frappeur) return;
+    if ($('coach').classList.contains('parle')) setTimeout(effacer,500);
+    else bu.classList.add('ancienne');
+  }
+  setTimeout(effacer,Math.max(4200, Math.min(8500,texte.length*65)));
 }
 function expression(x) {
   const d = $('coach');
@@ -2100,7 +2119,8 @@ async function jouerClips(ids, texte, ton, genre, opt) {
     const voix = async id => (id && await chargerClip(id).pret);
     const composants = ids.filter(id => !id.startsWith('n_'));
     let fichiers = await Promise.all(composants.map(voix));
-    let phrase = texte;
+    // Nina a déjà prononcé le pseudo. N'afficher que les mots contenus dans les MP3 du coach.
+    let phrase = opt?.morceaux && !ids[0]?.startsWith('n_') ? opt.morceaux.join(' ') : texte;
     if (!fichiers.length || fichiers.some(b => !b) || (genre === 'verdict' && composants.some(id => !textesMP3.has(id)))) {
       santeAudio.secours++;
       const id = genre === 'verdict' ? (admis ? repli.admis : repli.refoule)
@@ -2244,6 +2264,8 @@ function direMicro(texte, gong, suite, ecrit, terrain) {
   return auMicro(async () => {
     const m = $('micro');
     function afficher(t) {
+      ++frappeur;
+      $('bulle').classList.add('ancienne');
       if (terrain) return terrain(t);
       m.querySelector('span').textContent = t;
       m.classList.add('on');
@@ -2874,7 +2896,7 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { ctx: { gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length,  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { ctx: { gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length,  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
   reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), prolonger: ms => { manche.fin += ms; }, finirManche: () => { manche.fin = Date.now(); }, suspension: () => bloque };

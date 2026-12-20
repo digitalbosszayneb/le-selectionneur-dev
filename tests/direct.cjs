@@ -85,6 +85,15 @@ async function activite(b) {
       injecter('WebcastGiftMessage','Mia','',{giftName:'Rose',giftType:1,repeatCount:1,repeatEnd:true,msgId:'gift-2'});
       return document.querySelector('.salut-donateur')?.textContent.includes('Mia') && SELECTION.J().rois.Mia.d===1 && !SELECTION.J().joueurs.Mia && SELECTION.ctx.actifs()===1 && SELECTION.annonces.some(x=>x.cadeau && /mia/i.test(x.micro));
     }),'cadeau en série, merci nominatif, aucun avantage');
+    verif(await p.evaluate(async()=>{
+      // L'horloge simulée a déjà dépassé la première manche non démarrée.
+      const s=SELECTION;
+      s.prolonger(Date.now()+22000-s.manche().fin);
+      const points=s.J().joueurs.Lina.pts;
+      const libre=!await s.lancerTirs() && !s.ctx.lancerQuiz() && !await SPECTACLE.var() && !await SPECTACLE.conference();
+      s.prolonger(120000);
+      return libre && !document.querySelector('#cages.on,#evt.on') && s.J().joueurs.Lina.pts===points;
+    }),'pas de collision tirs, VAR, conférence ou quiz avec le coup de sifflet final');
     verif(await p.evaluate(()=>{
       SELECTION.ctx.lancerQuiz();
       const lance=!!SELECTION.quizCode();
@@ -97,6 +106,14 @@ async function activite(b) {
     }),'compteur cumulatif ignoré, zéro explicite coupe le quiz, commentaire prioritaire');
     await p.evaluate(()=>{SELECTION.ctx.reglages().voix=false;SELECTION.lancerTirs();});
     verif(await p.evaluate(()=>document.querySelector('#cages.on')!==null),'tirs avec joueuse active');
+    verif(await p.evaluate(()=>{
+      const m=document.querySelector('#micro'), cg=document.querySelector('#cages');
+      const b=document.querySelector('#bulle'), t=document.querySelector('#b-texte');
+      const libre=m.getBoundingClientRect().top>=cg.getBoundingClientRect().bottom;
+      b.classList.add('cri');
+      t.textContent="J’AI PLONGÉ DU MAUVAIS CÔTÉ… C’EST CHAUD. ON RECOMMENCE ?";
+      return libre && t.scrollHeight<=t.clientHeight+1 && t.scrollWidth<=t.clientWidth+1;
+    }),'chiffres des cages dégagés et réplique criée entièrement lisible');
     await p.evaluate(()=>injecter('roomUser','',null,{viewerCount:0}));
     verif(await p.evaluate(()=>!document.querySelector('#cages.on')),'retrait des cages vides');
   } finally {await c.close();}
@@ -147,6 +164,38 @@ async function regie(b) {
     verif(await p.evaluate(()=>SELECTION.J().joueurs.Nora.pts===2),'reconnexion des deux canaux et reprise de la réception');
   } finally {await c.close();}
 }
+async function parcours(b) {
+  const [c,p]=await ouvrir(b);
+  p.setDefaultTimeout(75000);
+  try{
+    await p.evaluate(()=>{
+      window.dits=[];
+      const m=document.getElementById('micro');
+      new MutationObserver(()=>{
+        if(m.classList.contains('on')) dits.push(m.querySelector('span').textContent);
+      }).observe(m,{attributes:true,attributeFilter:['class']});
+      V2.nina.proba=1;
+      injecter('WebcastMemberMessage','Lina');
+    });
+    await p.click('#demarrer');
+    await p.waitForFunction(()=>dits.some(t=>/bienvenue lina/i.test(t)));
+    verif(await p.evaluate(()=>traces.filter(x=>x.signal).length>=2),'accueil en français du pseudo avec signal audio');
+    await p.evaluate(()=>injecter('chat','Lina','France je cours plus vite que le coach'));
+    await p.waitForFunction(()=>SELECTION.spect('Lina').selectionne && SELECTION.J().joueurs.Lina?.pts>=11);
+    verif(await p.evaluate(()=>dits.some(t=>/au tour de lina/i.test(t))),'annonce puis première sélection et points réels du moteur');
+    await p.waitForFunction(()=>V2.nina.api.N.parle);
+    await p.evaluate(()=>injecter('chat','Lina','Je suis super contente'));
+    await p.waitForFunction(()=>document.querySelector('.bulle2')?.textContent.includes('super contente'));
+    verif(true,'interview avec une vraie réponse de la participante simulée');
+    await p.evaluate(()=>injecter('gift','Mia','',{giftName:'Rose',diamondCount:1}));
+    await p.waitForFunction(()=>dits.some(t=>/mia/i.test(t)));
+    verif(await p.evaluate(()=>SELECTION.J().joueurs.Mia===undefined && SELECTION.spect('Lina').selectionne),'merci vocal avec pseudo sans points ni sélection');
+    await p.evaluate(()=>injecter('roomUser','',null,{viewerCount:0}));
+    await p.waitForFunction(()=>ANIMATEUR.n>0);
+    verif(await p.evaluate(()=>!SELECTION.quizCode() && !document.querySelector('#cages.on')),'retour au spectacle');
+    console.log('État des voix',await p.evaluate(()=>[SPEAKER.etat(), SELECTION.ctx.santeAudio]));
+  }finally{await c.close();}
+}
 async function audio(b){
   const [c,p]=await ouvrir(b);
   try{
@@ -185,7 +234,7 @@ async function audio(b){
 (async()=>{
   const b=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'});
   try {
-    for(const [k,f] of Object.entries({activite,regie,audio,duree})) if(!process.argv[2]||process.argv.includes(k)) {
+    for(const [k,f] of Object.entries({activite,regie,audio,duree,parcours})) if(!process.argv[2]||process.argv.includes(k)) {
       try { await f(b); } catch(e){ console.error(k,e.message.slice(0,270));process.exitCode=1; }
     }
   } finally {await b.close();}

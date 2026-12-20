@@ -131,21 +131,21 @@
   async function sceneConference() {
     const x = X(); if (!x) return;
     const L = R().conference || {}, N = L.nina || {};
-    const s = etat.conf = { questions: new Map(), ouvert: false };
+    const s = etat.conf = { questions: new Map(), ouvert: true };
     const p0 = `<div class="evt-micros"><b>🎤</b><b>🎤</b><b>🎤</b></div>`;
     flash(); x.son('foule');
     panneau('conf', `<h3>🎤 CONFÉRENCE DE PRESSE</h3><div class="evt-cas">Coach Dédé, devant les journalistes</div><div class="evt-sous">Pose ta question en commentaire, avec un point d'interrogation ?</div>${p0}`);
     await nina(hasard(N.intro || ['Conférence de presse du coach Dédé. Posez vos questions, il y répondra à côté.']), true);
     await dede(L.intro, 'content');
     if (!x.actifs()) return;
-    // Les questions arrivent pendant 22 secondes
-    s.ouvert = true; const fin = Date.now() + 22000;
+    // Réagir à la première question sans laisser la scène immobile pendant 22 secondes.
+    const fin = Date.now() + 12000;
     const maj = setInterval(() => {
       const c = $('evt') && $('evt').querySelector('.evt-sous');
       if (c) c.textContent = s.questions.size ? '❓ ' + s.questions.size + (s.questions.size > 1 ? ' questions reçues' : ' question reçue') + ' · écris la tienne avec un ?' : 'Pose ta question en commentaire, avec un point d\'interrogation ?';
     }, 400);
     const flashs = setInterval(flash, 3500);
-    while (Date.now() < fin && x.actifs()) await attendre(250);
+    while (Date.now() < fin && x.actifs() && !s.questions.size) await attendre(250);
     clearInterval(maj); clearInterval(flashs); s.ouvert = false;
     if (!x.actifs()) return;
     let qs = [...s.questions.values()].sort(() => Math.random() - .5).slice(0, 3).map(q => ({ nom: prenom(q.nom), texte: q.texte, vraie: true }));
@@ -154,6 +154,7 @@
       qs = (L.imaginaires || ['Coach, pourquoi tant de moustache ?']).slice().sort(() => Math.random() - .5).slice(0, 2).map(t => ({ nom: 'la rédaction', texte: t, vraie: false }));
     }
     for (const q of qs) {
+      if (!x.actifs() || window.SELECTION.manche().fin - Date.now() < 22000) return;
       flash();
       panneau('conf', `<h3>🎤 CONFÉRENCE DE PRESSE</h3><div class="evt-q"><small>${q.vraie ? '❓ QUESTION DE ' + echap(q.nom.toUpperCase()) : '📰 QUESTION DE LA RÉDACTION (imaginaire)'}</small>${echap(q.texte)}</div>${p0}`);
       await nina(q.vraie ? 'Question de ' + q.nom + ' : ' + q.texte : 'Question de la rédaction : ' + q.texte, false);
@@ -179,7 +180,7 @@
     return false;
   }
   async function lancer(f) {
-    if (etat.enCours || !X().actifs() || X().occupe()) return false;
+    if (etat.enCours || !X().actifs() || X().occupe() || !X().placePour(f === scenesVAR ? 'var' : 'conference')) return false;
     etat.enCours = true; etat.dernier = Date.now();
     try { await f(); } catch (e) { console.warn('événement', e); fermer(); etat.var = etat.conf = null; }
     fermer(); etat.var = etat.conf = null;
@@ -193,7 +194,7 @@
     if (m - etat.debut < 170000 || m - etat.dernier < 270000) return null; // pas au tout début, et rarement
     if (depuisTirs < 25000 || depuisTirs > 95000) return null; // loin des tirs au but
     const choix = [REGLAGES.conference && 'conference', REGLAGES.var && 'var'].filter(Boolean);
-    if (!choix.length) return null;
+    if (!choix.length || !X().placePour(choix[etat.prochain % choix.length])) return null;
     const c = choix[etat.prochain++ % choix.length];
     return () => lancer(c === 'var' ? scenesVAR : sceneConference);
   }

@@ -110,6 +110,7 @@
       if (['tirs','quiz','conference','var'].includes(k)) {
         if (x.occupe() || window.V2?.parole?.()) throw Error('Une animation est déjà en cours.');
         if (!x.actifs()) throw Error('Aucun joueur actif. Spectacle en cours.');
+        if (!x.placePour(k)) throw Error('Attends la prochaine manche ou la fin de la remise de la coupe.');
         if (k === 'quiz' && !x.joueursQuiz()) throw Error('Le quiz attend un joueur sélectionné actif.');
       }
       if (k === 'tirs') { x.lancerTirs(); return 'tirs au but lancés'; }

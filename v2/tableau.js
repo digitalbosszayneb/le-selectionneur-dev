@@ -100,7 +100,10 @@
     if (S && !V2.vie.occupe && !S.enCours && V2.dedeLibre !== false && D.st.mode === 'idle' && !D.st.talk && !(V2.nina && V2.nina.actif) && n - T.derDede > 20000) {
       T.derDede = n;
       const l = genre === 'remontada' ? ['Une remontada ! Mais personne n\'y croyait !', 'Il était mort ! Et il revient !'] : ['Retournement de situation !', 'Ça change au sommet !', 'Mais ça bascule, là !'];
-      D.mode(genre === 'remontada' ? 'joy' : 'shock'); S.bulle(pick(l), 2600); setTimeout(() => { if (['joy', 'shock'].includes(D.st.mode) && V2.dedeLibre !== false) D.mode('idle'); }, 1800);
+      D.mode(genre === 'remontada' ? 'joy' : 'shock');
+      const voix = ctx()?.avecVoix(l);
+      if (voix?.length && !X().annonces.length) X().annonces.push({t:pick(voix), expr:'content', expire:n+7500});
+      setTimeout(() => { if (['joy', 'shock'].includes(D.st.mode) && V2.dedeLibre !== false) D.mode('idle'); }, 1800);
     }
     const a = X() && X().annonces;
     if (a && n - T.derNina > 35000) {
