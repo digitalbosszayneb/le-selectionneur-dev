@@ -154,7 +154,7 @@ html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:no
   if (/[?&]regie\b/.test(location.search)) window.addEventListener('load', () => setTimeout(ouvrir, 800));
   const memoire = (function () { try { return localStorage.getItem('selection.diffusion') === '1' || sessionStorage.getItem('selection.diffusion') === '1'; } catch (e) { return false; } })();
   if (/[?&]diffusion=0\b/.test(location.search)) { try { localStorage.setItem('selection.diffusion', '0'); sessionStorage.setItem('selection.diffusion', '0'); } catch (e) { /* rien */ } }
-  else if (/[?&]diffusion\b/.test(location.search) || memoire) window.addEventListener('load', () => diffusion(true, /[?&]diffusion\b/.test(location.search)));
+  else if (/[?&]diffusion\b/.test(location.search) || /[?&]live\b/.test(location.search) || memoire) window.addEventListener('load', () => diffusion(true, /[?&]diffusion\b/.test(location.search)));
   if (/[?&]zones\b/.test(location.search)) window.addEventListener('load', () => zones(true, 600000));
   let touches = [];
   document.addEventListener('pointerdown', e => {

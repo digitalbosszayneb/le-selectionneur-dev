@@ -37,26 +37,20 @@
       await sleep(libre ? 1500 : 200);
       await tween(coupe, libre ? D.x : cap.x - 30, libre ? D.y - 70 : cap.y - 80, cap.x, cap.y - 86 * V2.depth(cap.y), .9, 36);
       cap.mode = 'joie'; cap.sauter(22, 6); V2.snd && V2.snd('cri'); V2.secousse(.5);
-      if (libre) { D.mode('clap'); D.st.talk = false; S.bulle('Bravo ' + nom(code) + ' !', 2400); }
+      if (libre) { D.mode('clap'); D.st.talk = false; }
       V.pub.fumi(5);
       let k = 0; const hold = (t, dt) => { k += dt; coupe.style.left = cap.x + 'px'; coupe.style.top = (cap.y - 86 * V2.depth(cap.y) - Math.abs(Math.sin(k * 5)) * 7) + 'px'; }; V2.tick.push(hold);
       els.push({ remove() { const i = V2.tick.indexOf(hold); if (i >= 0) V2.tick.splice(i, 1); } });
       for (let i = 0; i < 4; i++) setTimeout(() => V.eclat(50, ['#ffd23a', '#fff', '#ff4b5c', '#4b9bff'], cap.x + rnd(-80, 80), cap.y - rnd(100, 220), 150, 2000, 6), i * 800);
       await sleep(3400);
-      // 4) Nina interviewe le capitaine
-      const A = V2.nina.api, N = A.N;
-      if (libre && !V.occupe && !V2.nina.actif) {
-        A.entrer(430, cap.y + 10, -1); await A.aller(cap.x + 56, cap.y + 10, 90); N.dir = -1; N.parle = true;
-        A.bubble('Capitaine, un mot pour ' + nom(code) + ' ?', 2600); await sleep(2600); N.parle = false;
-        cap.dire(pick(['C\'est pour tous nos supporters !', 'Merci à tout le chat, vous êtes incroyables !', 'On l\'a fait ensemble !']), 3000); cap.mode = 'salue'; await sleep(3000);
-        A.sortir();
-      } else await sleep(1500);
+      // La coupe reste une célébration. La victoire et le vrai MVP sont annoncés par la file vocale.
+      cap.mode = 'salue'; await sleep(1600);
     } catch (e) { console.warn(e); }
     finally {
-      els.forEach(e => e.remove && e.remove()); if (V2.nina.api) V2.nina.api.sortir();
+      els.forEach(e => e.remove && e.remove());
       E.forEach(a => { a.mode = 'trot'; }); V.reprise();
       if (libre && V2.dedeLibre === false) { S.libre(false); D.mode('idle'); D.aller(180, 446, 70); }
-      V2.cam('wide'); C.enCours = false;
+      V2.cam('wide'); C.enCours = false; V2.terrain();
     }
   };
 })();

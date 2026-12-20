@@ -6,14 +6,11 @@
   const D = V2.dede, S = V2.secrets, F = V2.nina, A = F.api, N = A.N, { sleep, pick } = V2.vie, snd = V2.snd;
   const G = V2.gags = { dernier: Date.now() - 60000, dernierId: '', enCours: false, actif: true };
   const pas = S.pas, STOP = S.STOP;
-  // Nina parle avec sa voix ; Dédé parle avec sa voix enregistrée s'il en a une pour cette phrase, sinon la phrase s'écrit en bulle
-  const X = () => window.SELECTION && window.SELECTION.ctx;
-  const voiced = t => { try { const x = X(), l = x && x.avecVoix && x.avecVoix([t]); return !!(l && l.length && window.SELECTION.voixPrete()); } catch (e) { return false; } };
   const ninaDit = t => A.dire(t);
-  async function dedeDit(t, pose, ms) {
+  async function dedeDit(t, pose) {
     if (pose) D.mode(pose);
-    if (voiced(t)) { try { await X().dedeDit(t, 'content'); } catch (e) { /* rien */ } await pas(150); return; }
-    D.st.talk = true; S.bulle(t, ms || 2200); await pas(ms || 2200); D.st.talk = false;
+    await window.SELECTION.ctx.dedeDit(t, 'content');
+    await pas(150);
   }
   const equipe = m => V2.vie.equipe.forEach(a => { a.mode = m; setTimeout(() => { if (a.mode === m) a.mode = 'trot'; }, 1500); });
 

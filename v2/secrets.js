@@ -1,6 +1,6 @@
 // LE SÉLECTIONNEUR — animations secrètes déclenchées par des commentaires (gratuites).
 // Règles : aucun effet sur le jeu (ni points, ni sélection, ni VIP) ; jamais annoncées à l'avance ; jamais promises en échange d'un cadeau,
-// d'un abonnement ou d'un partage ; elles ne se lancent que si Dédé n'a personne à juger. Pas de voix : bulles écrites seulement.
+// d'un abonnement ou d'un partage ; elles ne se lancent que si Dédé n'a personne à juger. Dialogues synchronisés avec les autres annonces.
 (function () {
   'use strict';
   const V2 = window.V2; if (!V2 || !V2.vie) return;
@@ -10,6 +10,7 @@
   const STOP = new Error('stop');
   const pas = async ms => { await sleep(ms); if (V2.vie.occupe) throw STOP; };
 
+  const direCoach = t => window.SELECTION.ctx.dedeDit(t,'content');
   // bulle écrite au-dessus de Dédé
   let bd = null, bdT = 0;
   const bulleDede = (txt, ms) => {
@@ -42,18 +43,18 @@
       const loop = () => { draw(); }; V2.tick.push(loop); els.push({ remove() { const i = V2.tick.indexOf(loop); if (i >= 0) V2.tick.splice(i, 1); } });
       const saut = (x1, y1, dur) => new Promise(res => { pose(true); H.dir = x1 > H.x ? 1 : -1; const x0 = H.x, y0 = H.y; let t = 0; const f = (tt, dt) => { t += dt; const p = Math.min(1, t / dur); H.x = x0 + (x1 - x0) * p; H.y = y0 + (y1 - y0) * p; H.z = 4 * 22 * p * (1 - p); if (p >= 1) { V2.tick.splice(V2.tick.indexOf(f), 1); H.z = 0; pose(false); res(); } }; V2.tick.push(f); });
       const marche = async (x1, y1, n) => { const x0 = H.x, y0 = H.y; for (let i = 1; i <= n; i++) { await saut(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, .42); await pas(170); } };
-      D.mode('open'); await D.aller(200, 446, 60); bulleDede('Petryk ? Petryk !', 2200);
+      D.mode('open'); await D.aller(200, 446, 60); await direCoach('Petryk ? Petryk !', 2200);
       D.viser(300, 470); await pas(900);
       const entree = marche(300, 490, 4).catch(() => { });      // le lièvre entre à droite
       await pas(1600); D.cesser();
       // Dédé lance le chou
       const chou = mk('div', 'ballon', act); els.push(chou); im('capusta', chou, 'left:-32px;top:-60px;width:64px;height:64px');
-      bulleDede('Capusta ! Viens, Petryk !', 2200); D.mode('clap'); await pas(500); D.mode('open');
+      await direCoach('Capusta ! Viens, Petryk !', 2200); D.mode('clap'); await pas(500); D.mode('open');
       await voler(chou, D.x + 8, D.y - 10, 250, 494, .7, 38, 1.7); D.mode('idle');
       await pas(700); await entree;
       await marche(238, 492, 2);                               // il passe devant le chou sans un regard
       await pas(250); H.dir = 1; await pas(1000);              // il s'assoit, de dos à Dédé
-      D.mode('shock'); await pas(650); D.mode('shrug'); bulleDede('…Il m\'ignore.', 2400); V2.public('joie', 1500); V2.snd('rires');
+      D.mode('shock'); await pas(650); D.mode('shrug'); await direCoach('…Il m\'ignore.', 2400); V2.public('joie', 1500); V2.snd('rires');
       EQUIPEreg('regarde');
       await pas(2300);
       await marche(-60, 480, 8);                               // et il repart, tranquille
@@ -73,7 +74,7 @@
       if (!jx) { jx = mk('div', '', V2.jh); jx.id = 'jx'; jx.innerHTML = '<small>CONFÉRENCE DE PRESSE</small><b>« LE FOOTBALL,<br>IL A CHANGÉ »</b>'; }
       D.mode('open'); await D.aller(180, 446, 60);
       for (let i = 0; i < 3; i++) { V2.white.style.transition = 'opacity .06s'; V2.white.style.opacity = .55; await sleep(70); V2.white.style.transition = 'opacity .25s'; V2.white.style.opacity = 0; await sleep(190); }
-      jx.classList.add('on'); V2.root.classList.add('chaud'); V2.snd('applaus', 1); D.mode('shrug'); D.st.talk = true; bulleDede('Le football… il a changé.', 2800);
+      jx.classList.add('on'); V2.root.classList.add('chaud'); V2.snd('applaus', 1); D.mode('shrug'); D.st.talk = true; await direCoach('Le football… il a changé.', 2800);
       EQUIPEreg('regarde');
       // pluie de billets
       for (let i = 0; i < 46; i++) setTimeout(() => {
@@ -81,7 +82,7 @@
         b.animate([{ transform: 'translateY(0) rotate(0) scaleX(1)', opacity: 1 }, { transform: `translateY(${rnd(300, 520)}px) rotate(${rnd(-340, 340)}deg) scaleX(-1)`, opacity: 1, offset: .85 }, { opacity: 0, transform: `translateY(${rnd(520, 560)}px) rotate(${rnd(-340, 340)}deg)` }], { duration: rnd(2300, 3600), easing: 'ease-in' }).onfinish = () => b.remove();
       }, i * 90);
       await pas(3100); D.st.talk = false; D.mode('open');
-      bulleDede('Voilà. Je n\'ai rien d\'autre à dire.', 2400);
+      await direCoach('Voilà. Je n\'ai rien d\'autre à dire.', 2400);
       await pas(2600); jx.classList.remove('on');
     } catch (e) { if (e !== STOP) throw e; }
     finally { D.st.talk = false; if (jx) jx.classList.remove('on'); billets.forEach(b => b.remove()); V2.root.classList.remove('chaud'); if (bd) { bd.remove(); bd = null; } if (D.st.mode !== 'idle') D.mode('idle'); libre(false); V2.cam('wide'); }
@@ -91,7 +92,7 @@
   async function papaFrita() {
     const frites = [], A = V2.nina.api, N = A.N;
     try {
-      libre(true); V2.cam('duo'); D.cesser(); D.mode('open'); D.st.talk = true; bulleDede('Papa Frita ! Qui a faim ?!', 2600);
+      libre(true); V2.cam('duo'); D.cesser(); D.mode('open'); D.st.talk = true; await direCoach('Papa Frita ! Qui a faim ?!', 2600);
       V2.snd('klaxon');
       for (let i = 0; i < 26; i++) setTimeout(() => {
         const b = mk('div', 'fx', fxl, `left:${rnd(10, 350)}px;top:-12px;font-size:${rnd(15, 22)}px;line-height:1`); b.textContent = '🍟'; frites.push(b);
@@ -99,8 +100,8 @@
       }, i * 110);
       V2.public('joie', 2200); await pas(2600); D.st.talk = false;
       A.entrer(430, 466, -1); await A.aller(D.x + 52, D.y + 12, 90); N.dir = -1; N.mic = 0;
-      N.parle = true; A.bubble('Je goûte juste. Un peu de sel ?', 2400); V2.snd('miam'); D.mode('shrug'); await pas(2500); N.parle = false;
-      D.st.talk = true; bulleDede('Hé ! C\'étaient les miennes !', 2000); D.mode('angry'); await pas(1900);
+      await A.dire('Je goûte juste. Un peu de sel ?'); V2.snd('miam'); D.mode('shrug'); await pas(2500); N.parle = false;
+      D.st.talk = true; await direCoach('Hé ! C\'étaient les miennes !', 2000); D.mode('angry'); await pas(1900);
     } catch (e) { if (e !== STOP) throw e; }
     finally { D.st.talk = false; frites.forEach(b => b.remove()); A.sortir(); if (bd) { bd.remove(); bd = null; } if (D.st.mode !== 'idle') D.mode('idle'); libre(false); V2.cam('wide'); }
   }

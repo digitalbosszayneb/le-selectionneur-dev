@@ -34,7 +34,7 @@ for (const t of ['Bonjour ! Écris ton pays et pourquoi tu mérites ta place. Je
 // Dialogues de terrain, hors dictionnaire des répliques.
 for (const fichier of ['v2/secrets.js', 'v2/gags.js']) {
   const contenu = fs.readFileSync(path.join(JEU, fichier), 'utf8');
-  for (const [, texte] of contenu.matchAll(/(?:bulleDede|dedeDit)\('((?:\\.|[^'\\])*)'/g))
+  for (const [, texte] of contenu.matchAll(/(?:bulleDede|direCoach|dedeDit)\('((?:\\.|[^'\\])*)'/g))
     marquer(texte.replace(/\\'/g, "'"), 'content', 'spectacle');
 }
 const prononce = t => t.replace(/\btchats?\b|\bchat\b/gi, 'tchatte').replace(/\bsupporters\b/gi, 'supporteurs').replace(/\bsupporter\b/gi, 'supporteur').replace(/\bteam\b/gi, 'tim');

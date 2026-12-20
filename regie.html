@@ -229,6 +229,7 @@ button[disabled]{opacity:.45}
       K('Pseudo / clé', c.demo ? '—' : (c.pseudo ? 'pseudo ✓' : 'pseudo manquant') + ' · ' + (c.cle ? 'clé ✓' : 'clé manquante')) +
       K('Dernier message reçu', dern === null ? 'aucun' : 'il y a ' + depuis(dern)) +
       K('Messages reçus', esc(c.recus || 0)) +
+      K('Nina', (e.audio?.piper?.charge ? 'prête' : 'en attente') + ' · reprises ' + (e.audio?.piper?.reprises || 0) + ' · secours ' + (e.audio?.diagnostic?.secours || 0)) +
       K('Spectateurs (TikTok)', esc(e.jeu.spect) + ' · actifs : ' + esc(e.jeu.actifs)) +
       K('Voix de Dédé', e.jeu.voixPrete ? 'prêtes' : 'pas prêtes (toucher « Activer le son »)') +
       K('Fluidité', e.fps ? e.fps + ' images/s' : '…') +

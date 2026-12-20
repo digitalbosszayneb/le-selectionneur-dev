@@ -88,7 +88,12 @@
   // ---- l'interview ----
   const QUESTIONS = ['Bravo, tu es sélectionné ! Qu\'est-ce que tu ressens ?', 'Dédé t\'a choisi ! Tu t\'y attendais ?', 'Un mot pour tes supporters ?', 'Alors, ça fait quoi d\'entrer sur le terrain ?'];
   const QUESTION_RAISON = ['Dis-nous : pourquoi ce pays ?', 'Pourquoi as-tu choisi cette équipe ?'];
-  const REPONSES = ['Je suis trop content !', 'Pour mon pays, toujours !', 'Merci Dédé !', 'Je vais tout donner !', 'Je n\'y crois pas !'];
+  let entretien = null;
+  V2.repondre = (v,texte) => {
+    if (!entretien || v.id !== entretien.id || entretien.rep || !propre(texte)) return;
+    if (/https?|www|@|[0-9]{4}/i.test(texte)) return;
+    entretien.rep = court(texte,64);
+  };
   const FIN = ['Merci à toi ! Bonne chance !', 'Super ! À tout de suite !', 'Merci ! Et on applaudit !'];
   const court = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
   const propre = t => { try { const S = window.SELECTION && window.SELECTION.ctx; return !!t && t.length > 2 && !(S && S.grossier && S.grossier(t)); } catch (x) { return false; } };
@@ -115,15 +120,17 @@
     return r;
   }
   const prep = t => { try { const x = window.SELECTION && window.SELECTION.ctx; if (x && x.ninaPrepare) x.ninaPrepare(t); } catch (e) { /* rien */ } };
-  // Nina parle VRAIMENT (sa voix de synthèse) ; si la voix n'est pas prête, la bulle reste le temps de la lire : jamais de scène muette qui s'éternise
-  async function dire(txt, ms) {
-    N.parle = true; bubble(txt, 12000);
-    let ok = false;
-    try { const x = window.SELECTION && window.SELECTION.ctx; ok = !!(x && x.ninaVoix && await x.ninaVoix(txt)); } catch (err) { ok = false; }
-    if (!ok) await sleep(ms || Math.max(1800, 700 + txt.length * 55));
-    N.parle = false; await sleep(180);
-    if (bulle) { bulle.remove(); bulle = null; }
+  async function dire(txt) {
+    try {
+      return await window.SELECTION.ctx.ninaVoix(txt, t => {
+        N.parle = true; bubble(t, 18000);
+      });
+    } finally {
+      N.parle = false;
+      if (bulle) { bulle.remove(); bulle = null; }
+    }
   }
+  const present = e => window.SELECTION.ctx.estActif(window.SELECTION.spect(e.id));
   async function scene(a, e) {
     F.actif = true; F.dernier = Date.now();
     const studio = V2.nina.studio; studio.classList.add('terrain');
@@ -131,8 +138,8 @@
     try {
       V2.cam('duo');
       const q = okRaison && Math.random() < .55 ? pick(QUESTION_RAISON) : pick(QUESTIONS);
-      const rep = QUESTION_RAISON.includes(q) && okRaison ? raison : pick(REPONSES), react = reactionPour(rep);
-      [q, rep, react].forEach(prep);              // la voix se fabrique pendant qu'elle marche
+      const question = window.SELECTION.ctx.pseudoParle(e.nom,e.id) + ', ' + q;
+      prep(question);
       // Nina arrive du côté opposé à la sortie du joueur, micro levé
       const dx = a.x > 180 ? 1 : -1;            // le joueur est-il à droite ou à gauche du centre ?
       const depart = dx > 0 ? -60 : 420, cible = Math.max(24, Math.min(336, a.x - dx * 54));
@@ -140,10 +147,20 @@
       el.style.visibility = '';
       await aller(cible, a.y + 8, 78);
       N.dir = a.x > N.x ? 1 : -1; await sleep(200);
-      a.mode = 'regarde'; await dire(q);
-      a.mode = 'salue'; a.dire(rep, 4200); await dire(rep);                       // elle relaie la réponse à voix haute
-      a.mode = 'joie'; a.sauter(18, 2); V2.vie.pub.joie(1800); await dire(react);
+      if (present(e)) {
+        a.mode = 'regarde';
+        entretien = {id:e.id,rep:''};
+        const pose = await dire(question);
+        const fin = Date.now()+6000;
+        while (pose && !entretien.rep && Date.now()<fin && present(e) && !window.SELECTION.file.length) await sleep(200);
+        const rep = entretien.rep;
+        if (rep && present(e)) {
+          a.mode = 'salue'; await dire('Tu nous dis : ' + rep);
+          a.mode = 'joie'; a.sauter(18, 2); V2.vie.pub.joie(1800); await dire(reactionPour(rep));
+        } else if (pose) await dire('On retourne au match. À toi, Dédé !');
+      }
     } catch (err) { /* on nettoie quoi qu'il arrive */ }
+    entretien = null;
     // sortie : le joueur court vers la droite, Nina repart du côté d'où elle est venue
     try {
       if (bulle) { bulle.remove(); bulle = null; }
@@ -159,7 +176,7 @@
   }
   V2.parole = () => F.actif && Date.now() - F.dernier < 30000;   // le jeu laisse parler Nina sur le terrain : jamais deux voix en même temps
   V2.entretien = (a, e) => {
-    if (F.actif) return false;
+    if (F.actif || !present(e) || window.SELECTION.ctx.occupe()) return false;
     if (Date.now() - F.dernier < 50000 || Math.random() > F.proba) return false;
     scene(a, e); return true;
   };

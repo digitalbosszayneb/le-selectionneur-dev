@@ -76,7 +76,7 @@
       conn: s.connexion ? s.connexion() : null,
       match: m ? { n: m.n, reste: Math.max(0, m.fin - Date.now()), rush: !!m.rush, top, coupe, suspendu: b && Date.now() < b.fin ? [nomPays(b.code), Math.round((b.fin - Date.now()) / 1000)] : null } : null,
       stats: J ? { admis: J.admis || 0, refoules: J.refoules || 0, matchs: J.matchs || 0 } : null,
-      audio: { etat: ac ? ac.state : 'absent', volumes: s.volumes ? s.volumes() : {}, muet: !!R.muetTout, sons: R.sons !== false, voix: R.voix !== false, voixDede: R.voixDede !== false, speaker: R.speaker !== false, musique: R.musique !== false },
+      audio: { piper: window.SPEAKER?.etat?.(), diagnostic:x.santeAudio, etat: ac ? ac.state : 'absent', volumes: s.volumes ? s.volumes() : {}, muet: !!R.muetTout, sons: R.sons !== false, voix: R.voix !== false, voixDede: R.voixDede !== false, speaker: R.speaker !== false, musique: R.musique !== false },
       reg: {
         conference: E.conference !== false, var: E.var !== false, chaos: E.chaos !== false,
         nina: !V.nina || V.nina.proba > 0, secrets: !V.secrets || V.secrets.actif !== false, animateur: A.actif !== false
@@ -107,12 +107,17 @@
     },
     lancer: a => {
       const s = S(), x = X(), k = a.k, id = String(a.id || ''), SP = window.SPECTACLE || {}, A = window.ANIMATEUR;
+      if (['tirs','quiz','conference','var'].includes(k)) {
+        if (x.occupe() || window.V2?.parole?.()) throw Error('Une animation est déjà en cours.');
+        if (!x.actifs()) throw Error('Aucun joueur actif. Spectacle en cours.');
+        if (k === 'quiz' && !x.joueursQuiz()) throw Error('Le quiz attend un joueur sélectionné actif.');
+      }
       if (k === 'tirs') { x.lancerTirs(); return 'tirs au but lancés'; }
       if (k === 'quiz') { x.lancerQuiz(); return 'quiz lancé'; }
       if (k === 'conference') { SP.conference(); return 'conférence de presse lancée'; }
       if (k === 'var') { SP.var(); return 'VAR lancée'; }
       if (k === 'chaos') { if (!SP.chaos(id || null)) throw new Error('impossible maintenant'); return 'chaos lancé'; }
-      if (k === 'cadeau') { if (!SP.jouer(id, { nom: 'Test' }, 1)) throw new Error('impossible'); return 'réaction lancée (aucun avantage de jeu)'; }
+      if (k === 'cadeau') { if (!x.demo) throw Error('Test cadeau réservé au mode démo'); if (!SP.jouer(id, { nom: 'Test' }, 1)) throw new Error('impossible'); return 'réaction lancée (aucun avantage de jeu)'; }
       if (k === 'semaine') { if (!SP.annoncerSemaine || !SP.annoncerSemaine()) throw new Error('pas encore de classement de la semaine'); return 'classement de la semaine'; }
       if (A && ['regle', 'dede', 'chamaille', 'sketch', 'gag', 'chaos', 'bilan', 'passants'].includes(k)) { A.forcer = k; return 'demandé : ' + k + ' (au prochain temps calme)'; }
       throw new Error('ordre inconnu');

@@ -88,9 +88,9 @@
         envoyerBrut(paquet(0x10, concat([lgTexte('MQTT'), Uint8Array.from([4, 2, 0, 30]), lgTexte(id)])));
         clearInterval(ping); ping = setInterval(() => { envoyerBrut(Uint8Array.from([0xC0, 0])); if (C.dernierPaquet && Date.now() - C.dernierPaquet > 70000) { try { moi.close(); } catch (e) { /* rien */ } } }, 25000);
       };
-      moi.onmessage = ev => { const u = new Uint8Array(ev.data); tampon = concat([tampon, u]); lire(); };
+      moi.onmessage = ev => { if (moi !== ws) return; const u = new Uint8Array(ev.data); tampon = concat([tampon, u]); lire(); };
       moi.onerror = () => { };
-      moi.onclose = () => { clearTimeout(delaiOuverture); clearInterval(ping); if (moi !== ws) return; etat(C.ferme ? 'fermé' : 'coupé', C.erreur); if (!C.ferme) replanifier(); };
+      moi.onclose = () => { clearTimeout(delaiOuverture); if (moi !== ws) return; clearInterval(ping); etat(C.ferme ? 'fermé' : 'coupé', C.erreur); if (!C.ferme) replanifier(); };
     }
     function replanifier() { clearTimeout(garde); delai = Math.min(20000, 1500 + (essai % 6) * 2500); garde = setTimeout(connecter, delai); }
     C.envoyer = async (kind, data, o) => {

@@ -138,7 +138,7 @@
 
   // ---------------------------------------------------------------- l'équipe d'échauffement (toujours là)
   const EQUIPE = [];
-  const DEFAUT = ['fr', 'dz', 'ma', 'tn', 'sn'];
+  const DEFAUT = Array(5).fill('');
   const POS_EQ = [[70, 392], [135, 410], [250, 396], [302, 414], [210, 380]];
   const fct = { actifs: false, token: 0 };
   async function lancerEquipe() {
@@ -321,7 +321,14 @@
     if (!EQUIPE.length) return;
     const codes = (top || []).map(t => t[0]); V2.top5 = codes.length ? codes : null; V2.dernierTop = top || [];
     if (V2.suspense) V2.suspense.rang(top || []);
-    EQUIPE.forEach((a, i) => { const c = codes[i] || DEFAUT[i]; a.habiller(c); });
+    V2.terrain();
+  };
+  V2.terrain = function () {
+    if (V2.cerem?.enCours) return;
+    const actifs = window.SELECTION?.ctx.joueursActifs() || [];
+    const equipes = new Set(actifs.map(v => v.pays).filter(Boolean));
+    const ordre = [...new Set([...(V2.top5 || []), ...equipes])].filter(c => equipes.has(c));
+    EQUIPE.forEach((a,i) => a.habiller(ordre[i] || ''));
   };
   V2.but = function (code, qui) {
     if (!EQUIPE.length) return;

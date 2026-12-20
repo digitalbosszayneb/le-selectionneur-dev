@@ -88,6 +88,7 @@
     panneau('var', `<h3>🚨 VAR DE LA HONTE</h3><div class="evt-cas">${echap(cas)}</div><div class="evt-sous">Dédé est-il coupable ?</div>`);
     await nina('Attention. Le VAR de la honte est déclenché. Action litigieuse : ' + cas, true);
     await dede(L.intro, 'crie');
+    if (!x.actifs()) return;
     // Vote : un spectateur = une voix, quoi qu'il ait offert
     panneau('var', `<h3>🚨 VAR DE LA HONTE</h3><div class="evt-chrono" id="evt-t">25</div><div class="evt-cas">${echap(cas)}</div>
       <div class="evt-barres"><div class="evt-b oui"><i></i><span>OUI, coupable <em>0</em></span></div><div class="evt-b non"><i></i><span>NON, innocent <em>0</em></span></div></div>`);
@@ -96,11 +97,12 @@
     nina('Écris OUI si le coach est coupable, NON s\'il est innocent !', false);
     await attendre(5500);
     let dit = 0;
-    while (Date.now() < fin) {
+    while (Date.now() < fin && x.actifs()) {
       if (!dit && Date.now() > fin - 15000) { dit = 1; await dede(L.contestation, 'fache'); }
       await attendre(250);
     }
     clearInterval(chrono); s.ouvert = false; majVar();
+    if (!x.actifs() && !s.votes.size) return;
     // Suspense, puis verdict
     let o = 0, n = 0; for (const c of s.votes.values()) c === 'oui' ? o++ : n++;
     const p = $('evt'); if (p) { p.classList.add('analyse'); const c = p.querySelector('.evt-cas'); if (c) c.textContent = 'Le VAR analyse les images…'; }
@@ -135,6 +137,7 @@
     panneau('conf', `<h3>🎤 CONFÉRENCE DE PRESSE</h3><div class="evt-cas">Coach Dédé, devant les journalistes</div><div class="evt-sous">Pose ta question en commentaire, avec un point d'interrogation ?</div>${p0}`);
     await nina(hasard(N.intro || ['Conférence de presse du coach Dédé. Posez vos questions, il y répondra à côté.']), true);
     await dede(L.intro, 'content');
+    if (!x.actifs()) return;
     // Les questions arrivent pendant 22 secondes
     s.ouvert = true; const fin = Date.now() + 22000;
     const maj = setInterval(() => {
@@ -142,8 +145,9 @@
       if (c) c.textContent = s.questions.size ? '❓ ' + s.questions.size + (s.questions.size > 1 ? ' questions reçues' : ' question reçue') + ' · écris la tienne avec un ?' : 'Pose ta question en commentaire, avec un point d\'interrogation ?';
     }, 400);
     const flashs = setInterval(flash, 3500);
-    while (Date.now() < fin) await attendre(250);
+    while (Date.now() < fin && x.actifs()) await attendre(250);
     clearInterval(maj); clearInterval(flashs); s.ouvert = false;
+    if (!x.actifs()) return;
     let qs = [...s.questions.values()].sort(() => Math.random() - .5).slice(0, 3).map(q => ({ nom: prenom(q.nom), texte: q.texte, vraie: true }));
     if (!qs.length) {
       await nina(hasard(N.vide || ['Aucune question ? La rédaction en a prévu quelques-unes. Elles sont entièrement imaginaires.']), false);
@@ -175,9 +179,10 @@
     return false;
   }
   async function lancer(f) {
-    if (etat.enCours) return false;
+    if (etat.enCours || !X().actifs() || X().occupe()) return false;
     etat.enCours = true; etat.dernier = Date.now();
     try { await f(); } catch (e) { console.warn('événement', e); fermer(); etat.var = etat.conf = null; }
+    fermer(); etat.var = etat.conf = null;
     etat.enCours = false; etat.dernier = Date.now();
     return true;
   }

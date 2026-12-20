@@ -379,6 +379,7 @@ function roiDesLikes(table) {
 
 function tic() {
   if (finLive === 2) return;
+  actualiserTerrain();
   const reste = manche.fin - Date.now();
   if (bloque && Date.now() >= bloque.fin) {
     toast(`${imgDrapeau(bloque.code, 48, 36)}<span>Fin de la suspension : <b>${esc(PAR_CODE[bloque.code])}</b> revient sur le terrain</span>`);
@@ -569,7 +570,7 @@ function ajouterFile(v, raison, vip, pays) {
 const series = new Map();
 function lireUser(d) {
   const u = d.user || d;
-  const id = String(u.uniqueId || d.uniqueId || u.userId || d.userId || 'anonyme');
+  const id = String(u.uniqueId || u.unique_id || d.uniqueId || u.userId || u.idStr || u.id || d.userId || 'anonyme');
   let nom = String(u.nickname || d.nickname || id);
   if (!propre(nom) || grossier(nom)) nom = 'Champion';
   return { id, nom: nom.slice(0, 30) };
@@ -583,18 +584,53 @@ function recevoir(ev, d) {
   else if (ev === 'share') surPartage(lireUser(d));
   else if (ev === 'subscribe') surCadeauSimple(lireUser(d), 'un abonnement', 100);
   else if (ev === 'member') surArrivee(lireUser(d));
-  else if (ev === 'roomUser') surSpectateurs(Number(d.viewerCount ?? d.totalUser ?? d.total) || 0);
+  else if (ev === 'roomUser') {
+    // totalUser est cumulatif. Une valeur absente ne signifie jamais « salle vide ».
+    const n = d.viewerCount ?? d.viewer_count ?? d.viewerCountStr;
+    if (n != null && /^\d+$/.test(String(n))) surSpectateurs(Number(n));
+  }
 }
 let dernierClash = 0;
 // Nombre de spectateurs (donné par TikTok) et dernier commentaire : quand des gens regardent sans écrire, Dédé les clashe
 let NB_SPECT = 0, recuSpect = false, dernierCommentaire = Date.now();
-function surSpectateurs(n) { NB_SPECT = n > 0 ? n : 0; recuSpect = true; }
+let periode = 0, revision = 0;
+function surSpectateurs(n) {
+  NB_SPECT = n; recuSpect = true;
+  if (!n) { periode++; actualiserTerrain(); }
+}
+// Un silence n'est pas un départ. Un commentaire réactive le profil, sans toucher à son équipe.
+function presence(v) {
+  if (!v || !v.vu || estHote(v)) return 'spectateur';
+  const age = Date.now() - v.vu;
+  if (age >= 240000) return 'ancien';
+  return v.periode === periode && age < 75000 ? 'actif' : 'inactif';
+}
+const estActif = v => presence(v) === 'actif';
+const joueursActifs = () => [...SPECT.values()].filter(estActif);
+function actualiserTerrain() {
+  let retire = false;
+  for (let i=file.length-1;i>=0;i--) {
+    const v=SPECT.get(file[i].id);
+    if (!v || estActif(v) || estHote(v)) continue;
+    if (v.entree === file[i]) { v.entree=null; v.essais=Math.max(0,v.essais-1); }
+    file.splice(i,1); retire=true;
+  }
+  if (retire) { majFile(); majStats(); }
+  if (quiz && !joueursQuiz()) {
+    quiz=null; dernierQuiz=Date.now();
+    if (quizAffiche) majPasseport(null);
+  }
+  if (tirs && !actifs() && !tirs.choix.size) { tirs.annule = true; $('cages').className=''; }
+  if (window.V2?.terrain) V2.terrain();
+}
 function surCommentaire(u, texte) {
-  if (!texte.trim()) return 'message vide';
+  if (!texte.trim() || u.id === 'anonyme') return 'message sans texte ou auteur';
   dernierCommentaire = Date.now();
   if (!propre(texte) || ignore(texte)) return 'filtré (lien ou mot interdit)';
   const v = spect(u);
-  v.vu = Date.now();
+  v.vu = Date.now(); v.periode = periode;
+  if (!estHote(v)) revision++;
+  if (window.V2?.repondre && !grossier(texte)) V2.repondre(v,texte);
   if (window.V2 && V2.commentaire) V2.commentaire(texte, v); // animations secrètes (gratuites, sans effet sur le jeu)
   if (window.SPECTACLE && window.SPECTACLE.vu) window.SPECTACLE.vu(v); // fidélité : habitués reconnus (données réelles seulement)
   if (finLive === 2) { vestiaireFerme(v); return 'live terminé'; }
@@ -732,7 +768,7 @@ function surCadeau(d) {
   const u = lireUser(d);
   const det = d.giftDetails || d.gift || {};
   const diamants = Number(d.diamondCount ?? det.diamondCount ?? det.diamond_count ?? 1) || 1;
-  const type = d.giftType ?? det.giftType ?? det.type;
+  const type = Number(d.giftType ?? det.giftType ?? det.type);
   const nomCadeau = String(d.giftName || det.giftName || det.name || 'un cadeau');
   const cle = u.id + ':' + (d.giftId ?? det.id ?? nomCadeau);
   const total = Number(d.repeatCount) || 1;
@@ -740,7 +776,8 @@ function surCadeau(d) {
   if (type === 1) {
     nb = total - (series.get(cle) || 0);
     series.set(cle, total);
-    if (d.repeatEnd) series.delete(cle);
+    if (d.repeatEnd === true || Number(d.repeatEnd) === 1) series.delete(cle);
+    if (series.size > 400) series.delete(series.keys().next().value);
   }
   if (nb > 0) surCadeauSimple(u, nomCadeau, diamants * nb);
   // Réaction de Dédé : sur le total de la série (100 roses d'affilée comptent comme un gros cadeau)
@@ -757,7 +794,7 @@ function reagirGros(v, montant, nomCadeau, cleSerie) {
   if (!niv) return;
   if (cleSerie) { if ((niveauSerie.get(cleSerie) || 0) >= niv) return; niveauSerie.set(cleSerie, niv); setTimeout(() => niveauSerie.delete(cleSerie), 120000); }
   // Pas de réactions en rafale : une plus grosse passe toujours, sinon juste des confettis
-  if (Date.now() - reactionA < 7000 && niv <= reactionN) { confettis(30); return; }
+  if (Date.now() - reactionA < 7000 && niv <= reactionN) { confettis(30); remercier(v,nomCadeau); return; }
   reactionA = Date.now(); reactionN = niv;
   // Tout de suite : flash, secousse, énorme mot à l'écran, bruitage
   const sc = $('scene'), fl = $('flash'), rx = $('reaction');
@@ -787,6 +824,7 @@ function reagirGros(v, montant, nomCadeau, cleSerie) {
   // Puis Dédé réagit à voix haute, avant le prochain joueur : choc, puis joie
   const Q = REPLIQUES;
   const merci = merciPour(v, nomCadeau, niv === 1 ? Q.waouh : Q.joie);
+  merci.cadeau = true;
   const a = niv === 1
     ? [Object.assign(merci, { expr: 'choc', ton: 'joie', special: 'choc' })]
     : [{ t: tirer(niv === 3 ? Q.folie : Q.choc), expr: niv === 3 ? 'malaise' : 'choc', ton: 'choc', gros: true, special: niv === 3 ? 'malaise' : 'choc' },
@@ -801,7 +839,7 @@ function merciPour(v, nomCadeau, sinon) {
   const merci = tirer(REPLIQUES.merciNom || ['Merci !']);
   const parle = pseudoParle(v.nom, v.id);
   const nm = nomMicro(v);
-  const micro = nm ? `Cadeau de ${nm}${kdo && kdo.fr ? ' : ' + kdo.fr : ''} !` : '';
+  const micro = nm ? tirer([`Merci pour le cadeau, ${nm} !`, `${nm}, merci ! Dédé, t’as vu ça ?`, `Merci ${nm}, même le coach sourit !`]) : 'Merci pour ton cadeau !';
   if (!kdo && !sinon) return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)}`, morceaux: [merci], qui: v, micro, expr: 'content' };
   return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)} ${phrase}`, morceaux: [merci, phrase], qui: v, micro, expr: 'content' };
 }
@@ -818,16 +856,25 @@ function surCadeauSimple(u, nomCadeau, diamants) {
   son('cadeau');
   toast(`<span>🎁 <b>${esc(v.nom)}</b> offre ${esc(nomCadeau)} · merci !</span>`);
   // « prénom, merci ! » + sa phrase sur le cadeau (les très gros cadeaux ont leur propre réaction)
-  if (diamants < 199 && Date.now() - v.merci > 15000 && annonces.length < 3) {
-    v.merci = Date.now();
-    // Le merci passe avant les autres annonces ; s'il arrive trop tard (Dédé occupé), on le saute
-    const m = cadeauConnu(nomCadeau) ? merciPour(v, nomCadeau) : { t: remplir(tirer(REPLIQUES.merciCadeau), parle, v.pays), expr: 'content', qui: v, micro: nomMicro(v) && `Cadeau de ${nomMicro(v)} !` };
-    annonces.unshift(Object.assign(m, { expire: Date.now() + 25000 }));
-    // Nina en rajoute une fois sur deux (après le merci de Dédé)
-    const kdo = cadeauConnu(nomCadeau), com = (kdo && kdo.m) || REPLIQUES.cadeauMicro;
-    if (com && Math.random() < 0.5 && annonces.length < 4) annonces.splice(1, 0, { microSeul: tirer(com), expire: Date.now() + 30000 });
-  }
+  if (diamants < 199) remercier(v,nomCadeau);
   sauverJour();
+}
+function remercier(v,nomCadeau) {
+  if (Date.now()-v.merci < 12000 || annonces.some(a => a.cadeau && a.qui === v)) return;
+  v.merci=Date.now();
+  const attentes = annonces.filter(a => a.cadeau);
+  if (attentes.length >= 4) {
+    const groupe=attentes.find(a=>a.groupe && a.groupe.length<4);
+    if (groupe) {
+      groupe.groupe.push(nomMicro(v) || 'champion');
+      groupe.microSeul='Merci pour vos cadeaux, '+listeNoms(groupe.groupe)+' !';
+      return;
+    }
+    if (attentes.length < 10) annonces.push({cadeau:true,groupe:[nomMicro(v)||'champion'],microSeul:'Merci pour ton cadeau, '+(nomMicro(v)||'champion')+' !',expire:Date.now()+60000});
+    return;
+  }
+  const m=merciPour(v,nomCadeau);
+  annonces.splice(attentes.length,0,{...m,cadeau:true,expire:Date.now()+60000});
 }
 // Points du quiz gagnés avant d'avoir écrit son pays : gardés en réserve
 function mettreEnReserve(v, pts) {
@@ -861,26 +908,29 @@ function surArrivee(u) {
   if (maintenant - (ACCUEILLIS.get(u.id) || -1e9) < 15 * 60000) return; // déjà accueilli il y a moins de 15 min
   ACCUEILLIS.set(u.id, maintenant);
   const v = spect(u);
+  if (estHote(v)) return;
+  if (ACCUEILLIS.size>1500) ACCUEILLIS.delete(ACCUEILLIS.keys().next().value);
+  if (ARRIVEES.length>=90) ARRIVEES.shift();
   if (maintenant - dernierToastArrivee > 4000) { dernierToastArrivee = maintenant; toast(`<span>👋 <b>${esc(v.nom)}</b> arrive dans le stade</span>`, 'suivi'); }
   if (!ARRIVEES.some(a => a.v.id === v.id)) ARRIVEES.push({ v, t: maintenant });
 }
 const listeNoms = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1];
 function accueilAFaire() {
-  if (!ARRIVEES.length || annonces.length || finLive === 2) return null;
+  if (!ARRIVEES.length || (annonces.length && Date.now()-ARRIVEES[0].t < 15000) || finLive === 2) return null;
   const maintenant = Date.now();
   // Trop vieux, ou déjà en train de jouer (il a écrit son pays) : pas besoin de l'accueillir
-  for (let i = ARRIVEES.length - 1; i >= 0; i--) { const a = ARRIVEES[i]; if (maintenant - a.t > 90000 || a.v.entree || a.v.pays) ARRIVEES.splice(i, 1); }
+  for (let i = ARRIVEES.length - 1; i >= 0; i--) { const a = ARRIVEES[i]; if (maintenant - a.t > 90000) ARRIVEES.splice(i, 1); }
   if (!ARRIVEES.length) return null;
   const calme = file.length <= 3;
   if (maintenant - dernierAccueil < (calme ? 5000 : 40000)) return null;
   dernierAccueil = maintenant;
   const groupe = ARRIVEES.splice(0, 3);
   const reste = ARRIVEES.length;
-  if (!calme) ARRIVEES.length = 0; // file longue : on ne rattrape pas tout le monde
+
   const noms = groupe.map(a => pseudoParle(a.v.nom, a.v.id));
   const micros = groupe.map(a => nomMicro(a.v)).filter(Boolean);
   const seul = groupe.length === 1 && !reste;
-  const fin = seul ? 'Commente ton pays, et pourquoi tu veux être recruté !' : 'Commentez votre pays, et pourquoi vous voulez être recrutés !';
+  const fin = groupe.some(a => a.v.pays) ? 'On reprend le match !' : seul ? 'Commente ton pays, et pourquoi tu veux être recruté !' : 'Commentez votre pays, et pourquoi vous voulez être recrutés !';
   const plus = reste ? ' et tous les nouveaux' : '';
   return {
     t: `Bienvenue ${listeNoms(noms)}${plus} ! ${fin.replace(', et', ' et')}`, expr: 'content', accueil: true,
@@ -996,8 +1046,7 @@ const peutJouerQuiz = v => !!(v && v.pays && v.selectionne);
 // La propriétaire du live (son propre compte) ne compte pas comme joueur présent ; un joueur parti depuis 4 min non plus
 const estHote = v => !!R.pseudo && String(v.id).toLowerCase() === String(R.pseudo).replace(/^@/, '').trim().toLowerCase();
 const joueursQuiz = () => {
-  if (recuSpect && NB_SPECT === 0) return 0; // TikTok dit qu'il n'y a personne
-  return [...SPECT.values()].filter(v => peutJouerQuiz(v) && !estHote(v) && Date.now() - (v.vu || 0) < 240000).length;
+  return joueursActifs().filter(peutJouerQuiz).length;
 };
 let dernierPasEquipe = 0;
 function quizPasEquipe(v) {
@@ -1009,6 +1058,7 @@ function quizPasEquipe(v) {
 }
 const QUIZ_RECENTS = [];
 function lancerQuiz() {
+  if (!joueursQuiz() || occupe() || courant) return false;
   const choix = QUIZ_PAYS.filter(c => !QUIZ_RECENTS.includes(c));
   const code = tirer(choix.length ? choix : QUIZ_PAYS);
   QUIZ_RECENTS.push(code); if (QUIZ_RECENTS.length > 25) QUIZ_RECENTS.shift();
@@ -1026,7 +1076,7 @@ function lancerQuiz() {
   $('p-raison').textContent = 'Le premier joueur sélectionné qui trouve gagne 10 points pour son pays. Écris juste le nom du pays 👇';
   quizAffiche = true;
   son('sifflet');
-  annonces.push({ t: tirer(REPLIQUES.quizDebut), expr: 'content',
+  annonces.push({ quiz, t: tirer(REPLIQUES.quizDebut), expr: 'content',
     micro: 'Quiz drapeau ! C\'est quel pays, ça ? Le premier joueur sélectionné qui trouve, c\'est dix points pour son équipe !' });
 }
 // Personne n'a trouvé au bout de 22 s : un indice (la première lettre)
@@ -1035,7 +1085,7 @@ function quizIndice() {
   const nom = PAR_CODE[quiz.code], l = norm(nom)[0].toUpperCase();
   $('p-pays').textContent = l + ' …';
   $('p-raison').textContent = `Indice : ça commence par « ${l} ». Écris juste le nom du pays 👇`;
-  annonces.push({ t: tirer(REPLIQUES.quizIndice), expr: 'fache', micro: `Allez, je vous aide : ça commence par un ${l} !` });
+  annonces.push({ quiz, t: tirer(REPLIQUES.quizIndice), expr: 'fache', micro: `Allez, je vous aide : ça commence par un ${l} !` });
 }
 function finQuiz(apres) {
   setTimeout(() => { if (quizAffiche && !quiz) majPasseport(null); }, apres);
@@ -1076,10 +1126,12 @@ async function boucle() {
   let calme = 0;
   for (;;) {
     if (window.V2 && V2.parole && V2.parole()) { await attendre(250); continue; } // Nina interviewe sur le terrain : on attend qu'elle ait fini de parler
-    if (!annonces.length) { const acc = accueilAFaire(); if (acc) annonces.push(acc); }
+    if (tirs || window.SPECTACLE?.evenementEnCours?.()) { await attendre(220); continue; }
+    const acc = accueilAFaire(); if (acc) annonces.unshift(acc);
     if (annonces.length) {
       const a = annonces.shift();
       const o = typeof a === 'string' ? { t: a } : a;
+      if (o.quiz && o.quiz !== quiz) continue;
       if (o.expire && Date.now() > o.expire) continue; // un merci arrivé trop tard : le message à l'écran a suffi
       if (o.siJuge && !(o.qui && o.qui.juge && o.qui.juge.verdict === o.siJuge)) continue;
       if (o.faire) o.faire();
@@ -1087,11 +1139,11 @@ async function boucle() {
       if (o.sketch) { await jouerSketch(o.sketch, o.arret || (() => false)); await attendre(300); continue; } // dialogue Dédé / Nina
       prechargerMicro();
       let opt = o;
-      if (o.accueil) { expression('content'); bulle(o.t); } // le nom s'affiche pendant que le speaker parle
+      if (o.accueil) expression('content'); // le nom s'affiche pendant que le speaker parle
       const ditMicro = !!o.micro && await direMicro(o.micro);
       if (ditMicro) opt = Object.assign({}, o, { qui: null }); // le speaker a dit le nom : Dédé ne le répète pas
       if (o.accueil) { // accueil d'un spectateur : le speaker a tout dit ; sinon Dédé le dit avec sa voix enregistrée
-        if (ditMicro) await attendre(900); else { await parler(bienvenue(), false, 'content'); await attendre(1200); }
+        if (!ditMicro) await parler(bienvenue(), false, 'content');
         await attendre(400);
         continue;
       }
@@ -1103,7 +1155,7 @@ async function boucle() {
       if (o.special === 'joie') { son('fanfare'); confettis(90); }
       const tonA = o.ton || (o.crie ? 'crie' : (o.expr || 'content'));
       const idsA = await pretAParler(o.t, tonA, null, opt);
-      bulle(o.t, o.crie || o.gros);
+      if (!voixDedePrete()) bulle(o.t, o.crie || o.gros);
       await parler(o.t, false, tonA, null, idsA ? Object.assign({}, opt, { ids: idsA }) : opt);
       if (o.apres) await o.apres();
       await attendre(500);
@@ -1118,6 +1170,7 @@ async function boucle() {
       const sc = window.SPECTACLE.planifier(actifs(), Date.now() - dernierTirs);
       if (sc) { await sc(); calme = 0; continue; }
     }
+    actualiserTerrain();
     const e = file.shift();
     if (!e) {
       calme++;
@@ -1215,7 +1268,8 @@ function lancerMagie(id, v) {
 }
 // ---------- Tirs au but : tout le monde tire en même temps (gauche, milieu, droite), Dédé plonge ----------
 let tirs = null, dernierTirs = Date.now() - 90000;
-const actifs = () => [...SPECT.values()].filter(v => !estHote(v) && Date.now() - (v.vu || 0) < 240000).length;
+const actifs = () => joueursActifs().length;
+const occupe = () => !!(quiz || tirs || finLive !== 0 || window.SPECTACLE?.evenementEnCours?.());
 function choixTir(texte) {
   const ch = String(texte).trim().match(/^([123])(\uFE0F?\u20E3)?$/);
   if (ch) return ['gauche', 'milieu', 'droite'][ch[1] - 1];
@@ -1223,13 +1277,14 @@ function choixTir(texte) {
   return aMot(n, 'gauche|a gauche|left') ? 'gauche' : aMot(n, 'droite|a droite|right') ? 'droite' : aMot(n, 'milieu|centre|au milieu|center') ? 'milieu' : null;
 }
 function noterTir(v, c) {
-  if (tirs.choix.has(v.id)) return;
+  if (tirs.annule || tirs.choix.has(v.id)) return;
   tirs.choix.set(v.id, { v, c });
   // Son nom et son drapeau s'affichent sous le numéro qu'il a choisi
   const z = $('cages').querySelectorAll('.z')[{ gauche: 0, milieu: 1, droite: 2 }[c]];
   if (z) z.querySelector('.tireurs').insertAdjacentHTML('beforeend', `<span class="tir">${v.pays ? imgDrapeau(v.pays, 26, 20) : '⚽'} ${esc(String(v.nom || '').slice(0, 10))}</span>`);
 }
 async function lancerTirs() {
+  if (occupe() || courant || !actifs()) return false;
   if (window.V2 && V2.ambiance) V2.ambiance('tirs');
   tirs = { choix: new Map(), t: Date.now() };
   dernierTirs = Date.now();
@@ -1240,9 +1295,10 @@ async function lancerTirs() {
   const majCg = setInterval(() => { if (!tirs) return; $('cg-chrono').textContent = Math.max(0, Math.ceil((tirs.t + 20000 - Date.now()) / 1000)) + ' s'; $('cg-n').textContent = tirs.choix.size ? tirs.choix.size + ' tir' + (tirs.choix.size > 1 ? 's' : '') : ''; }, 300);
   son('sifflet');
   await speakerineDit('Tirs au but ! Écris 1, 2 ou 3 pour choisir où tu tires !', true);
-  await dedeDit(tirer(REPLIQUES.tirs.debut), 'crie', false);
-  while (Date.now() < tirs.t + 20000) await attendre(300);
+  if (!tirs.annule) await dedeDit(tirer(REPLIQUES.tirs.debut), 'crie', false);
+  while (!tirs.annule && Date.now() < tirs.t + 20000) await attendre(300);
   clearInterval(majCg);
+  if (tirs.annule) { tirs=null; return false; }
   const cote = auHasardBrut(['gauche', 'milieu', 'droite']);
   const num = { gauche: 1, milieu: 2, droite: 3 }[cote];
   cg.className = 'on plonge-' + num; $('cg-chrono').textContent = '🧤';
@@ -1276,22 +1332,15 @@ async function dedeDit(t, ton, sifflet) {
   const ids = await pretAParler(t, ton);
   if (crie) { if (sifflet) await coupDeSifflet(); son('colere'); }
   expression(crie ? 'crie' : ton === 'content' ? 'content' : ton === 'fache' ? 'fache' : '');
-  bulle(t, crie);
+  if (!voixDedePrete()) bulle(t, crie);
   await parler(t, false, ton, null, ids ? { ids } : undefined);
 }
-// Nina sur le terrain (interview, scènes) : sa voix sans le bandeau du micro. false = voix pas prête (la scène s'écrit alors à l'écran)
-async function ninaVoix(texte) {
-  if (!texte || !speakerActif()) return false;
-  let pcm = null;
-  try { pcm = await Promise.race([SPEAKER.preparer(texte), attendre(6000).then(() => null)]); } catch (e) { pcm = null; }
-  if (!pcm) return false;
-  try { await SPEAKER.jouer(pcm, AC); } catch (e) { return false; }
-  return true;
-}
-const ninaPrepare = t => { try { if (speakerActif()) SPEAKER.preparer(t).catch(() => {}); } catch (e) { /* rien */ } };
-// La speakerine du stade (voix de synthèse) ; sans elle, sa phrase s'affiche quand même sur le bandeau du micro
+// Terrain et studio attendent tous les deux le début audible.
+function ninaVoix(texte, debut) { return direMicro(texte,false,null,null,debut); }
+const ninaPrepare = t => { if (speakerActif()) SPEAKER.preparer(t).catch(() => {}); };
 async function speakerineDit(t, gong) {
-  if (await direMicro(t, gong)) return;
+  if (speakerActif()) return direMicro(t,gong);
+  if (R.voix && R.speaker !== false && sonActif) return false;
   const m = $('micro');
   m.querySelector('span').textContent = t; m.classList.add('on');
   await attendre(1300 + t.length * 45);
@@ -1381,7 +1430,8 @@ async function traiter(e) {
   }
   optV.ids = await pret;
   expression(crie ? 'crie' : admis ? 'content' : 'fache');
-  bulle(x.reponse, crie);
+  optV.admis = admis;
+  if (!voixDedePrete()) bulle(x.reponse, crie);
   const voix = parler(x.reponse, false, tonV, 'verdict', optV);
   await attendre(900);
   tamponner(admis);
@@ -1404,6 +1454,10 @@ async function traiter(e) {
   }
   sauverJour(); majStats();
   await Promise.all([voix, attendre(1800)]);
+  if (admis && estActif(sv) && file.length < 4) {
+    const qui = nomMicro(e);
+    await direMicro(tirer([`${qui || 'Bravo'}, tu rejoins l’équipe !`, `C’est validé, ${qui || 'champion'} !`, `${qui || 'Bravo'}, bienvenue dans la sélection !`]));
+  }
   if (palestine) await direMicro(FREE_PALESTINE, false, null, 'Free Palestine ! 🇵🇸'); // le speaker le crie à chaque fois
   await attendre(600);
   const v = SPECT.get(e.id);
@@ -1920,21 +1974,61 @@ function clipPour(texte, ton, genre) {
   if (genre === 'verdict') return tirerGen(ton === 'content' ? 'g_admis' : ton === 'crie' ? 'g_crie' : 'g_fache');
   return null;
 }
-// Les phrases enregistrées passent par le moteur audio du jeu (Web Audio) : sur iPhone, c'est ce qui marche
-// sans que chaque lecture demande un toucher de l'écran, et même en mode silencieux.
-const AUDIO_PRET = new Map();
-function chargerClip(id) {
+// Files audio indépendantes du jeu. Jamais de promesse sans limite ni de panne mise en cache.
+const AUDIO_PRET = new Map(), SECOURS = new Map();
+const textesMP3 = new Map((PACK?.phrases || []).map(([t,,id]) => [id, t]));
+const santeAudio = { incidents: 0, secours: 0, moteurs: 0, enCours: false };
+let tourVoix = Promise.resolve();
+function auMicro(fn) {
+  const t = tourVoix.then(async () => {
+    santeAudio.enCours = true;
+    try { return await fn(); } finally { santeAudio.enCours = false; }
+  });
+  tourVoix = t.catch(() => { santeAudio.incidents++; });
+  return t.catch(() => false);
+}
+function borne(p, ms, annuler) {
+  return new Promise(resolve => {
+    const t = setTimeout(() => { resolve(null); if (annuler) annuler(); }, ms);
+    Promise.resolve(p).then(resolve, () => resolve(null)).finally(() => clearTimeout(t));
+  });
+}
+async function moteurPret() {
+  if (!AC || AC.state === 'closed') nouveauMoteurAudio();
+  if (AC && AC.state !== 'running') {
+    try { await borne(AC.resume(), 900); } catch (_) {}
+  }
+  return AC && AC.state === 'running';
+}
+function chargerClip(id, reserve = false) {
   if (!id) return null;
-  if (AUDIO_PRET.has(id)) return AUDIO_PRET.get(id);
-  const c = { url: 'voix/' + id + '.mp3' + VERSION_VOIX, buf: null };
-  const essai = () => fetch(c.url).then(r => { if (!r.ok) throw new Error('clip absent'); return r.arrayBuffer(); })
-    .then(ab => new Promise((ok, ko) => { if (!AC) return ko(new Error('pas de son')); AC.decodeAudioData(ab, ok, ko); }));
-  // Une deuxième tentative si la première échoue (réseau qui hoquette)
-  c.pret = essai().catch(() => attendre(300).then(essai))
-    .then(b => (c.buf = b)).catch(err => { console.warn('voix de Dédé : ' + id + ' illisible', err && err.message); return null; });
-  AUDIO_PRET.set(id, c);
-  if (AUDIO_PRET.size > 24) AUDIO_PRET.delete(AUDIO_PRET.keys().next().value);
+  if (SECOURS.has(id)) return SECOURS.get(id);
+  const cache = reserve ? SECOURS : AUDIO_PRET;
+  if (cache.has(id)) return cache.get(id);
+  const c = {url: 'voix/' + id + '.mp3' + VERSION_VOIX};
+  const ctrl = new AbortController();
+  const charger = async () => {
+    const r = await fetch(c.url, {signal:ctrl.signal});
+    if (!r.ok || !AC) return null;
+    const ab = await r.arrayBuffer();
+    const b = await new Promise((ok,ko) => AC.decodeAudioData(ab,ok,ko));
+    return b.duration > .08 && b.duration < 25 ? b : null;
+  };
+  c.pret = borne(charger(), 3400, () => ctrl.abort()).then(b => {
+    if (!b && cache.get(id) === c) cache.delete(id);
+    return c.buf = b;
+  });
+  cache.set(id,c);
+  if (cache.size > 18) cache.delete(cache.keys().next().value);
   return c;
+}
+const repli = {
+  admis:'admis_17', refoule:'refoule_03',
+  normal: (PACK?.phrases || []).find(([t]) => t.startsWith('Le mercato est ouvert !'))?.[2] || 'admis_17',
+  merci: (PACK?.phrases || []).find(([t]) => t === 'Merci beaucoup !')?.[2]
+};
+function reservesVoix() {
+  for (const id of [...Object.values(repli),'nina-secours','nina-bienvenue','nina-merci']) chargerClip(id,true);
 }
 function idsPour(texte, ton, genre, opt) {
   const morceaux = (opt && opt.morceaux) || [texte];
@@ -1950,42 +2044,66 @@ async function pretAParler(texte, ton, genre, opt) {
   return ids;
 }
 function preparerClip(texte, ton, genre, qui) { if (voixDedePrete()) { chargerClip(clipNom(qui)); chargerClip(clipPour(texte, ton, genre)); } }
-async function jouerClips(ids, texte) {
-  ids.forEach(chargerClip);
-  for (let i = 0; i < ids.length; i++) {
-    if (i) await attendre(90);
-    await jouerUnClip(ids[i]);
-  }
-  await attendre(Math.max(0, Math.min(2500, texte.length * 25) - 1200));
-}
-function jouerUnClip(id) {
-  const coach = $('coach');
-  const c = chargerClip(id);
-  AUDIO_PRET.delete(id);
-  return new Promise(res => {
-    let fini = false;
-    const stop = () => { if (fini) return; fini = true; clearTimeout(t); coach.classList.remove('parle'); res(); };
-    const t = setTimeout(stop, 13000);
-    if (window.speechSynthesis) speechSynthesis.cancel();
-    Promise.race([c.pret, attendre(5000).then(() => null)]).then(b => {
+// Un délai coupe réellement la source. Une vieille prise ne redémarre jamais sur le prochain dialogue.
+async function lireTampon(b, canal, debut) {
+  if (!b || !await moteurPret()) return false;
+  const ac = AC;
+  return new Promise(resolve => {
+    let source, garde, fini = false;
+    const fin = ok => {
       if (fini) return;
-      if (b && AC) {
-        try {
-          reveillerSon();
-          const src = AC.createBufferSource(); src.buffer = b;
-          const fg = AC.createGain(), t1 = AC.currentTime, dur = b.duration; // fondu de 8 ms au début et 40 ms à la fin : plus de « clac » entre deux phrases
-          fg.gain.setValueAtTime(0, t1); fg.gain.linearRampToValueAtTime(1, t1 + 0.008); fg.gain.setValueAtTime(1, t1 + Math.max(0.01, dur - 0.04)); fg.gain.linearRampToValueAtTime(0, t1 + dur);
-          src.connect(fg).connect(dest('voix'));
-          src.onended = stop; coach.classList.add('parle'); src.start();
-          return;
-        } catch (e) { /* secours ci-dessous */ }
+      fini = true; clearTimeout(garde);
+      if (source) {
+        source.onended = null;
+        try { source.stop(); source.disconnect(); } catch (_) {}
       }
-      // Secours : le lecteur audio classique
-      const a = new Audio(c.url);
-      a.onended = stop; a.onerror = stop;
-      coach.classList.add('parle');
-      a.play().catch(stop);
-    });
+      resolve(ok);
+    };
+    try {
+      source = ac.createBufferSource(); source.buffer = b;
+      const f = ac.createGain(), t = ac.currentTime;
+      f.gain.setValueAtTime(0,t); f.gain.linearRampToValueAtTime(.9,t+.008);
+      f.gain.setValueAtTime(.9,t+b.duration-.04); f.gain.linearRampToValueAtTime(0,t+b.duration);
+      source.connect(f).connect(dest(canal));
+      source.onended = () => fin(ac === AC && ac.currentTime >= t + b.duration - .06);
+      garde = setTimeout(() => fin(false), b.duration*1000 + 1300);
+      source.start(); debut();
+    } catch (_) { fin(false); }
+  });
+}
+async function jouerClips(ids, texte, ton, genre, opt) {
+  const admis = opt?.admis;
+  // Les phrases dynamiques de la coupe et du chronomètre sont lues en entier par Nina.
+  if (genre !== 'verdict' && ton !== 'lit' && (!ids.length || ids.some(id => /^g_/.test(id))) && speakerActif())
+    return direMicro(texte);
+  return auMicro(async () => {
+    const coach = $('coach');
+    const voix = async id => (id && await chargerClip(id).pret);
+    const composants = ids.filter(id => !id.startsWith('n_'));
+    let fichiers = await Promise.all(composants.map(voix));
+    let phrase = texte;
+    if (!fichiers.length || fichiers.some(b => !b) || (genre === 'verdict' && composants.some(id => !textesMP3.has(id)))) {
+      santeAudio.secours++;
+      const id = genre === 'verdict' ? (admis ? repli.admis : repli.refoule) : opt?.cadeau ? repli.merci : repli.normal;
+      fichiers = [await voix(id)]; phrase = textesMP3.get(id);
+    } else if (ids[0]?.startsWith('n_')) {
+      const prenom = await voix(ids[0]); if (prenom) fichiers.unshift(prenom);
+    }
+    if (!phrase || !fichiers[0]) { santeAudio.incidents++; return false; }
+    try {
+      for (let i=0; i<fichiers.length; i++) {
+        const affiche = () => {
+          if (!i && ton !== 'lit') bulle(phrase, ton === 'crie' || opt?.gros);
+          coach.classList.add('parle');
+        };
+        if (!await lireTampon(fichiers[i],'voix',affiche)) {
+          santeAudio.incidents++; verifierSon();
+          if (!await lireTampon(fichiers[i],'voix',affiche)) return false;
+        }
+        coach.classList.remove('parle');
+      }
+      return true;
+    } finally { coach.classList.remove('parle'); }
   });
 }
 // ton : 'crie', 'fache', 'content', 'lit' ou rien ; genre 'verdict' pour la réponse de Dédé à une fiche
@@ -1995,8 +2113,7 @@ function parler(texte, spectateur, ton, genre, opt) {
   if (voixDedePrete()) {
     // Quand il crie : il devient rouge, tremble et siffle, et lit sa réponse avec sa voix normale
     const ids = opt && opt.ids ? opt.ids : idsPour(texte, ton, genre, opt);
-    if (ids.length) return jouerClips(ids, texte);
-    return parlerAppareil(texte, false, crie, true); // pas d'enregistrement : texte seulement, jamais la voix robot
+    return jouerClips(ids, texte, ton, genre, opt);
   }
   if (!spectateur) {
     const p = preparerVoix(texte, ton);
@@ -2102,28 +2219,35 @@ function prechargerMicro(e) {
   if (e) for (const t of morceauxAppel(e)) SPEAKER.preparer(t).catch(() => {});
   for (const a of annonces.slice(0, 2)) if (a && a.micro) SPEAKER.preparer(a.micro).catch(() => {});
 }
-// Joue l'annonce si elle est prête à temps ; sinon on passe (Dédé dira le prénom s'il le connaît).
-// suite : d'autres bouts à dire juste après (chacun est fabriqué pendant que le précédent est joué)
-async function direMicro(texte, gong, suite, ecrit) {
-  if (!texte || !speakerActif()) return false;
-  let pcm = null;
-  try { pcm = await Promise.race([SPEAKER.preparer(texte), attendre(6000).then(() => null)]); } catch (e) { pcm = null; }
-  if (!pcm) return false;
-  (suite || []).forEach(t => SPEAKER.preparer(t).catch(() => {}));
-  const m = $('micro');
-  m.querySelector('span').textContent = ecrit || texte;
-  m.classList.add('on');
-  if (gong) { son('gong'); await attendre(650); }
-  try { await SPEAKER.jouer(pcm, AC); } catch (e) { /* rien */ }
-  for (const t of suite || []) {
-    let p = null;
-    try { p = await Promise.race([SPEAKER.preparer(t), attendre(9000).then(() => null)]); } catch (e) { p = null; }
-    if (!p) break;
-    m.querySelector('span').textContent = t;
-    try { await SPEAKER.jouer(p, AC); } catch (e) { /* rien */ }
-  }
-  m.classList.remove('on');
-  return true;
+function direMicro(texte, gong, suite, ecrit, terrain) {
+  if (!texte || !speakerActif()) return Promise.resolve(false);
+  return auMicro(async () => {
+    const m = $('micro');
+    function afficher(t) {
+      if (terrain) return terrain(t);
+      m.querySelector('span').textContent = t;
+      m.classList.add('on');
+    }
+    try {
+      if (gong) { son('gong'); await attendre(380); }
+      for (const t of [texte,...(suite || [])]) {
+        const pcm = await borne(SPEAKER.preparer(t,true), SPEAKER.pret() ? 8000 : 9500);
+        if (pcm && await moteurPret()) {
+          const debut = () => afficher(t === texte && ecrit || t);
+          const ok = await borne(SPEAKER.jouer(pcm,AC,debut), SPEAKER.duree(pcm)*1000+1800);
+          if (ok) { m.classList.remove('on'); continue; }
+        }
+        santeAudio.incidents++;
+        const [id, ligne] = /bienvenue/i.test(t) ? ['bienvenue','Bienvenue au stade ! Écris ton pays et dis-nous pourquoi Dédé doit te choisir !']
+          : /cadeau|merci pour/i.test(t) ? ['merci','Merci pour ton cadeau ! Dédé, t’as vu ça ?']
+          : ['secours','Une seconde, je règle mon micro. Dédé, à toi !'];
+        const b = await chargerClip('nina-' + id,true).pret;
+        santeAudio.secours++;
+        return await lireTampon(b,'nina',() => afficher(ligne)).then(ok => ok && id !== 'secours');
+      }
+      return true;
+    } finally { m.classList.remove('on'); }
+  });
 }
 
 // ---------- Bruitages ----------
@@ -2272,8 +2396,10 @@ function connecter() {
   let moi;
   try { moi = ws = new WebSocket(adresseLive()); } catch (e) { etat('adresse invalide'); return; }
   etat('connexion à ' + nomSource() + '…');
-  moi.onopen = () => { essais = 0; etat('connecté', true); };
+  const garde = setTimeout(() => { if (moi === ws && moi.readyState === 0) moi.close(); },12000);
+  moi.onopen = () => { clearTimeout(garde); if (moi !== ws) return; essais = 0; etat('connecté', true); };
   moi.onclose = ev => {
+    clearTimeout(garde);
     if (moi !== ws) return;
     const bloquant = ev.code === 4401 || ev.code === 4403;
     essais++;
@@ -2283,7 +2409,7 @@ function connecter() {
   };
   moi.onerror = () => {};
   moi.onmessage = m => {
-    if (typeof m.data !== 'string') return;
+    if (moi !== ws || typeof m.data !== 'string') return;
     let o;
     try { o = JSON.parse(m.data); } catch (e) { return; }
     try { recevoirBrut(o); } catch (e) { console.warn(e); }
@@ -2299,11 +2425,11 @@ function reconnecter() {
 }
 // Les services n'emploient pas tous les mêmes noms : on les ramène à ceux de TikFinity
 const TYPES = {
-  WebcastChatMessage: 'chat', WebcastGiftMessage: 'gift', WebcastLikeMessage: 'like', WebcastMemberMessage: 'member',
+  comment:'chat', join:'member', WebcastChatMessage: 'chat', WebcastGiftMessage: 'gift', WebcastLikeMessage: 'like', WebcastMemberMessage: 'member',
   WebcastSubNotifyMessage: 'subscribe', WebcastRoomUserSeqMessage: 'roomUser', roomUserSeq: 'roomUser'
 };
 // Journal des messages reçus (dans les réglages) : pour vérifier que tout le monde arrive bien jusqu'au jeu
-const JOURNAL = [], TYPES_RECUS = {};
+const JOURNAL = [], TYPES_RECUS = {}, messagesVus = new Set();
 function noter(type, d, res) {
   const u = (d && (d.user || d)) || {};
   const qui = String(u.nickname || u.uniqueId || u.userId || '?').slice(0, 28);
@@ -2326,7 +2452,15 @@ function recevoirBrut(o) {
   if (Array.isArray(o.messages)) { o.messages.forEach(recevoirBrut); return; }
   let type = String(o.event || o.type || o.method || '');
   const d = o.data || o;
+  if (!d || typeof d !== 'object') return;
   type = TYPES[type] || type;
+  const mid = d.common?.msgId || d.msgId || o.msgId;
+  if (mid && String(mid)!=='0' && ['chat','gift','member'].includes(type)) {
+    const k=type+':'+mid;
+    if (messagesVus.has(k)) return;
+    messagesVus.add(k);
+    if (messagesVus.size>1500) messagesVus.delete(messagesVus.values().next().value);
+  }
   if (/social/i.test(type)) {
     // Follow ou partage : on regarde le texte affiché par TikTok (Euler Stream envoie aussi des champs « followCount » à chaque fois)
     const c = d.common || {};
@@ -2565,10 +2699,11 @@ if (window.speechSynthesis) speechSynthesis.onvoiceschanged = chargerVoix;
 let acVu = { t: 0, temps: 0 }, sonCasse = false;
 function debloquerAudio(ac) { try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); } catch (e) { /* rien */ } }
 function nouveauMoteurAudio() {
+  santeAudio.moteurs++;
   const vieux = AC;
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); debloquerAudio(AC); } catch (e) { AC = vieux; return; }
   try { if (vieux) vieux.close(); } catch (e) { /* rien */ }
-  ambiance = null; lancerAmbiance();
+  sonCasse = false; ambiance = null; lancerAmbiance();
   acVu = { t: 0, temps: 0 };
   console.warn('son : nouveau moteur audio');
 }
@@ -2648,13 +2783,24 @@ function lancer() {
   manche = nouvelleManche(manche.n);
   // Ouverture dialoguée de Dédé et Nina (animateur.js) ; sinon l'ancien petit accueil
   if (!annonces.length) annonces.push((window.ANIMATEUR && window.ANIMATEUR.intro && window.ANIMATEUR.intro()) || { t: bienvenue(), expr: 'content', micro: 'Bienvenue au stade, la team ! Coach Dédé est dans la place.' });
+  if (AC && R.voix) reservesVoix();
   if (window.SPEAKER && R.voix && R.speaker !== false) SPEAKER.charger().catch(() => {});
   connecter();
   if (DEMO) demoAuto();
   setInterval(tic, 1000);
   setInterval(tournerConsigne, 6000);
   lancerAmbiance();
-  boucle();
+  // Un événement malformé ne doit pas tuer le direct.
+  (async () => {
+    for (;;) {
+      try { await boucle(); }
+      catch (_) {
+        santeAudio.incidents++;
+        if (courant) { const v = SPECT.get(courant.id); if (v?.entree === courant) v.entree = null; courant = null; }
+        await attendre(300);
+      }
+    }
+  })();
 }
 let verrou = null;
 async function garderEcranAllume() {
@@ -2708,7 +2854,7 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { ctx: { $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe: () => !!(quiz || tirs || finLive !== 0), esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { ctx: { santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length,  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
   reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), prolonger: ms => { manche.fin += ms; }, finirManche: () => { manche.fin = Date.now(); }, suspension: () => bloque };

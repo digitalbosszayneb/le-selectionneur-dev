@@ -19,6 +19,7 @@
   function sac(nom, liste, dejaVus) {
     let s = sacs[nom];
     if (!s) s = sacs[nom] = { reste: [], dernier: null, vus: new Set(dejaVus || []) };
+    s.reste = s.reste.filter(x => liste.includes(x));
     if (!s.reste.length) {
       s.reste = liste.filter(x => !s.vus.has(x));
       if (!s.reste.length) { s.vus.clear(); s.reste = liste.slice(); }
@@ -32,7 +33,8 @@
   const voices = l => (X.avecVoix(l) || []).filter(Boolean);
   const nb = () => (S.nbSpect ? S.nbSpect() : 0);
   const occupe = () => !!(X.occupe && X.occupe());
-  const interrompre = () => S.file.length > 0 || S.annonces.length > 0 || occupe();
+  let depart = 0;
+  const interrompre = () => S.file.length > 0 || S.annonces.length > 0 || occupe() || depart !== X.revision() || X.arrivees() > 0;
   const pause = ms => new Promise(r => setTimeout(r, ms));
 
   // ---------- Qui parle ? (pour mesurer les silences, tout compris) ----------
@@ -82,7 +84,8 @@
     }
     marquerVus('dede', OUVERTURE_DEDE); marquerVus('regle', [OUVERTURE_NINA[1]]);
     // si un vrai spectateur écrit pendant l'ouverture, elle s'arrête à la prochaine réplique et Dédé passe à lui
-    return { sketch: sk, arret: () => S.file.length > 0 };
+    const debut = X.revision();
+    return { sketch: sk, arret: () => S.file.length > 0 || X.revision() !== debut || X.arrivees() > 0 || S.annonces.length > 0 };
   };
 
   // ---------- 2) Le spectacle à vide ----------
@@ -182,11 +185,12 @@
     const m = maintenant(), p = [];
     const ajoute = (id, poids, ok = true) => { if (ok && id !== A.dernierType && poids > 0 && !INTERDITS.has('type:' + id)) p.push([id, poids]); };
     const V = window.V2;
+    const vide = !X.actifs();
     ajoute('regle', m - dernier.regle > 55000 ? 4 : 1);
     ajoute('dede', 3);
-    ajoute('chamaille', 5, ((RP.chamailleries && RP.chamailleries.sk) || []).some(X.sketchOk));
+    ajoute('chamaille', vide ? 9 : 5, ((RP.chamailleries && RP.chamailleries.sk) || []).some(X.sketchOk));
     ajoute('sketch', 2, (RP.sketchs || []).some(X.sketchOk));
-    ajoute('gag', 2.2, !!(V && V.actif && V.gags && V.gags.libre && V.gags.libre() && m - dernier.gag > 100000));
+    ajoute('gag', vide ? 5 : 2.2, !!(V && V.actif && V.gags && V.gags.libre && V.gags.libre() && m - dernier.gag > 100000));
     ajoute('chaos', 1.2, !!(window.SPECTACLE && window.SPECTACLE.chaos) && m - dernier.chaos > 130000);
     ajoute('bilan', 1.6, m - dernier.bilan > 80000 && m - A.debut > 90000);
     ajoute('passants', 2.4, nb() > 0 && m - dernier.passants > 75000);
@@ -202,12 +206,13 @@
   }
 
   // Écart voulu entre deux prises de parole : plus serré au début, plus calme ensuite
-  const ecart = () => { const t = maintenant() - A.debut; return t < 180000 ? 3500 + Math.random() * 4000 : 6500 + Math.random() * 8000; };
+  const ecart = () => { if (!X.actifs()) return 1800 + Math.random()*2200; const t = maintenant() - A.debut; return t < 180000 ? 3500 + Math.random() * 4000 : 6500 + Math.random() * 8000; };
 
   // Appelé par momentCalme() (toutes les ~10 s quand personne n'écrit). Renvoie false si on laisse faire l'ancien comportement.
   A.calme = async function () {
     if (!A.actif) return false;
     if (S.finLive && S.finLive() !== 0) return true;
+    depart = X.revision();
     if (occupe() || interrompre()) return true;
     if (!A.debut) A.debut = maintenant();
     if (!cible) cible = ecart();
@@ -215,6 +220,7 @@
     const id = choisirType();
     A.dernierType = id; A.n++; dernier[id] = maintenant();
     A.journal.push([Math.round((maintenant() - A.debut) / 1000), id]);
+    if (A.journal.length>100) A.journal.shift();
     try { await TYPES[id](); } catch (e) { if (!(e && e.message === 'stop')) console.warn('animateur', id, e); }
     derniereParole = maintenant(); cible = ecart();
     return true;
