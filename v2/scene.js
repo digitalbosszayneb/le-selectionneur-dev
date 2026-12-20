@@ -53,7 +53,7 @@
   // écran géant : conteneur dans l'espace du jeu (px de la scène), synchronisé avec la caméra
   const jh = mk('div', '', sc); jh.id = 'jh';
   sc.insertBefore(jh, root.nextSibling);
-  const jt = mk('div', '', jh); jt.id = 'jt'; jt.innerHTML = '<div class="tt">À QUI LE TOUR ?</div><div class="sub">CLASSEMENT DES PAYS</div>';
+  const jt = mk('div', '', jh); jt.id = 'jt'; jt.innerHTML = '<div class="tt">À QUI LE TOUR ? <span>ÉCRIS TON PAYS 👇</span></div>';
   mk('div', '', jh).id = 'jled';
   jh.appendChild($('guerre'));
   jh.appendChild($('passeport'));

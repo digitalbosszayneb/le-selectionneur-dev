@@ -305,7 +305,7 @@ let finLive = 0; // 0 : jeu normal · 1 : dernier match en cours · 2 : live ter
 let bloque = null; // pays suspendu par un carton rouge : { code, fin, par }
 const suspendu = code => !!(bloque && code && bloque.code === code && Date.now() < bloque.fin);
 
-function ajouterPoints(code, pts, montrer, qui) {
+function ajouterPoints(code, pts, montrer, qui, source) {
   if (!code || pts <= 0) return 0;
   if (manche.rush) pts *= 2;
   const avant = manche.scores[code] || 0;
@@ -314,6 +314,7 @@ function ajouterPoints(code, pts, montrer, qui) {
   J.scores[code] = (J.scores[code] || 0) + pts;
   if (qui && qui.id) noterJoueur(qui, code, pts);
   if (montrer !== false) flotter('+' + court(pts), code);
+  if (window.V2 && V2.points) V2.points(code, pts, qui, source || 'chat', !!manche.rush); // tableau du décor : montre exactement les points gagnés
   majGuerre();
   return pts;
 }
@@ -836,7 +837,7 @@ function mettreEnReserve(v, pts) {
 function verserReserve(v, code) {
   const r = v.reserve;
   v.reserve = null;
-  const pts = ajouterPoints(code, r.pts, undefined, v);
+  const pts = ajouterPoints(code, r.pts, undefined, v, 'quiz');
   toast(`${imgDrapeau(code, 48, 36)}<span><b>${esc(v.nom)}</b> joue pour ${esc(PAR_CODE[code])} : +${court(pts)} points du quiz</span>`);
   sauverJour();
 }
@@ -1053,7 +1054,7 @@ function quizGagne(v) {
   const t = $('tampon');
   t.className = ''; t.textContent = 'TROUVÉ'; void t.offsetWidth; t.className = 'admis frappe';
   son('tampon'); confettis(50);
-  ajouterPoints(v.pays, 10, undefined, v); sauverJour();
+  ajouterPoints(v.pays, 10, undefined, v, 'quiz'); sauverJour();
   annonces.push({ t: tirer(REPLIQUES.quizBravo), expr: 'joie', qui: v,
     micro: `Bien joué${nm ? ' ' + nm : ''} ! C'était : ${PAR_CODE[code]} ! Dix points pour ${PAR_CODE[v.pays]} !` });
   finQuiz(9000);
@@ -1082,7 +1083,7 @@ async function boucle() {
       if (o.siJuge && !(o.qui && o.qui.juge && o.qui.juge.verdict === o.siJuge)) continue;
       if (o.faire) o.faire();
       if (o.microSeul) { await speakerineDit(o.microSeul); await attendre(300); continue; } // Nina seule (un commentaire)
-      if (o.sketch) { await jouerSketch(o.sketch, () => false); await attendre(300); continue; } // dialogue Dédé / Nina
+      if (o.sketch) { await jouerSketch(o.sketch, o.arret || (() => false)); await attendre(300); continue; } // dialogue Dédé / Nina
       prechargerMicro();
       let opt = o;
       if (o.accueil) { expression('content'); bulle(o.t); } // le nom s'affiche pendant que le speaker parle
@@ -1128,7 +1129,8 @@ async function boucle() {
         continue;
       }
       else if (!quiz && calme >= 15 && finLive === 0 && Date.now() - dernierQuiz > 50000 && Date.now() - dernierTirs > 40000 && joueursQuiz() > 0) { lancerQuiz(); continue; }
-      if (calme % 10 === 5 && !quiz) await momentCalme();
+      // l'animateur (animateur.js) regarde toutes les 3 s s'il est temps de parler ; sans lui, l'ancien rythme : toutes les 10 s
+      if (!quiz && (window.ANIMATEUR && window.ANIMATEUR.actif ? calme % 3 === 2 : calme % 10 === 5)) await momentCalme();
       await attendre(1000);
       continue;
     }
@@ -1253,7 +1255,7 @@ async function lancerTirs() {
   const tous = [...tirs.choix.values()], buts = tous.filter(x => x.c !== cote);
   tirs = null;
   const parPays = {};
-  for (const { v } of buts) if (v.pays) { ajouterPoints(v.pays, 10, undefined, v); parPays[v.pays] = (parPays[v.pays] || 0) + 1; }
+  for (const { v } of buts) if (v.pays) { ajouterPoints(v.pays, 10, undefined, v, 'tir'); parPays[v.pays] = (parPays[v.pays] || 0) + 1; }
   sauverJour();
   const c = $('coach'); c.classList.add('hop'); setTimeout(() => c.classList.remove('hop'), 600);
   const meilleur = Object.entries(parPays).sort((a, b) => b[1] - a[1])[0];
@@ -1301,6 +1303,8 @@ function sketchsDisponibles() {
   return ok.length ? ok : l;
 }
 async function momentCalme() {
+  // Le rythme du spectacle à vide est réglé par l'animateur (animateur.js) ; false = on laisse faire l'ancien comportement
+  if (window.ANIMATEUR && window.ANIMATEUR.calme && await window.ANIMATEUR.calme() !== false) return;
   const r = Math.random(), maintenant = Date.now();
   // Des gens regardent, personne n'écrit : la speakerine compte, Dédé clashe
   if (NB_SPECT > 0 && maintenant - dernierCommentaire > 40000 && maintenant - dernierPassants > 75000 && REPLIQUES.passants) {
@@ -1378,7 +1382,7 @@ async function traiter(e) {
   }
   if (admis) {
     J.admis++;
-    if (e.pays) ajouterPoints(e.pays, 10, undefined, e);
+    if (e.pays) ajouterPoints(e.pays, 10, undefined, e, 'selection');
     ouvrirBarriere(2600);
     son('admis');
     sortir(e, true, 500);
@@ -2593,7 +2597,8 @@ function lancer() {
   if (lance) return;
   lance = true;
   manche = nouvelleManche(manche.n);
-  if (!annonces.length) annonces.push({ t: bienvenue(), expr: 'content', micro: 'Bienvenue au stade, la team ! Coach Dédé est dans la place.' });
+  // Ouverture dialoguée de Dédé et Nina (animateur.js) ; sinon l'ancien petit accueil
+  if (!annonces.length) annonces.push((window.ANIMATEUR && window.ANIMATEUR.intro && window.ANIMATEUR.intro()) || { t: bienvenue(), expr: 'content', micro: 'Bienvenue au stade, la team ! Coach Dédé est dans la place.' });
   if (window.SPEAKER && R.voix && R.speaker !== false) SPEAKER.charger().catch(() => {});
   connecter();
   if (DEMO) demoAuto();

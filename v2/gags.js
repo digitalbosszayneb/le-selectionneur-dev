@@ -40,7 +40,15 @@
     D.mode('angry'); S.bulle('NINA !!', 1600); N.parle = true; A.bubble('Quoi ? Hors-jeu.', 1800); snd('rimshot'); await pas(1500);
     N.parle = false; D.mode('hips'); A.aller(430, N.y, 150); D.aller(D.x + 40, D.y + 4, 80); await pas(1600); snd('klaxon');
   }
-  const GAGS = { interview, glissade, sifflet };
+  // 4) Dédé lance l'entraînement : sifflet, échauffement, jonglage, Nina commente
+  async function entrainement() {
+    V2.cam('wide'); D.cesser(); D.mode('open'); D.st.talk = true;
+    snd('sifflet'); S.bulle('ENTRAÎNEMENT ! Tout le monde s\'échauffe !', 2300); equipe('etire'); await pas(1500); equipe('etire'); await pas(900); D.st.talk = false;
+    snd('sifflet'); D.mode('flex'); D.st.talk = true; S.bulle('Maintenant, jonglage !', 1800); equipe('jongle'); await pas(1900); D.st.talk = false;
+    A.entrer(430, 490, -1); N.parle = true; A.bubble('Ils s\'entraînent en attendant ton pays 👀', 2600); await A.aller(330, 492, 80); await pas(2500); N.parle = false;
+    D.mode('hips'); D.st.talk = true; S.bulle('Les genoux ! Les GENOUX !', 1800); equipe('danse'); snd('rimshot'); await pas(1900); D.st.talk = false;
+  }
+  const GAGS = { interview, glissade, sifflet, entrainement };
   async function jouer(id) {
     if (G.enCours || F.actif || S.enCours) return;
     G.enCours = true; G.dernier = Date.now(); G.dernierId = id; S.libre(true);
@@ -48,6 +56,7 @@
     finally { A.sortir(); if (D.st.mode !== 'idle') D.mode('idle'); D.st.talk = false; D.cesser(); S.libre(false); V2.cam('wide'); G.enCours = false; if (!V2.vie.occupe) D.aller(180, 446, 70); }
   }
   G.jouer = jouer;
+  G.libre = () => libre();
   function libre() { return V2.actif && !document.hidden && !V2.vie.occupe && V2.dedeLibre !== false && !F.actif && !S.enCours && !G.enCours && D.st.mode === 'idle' && !D.st.talk; }
   // une scène toutes les 2 à 3 minutes environ, quand tout est calme
   let prochain = Date.now() + 45000 + Math.random() * 40000;
