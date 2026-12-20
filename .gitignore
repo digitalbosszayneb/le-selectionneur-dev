@@ -1,2 +1,4 @@
 outils/voix/venv/
 outils/voix/pack/*.wav
+
+outils/voix/.prises/

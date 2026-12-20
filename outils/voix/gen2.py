@@ -90,3 +90,8 @@ for item in liste:
         p = f"{dossier}/{nom}.e{e}.wav"
         if os.path.exists(p): os.remove(p)
     journal.write(json.dumps({"id": nom, "ton": ton, "texte": txt, "entendu": meilleur[2], "score": round(meilleur[0], 2)}, ensure_ascii=False) + "\n"); journal.flush()
+
+    if os.environ.get("DEDE_SAUVER") == "1" and meilleur[0] >= 0.85:
+        import subprocess
+        subprocess.run(["bash","sauver.sh",str(Path(dossier).resolve())],
+                       env={**os.environ,"PYTHON":sys.executable},check=True)

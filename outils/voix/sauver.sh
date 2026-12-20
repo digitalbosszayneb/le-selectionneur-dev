@@ -3,6 +3,10 @@
 set -eu
 cd "$(dirname "$0")/../.."
 [[ "$(basename "$PWD")" == le-selectionneur-dev && "$(git branch --show-current)" == codex/dede-stabilite ]] || exit 2
+if command -v flock >/dev/null; then
+  exec 9>"$(git rev-parse --git-dir)/prises.lock"
+  flock 9
+fi
 node outils/voix/relier.js "$1"
 if git diff --quiet -- voix/voix.js; then exit 0; fi
 "${PYTHON:-python3}" outils/voix/verifier.py
