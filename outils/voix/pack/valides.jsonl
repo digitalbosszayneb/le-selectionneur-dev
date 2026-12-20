@@ -47,3 +47,4 @@
 {"id":"d2_c057d8e2","ton":"normal","texte":"Je sais plus.","entendu":"Je sais plus,  [coupé]","score":1,"modele":"Je sais plus."}
 {"id":"d2_b81db83b","ton":"normal","texte":"Nina, fais une annonce solennelle.","entendu":"Nina fait une annonce solennelle.","score":0.97,"modele":"Nina, fais une annonce solennelle."}
 {"id":"d2_70a99294","ton":"fache","texte":"Je déclare que j'ai rien à déclarer.","entendu":"Je déclare que Jérin a déclaré.  [coupé]","score":0.89,"modele":"Je déclare que j'ai rien à déclarer."}
+{"id":"d2_ff5bacf5","ton":"normal","texte":"Nina, si je disparais, tu continues le live ?","entendu":"Nina, si je disparais, tu continues le livre.","score":0.99,"modele":"Nina, si je disparais, tu continues le live ?"}
