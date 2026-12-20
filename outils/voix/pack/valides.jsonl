@@ -56,3 +56,4 @@
 {"id":"d2_d55609a9","ton":"normal","texte":"Nina, comment on appelle un gardien qui arrête rien ?","entendu":"Nina, comment ton appel un gardien qui arrêtrait rien  [coupé]","score":0.92,"modele":"Nina, comment on appelle un gardien qui arrête rien ?"}
 {"id":"d2_4de2f282","ton":"crie","texte":"Non ! Un gardien de la paix !","entendu":"Non, un gardien de la paix.","score":1,"modele":"Non ! Un gardien de la paix !"}
 {"id":"d2_fdd69ebf","ton":"fache","texte":"Moi non plus. Je viens de comprendre que c'est nul.","entendu":"Moi, non plus, je viens de comprendre que c'est nulle.","score":0.98,"modele":"Moi non plus. Je viens de comprendre que c'est nul."}
+{"id":"d2_ff48ce21","ton":"fache","texte":"Je la dévoile jamais.","entendu":"Je la dévoie jamais.","score":0.97,"modele":"Je la dévoile jamais."}
