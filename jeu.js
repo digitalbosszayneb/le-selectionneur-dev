@@ -24,7 +24,7 @@ const duMoment = l => {
   const ok = l.filter(x => !hors.test(typeof x === 'string' ? x : (x && x.t) || ''));
   return ok.length ? ok : l;
 };
-const bienvenue = () => (leSoir() ? 'Bonsoir' : 'Bonjour') + ' ! Écrivez votre pays et pourquoi vous méritez votre place. Je lis tout.';
+const bienvenue = () => (leSoir() ? 'Bonsoir' : 'Bonjour') + ' ! Écris ton pays et pourquoi tu mérites ta place. Je lis tout.';
 // Avec la voix enregistrée, Dédé choisit d'abord parmi les phrases qu'il sait dire
 let AVEC_VOIX = null;
 // Une liste de phrases, réduite à celles qui ont la voix de Dédé (null s'il n'y en a aucune : on prend une autre liste)
@@ -239,10 +239,11 @@ function porter(emoji, ou) {
   a.textContent = emoji; a.classList.add('on');
   clearTimeout(accT); accT = setTimeout(() => a.classList.remove('on'), 15000);
 }
-function popCadeau(nomCadeau, diamants) {
+function popCadeau(nomCadeau, diamants, v) {
   const g = cadeauConnu(nomCadeau);
   if (g && g.porte) porter(g.emojiPorte || g.emoji, g.porte);
-  dinguerie(g); // chaque cadeau : une dinguerie de Dédé (jamais annoncée à l'avance, aucun avantage dans le jeu)
+  // Chaque cadeau : un moment de spectacle (spectacle.js) ou, à défaut, une dinguerie de Dédé. Jamais annoncé à l'avance, aucun avantage dans le jeu.
+  if (!(window.SPECTACLE && window.SPECTACLE.cadeau({ v, nom: nomCadeau, diamants, g }))) dinguerie(g);
   if (Date.now() - popA < 600) return;
   popA = Date.now();
   const el = document.createElement('div');
@@ -426,6 +427,11 @@ function finManche() {
       annonces.splice(1, 0, { t: phrase, expr: 'content' });
       clearTimeout(coupeT);
       coupeT = setTimeout(montrerCoupe, 7300);
+      // Réaction de Dédé à la fin du match : fier si ça a beaucoup écrit, de mauvaise foi sinon
+      if (Math.random() < 0.6) {
+        const total = top.reduce((a, x) => a + x[1], 0), liste = total >= 40 ? REPLIQUES.matchGagne : REPLIQUES.matchPerdu;
+        if (liste && liste.length) annonces.splice(2, 0, { t: tirer(avecVoix(liste) || liste), expr: total >= 40 ? 'content' : 'fache', ton: total >= 40 ? 'content' : 'fache', expire: Date.now() + 45000 });
+      }
     }
   } else if (!finLive) {
     annonces.unshift('Coup de sifflet final ! Zéro partout, quel match nul. On recommence !');
@@ -795,7 +801,7 @@ function surCadeauSimple(u, nomCadeau, diamants) {
   const r = J.rois[v.id] || (J.rois[v.id] = { nom: v.nom, parle, d: 0 });
   r.nom = v.nom; r.parle = parle; r.d += diamants;
   if (diamants >= 30) danser();
-  popCadeau(nomCadeau, diamants);
+  popCadeau(nomCadeau, diamants, v);
   son('cadeau');
   toast(`<span>🎁 <b>${esc(v.nom)}</b> offre ${esc(nomCadeau)} · merci !</span>`);
   // « prénom, merci ! » + sa phrase sur le cadeau (les très gros cadeaux ont leur propre réaction)
@@ -804,7 +810,7 @@ function surCadeauSimple(u, nomCadeau, diamants) {
     // Le merci passe avant les autres annonces ; s'il arrive trop tard (Dédé occupé), on le saute
     const m = cadeauConnu(nomCadeau) ? merciPour(v, nomCadeau) : { t: remplir(tirer(REPLIQUES.merciCadeau), parle, v.pays), expr: 'content', qui: v, micro: nomMicro(v) && `Cadeau de ${nomMicro(v)} !` };
     annonces.unshift(Object.assign(m, { expire: Date.now() + 25000 }));
-    // Josiane en rajoute une fois sur deux (après le merci de Dédé)
+    // Nina en rajoute une fois sur deux (après le merci de Dédé)
     const kdo = cadeauConnu(nomCadeau), com = (kdo && kdo.m) || REPLIQUES.cadeauMicro;
     if (com && Math.random() < 0.5 && annonces.length < 4) annonces.splice(1, 0, { microSeul: tirer(com), expire: Date.now() + 30000 });
   }
@@ -1062,7 +1068,8 @@ async function boucle() {
       if (o.expire && Date.now() > o.expire) continue; // un merci arrivé trop tard : le message à l'écran a suffi
       if (o.siJuge && !(o.qui && o.qui.juge && o.qui.juge.verdict === o.siJuge)) continue;
       if (o.faire) o.faire();
-      if (o.microSeul) { await speakerineDit(o.microSeul); await attendre(300); continue; } // Josiane seule (un commentaire)
+      if (o.microSeul) { await speakerineDit(o.microSeul); await attendre(300); continue; } // Nina seule (un commentaire)
+      if (o.sketch) { await jouerSketch(o.sketch, () => false); await attendre(300); continue; } // dialogue Dédé / Nina
       prechargerMicro();
       let opt = o;
       if (o.accueil) { expression('content'); bulle(o.t); } // le nom s'affiche pendant que le speaker parle
@@ -1210,7 +1217,7 @@ async function lancerTirs() {
   // Le compte à rebours et le nombre de tirs tournent dès l'apparition des cages
   const majCg = setInterval(() => { if (!tirs) return; $('cg-chrono').textContent = Math.max(0, Math.ceil((tirs.t + 20000 - Date.now()) / 1000)) + ' s'; $('cg-n').textContent = tirs.choix.size ? tirs.choix.size + ' tir' + (tirs.choix.size > 1 ? 's' : '') : ''; }, 300);
   son('sifflet');
-  await speakerineDit('Tirs au but ! Écrivez 1, 2 ou 3 pour choisir où vous tirez !', true);
+  await speakerineDit('Tirs au but ! Écris 1, 2 ou 3 pour choisir où tu tires !', true);
   await dedeDit(tirer(REPLIQUES.tirs.debut), 'crie', false);
   while (Date.now() < tirs.t + 20000) await attendre(300);
   clearInterval(majCg);
@@ -2621,5 +2628,5 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; } };
+window.SELECTION = { ctx: { $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; } };
 }

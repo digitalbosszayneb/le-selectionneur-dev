@@ -1,6 +1,6 @@
 // Construit le dossier voix/ du jeu : MP3 normalisés + voix.js (liste des phrases enregistrées)
 const fs = require('fs'), { execFileSync } = require('child_process');
-const ICI = __dirname, DEST = require('path').resolve(__dirname, '../../voix');
+const ICI = process.env.VOIX_OUTILS || __dirname, DEST = process.env.DEST_VOIX || require('path').resolve(__dirname, '../../voix');
 const L = JSON.parse(fs.readFileSync(ICI + '/pack/lignes.json'));
 const fait = new Map();
 for (const l of fs.readFileSync(ICI + '/pack/journal.jsonl', 'utf8').split('\n')) { if (!l.trim()) continue; const j = JSON.parse(l); fait.set(j.id, j); }
