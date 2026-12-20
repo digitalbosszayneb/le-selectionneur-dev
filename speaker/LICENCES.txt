@@ -1,0 +1,10 @@
+Speaker du stade — voix gratuite qui tourne sur l'appareil
+
+- Voix « siwis » (fr_FR-siwis-medium) du projet Piper : https://huggingface.co/rhasspy/piper-voices
+  Données : SIWIS French Speech Synthesis Database (Université d'Édimbourg), licence CC BY 4.0
+  https://datashare.is.ed.ac.uk/handle/10283/2353
+- Piper (synthèse vocale) : https://github.com/rhasspy/piper — licence MIT
+- piper_phonemize.js / .wasm / .data : https://github.com/diffusion-studio/piper-wasm (MIT),
+  construit à partir de piper-phonemize (https://github.com/rhasspy/piper-phonemize) et de
+  eSpeak NG (https://github.com/espeak-ng/espeak-ng, licence GPL-3.0 : le code source est à ces adresses)
+- ONNX Runtime Web 1.18.0 (ort.wasm.min.js, ort-wasm*.wasm) : https://github.com/microsoft/onnxruntime — licence MIT
