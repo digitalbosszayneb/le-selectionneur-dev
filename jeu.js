@@ -343,6 +343,7 @@ function butPays(code, qui) {
   dernierBut = t;
   grandEcran('⚽', 'BUT ! ' + String(PAR_CODE[code] || '').toUpperCase(), 'or', 2400);
   son('fanfare'); confettis(60);
+  if (window.V2 && V2.but) V2.but(code, qui);
   if (qui && qui.nom) toast(`${imgDrapeau(code, 48, 36)}<span>⚽ <b>${esc(qui.nom)}</b> marque pour ${esc(PAR_CODE[code])} !</span>`);
   if (annonces.length < 3) annonces.unshift({ microSeul: tirer([`But ! ${PAR_CODE[code]} marque !`, `Et c'est le but pour ${PAR_CODE[code]} ! Le stade est en feu !`, `${PAR_CODE[code]} marque ! C'est une dinguerie !`]), expire: t + 15000 });
 }
@@ -587,6 +588,7 @@ function surCommentaire(u, texte) {
   if (!propre(texte) || ignore(texte)) return 'filtré (lien ou mot interdit)';
   const v = spect(u);
   v.vu = Date.now();
+  if (window.V2 && V2.commentaire) V2.commentaire(texte, v); // animations secrètes (gratuites, sans effet sur le jeu)
   if (window.SPECTACLE && window.SPECTACLE.vu) window.SPECTACLE.vu(v); // fidélité : habitués reconnus (données réelles seulement)
   if (finLive === 2) { vestiaireFerme(v); return 'live terminé'; }
   let code = trouverPays(texte);
@@ -1440,6 +1442,7 @@ function dessinerGuerre() {
   const sig = JSON.stringify(top) + susp;
   if (sig === guerreSig) return;
   guerreSig = sig;
+  if (window.V2 && V2.classement) V2.classement(top);
   let h = '';
   for (let i = 0; i < 5; i++) {
     const t = top[i];
@@ -1600,8 +1603,10 @@ function majFile() {
   const noms = file.slice(0, 3).map(e => e.nom);
   $('s-file').textContent = 'Suivant : ' + (noms.length ? noms.join(' · ') : 'personne');
   $('suivant').classList.toggle('vide', !noms.length);
+  if (window.V2 && V2.file) V2.file(courant, visibles);
 }
 function sortir(e, admis, delai) {
+  if (window.V2 && V2.sortir) V2.sortir(e, admis, delai);
   const el = PERSOS.get(e.n);
   if (!el) return;
   el.dataset.sort = '1';
@@ -1675,6 +1680,7 @@ function annonce(style, code, titre, texte, duree) {
   annonceT = setTimeout(() => a.classList.remove('on'), duree || 4000);
 }
 function ola() {
+  if (window.V2 && V2.public) V2.public('ola');
   const fs = document.querySelectorAll('.foule');
   fs.forEach(f => { f.classList.remove('ola'); void f.getBoundingClientRect(); f.classList.add('ola'); });
   son('foule');

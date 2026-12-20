@@ -1,0 +1,107 @@
+/* LE SÉLECTIONNEUR — nouveau décor. Tout est sous « body.v2 » : sans ?v1 et en portrait. */
+#v2,#jh{display:none}
+body.v2 #v2{display:block}
+body.v2 #jh{display:block}
+#v2{position:absolute;left:0;top:0;width:360px;height:640px;transform:scale(3);transform-origin:0 0;overflow:hidden;background:#05070f;font-size:12px}
+#v2 div,#v2 img{position:absolute}
+#v2 .L{left:0;top:0;width:360px;height:640px;transform-origin:0 0;will-change:transform}
+#v2 .rg{display:block}
+#v2 .rg img{left:0;top:0;display:block}
+#v2 .hdw{width:0;height:0}
+#v2 .hd{left:0;top:0;width:280px;height:296px;transform:scale(.8) translate(-140px,-290px);transform-origin:0 0}
+#v2 .rig{left:0;top:0;width:0;height:0}
+#v2 .v{visibility:hidden}#v2 .v.on{visibility:visible}
+#v2 #dhead{transition:filter .35s}
+#v2.hot #dhead{filter:saturate(2.4) hue-rotate(-18deg) brightness(.93)}
+#v2 .sh{pointer-events:none;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
+/* lumières */
+#v2beams i{position:absolute;display:block;mix-blend-mode:screen;transform-origin:50% 0;pointer-events:none}
+#v2beams .b1{left:2px;top:18px;width:200px;height:420px;background:linear-gradient(180deg,rgba(255,248,215,.34),rgba(255,248,215,0) 80%);clip-path:polygon(8% 0,26% 0,100% 100%,30% 100%);animation:v2sway 7s ease-in-out infinite alternate}
+#v2beams .b2{left:158px;top:18px;width:200px;height:420px;background:linear-gradient(180deg,rgba(255,248,215,.34),rgba(255,248,215,0) 80%);clip-path:polygon(74% 0,92% 0,70% 100%,0 100%);animation:v2sway 8.5s ease-in-out infinite alternate-reverse}
+@keyframes v2sway{from{opacity:.55;transform:rotate(-1.4deg)}to{opacity:1;transform:rotate(1.4deg)}}
+#v2 .fl{position:absolute;display:block;width:9px;height:9px;opacity:0;background:radial-gradient(circle,#fff 0,#fff 18%,rgba(255,255,255,0) 62%);animation:v2fl 3s linear infinite}
+#v2 .fl:before,#v2 .fl:after{content:"";position:absolute;left:50%;top:50%;background:#fff;opacity:.85}
+#v2 .fl:before{width:1px;height:16px;margin:-8px 0 0 -.5px}#v2 .fl:after{height:1px;width:16px;margin:-.5px 0 0 -8px}
+@keyframes v2fl{0%,90%,100%{opacity:0;transform:scale(.3)}93%{opacity:1;transform:scale(1.2)}96%{opacity:.2;transform:scale(.8)}}
+#v2.chaud .fl{animation-duration:.7s}
+#v2ola i{position:absolute;display:block;top:0;bottom:0;width:90px;left:-90px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(190,225,255,.5),rgba(255,255,255,0))}
+#v2ola.on{opacity:1!important;transition:opacity .4s}#v2ola.on i{animation:v2ola 1.7s linear 2}
+@keyframes v2ola{to{transform:translateX(540px)}}
+#v2foule.saute{opacity:.9!important;animation:v2saute .17s ease-in-out infinite alternate}
+@keyframes v2saute{from{transform:translateY(0)}to{transform:translateY(-2.4px)}}
+#v2foule.huee{opacity:1!important;filter:brightness(.55) sepia(.8) hue-rotate(-30deg) saturate(3);animation:v2huee .09s linear infinite alternate}
+@keyframes v2huee{from{transform:translateX(-1px)}to{transform:translateX(1px)}}
+#v2flags .dr{position:absolute;width:22px;height:15px;border-radius:2px;transform-origin:0 50%;animation:v2wave .55s ease-in-out infinite alternate;box-shadow:0 1px 3px #0008;object-fit:cover}
+#v2flags .mat{position:absolute;width:1.4px;background:#6b4a2b;border-radius:1px}
+@keyframes v2wave{from{transform:skewY(-5deg) scaleX(.94)}to{transform:skewY(6deg) scaleX(1.02)}}
+#v2smoke .fu{position:absolute;border-radius:50%;filter:blur(7px);opacity:0;mix-blend-mode:screen}
+#v2vig{left:0;top:0;width:360px;height:640px;z-index:40;background:radial-gradient(ellipse at 50% 55%,transparent 50%,rgba(220,20,30,.55));opacity:0;transition:opacity .3s;pointer-events:none}
+#v2vig.on{opacity:1}
+#v2white{left:0;top:0;width:360px;height:640px;z-index:41;background:#fff;opacity:0;pointer-events:none}
+#v2 .puff{border-radius:50%;background:radial-gradient(circle,#fff,#ddd 60%,#ccc0);opacity:0}
+/* logo et Nina (studio) */
+#v2logo{left:9px;top:9px;display:flex;align-items:center;gap:6px;height:22px;padding:0 9px 0 7px;border-radius:11px;background:linear-gradient(180deg,#ffffff26,#ffffff0d);border:1px solid #ffffff30;font:900 10.5px "Arial Black",Impact,sans-serif;letter-spacing:.9px;font-style:italic;z-index:50;white-space:nowrap}
+#v2logo .dot{width:7px;height:7px;border-radius:50%;background:#ff2d3d;box-shadow:0 0 8px #ff2d3d;animation:v2blk 1.3s infinite;display:block}
+#v2logo small{font:800 8px -apple-system,Arial,sans-serif;color:#ff6b77;letter-spacing:1.2px;font-style:normal;margin-right:1px}
+@keyframes v2blk{50%{opacity:.3}}
+#v2nina{left:8px;top:204px;width:104px;height:106px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#27407f,#0b1534 70%);border:1px solid #ffffff38;box-shadow:0 6px 18px #000a,inset 0 0 0 1px #00000055;z-index:50;transition:opacity .4s}
+#v2nina:before{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(115deg,rgba(255,255,255,.18),transparent 40%);pointer-events:none}
+#v2nina.terrain{opacity:.45}
+#v2ninab{left:1px;top:5px;width:280px;height:374px;transform:scale(.36);transform-origin:0 0}
+#v2ntag{z-index:4;left:0;right:0;bottom:0;height:17px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;background:linear-gradient(90deg,#0a1230f0,#1b2f78f0);font:800 8.5px -apple-system,Arial,sans-serif;letter-spacing:1.2px;color:#fff}
+#v2ntag i{font-style:normal;display:flex;align-items:center;gap:3px;color:#ff8a94;font-size:7px}
+#v2ntag i:before{content:"";width:5px;height:5px;border-radius:50%;background:#ff2d3d;animation:v2blk 1.3s infinite}
+/* acteurs */
+#v2 .act{width:0;height:0}
+#v2 .act .m{left:0;top:0;width:0;height:0}
+#v2 .act .p{display:block}
+#v2 .nom{left:0;top:0;transform:translate(-50%,0);white-space:nowrap;font:800 7.4px -apple-system,Arial,sans-serif;background:#0b1224cc;border:1px solid #ffffff2a;border-radius:7px;padding:1px 5px;color:#dbe8ff;letter-spacing:.3px;display:flex;align-items:center;gap:3px;z-index:9}
+#v2 .nom img{position:static;width:10px;height:7px;border-radius:1px;object-fit:cover}
+#v2 .bulle2{transform:translate(-50%,0);background:#fff;color:#16161d;border-radius:8px;padding:3px 7px;font:700 8px/1.2 -apple-system,Arial,sans-serif;max-width:130px;width:max-content;box-shadow:0 2px 8px #0009;z-index:30;text-align:center}
+#v2 .bulle2:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:#fff}
+#v2 .ring{left:-30px;width:60px;height:16px;border-radius:50%;border:2px solid #6ff0b8;box-shadow:0 0 14px #6ff0b8,inset 0 0 12px #6ff0b8aa;opacity:0;transform:scale(.4);transition:.3s}
+#v2 .act.sel .ring{opacity:1;transform:scale(1)}
+#v2 .ballon{width:0;height:0}
+#v2 .ballon img{left:-5px;top:-10px;width:10px;height:10px}
+#v2 .fx{pointer-events:none}
+
+/* ---------- le jeu existant, habillé pour le nouveau décor ---------- */
+body.v2 #avant,body.v2 #decor,body.v2 #decor-g,body.v2 #fenetre,body.v2 #file,body.v2 #barriere,body.v2 #titre,body.v2 #suivant,body.v2 #legende,body.v2 #plus,body.v2 #nina-av{display:none!important}
+body.v2 #consigne{top:111px;background:linear-gradient(180deg,#0b1633ee,#060c20ee);color:#fff;border:3px solid #6fb7ff55;box-shadow:0 12px 40px #0008;font:700 33px/1 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;padding:13px 38px;border-radius:40px;letter-spacing:.2px}
+body.v2 #stats{top:27px;left:auto;right:24px;justify-content:flex-end;gap:8px;zoom:.78}
+body.v2 #stats .pill:nth-child(3){display:none}
+body.v2 #bandeau{top:590px;font-size:22px;padding:3px 18px;z-index:6;opacity:.9}
+body.v2 #bulle{left:354px;top:618px;width:702px;min-height:0;background:linear-gradient(180deg,#0b1633ee,#060c20ee);color:#fff;border:3px solid #ff5a6a77;border-radius:36px;padding:16px 28px 18px;box-shadow:0 18px 54px #0009}
+body.v2 #bulle::before,body.v2 #bulle::after{display:none}
+body.v2 #b-qui{color:#ff7b88;font:900 21px/1 -apple-system,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.v2 #b-texte{color:#fff;font:600 35px/1.25 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;max-height:132px;overflow:hidden}
+body.v2 #bulle.cri{border-color:#ff4b5c}body.v2 #bulle.cri #b-texte{color:#ffb3bb;font-size:42px}
+body.v2 #micro{left:354px;top:618px;max-width:702px;width:702px;transform:translateY(-12px);border-radius:36px;background:linear-gradient(180deg,#0b1633f2,#060c20f2);border:3px solid #6fb7ff77;padding:16px 28px;box-shadow:0 18px 54px #0009;z-index:10}
+body.v2 #micro.on{transform:none}
+body.v2 #micro b{background:none;color:#7fc4ff;font:900 24px -apple-system,Arial,sans-serif;letter-spacing:5px;padding:0;animation:none}
+body.v2 #micro span{white-space:normal;font:600 38px/1.28 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#fff}
+body.v2 #micro{flex-wrap:wrap;gap:6px 16px;border-radius:36px}
+body.v2 .kdo{left:470px;top:1000px}
+body.v2 #toasts{top:1500px}
+/* écran géant : il contient la fiche du joueur, le classement et les grands messages */
+#jh{position:absolute;left:162px;top:228px;width:753px;height:360px;z-index:3;border-radius:14px;overflow:hidden;background:#02050d;transform-origin:50% 50%;will-change:transform}
+#jh>*{position:absolute}
+#jh[data-m=idle] #passeport{display:none}
+#jh[data-m=pass] #guerre,#jh[data-m=pass] #jt{display:none}
+#jt{left:0;top:0;width:753px;padding-top:26px;text-align:center;font-family:"Arial Black",Impact,sans-serif;background:radial-gradient(ellipse at 50% 0,#12326a,#050b1c 70%);height:360px}
+#jt .tt{font-size:58px;letter-spacing:1.5px;font-style:italic;transform:skewX(-8deg);background:linear-gradient(180deg,#fff,#8fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #3ab6ff88);line-height:1}
+#jt .sub{font:800 22px -apple-system,Arial,sans-serif;letter-spacing:7px;color:#7fb6e8;margin-top:10px}
+#jh #guerre{left:0;top:150px;width:1000px;height:114px;transform:scale(.753);transform-origin:0 0;pointer-events:auto;background:transparent;border-color:#ffffff14}
+#jh #passeport{left:0;top:0;width:753px;height:360px;padding:0;border-radius:0;background:radial-gradient(ellipse at 50% 0,#12326a,#050b1c 78%);box-shadow:none}
+#jh #page{border-radius:0;background:none;color:#fff;padding:30px 36px;gap:34px;align-items:center}
+#jh #p-gauche{width:230px}
+#jh #p-drapeau{width:230px;height:172px;box-shadow:0 0 0 4px #ffffff55,0 8px 30px #0008}
+#jh #p-pays{color:#bfe6ff;font-size:30px}
+#jh #p-type{color:#7fd8ff;font-size:24px;letter-spacing:.14em}
+#jh #p-nom{color:#fff;font-size:62px;text-shadow:0 0 18px #3ab6ff77}
+#jh #p-raison{color:#e6f4ff;font-size:36px;-webkit-line-clamp:3}
+#jh #page.ouvert #p-nom{color:#fff;font-size:64px}
+#jh #tampon{right:30px;top:178px;font-size:58px;background:#02050dcc}
+#jh #magie{left:50%;top:50%;scale:.5;z-index:40}
+#jh #magie.on{background:radial-gradient(ellipse,#02050dee,#02050dcc);padding:30px 60px;border-radius:40px}
+#jled{left:0;top:0;width:753px;height:360px;z-index:6;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 7px),repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 2px,transparent 2px 7px),linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,0) 38%),radial-gradient(ellipse at 50% 120%,rgba(60,190,255,.25),transparent 60%)}
