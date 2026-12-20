@@ -36,3 +36,4 @@
 {"id":"d2_a7b841e4","ton":"normal","texte":"Nina, mets le replay de mon dernier but.","entendu":"Nina, met le replay de mon dernier but.","score":0.99,"modele":"Nina, mets le replay de mon dernier but."}
 {"id":"d2_729e2cb1","ton":"fache","texte":"Alors mets le replay de mon dernier presque-but.","entendu":"Alors, mais il a replayé de mon dernier presque bu.","score":0.9,"modele":"Alors mets le replay de mon dernier presque-but."}
 {"id":"d2_6386002c","ton":"crie","texte":"Je viens d'avoir une idée de génie !","entendu":"Je viens d'avoir une idée de génie.","score":1,"modele":"Je viens d'avoir une idée de génie !"}
+{"id":"d2_02b12ee2","ton":"normal","texte":"Aucune idée. Je l'ai déjà oubliée.","entendu":"aucune idée, je l'ai déjà oublié.","score":0.98,"modele":"Aucune idée. Je l'ai déjà oubliée."}
