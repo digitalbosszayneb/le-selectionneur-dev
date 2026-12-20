@@ -587,6 +587,7 @@ function surCommentaire(u, texte) {
   if (!propre(texte) || ignore(texte)) return 'filtré (lien ou mot interdit)';
   const v = spect(u);
   v.vu = Date.now();
+  if (window.SPECTACLE && window.SPECTACLE.vu) window.SPECTACLE.vu(v); // fidélité : habitués reconnus (données réelles seulement)
   if (finLive === 2) { vestiaireFerme(v); return 'live terminé'; }
   let code = trouverPays(texte);
   if (quiz && code === quiz.code && !grossier(texte)) {
@@ -2635,5 +2636,5 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { ctx: { $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, actifs: () => actifs(), occupe: () => !!(quiz || tirs || finLive !== 0), esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; } };
+window.SELECTION = { ctx: { $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe: () => !!(quiz || tirs || finLive !== 0), esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; } };
 }

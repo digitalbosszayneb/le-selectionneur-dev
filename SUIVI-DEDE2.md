@@ -26,9 +26,9 @@ Attribution des commits : « Co-Authored-By: Claude Sonnet 5.5 » + lien de sess
 | 3 | Cadeaux spectaculaires (spectacle.js) : 11 moments, dialogues Dédé/Nina, limites de fréquence | FAIT, testé en démo |
 | 4 | Conférence de presse + VAR de la honte (evenements.js) | FAIT, testé en démo (voix en cours) |
 | 5 | Chaos du stade : 9 événements courts (poule, gardien endormi, mascotte voleuse, soucoupe, panne, chèvre, ballon, banc, Dédé envahit) | FAIT, testé en démo |
-| 6 | Fidélisation (classements jour/semaine, habitués) | À FAIRE |
+| 6 | Fidélisation (fidelite.js) : habitués reconnus par Nina, classement de la semaine (données réelles seulement) | FAIT, testé |
 | 7 | Refonte graphique | À FAIRE |
-| 8 | Optimisation, mode diffusion (plein écran), régie privée (?regie), tests finaux | À FAIRE |
+| 8 | Régie privée + mode diffusion (regie.js) : FAIT, testé. Reste : refonte graphique (lot 7), tests longs en vrai live, finitions | PARTIEL |
 
 ## Fichiers du lot 2 à 4
 - repliques.js : répliques d'origine corrigées. repliques2.js : nouvelles répliques, dialogues (`sketchs`), `R.spectacle`, `R.conference`, `R.var`.
@@ -45,9 +45,12 @@ Attribution des commits : « Co-Authored-By: Claude Sonnet 5.5 » + lien de sess
 
 ## Notes
 - Archive Freecode : non reçue (le zip trouvé est une ancienne copie du dépôt, sans Nina ni mode diffusion).
+- extraire.js met en premier les phrases des cadeaux, conférence, VAR et chaos dans la liste à enregistrer.
 - Page de test (Pages) du dépôt dev : à activer par la propriétaire (Settings → Pages → main / root). Adresse : https://digitalbosszayneb.github.io/le-selectionneur-dev/
 
 ## Journal
+- Lot 6 livré (fidelite.js) : habitués (localStorage `selection.habitues`, 400 max) ; classement de la semaine (`selection.semaine`, lundi→dimanche, lu depuis `selection.jour`). Jamais en mode démo. Aucune récompense ni promesse.
+- Lot 8 partiel (regie.js) : régie cachée (`?regie`, 5 touches dans le coin haut-gauche, ou Maj+R) avec boutons de test (jeu, scènes, cadeaux, spectacle, chaos, fidélité), interrupteurs (conférence, VAR, chaos, sons, voix de Dédé, Nina), diagnostic (voix prêtes, file, erreurs récentes). Mode diffusion : `?diffusion` ou bouton de la régie (cache ⚙, bloque le zoom, plein écran).
 - Lot 5 livré (chaos du stade) : dans evenements.js ; un événement toutes les 2 min 30 à 4 min 30 quand du monde est actif, jamais pendant quiz/tirs/conférence/VAR ; `SPECTACLE.chaos(id)` pour tester.
 - Lot 3 livré (cadeaux spectaculaires) : spectacle.js, dialogues, testé en démo sans erreur.
 - Lot 4 livré (conférence + VAR) : evenements.js, testé en démo : votes comptés (1 voix par personne), questions filtrées (gros mots, liens, trop court refusés), questions imaginaires clairement étiquetées si personne n'écrit.

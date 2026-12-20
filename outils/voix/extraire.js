@@ -12,12 +12,14 @@ const connus = new Set(lignes.map(x => x[3]).filter(Boolean));
 const SAUTER = new Set(['m', 'mots', 'titre', 'fr', 'emoji', 'porte', 'v', 'crie', 'b', 'expr', 'passantsMicro', 'cadeauMicro', 'imaginaires', 'repartie', 'nina', 'cas']);
 const TON = { refoule: 'fache', cris: 'crie', clash: 'crie', coleres: 'crie', passants: 'fache', matchPerdu: 'fache', choc: 'choc', folie: 'choc', attente: 'normal', 'tirs.rate': 'crie', 'tirs.debut': 'crie', non: 'fache' };
 const trouvees = new Map();
-function marquer(t, ton) { if (typeof t === 'string' && t.length > 8 && !trouvees.has(t)) trouvees.set(t, ton); }
+// Les nouvelles scènes (cadeaux, conférence, VAR, chaos) passent en premier dans la liste à enregistrer
+const prio = new Set();
+function marquer(t, ton, chemin) { if (typeof t === 'string' && t.length > 8 && !trouvees.has(t)) { trouvees.set(t, ton); if (/^(spectacle|conference|var|chaos)\b/.test(chemin || '')) prio.add(t); } }
 (function marcher(x, chemin, ton) {
-  if (typeof x === 'string') return marquer(x, ton);
+  if (typeof x === 'string') return marquer(x, ton, chemin);
   if (Array.isArray(x)) return x.forEach(y => marcher(y, chemin, ton));
   if (x && typeof x === 'object') {
-    if (typeof x.d === 'string') marquer(x.d, x.ton || 'content'); // étape de sketch
+    if (typeof x.d === 'string') marquer(x.d, x.ton || 'content', chemin); // étape de sketch
     for (const [k, v] of Object.entries(x)) {
       if (SAUTER.has(k)) continue;
       if (k === 'd' && typeof v === 'string') continue;
@@ -37,5 +39,6 @@ for (const [t, ton] of trouvees) {
   manque.push(['d2_' + crypto.createHash('md5').update(t).digest('hex').slice(0, 8), dit(t), ton, t]);
 }
 if (process.env.COURANTES) fs.writeFileSync(process.env.COURANTES, JSON.stringify([...trouvees.keys()]));
+manque.sort((a, b) => (prio.has(b[3]) ? 1 : 0) - (prio.has(a[3]) ? 1 : 0));
 process.stderr.write(`phrases de Dédé : ${trouvees.size} · avec voix : ${trouvees.size - manque.length - sans.length} · sans voix : ${manque.length} · avec {pays} (ignorées) : ${sans.length}\n`);
 process.stdout.write(JSON.stringify(manque, null, 0));
