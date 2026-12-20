@@ -69,3 +69,4 @@
 {"id":"d2_21f246ce","ton":"fache","texte":"C'est une tactique à l'envers. Personne s'y attend.","entendu":"C'est une tactique l'envers, personne s'y attend.","score":0.98,"modele":"C'est une tactique à l'envers. Personne s'y attend."}
 {"id":"d2_cdea4aad","ton":"normal","texte":"Nina, rappelle-moi pourquoi j'ai accepté ce live ?","entendu":"Nina, j'appelais-moi pourquoi j'ai accepté ce livre.","score":0.91,"modele":"Nina, rappelle-moi pourquoi j'ai accepté ce live ?"}
 {"id":"d2_03d149f4","ton":"fache","texte":"Et il est où, le chèque ?","entendu":"et il est il est où le cheque","score":0.86,"modele":"Et il est où, le chèque ?"}
+{"id":"d2_46b1a408","ton":"crie","texte":"Alors il est où, la gloire ?","entendu":"Alors, il est tout, la gloire  [coupé]","score":0.96,"modele":"Alors il est où, la gloire ?"}
