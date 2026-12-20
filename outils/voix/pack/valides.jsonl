@@ -39,3 +39,4 @@
 {"id":"d2_02b12ee2","ton":"normal","texte":"Aucune idée. Je l'ai déjà oubliée.","entendu":"aucune idée, je l'ai déjà oublié.","score":0.98,"modele":"Aucune idée. Je l'ai déjà oubliée."}
 {"id":"d2_5b6076e0","ton":"fache","texte":"C'est la nouvelle mode, Nina.","entendu":"C 'est la nouvelle mode nina  [coupé]","score":1,"modele":"C'est la nouvelle mode, Nina."}
 {"id":"d2_7410a149","ton":"crie","texte":"Dans le mien !","entendu":"Dans les miens.","score":0.92,"modele":"Dans le mien !"}
+{"id":"d2_9b3e61c3","ton":"normal","texte":"Nina, j'ai une question. C'est quoi, un hors-jeu ?","entendu":"et Nina, j 'ai une question, c 'est quoi un au -jeu  [coupé]","score":0.9,"modele":"Nina, j'ai une question. C'est quoi, un hors-jeu ?"}
