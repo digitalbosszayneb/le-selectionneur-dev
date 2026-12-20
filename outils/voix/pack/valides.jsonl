@@ -16,3 +16,4 @@
 {"id":"d2_ea3b1ace","ton":"content","texte":"Nina, un dîner, toi et moi, après le match ?","entendu":"ni n'a indigné toi et moi après le match.","score":0.91,"modele":"Nina, un dîner, toi et moi, après le match ?"}
 {"id":"d2_6b743dc9","ton":"crie","texte":"Nina ! Ça devait rester dans le vestiaire !","entendu":"Nina, ça devait rester dans le vestiaire.","score":1,"modele":"Nina ! Ça devait rester dans le vestiaire !"}
 {"id":"d2_909c2af0","ton":"normal","texte":"Nina, tu me trouves comment, aujourd'hui ?","entendu":"Nina, tu me trouves comment aujourd 'hui  [coupé]","score":1,"modele":"Nina, tu me trouves comment, aujourd'hui ?"}
+{"id":"d2_cfbe308e","ton":"fache","texte":"Nina, tu parles comme un GPS.","entendu":"Nina, tu parles comme un jippé.","score":0.89,"modele":"Nina, tu parles comme un GPS."}
