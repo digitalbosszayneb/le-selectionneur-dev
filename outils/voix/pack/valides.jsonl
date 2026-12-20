@@ -66,3 +66,4 @@
 {"id":"d2_733e4c2c","ton":"crie","texte":"Sélectionnée !","entendu":"Sélectionnée,  [coupé]","score":1,"modele":"Sélectionnée !"}
 {"id":"d2_9e6f4f81","ton":"fache","texte":"Nina, il paraît que tu es plus intelligente que moi.","entendu":"Nina, il paraît que tu es plus intelligente que moi.","score":1,"modele":"Nina, il paraît que tu es plus intelligente que moi."}
 {"id":"d2_e2548b65","ton":"crie","texte":"Non, c'est une question !","entendu":"Non, c'est une question.","score":1,"modele":"Non, c'est une question !"}
+{"id":"d2_21f246ce","ton":"fache","texte":"C'est une tactique à l'envers. Personne s'y attend.","entendu":"C'est une tactique l'envers, personne s'y attend.","score":0.98,"modele":"C'est une tactique à l'envers. Personne s'y attend."}
