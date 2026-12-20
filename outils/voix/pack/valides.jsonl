@@ -44,3 +44,4 @@
 {"id":"d2_855ad4dd","ton":"content","texte":"Nina, tu me trouves comment aujourd'hui ?","entendu":"Nina, tu me trouves comment aujourd 'hui  [coupé]","score":1,"modele":"Nina, tu me trouves comment aujourd'hui ?"}
 {"id":"d2_9ed29627","ton":"crie","texte":"Dis-moi que je suis beau !","entendu":"D'y moque, je suis beau.","score":0.87,"modele":"Dis-moi que je suis beau !"}
 {"id":"d2_f97648d2","ton":"fache","texte":"Je l'ai pas perdu, je l'ai rangé dans un endroit sûr.","entendu":"Je l'ai pas perdu, je l'ai rangé dans un endroit sur.","score":1,"modele":"Je l'ai pas perdu, je l'ai rangé dans un endroit sûr."}
+{"id":"d2_c057d8e2","ton":"normal","texte":"Je sais plus.","entendu":"Je sais plus,  [coupé]","score":1,"modele":"Je sais plus."}
