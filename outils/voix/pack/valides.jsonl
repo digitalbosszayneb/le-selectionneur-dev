@@ -62,3 +62,4 @@
 {"id":"d2_dd4f4af2","ton":"content","texte":"Je me sens en pleine forme aujourd'hui.","entendu":"Je me sens en plainte forme aujourd'hui.","score":0.96,"modele":"Je me sens en pleine forme aujourd'hui."}
 {"id":"d2_59b9771b","ton":"fache","texte":"C'est de la récupération active.","entendu":"c'est de la récupération active","score":1,"modele":"C'est de la récupération active."}
 {"id":"d2_86961fcb","ton":"fache","texte":"Dis-lui que je crie pas. J'articule fort.","entendu":"Dis -lui que je crie pas, j 'articule fort,  [coupé]","score":1,"modele":"Dis-lui que je crie pas. J'articule fort."}
+{"id":"d2_565d5a42","ton":"normal","texte":"Elle a des références ?","entendu":"Elle a des références,  [coupé]","score":1,"modele":"Elle a des références ?"}
