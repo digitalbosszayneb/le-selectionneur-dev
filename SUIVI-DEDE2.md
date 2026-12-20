@@ -21,17 +21,32 @@ Attribution des commits : « Co-Authored-By: Claude Sonnet 5.5 » + lien de sess
 ## Lots
 | Lot | Contenu | État |
 |---|---|---|
-| 1 | Base complète dans le dépôt dev ; Josiane → Nina ; voix cohérentes | en cours |
-| 2 | Humour Dédé/Nina : centaines de répliques, dialogues, anti-répétition, présence visuelle de Nina | à faire |
-| 3 | Cadeaux spectaculaires (animations + dialogues, limites de fréquence) | à faire |
-| 4 | Conférence de presse + VAR de la honte | à faire |
-| 5 | Chaos du stade | à faire |
-| 6 | Fidélisation (classements jour/semaine, habitués) | à faire |
-| 7 | Refonte graphique | à faire |
-| 8 | Optimisation, mode diffusion, régie privée, tests finaux | à faire |
+| 1 | Base complète dans le dépôt dev ; Josiane → Nina ; tutoiement partout | FAIT (voix : enregistrement en cours, voir ci-dessous) |
+| 2 | Humour Dédé/Nina : ~190 répliques + 64 dialogues, anti-répétition, avatar de Nina | FAIT (voix en cours) |
+| 3 | Cadeaux spectaculaires (spectacle.js) : 11 moments, dialogues Dédé/Nina, limites de fréquence | FAIT, testé en démo |
+| 4 | Conférence de presse + VAR de la honte (evenements.js) | FAIT, testé en démo (voix en cours) |
+| 5 | Chaos du stade (poule, gardien endormi, mascotte voleuse, Dédé envahit le terrain…) | À FAIRE |
+| 6 | Fidélisation (classements jour/semaine, habitués) | À FAIRE |
+| 7 | Refonte graphique | À FAIRE |
+| 8 | Optimisation, mode diffusion (plein écran), régie privée (?regie), tests finaux | À FAIRE |
+
+## Fichiers du lot 2 à 4
+- repliques.js : répliques d'origine corrigées. repliques2.js : nouvelles répliques, dialogues (`sketchs`), `R.spectacle`, `R.conference`, `R.var`.
+- spectacle.js : `window.SPECTACLE` (cadeau, jouer, liste…). Appelé par `popCadeau` (jeu.js). Ne touche jamais aux scores.
+- evenements.js : conférence de presse + VAR. `SPECTACLE.conference()`, `SPECTACLE.var()`, `SPECTACLE.planifier()` (appelé par la boucle de jeu quand personne n'attend, loin des tirs au but, au plus toutes les ~4,5 min, jamais dans les 170 premières secondes), `SPECTACLE.commentaire()` (reçoit les votes OUI/NON et les questions avec « ? »).
+- Dans jeu.js : `window.SELECTION.ctx` (fonctions prêtées aux modules), `o.sketch` dans la boucle d'annonces, hook dans `surCommentaire`.
+- Nina (Piper) lit les cas du VAR, les questions et ses répliques : rien à enregistrer. Seul Dédé a besoin d'audio.
+
+## Voix de Dédé : comment reprendre
+- Pilote : scratchpad `voix/generer.py` (copie dans outils/voix/generer.py). Paquets de 40 phrases, publication dans le dépôt DEV après chaque paquet. État : `pack/generer-etat.txt`. Relancer : `python3 generer.py "message"` (il reprend là où il s'est arrêté, grâce au journal).
+- Compter ce qu'il reste : `node outils/voix/extraire.js > /dev/null` (affiche « sans voix : N »).
+- Rythme mesuré : ~35 s par phrase sur 4 cœurs, donc ~3 h 30 pour les ~380 phrases. Les phrases sans voix sont ignorées en direct (le jeu prend celles qui ont une voix) : état toujours jouable.
+- Phrases ratées (score Whisper < 0,75) : `pack/rates.json` ; à reformuler ou rallonger puis relancer.
 
 ## Notes
 - Archive Freecode : non reçue (le zip trouvé est une ancienne copie du dépôt, sans Nina ni mode diffusion).
+- Page de test (Pages) du dépôt dev : à activer par la propriétaire (Settings → Pages → main / root). Adresse : https://digitalbosszayneb.github.io/le-selectionneur-dev/
 
 ## Journal
-(une ligne par livraison)
+- Lot 3 livré (cadeaux spectaculaires) : spectacle.js, dialogues, testé en démo sans erreur.
+- Lot 4 livré (conférence + VAR) : evenements.js, testé en démo : votes comptés (1 voix par personne), questions filtrées (gros mots, liens, trop court refusés), questions imaginaires clairement étiquetées si personne n'écrit.

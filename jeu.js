@@ -595,6 +595,8 @@ function surCommentaire(u, texte) {
   }
   // Tirs au but en cours : gauche, milieu, droite
   if (tirs && !code && !grossier(texte)) { const c = choixTir(texte); if (c) { noterTir(v, c); return 'tirs au but : ' + c; } }
+  // Conférence de presse / VAR de la honte en cours : le message est une question ou un vote (jamais un avantage de jeu)
+  if (!code && window.SPECTACLE && window.SPECTACLE.commentaire && window.SPECTACLE.commentaire(v, texte)) return 'événement : vote ou question';
   // Mots magiques (sans pays dans le message) : réaction immédiate de Dédé
   if (!code && texte.trim().length <= 40 && !grossier(texte)) { const mm = motMagique(texte); if (mm && lancerMagie(mm, v)) return 'mot magique : ' + mm; }
   // Pendant le quiz (et juste après), un message qui n'est qu'un nom de pays est une réponse au quiz, pas une candidature
@@ -1098,6 +1100,11 @@ async function boucle() {
     if (finLive === 2) { await attendre(500); continue; } // live terminé : plus d'appels
     // Tirs au but toutes les 2 min 30, même quand il y a du monde dans la file (sinon, avec du monde, ils n'arrivent jamais)
     if (!quiz && finLive === 0 && Date.now() - dernierTirs > 150000 && actifs() > 0) { await lancerTirs(); calme = 0; continue; }
+    // Conférence de presse / VAR de la honte : seulement quand personne n'attend Dédé, et loin des tirs au but
+    if (!quiz && finLive === 0 && !file.length && !annonces.length && window.SPECTACLE && window.SPECTACLE.planifier) {
+      const sc = window.SPECTACLE.planifier(actifs(), Date.now() - dernierTirs);
+      if (sc) { await sc(); calme = 0; continue; }
+    }
     const e = file.shift();
     if (!e) {
       calme++;
@@ -2628,5 +2635,5 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { ctx: { $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; } };
+window.SELECTION = { ctx: { $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; } };
 }

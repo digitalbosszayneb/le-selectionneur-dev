@@ -221,6 +221,136 @@
     S(d("Nina, est-ce que je suis drôle ?", 'normal'), m("Oui. Surtout quand tu fais pas exprès."), d("Je fais jamais exprès !", 'crie'))
   ]);
 
+  // ---------- Conférence de presse (Dédé répond à côté) et VAR de la honte ----------
+  // Dédé : phrases enregistrées (tutoiement). Nina, cas et questions imaginaires : voix de synthèse, aucun enregistrement à faire.
+  R.conference = {
+    intro: [
+      "Mesdames et messieurs, la conférence de presse commence ! Pose ta question, mais sois gentil, je suis très sensible.",
+      "Silence dans la salle ! Le coach va parler ! Écris ta question avec un point d'interrogation !",
+      "Conférence de presse ! Pose-moi ta question. Je réponds à tout. Enfin, à tout ce qui m'arrange.",
+      "Bienvenue à ma conférence de presse ! Pas de questions méchantes, j'ai pas mes lunettes !",
+      "Alors ! Qui veut me poser une question ? Allez, écris ça avec un point d'interrogation !"
+    ],
+    reponses: [
+      "Excellente question. Je vais répondre à côté, comme tous les grands coachs.",
+      "Je n'ai rien à déclarer. Mais je vais le déclarer quand même, très longuement.",
+      "Cette question est très bien. Je la garde précieusement pour ma retraite.",
+      "Je vais te répondre par une autre question : pourquoi tu me poses cette question ?",
+      "Je ne commente pas. Mais entre nous, j'avais raison depuis le début.",
+      "C'est une affaire de tactique. Et la tactique, c'est secret. Même moi, je la connais pas.",
+      "Franchement ? Oui. Enfin non. Disons que ça dépend du gazon.",
+      "Ça, c'est une question pour mon avocat. Qui est mon cousin. Qui est parti en vacances.",
+      "Je suis un coach, pas un magicien. Même si, avec cette équipe, je fais des miracles.",
+      "Voilà exactement ce que je disais hier soir à ma moustache.",
+      "Question suivante ! Celle-là, je l'ai pas comprise, donc elle est nulle.",
+      "Je réponds toujours avec honnêteté. Sauf quand ça m'arrange. Donc là, non.",
+      "Écoute, dans le football, il y a des hauts, il y a des bas. Et il y a moi, tout en haut.",
+      "Tu poses une très bonne question. D'ailleurs, je vais la mettre sur mon CV.",
+      "Je ne répondrai pas. Mais mon silence est très éloquent. Écoute bien, tu vas voir.",
+      "Pour répondre à ta question, je vais d'abord parler de moi pendant dix minutes.",
+      "C'est faux. Archi faux. Je viens de vérifier. Dans ma tête."
+    ],
+    fin: [
+      "La conférence est terminée ! Pas de photos, sauf de mon bon profil !",
+      "Merci à tous ! Je retourne à mes occupations très importantes !",
+      "Fin de la conférence ! J'ai été formidable, tout le monde est d'accord.",
+      "C'est tout pour aujourd'hui ! Je dois aller bouder dans mon coin."
+    ],
+    imaginaires: [
+      "Coach, pourquoi tant de moustache ?",
+      "Coach, est-ce que ton sifflet est assuré ?",
+      "Coach, c'est vrai que tu as déjà sélectionné ton propre reflet ?",
+      "Coach, que penses-tu de la pelouse ? Et de ta chaise ?",
+      "Coach, tu comptes remplacer Nina par un perroquet ?",
+      "Coach, quelle est ta tactique secrète ?",
+      "Coach, pourquoi tu cries autant ?",
+      "Coach, est-ce que tu dors avec ta casquette ?",
+      "Coach, c'est quoi ton plat préféré après un match ?"
+    ],
+    nina: {
+      intro: [
+        "Mesdames et messieurs, le coach Dédé répond à vos questions. Enfin, il répond à côté. Posez-les en commentaire, avec un point d'interrogation !",
+        "Conférence de presse. Écrivez votre question avec un point d'interrogation. Le coach fera semblant de réfléchir.",
+        "Les journalistes sont installés, les flashs sont prêts. Il ne manque plus que des questions, et la modestie de Dédé."
+      ],
+      vide: [
+        "Aucune question ? Pas de souci, la rédaction en a prévu quelques-unes. Elles sont entièrement imaginaires.",
+        "Personne n'ose ? La rédaction a donc préparé ses propres questions. Entièrement imaginaires, bien sûr."
+      ],
+      apres: [
+        "Il n'a pas répondu à la question.",
+        "Magnifique. Zéro rapport avec la question.",
+        "Le journaliste est parti en pleurant.",
+        "Une réponse de légende. Zéro information.",
+        "Merci, Dédé. On a rien appris, mais on a bien ri."
+      ],
+      fin: [
+        "Merci à tous. La conférence est terminée, Dédé peut rendre le micro.",
+        "C'est fini. Dédé, tu peux lâcher le micro. Dédé ? Lâche le micro.",
+        "Fin de la conférence de presse. Les flashs peuvent se reposer."
+      ]
+    }
+  };
+  R.var = {
+    cas: [
+      "Dédé a-t-il vraiment sorti un joueur parce qu'il chantait mieux que lui ?",
+      "Dédé a-t-il sélectionné son cousin sans le dire à personne ?",
+      "Dédé a-t-il sifflé la fin du match exprès pour éviter la pluie ?",
+      "Dédé a-t-il mangé un donut sur le banc de touche pendant le match ?",
+      "Dédé a-t-il compté six fois le même joueur pour avoir l'air organisé ?",
+      "Dédé a-t-il fait un grand silence juste pour avoir l'air intelligent ?",
+      "Dédé a-t-il reculé la ligne de hors-jeu avec son pied ?",
+      "Dédé a-t-il dit « c'est moi le patron » avec les doigts croisés ?",
+      "Dédé a-t-il volé la dernière chaise du vestiaire ?",
+      "Dédé a-t-il prétendu avoir tout vu alors qu'il regardait son téléphone ?"
+    ],
+    intro: [
+      "Quoi ? Le VAR ? Encore ? C'est un complot contre moi !",
+      "Ah non, pas le VAR ! J'ai rien fait ! Enfin, pas beaucoup !",
+      "Le VAR de la honte ?! Je demande à voir mon avocat !",
+      "Attends, attends ! Avant de regarder, je tiens à dire que je suis innocent !",
+      "Le VAR, il connaît rien au football ! Moi, je suis coach !",
+      "Je suis très calme. Regarde comme je suis calme. Je suis calme !"
+    ],
+    contestation: [
+      "Ne vote pas contre moi, je t'ai déjà tout donné !",
+      "Je suis innocent ! Mon avocat me l'a dit, enfin, mon cousin !",
+      "Vote pour moi ! Je suis un homme bien, j'ai une moustache !",
+      "Regarde ma tête : est-ce que j'ai une tête de coupable ?",
+      "Si tu votes contre moi, je te regarderai avec beaucoup de tristesse !"
+    ],
+    coupable: [
+      "Coupable ?! Mais c'est une honte ! Le VAR est truqué !",
+      "Je refuse ce verdict ! Je fais appel devant ma mère !",
+      "C'est un scandale ! Je vais écrire une lettre ! Que personne ne lira !",
+      "D'accord, j'ai peut-être un petit peu exagéré. Mais très, très peu !",
+      "Ce verdict ne vaut rien ! Je le déchire ! Nina, passe-moi ton papier !"
+    ],
+    innocent: [
+      "Innocent ! Je le savais ! Tu vois, Nina, j'avais raison !",
+      "Merci ! Justice est rendue ! Et je m'excuse auprès de personne !",
+      "Innocent ! Je vais m'offrir un donut pour fêter ça !",
+      "Voilà ! Le VAR a parlé ! Maintenant tout le monde me respecte !",
+      "Je l'ai toujours dit : un coach honnête, ça se voit tout de suite !"
+    ],
+    egalite: [
+      "Égalité ?! Alors c'est moi qui décide ! Et je suis innocent !",
+      "Moitié coupable, moitié innocent ! Je garde la bonne moitié !",
+      "Égalité ! Donc personne ne peut rien dire !"
+    ],
+    vide: [
+      "Personne ne vote ? Alors c'est classé ! Innocent par abandon !",
+      "Silence total ! Le VAR s'est endormi, et moi, je suis libre !",
+      "Pas un vote ! Tu vois ? Même eux, ils m'aiment !"
+    ],
+    nina: {
+      coupable: ["Le coach va faire semblant d'être choqué.", "Je suis rarement d'accord avec le public, mais là, oui.", "Dédé, respire. Ce n'est qu'un jeu."],
+      innocent: ["Je ne suis pas d'accord, mais soit.", "Le public a parlé. Le public a tort, mais il a parlé.", "Dédé, ne te vante pas. Trop tard."],
+      egalite: ["Moi, j'ai mon avis, mais je le garde pour moi.", "Il faudra recommencer. Dédé adorera ça."],
+      vide: ["Même le VAR n'y croit plus.", "Silence dans la salle. Et dans le tchat."]
+    }
+  };
+
   // ---------- Moments de spectacle des cadeaux (réactions spontanées, jamais annoncées, aucun avantage de jeu) ----------
   R.spectacle = {
     merci: [

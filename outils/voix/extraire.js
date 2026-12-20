@@ -9,7 +9,7 @@ if (fs.existsSync(path.join(JEU, 'repliques2.js'))) require(path.join(JEU, 'repl
 const R = window.REPLIQUES;
 const lignes = JSON.parse(fs.readFileSync(path.join(__dirname, 'pack', 'lignes.json'), 'utf8'));
 const connus = new Set(lignes.map(x => x[3]).filter(Boolean));
-const SAUTER = new Set(['m', 'mots', 'titre', 'fr', 'emoji', 'porte', 'v', 'crie', 'b', 'expr', 'passantsMicro', 'cadeauMicro', 'imaginaires', 'repartie']);
+const SAUTER = new Set(['m', 'mots', 'titre', 'fr', 'emoji', 'porte', 'v', 'crie', 'b', 'expr', 'passantsMicro', 'cadeauMicro', 'imaginaires', 'repartie', 'nina', 'cas']);
 const TON = { refoule: 'fache', cris: 'crie', clash: 'crie', coleres: 'crie', passants: 'fache', matchPerdu: 'fache', choc: 'choc', folie: 'choc', attente: 'normal', 'tirs.rate': 'crie', 'tirs.debut': 'crie', non: 'fache' };
 const trouvees = new Map();
 function marquer(t, ton) { if (typeof t === 'string' && t.length > 8 && !trouvees.has(t)) trouvees.set(t, ton); }
