@@ -49,7 +49,7 @@ async function ouvrir(b, horloge=false) {
   });
   const p=await c.newPage();
   c.on('page',t=>t.on('pageerror',e=>console.error('page',e.message.slice(0,90))));
-  if(horloge) await p.clock.install();
+  if(horloge) await p.clock.install({time:new Date(2026,11,20,11,0,0)});
   await p.goto(url+'/?live');
   await p.waitForFunction(()=>window.SELECTION?.ctx && window.TELECOMMANDE);
   return [c,p];
@@ -62,6 +62,11 @@ async function activite(b) {
       const x=SELECTION.ctx;
       return !x.actifs() && !await SELECTION.lancerTirs() && !await SPECTACLE.var() && !await SPECTACLE.conference() && !x.lancerQuiz() && !SELECTION.quizCode();
     }),'salle vide, aucun jeu interactif');
+    verif(await p.evaluate(()=>{
+      injecter('like','Ana','',{likeCount:1100,msgId:'ola1'});
+      const s=SELECTION;
+      return s.J().likeurs.Ana.n===1100 && !s.J().joueurs.Ana && !s.ctx.actifs() && document.querySelector('#annonce').textContent.includes('OLA');
+    }),'les likes déclenchent la ola sans joueur ni points');
     await p.evaluate(()=>injecter('WebcastMemberMessage','Lina'));
     verif(await p.evaluate(()=>SELECTION.ctx.arrivees()===1 && statut('Lina')==='spectateur' && !SELECTION.ctx.actifs()),'arrivée sans faux joueur');
     await p.evaluate(()=>{
@@ -116,6 +121,26 @@ async function activite(b) {
     }),'chiffres des cages dégagés et réplique criée entièrement lisible');
     await p.evaluate(()=>injecter('roomUser','',null,{viewerCount:0}));
     verif(await p.evaluate(()=>!document.querySelector('#cages.on')),'retrait des cages vides');
+    verif(await p.evaluate(()=>{
+      const s=SELECTION, avant=JSON.stringify(s.J().scores);
+      injecter('gift','Noa','',{giftName:'Lion',diamondCount:5000,msgId:'lion1'});
+      return s.J().rois.Noa?.d===5000 && document.querySelector('#reaction.on')?.textContent.includes('Noa') &&
+        s.annonces.some(a=>a.cadeau && /noa/i.test(a.micro)) && JSON.stringify(s.J().scores)===avant && !s.ctx.actifs() && !s.J().joueurs.Noa;
+    }),'grand cadeau, réaction et merci nominatif sans réveiller les joueurs ni changer le score');
+  } finally {await c.close();}
+}
+async function minuit(b) {
+  const [c,p]=await ouvrir(b,true);
+  try {
+    await p.clock.setSystemTime(new Date(2026,11,20,23,59,50));
+    await p.evaluate(()=>injecter('chat','Sara','Belgique'));
+    const hier=await p.evaluate(()=>SELECTION.J().date);
+    await p.clock.setSystemTime(new Date(2026,11,21,0,0,4));
+    verif(await p.evaluate(hier=>{
+      injecter('chat','Sara','Belgique');
+      const s=SELECTION;
+      return s.J().date!==hier && s.J().joueurs.Sara.pts===1 && s.manche().scores.be===2 && s.spect('Sara').pays==='be';
+    },hier),'minuit, premier point du jour intact, équipe et manche conservées');
   } finally {await c.close();}
 }
 async function duree(b) {
@@ -234,7 +259,7 @@ async function audio(b){
 (async()=>{
   const b=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'});
   try {
-    for(const [k,f] of Object.entries({activite,regie,audio,duree,parcours})) if(!process.argv[2]||process.argv.includes(k)) {
+    for(const [k,f] of Object.entries({activite,regie,audio,minuit,duree,parcours})) if(!process.argv[2]||process.argv.includes(k)) {
       try { await f(b); } catch(e){ console.error(k,e.message.slice(0,270));process.exitCode=1; }
     }
   } finally {await b.close();}

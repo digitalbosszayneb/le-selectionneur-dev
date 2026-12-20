@@ -2,7 +2,8 @@
 # Ajout des seules prises validées. Aucun push, aucune suppression, aucun autre fichier indexé.
 set -eu
 cd "$(dirname "$0")/../.."
-[[ "$(basename "$PWD")" == le-selectionneur-dev && "$(git branch --show-current)" == codex/dede-stabilite ]] || exit 2
+origine=$(git remote get-url origin)
+[[ "${origine%.git}" == *digitalbosszayneb/le-selectionneur-dev && "$(git branch --show-current)" == codex/dede-stabilite ]] || exit 2
 if command -v flock >/dev/null; then
   exec 9>"$(git rev-parse --git-dir)/prises.lock"
   flock 9

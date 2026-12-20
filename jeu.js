@@ -215,8 +215,12 @@ function jourVide() { return { v: 2, date: aujourdhui(), scores: {}, admis: 0, r
 let J = jourVide();
 // Un nouveau live repart de zéro : si le dernier a été terminé, ou s'il n'y a rien eu depuis 2 h
 try { const s = JSON.parse(localStorage.getItem(CLE_JOUR) || 'null'); if (s && s.date === J.date && s.v === 2 && !s.fini && Date.now() - (s.vu || 0) < 2 * 3600000) J = Object.assign(jourVide(), s); } catch (e) { /* rien */ }
-function sauverJour() {
+// Changer de journée avant un événement. Le premier point après minuit
+// était porté sur l'ancien tableau puis effacé au moment de la sauvegarde.
+function jourCourant() {
   if (J.date !== aujourdhui()) J = jourVide();
+}
+function sauverJour() {
   J.vu = Date.now();
   try { localStorage.setItem(CLE_JOUR, JSON.stringify(J)); } catch (e) { /* rien */ }
 }
@@ -308,6 +312,7 @@ let bloque = null; // pays suspendu par un carton rouge : { code, fin, par }
 const suspendu = code => !!(bloque && code && bloque.code === code && Date.now() < bloque.fin);
 
 function ajouterPoints(code, pts, montrer, qui, source) {
+  jourCourant();
   if (!code || pts <= 0) return 0;
   if (manche.rush) pts *= 2;
   const avant = manche.scores[code] || 0;
@@ -380,6 +385,7 @@ function roiDesLikes(table) {
 }
 
 function tic() {
+  jourCourant();
   if (finLive === 2 || window.SELECTION?.pause) return;
   actualiserTerrain();
   const reste = manche.fin - Date.now();
@@ -408,6 +414,7 @@ function majChrono(reste) {
   $('g-lab').firstChild.nodeValue = manche.rush ? 'Points ×2' : finLive ? 'Dernier match' : 'Match ' + manche.n;
 }
 function finManche() {
+  jourCourant();
   const top = classement();
   const mvp = top.length ? meilleurJoueur(manche.joueurs, top[0][0]) : null; // celui qui a rapporté le plus de points à son pays
   const likeur = roiDesLikes(manche.likeurs);
@@ -578,6 +585,7 @@ function lireUser(d) {
   return { id, nom: nom.slice(0, 30) };
 }
 function recevoir(ev, d) {
+  jourCourant();
   if (!d) return;
   if (ev === 'chat') noter('chat', d, surCommentaire(lireUser(d), String(d.comment || d.content || '')));
   else if (ev === 'gift') surCadeau(d);
@@ -1449,6 +1457,7 @@ async function traiter(e) {
   await attendre(900);
   tamponner(admis);
   montrerVerdict(admis, e);
+  jourCourant();
   const palestine = admis && e.pays === 'ps';
   if (palestine) {
     confettis(60);
