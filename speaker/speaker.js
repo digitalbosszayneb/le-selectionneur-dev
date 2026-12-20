@@ -96,7 +96,7 @@
       const buf = AC.createBuffer(1, pcm.length, config.audio.sample_rate);
       let max = 0;
       for (let i = 0; i < pcm.length; i++) max = Math.max(max, Math.abs(pcm[i]));
-      const g = max > 0 ? 0.85 / max : 1;
+      const g = max > 0 ? 0.7 / max : 1;
       const d = buf.getChannelData(0);
       for (let i = 0; i < pcm.length; i++) d[i] = pcm[i] * g;
       const src = AC.createBufferSource(); src.buffer = buf;
@@ -104,11 +104,14 @@
       const pk = AC.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 2200; pk.Q.value = 0.9; pk.gain.value = 5;
       const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6800;
       const sec = AC.createGain(); sec.gain.value = 0.9;
-      src.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(sec); sec.connect(AC.destination);
-      [[0.17, 0.3], [0.34, 0.15], [0.51, 0.07]].forEach(([t, v]) => {
+      const sortie = (window.SELECTION && window.SELECTION.mix && window.SELECTION.mix() && window.SELECTION.mix().nina) || AC.destination; // voie « Nina » du mixeur
+      const fg = AC.createGain(), t1 = AC.currentTime, dur = buf.duration; // fondus : pas de « clac » au début ni à la fin
+      fg.gain.setValueAtTime(0, t1); fg.gain.linearRampToValueAtTime(1, t1 + 0.01); fg.gain.setValueAtTime(1, t1 + Math.max(0.02, dur - 0.05)); fg.gain.linearRampToValueAtTime(0, t1 + dur);
+      src.connect(fg); fg.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(sec); sec.connect(sortie);
+      [[0.15, 0.2], [0.3, 0.09]].forEach(([t, v]) => { // petit écho de haut-parleur de stade
         const dl = AC.createDelay(1); dl.delayTime.value = t;
         const gv = AC.createGain(); gv.gain.value = v;
-        lp.connect(dl); dl.connect(gv); gv.connect(AC.destination);
+        lp.connect(dl); dl.connect(gv); gv.connect(sortie);
       });
       src.onended = () => setTimeout(res, 350);
       src.start();

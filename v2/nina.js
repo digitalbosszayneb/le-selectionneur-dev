@@ -93,24 +93,56 @@
   const court = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
   const propre = t => { try { const S = window.SELECTION && window.SELECTION.ctx; return !!t && t.length > 2 && !(S && S.grossier && S.grossier(t)); } catch (x) { return false; } };
 
+  const REACTIONS = ['Voilà qui est clair !', 'Dédé va adorer. Ou pas.', 'Une réponse de champion. Ou presque.', 'Le coach prend des notes. Enfin, il dessine une moustache.', 'Ça, c\'est de la motivation !', 'Merci ! Et on applaudit ce courage !',
+    'Franchement, c\'est mieux que ce que Dédé aurait dit.', 'Je transmets au coach. Il fait semblant de comprendre.', 'Direct, simple, efficace. Tout ce que Dédé n\'est pas.', 'Dédé, tu as entendu ? Non, il regarde ses chaussures.', 'Merci pour la franchise. Ça change des excuses du coach.', 'Et voilà : un joueur qui sait pourquoi il est là. Dédé, prends des notes !'];
+  // Des réactions qui répondent vraiment à ce qui vient d'être dit, sinon une phrase tirée sans répéter les dernières
+  const SUR_MESURE = [
+    [/maman|mere|famille|papa|frere|soeur/, 'Les familles, toujours les premières supportrices ! Dédé, lui, n\'a que son sifflet.'],
+    [/gardien|gardienne|arret|cage/, 'Un gardien ! Dédé en cherche un depuis qu\'il a recalé la plante verte.'],
+    [/vite|cours|rapide|sprint/, 'Rapide, en plus ! Dédé va devoir courir pour suivre.'],
+    [/but|marque|tire|penalty|lucarne/, 'Il veut marquer ! Dédé, tu notes, ou tu dessines encore ?'],
+    [/danse|celebr|dribl|pont/, 'Du spectacle ! Dédé prépare déjà sa danse. Personne ne l\'a demandé.'],
+    [/dormir|sieste|banc|repos/, 'Dormir sur le banc : le plan de carrière du coach aussi.'],
+    [/manger|repas|cafe|gouter|pizza|gateau/, 'On parle nourriture ! Dédé vient de lever la tête.']
+  ];
+  const dernieresReactions = [];
+  function reactionPour(rep) {
+    const t = String(rep || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const sm = SUR_MESURE.filter(([re, txt]) => re.test(t) && !dernieresReactions.includes(txt));
+    const l = sm.length ? sm.map(x => x[1]) : REACTIONS.filter(x => !dernieresReactions.includes(x));
+    const r = l[Math.floor(Math.random() * l.length)] || REACTIONS[0];
+    dernieresReactions.push(r); if (dernieresReactions.length > 5) dernieresReactions.shift();
+    return r;
+  }
+  const prep = t => { try { const x = window.SELECTION && window.SELECTION.ctx; if (x && x.ninaPrepare) x.ninaPrepare(t); } catch (e) { /* rien */ } };
+  // Nina parle VRAIMENT (sa voix de synthèse) ; si la voix n'est pas prête, la bulle reste le temps de la lire : jamais de scène muette qui s'éternise
+  async function dire(txt, ms) {
+    N.parle = true; bubble(txt, 12000);
+    let ok = false;
+    try { const x = window.SELECTION && window.SELECTION.ctx; ok = !!(x && x.ninaVoix && await x.ninaVoix(txt)); } catch (err) { ok = false; }
+    if (!ok) await sleep(ms || Math.max(1800, 700 + txt.length * 55));
+    N.parle = false; await sleep(180);
+    if (bulle) { bulle.remove(); bulle = null; }
+  }
   async function scene(a, e) {
     F.actif = true; F.dernier = Date.now();
     const studio = V2.nina.studio; studio.classList.add('terrain');
     const raison = court(e && !e.grossier ? e.raison : '', 64), okRaison = propre(raison);
     try {
       V2.cam('duo');
+      const q = okRaison && Math.random() < .55 ? pick(QUESTION_RAISON) : pick(QUESTIONS);
+      const rep = QUESTION_RAISON.includes(q) && okRaison ? raison : pick(REPONSES), react = reactionPour(rep);
+      [q, rep, react].forEach(prep);              // la voix se fabrique pendant qu'elle marche
       // Nina arrive du côté opposé à la sortie du joueur, micro levé
       const dx = a.x > 180 ? 1 : -1;            // le joueur est-il à droite ou à gauche du centre ?
       const depart = dx > 0 ? -60 : 420, cible = Math.max(24, Math.min(336, a.x - dx * 54));
       N.x = depart; N.y = a.y + 8; N.dir = cible > depart ? 1 : -1; N.mic = 1; N.parle = false; N.dest = null;
       el.style.visibility = '';
       await aller(cible, a.y + 8, 78);
-      N.dir = a.x > N.x ? 1 : -1; await sleep(250);
-      const q = okRaison && Math.random() < .55 ? pick(QUESTION_RAISON) : pick(QUESTIONS);
-      N.parle = true; bubble(q, 2800); a.mode = 'regarde'; await sleep(2700); N.parle = false;
-      const rep = QUESTION_RAISON.includes(q) && okRaison ? raison : pick(REPONSES);
-      a.mode = 'salue'; a.dire(rep, 3000); await sleep(3000);
-      a.mode = 'joie'; a.sauter(18, 2); N.parle = true; bubble(pick(FIN), 2000); V2.vie.pub.joie(1800); await sleep(1900); N.parle = false;
+      N.dir = a.x > N.x ? 1 : -1; await sleep(200);
+      a.mode = 'regarde'; await dire(q);
+      a.mode = 'salue'; a.dire(rep, 4200); await dire(rep);                       // elle relaie la réponse à voix haute
+      a.mode = 'joie'; a.sauter(18, 2); V2.vie.pub.joie(1800); await dire(react);
     } catch (err) { /* on nettoie quoi qu'il arrive */ }
     // sortie : le joueur court vers la droite, Nina repart du côté d'où elle est venue
     try {
@@ -123,8 +155,9 @@
     } catch (err) { }
     a.detruire(); V2.vie.acteurs.delete(e.n);
     el.style.visibility = 'hidden'; N.dest = null; N.x = 430; N.mic = 0;
-    studio.classList.remove('terrain'); F.actif = false;
+    studio.classList.remove('terrain'); F.actif = false; etiq.style.display = 'none';
   }
+  V2.parole = () => F.actif && Date.now() - F.dernier < 30000;   // le jeu laisse parler Nina sur le terrain : jamais deux voix en même temps
   V2.entretien = (a, e) => {
     if (F.actif) return false;
     if (Date.now() - F.dernier < 50000 || Math.random() > F.proba) return false;
@@ -132,9 +165,9 @@
   };
   // petites scènes (gags.js) : Nina entre, parle, repart — sans joueur à interviewer
   F.api = {
-    N, bubble, aller,
+    N, bubble, aller, dire,
     entrer(x, y, dir) { F.actif = true; F.dernier = Date.now(); V2.nina.studio.classList.add('terrain'); N.x = x; N.y = y; N.dir = dir; N.mic = 1; N.parle = false; N.fall = 0; N.dest = null; el.style.visibility = ''; },
-    sortir() { if (bulle) { bulle.remove(); bulle = null; } el.style.visibility = 'hidden'; N.dest = null; N.x = 430; N.mic = 0; N.fall = 0; N.parle = false; V2.nina.studio.classList.remove('terrain'); F.actif = false; }
+    sortir() { if (bulle) { bulle.remove(); bulle = null; } el.style.visibility = 'hidden'; N.dest = null; N.x = 430; N.mic = 0; N.fall = 0; N.parle = false; V2.nina.studio.classList.remove('terrain'); F.actif = false; etiq.style.display = 'none'; }
   };
   F.forcer = (a, e) => { F.dernier = 0; F.actif = false; scene(a, e || { n: -1, raison: 'Parce que mon pays est le meilleur !' }); };
 })();

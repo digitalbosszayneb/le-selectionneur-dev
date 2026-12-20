@@ -7,6 +7,11 @@
   const X = () => (window.SELECTION && window.SELECTION.ctx) || null;
   const hasard = l => l[Math.floor(Math.random() * l.length)];
   const COUL = ['#ffd23f', '#ff4d6d', '#4dd2ff', '#7dff6b', '#ff9f1c', '#c77dff', '#ffffff'];
+  // Animations désactivées depuis la régie (cadeau:merci, chaos:poule, gag:glissade, secret:petryk, type:chamaille…). Mémorisé dans ce navigateur.
+  if (!window.INTERDITS) {
+    window.INTERDITS = new Set();
+    try { JSON.parse(localStorage.getItem('selection.interdits') || '[]').forEach(i => window.INTERDITS.add(String(i))); } catch (e) { /* rien */ }
+  }
   const dernierParMoment = {};
   let dernierGlobal = 0;
   const couche = () => $('spectacle');
@@ -113,7 +118,7 @@
     if (niv < 2 && maintenant - dernierGlobal < 9000) return false;
     if (niv === 2 && maintenant - dernierGlobal < 4000) return false;
     if (Math.random() > [0.35, 0.7, 1][niv]) return false;
-    const cand = Object.entries(MOMENTS).filter(([id, m]) => m.niv.includes(niv) && maintenant - (dernierParMoment[id] || 0) > m.cd);
+    const cand = Object.entries(MOMENTS).filter(([id, m]) => m.niv.includes(niv) && maintenant - (dernierParMoment[id] || 0) > m.cd && !INTERDITS.has('cadeau:' + id));
     if (!cand.length) return false;
     let tirage = Math.random() * cand.reduce((a, [, m]) => a + m.poids, 0), choix = cand[0];
     for (const c of cand) { tirage -= c[1].poids; if (tirage <= 0) { choix = c; break; } }
@@ -121,7 +126,7 @@
   }
   // Joue un moment précis (régie privée, tests) ou celui choisi par cadeau()
   function jouer(id, v, niv) {
-    const x = X(), m = MOMENTS[id]; if (!x || !m) return false;
+    const x = X(), m = MOMENTS[id]; if (!x || !m || INTERDITS.has('cadeau:' + id)) return false;
     const maintenant = Date.now();
     dernierGlobal = maintenant; dernierParMoment[id] = maintenant;
     try { m.jouer(v || { nom: 'Test' }); } catch (e) { console.warn('spectacle', id, e); return false; }

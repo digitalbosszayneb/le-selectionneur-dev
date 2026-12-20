@@ -228,19 +228,36 @@
     envahit: () => { passer('🏃‍♂️', { top: 1500, duree: 5200, taille: 170, rebond: 30, rot: 6, pas: 14, sens: 'd' }); X().son('sifflet'); }
   };
   const chaosFait = {};
-  function jouerChaos(id) {
+  // Nina explique ce qui se passe (sa voix de synthèse : aucune voix à enregistrer). Ainsi aucune animation n'arrive « pour rien ».
+  const LIGNES_CHAOS = {
+    poule: ['Une poule sur le terrain ? Je préfère ne pas poser de questions.', 'Une poule traverse la pelouse. Elle a plus de sens tactique que Dédé.'],
+    gardien: ['Le gardien s\'est endormi, encore. C\'est un vrai professionnel du repos.', 'Chut. Le gardien fait sa sieste d\'avant-match.'],
+    voleuse: ['Une renarde vient de voler le donut de Dédé ! Il va être inconsolable.', 'Une renarde file avec un donut. Coach, ton goûter !'],
+    soucoupe: ['Un OVNI au-dessus du stade ! Dédé, tu avais commandé ça ?', 'Des extraterrestres ! Ils viennent sûrement recruter notre équipe.'],
+    panne: ['Panne de courant dans le stade ! Dédé, tu as payé la facture ?', 'Plus de lumière ! Ne bougez pas, on rallume tout de suite.'],
+    chevre: ['Une chèvre sur la pelouse ! La meilleure joueuse du jour, sans doute.', 'Une chèvre traverse le terrain. Personne ne l\'a recalée, elle.'],
+    ballon: ['Quelqu\'un a shooté dans les tribunes ! Le ballon a décidé de voyager.', 'Un ballon perdu file vers les gradins. Dédé n\'a rien vu.'],
+    banc: ['Le banc de touche élit son meilleur joueur. Résultat : le banc.', 'Et le prix du meilleur joueur revient… au banc de touche. Bravo, banc.'],
+    envahit: ['Un supporter envahit le terrain ! Sécurité ! Enfin, si quelqu\'un en a une.', 'Un spectateur court sur la pelouse. Il a l\'air plus motivé que l\'équipe.']
+  };
+  function jouerChaos(id, o) {
     const x = X(); if (!x) return false;
     const m = Date.now();
     if (!id) {
-      const cand = Object.keys(CHAOS).filter(k => m - (chaosFait[k] || 0) > 600000);
+      const cand = Object.keys(CHAOS).filter(k => m - (chaosFait[k] || 0) > 600000 && !INTERDITS.has('chaos:' + k));
       if (!cand.length) return false;
       id = hasard(cand);
     }
-    if (!CHAOS[id]) return false;
+    if (!CHAOS[id] || INTERDITS.has('chaos:' + id)) return false;
     chaosFait[id] = m;
     try { CHAOS[id](); } catch (e) { console.warn('chaos', id, e); return false; }
-    const S = (R().chaos || {})[id], ok = S && S.filter(x.sketchOk);
-    if (ok && ok.length && x.annonces.length < 3) x.annonces.splice(1, 0, { sketch: hasard(ok), expire: m + 30000 });
+    const S = (R().chaos || {})[id], ok = S && S.filter(x.sketchOk), sk = ok && ok.length ? hasard(ok) : null, lg = LIGNES_CHAOS[id] ? hasard(LIGNES_CHAOS[id]) : '';
+    window.SPECTACLE.dernierChaos = { id, sketch: sk, ligne: lg, t: m };
+    if (o && o.direct) return true; // l'animateur joue lui-même le dialogue, tout de suite
+    if (x.annonces.length < 3) {
+      if (sk) x.annonces.splice(1, 0, { sketch: sk, expire: m + 30000 });
+      else if (lg) x.annonces.splice(1, 0, { microSeul: lg, expire: m + 14000 });
+    }
     return true;
   }
   REGLAGES.chaos = true;
@@ -256,7 +273,7 @@
   Object.assign(window.SPECTACLE = window.SPECTACLE || {}, {
     commentaire, planifier, reglagesEvenements: REGLAGES, lireVote,
     conference: () => lancer(sceneConference), var: () => lancer(scenesVAR),
-    chaos: jouerChaos, chaosListe: () => Object.keys(CHAOS),
+    chaos: jouerChaos, chaosListe: () => Object.keys(CHAOS), dernierChaos: null,
     evenementEnCours: () => etat.enCours,
     ouvert: () => !!((etat.var && etat.var.ouvert) || (etat.conf && etat.conf.ouvert))
   });

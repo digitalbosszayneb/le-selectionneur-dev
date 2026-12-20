@@ -135,6 +135,11 @@
       await X.dedeDit(sac('dede', l), 'content');
       if (!interrompre() && Math.random() < 0.3) { await pause(500); await X.speakerineDit(sac('regle', REGLES)); }
     },
+    // Dédé et Nina se répondent, se taquinent, se contredisent (repliques2.js : chamailleries). Seules celles dont toutes les phrases de Dédé ont leur voix passent.
+    chamaille: async () => {
+      const l = ((RP.chamailleries && RP.chamailleries.sk) || []).filter(X.sketchOk); if (!l.length) return TYPES.sketch();
+      await X.jouerSketch(sac('chamaille', l), interrompre);
+    },
     sketch: async () => {
       const l = (RP.sketchs || []).filter(X.sketchOk); if (!l.length) return TYPES.dede();
       await X.jouerSketch(sac('sketch', l), interrompre);
@@ -142,7 +147,8 @@
     gag: async () => {
       const V = window.V2;
       if (!V || !V.gags || !V.actif) return TYPES.sketch();
-      const ids = ['interview', 'glissade', 'sifflet', 'entrainement'].filter(k => V.gags.disponible ? V.gags.disponible(k) : true);
+      const ids = ['interview', 'glissade', 'sifflet', 'entrainement'].filter(k => !INTERDITS.has('gag:' + k) && (V.gags.disponible ? V.gags.disponible(k) : true));
+      if (!ids.length) return TYPES.sketch();
       const id = sac('gag', ids);
       const sauvee = V.vie && V.vie.occupe;
       const fin = V.gags.jouer(id);
@@ -152,8 +158,12 @@
     },
     chaos: async () => {
       const sp = window.SPECTACLE;
-      if (!sp || !sp.chaos || !sp.chaos()) return TYPES.sketch();
-      await pause(6500);
+      if (!sp || !sp.chaos || !sp.chaos(null, { direct: true })) return TYPES.sketch();
+      const d = sp.dernierChaos || {};
+      await pause(1300); // le temps de voir arriver l'animation, puis Nina (ou Dédé et Nina) en parlent
+      if (d.sketch) await X.jouerSketch(d.sketch, interrompre);
+      else if (d.ligne) await X.speakerineDit(d.ligne);
+      await pause(d.sketch || d.ligne ? 1800 : 6500);
     },
     bilan: async () => {
       await X.speakerineDit(phraseBilan());
@@ -168,18 +178,20 @@
   };
 
   function choisirType() {
+    if (A.forcer) { const f = A.forcer; A.forcer = ''; if (TYPES[f]) return f; } // demandé depuis la régie à distance
     const m = maintenant(), p = [];
-    const ajoute = (id, poids, ok = true) => { if (ok && id !== A.dernierType && poids > 0) p.push([id, poids]); };
+    const ajoute = (id, poids, ok = true) => { if (ok && id !== A.dernierType && poids > 0 && !INTERDITS.has('type:' + id)) p.push([id, poids]); };
     const V = window.V2;
     ajoute('regle', m - dernier.regle > 55000 ? 4 : 1);
     ajoute('dede', 3);
-    ajoute('sketch', 3, voices && (RP.sketchs || []).some(X.sketchOk));
+    ajoute('chamaille', 5, ((RP.chamailleries && RP.chamailleries.sk) || []).some(X.sketchOk));
+    ajoute('sketch', 2, (RP.sketchs || []).some(X.sketchOk));
     ajoute('gag', 2.2, !!(V && V.actif && V.gags && V.gags.libre && V.gags.libre() && m - dernier.gag > 100000));
     ajoute('chaos', 1.2, !!(window.SPECTACLE && window.SPECTACLE.chaos) && m - dernier.chaos > 130000);
     ajoute('bilan', 1.6, m - dernier.bilan > 80000 && m - A.debut > 90000);
     ajoute('passants', 2.4, nb() > 0 && m - dernier.passants > 75000);
     // un rappel des règles au moins toutes les 80 secondes
-    if (m - dernier.regle > 80000 && A.dernierType !== 'regle') return 'regle';
+    if (m - dernier.regle > 80000 && A.dernierType !== 'regle' && !INTERDITS.has('type:regle')) return 'regle';
     // et une petite scène (Dédé / Nina / équipe / stade) au moins toutes les 2 min 30 : on choisit alors entre celles qui sont possibles
     if (m - A.debut > 100000 && m - Math.max(dernier.gag, dernier.chaos) > 150000) {
       const sc = p.filter(x => x[0] === 'gag' || x[0] === 'chaos'); if (sc.length) return sc[Math.floor(Math.random() * sc.length)][0];
@@ -190,7 +202,7 @@
   }
 
   // Écart voulu entre deux prises de parole : plus serré au début, plus calme ensuite
-  const ecart = () => { const t = maintenant() - A.debut; return t < 180000 ? 6000 + Math.random() * 6000 : 11000 + Math.random() * 11000; };
+  const ecart = () => { const t = maintenant() - A.debut; return t < 180000 ? 3500 + Math.random() * 4000 : 6500 + Math.random() * 8000; };
 
   // Appelé par momentCalme() (toutes les ~10 s quand personne n'écrit). Renvoie false si on laisse faire l'ancien comportement.
   A.calme = async function () {

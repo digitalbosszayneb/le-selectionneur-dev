@@ -1075,6 +1075,7 @@ function quizRate() {
 async function boucle() {
   let calme = 0;
   for (;;) {
+    if (window.V2 && V2.parole && V2.parole()) { await attendre(250); continue; } // Nina interviewe sur le terrain : on attend qu'elle ait fini de parler
     if (!annonces.length) { const acc = accueilAFaire(); if (acc) annonces.push(acc); }
     if (annonces.length) {
       const a = annonces.shift();
@@ -1165,7 +1166,7 @@ function chantDoudou() {
     if (!b) return;
     try {
       const t0 = AC.currentTime + 0.03;
-      [0, 1.6].forEach(d => { const s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(t0 + d); });
+      [0, 1.6].forEach(d => { const s = AC.createBufferSource(); s.buffer = b; s.connect(dest('voix')); s.start(t0 + d); });
       const co = $('coach'); co.classList.add('parle'); setTimeout(() => co.classList.remove('parle'), 3000);
     } catch (e) { /* pas grave : il danse sans chanter */ }
   };
@@ -1278,6 +1279,16 @@ async function dedeDit(t, ton, sifflet) {
   bulle(t, crie);
   await parler(t, false, ton, null, ids ? { ids } : undefined);
 }
+// Nina sur le terrain (interview, scènes) : sa voix sans le bandeau du micro. false = voix pas prête (la scène s'écrit alors à l'écran)
+async function ninaVoix(texte) {
+  if (!texte || !speakerActif()) return false;
+  let pcm = null;
+  try { pcm = await Promise.race([SPEAKER.preparer(texte), attendre(6000).then(() => null)]); } catch (e) { pcm = null; }
+  if (!pcm) return false;
+  try { await SPEAKER.jouer(pcm, AC); } catch (e) { return false; }
+  return true;
+}
+const ninaPrepare = t => { try { if (speakerActif()) SPEAKER.preparer(t).catch(() => {}); } catch (e) { /* rien */ } };
 // La speakerine du stade (voix de synthèse) ; sans elle, sa phrase s'affiche quand même sur le bandeau du micro
 async function speakerineDit(t, gong) {
   if (await direMicro(t, gong)) return;
@@ -1425,7 +1436,16 @@ function ajuster() {
     $('scene').insertBefore(c, $('decor'));
   }
   const st = document.documentElement.style;
-  if (!pays) { st.setProperty('--k', Math.min(innerWidth / 1080, innerHeight / 1920)); return; }
+  if (!pays) {
+    // Zones TikTok : si on libère le bas de l'écran (commentaires, champ de saisie), le jeu se range entre la barre du haut (11 %) et la zone libre
+    const libre = Math.max(0, Math.min(35, Number(R.margeTikTok) || 0)) / 100;
+    if (!libre) { st.setProperty('--k', Math.min(innerWidth / 1080, innerHeight / 1920)); st.setProperty('--dy', '0px'); return; }
+    const haut = innerHeight * 0.11, zone = innerHeight * (1 - 0.11 - libre);
+    const k = Math.min(innerWidth / 1080, zone / 1920);
+    st.setProperty('--k', k); st.setProperty('--dy', (haut + zone / 2 - innerHeight / 2) + 'px');
+    return;
+  }
+  st.setProperty('--dy', '0px');
   // Hauteur adaptée à l'écran (16:10 sur tablette) : plus de stade au lieu de bandes noires
   const H = Math.round(Math.min(1400, Math.max(1080, 2160 * innerHeight / innerWidth)));
   st.setProperty('--hp', H + 'px');
@@ -1952,7 +1972,10 @@ function jouerUnClip(id) {
       if (b && AC) {
         try {
           reveillerSon();
-          const src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination);
+          const src = AC.createBufferSource(); src.buffer = b;
+          const fg = AC.createGain(), t1 = AC.currentTime, dur = b.duration; // fondu de 8 ms au début et 40 ms à la fin : plus de « clac » entre deux phrases
+          fg.gain.setValueAtTime(0, t1); fg.gain.linearRampToValueAtTime(1, t1 + 0.008); fg.gain.setValueAtTime(1, t1 + Math.max(0.01, dur - 0.04)); fg.gain.linearRampToValueAtTime(0, t1 + dur);
+          src.connect(fg).connect(dest('voix'));
           src.onended = stop; coach.classList.add('parle'); src.start();
           return;
         } catch (e) { /* secours ci-dessous */ }
@@ -2105,10 +2128,35 @@ async function direMicro(texte, gong, suite, ecrit) {
 
 // ---------- Bruitages ----------
 let AC = null, BUS = null;
-const sortie = () => { if (!BUS || BUS.context !== AC) { BUS = AC.createGain(); BUS.gain.value = 1; BUS.connect(AC.destination); } return BUS; };
+// Mixeur : 5 voies réglables séparément (voix de Dédé, voix de Nina, musique, bruitages, public) → un seul limiteur final.
+// Sans limiteur, la somme voix + musique + bruitages dépassait la limite de l'iPhone (saturation = crépitements).
+const VOLS = ['voix', 'nina', 'musique', 'sfx', 'public'];
+// Niveaux de base : les voix passent avant tout, les bruitages et le public restent en retrait ; le réglage de chacun va de 0 à 200 % de ce niveau
+const BASE = { voix: 1, nina: 1.2, musique: 1, sfx: 0.55, public: 0.5 };
+const volDe = k => { const v = Number(R['vol_' + k]); return (isFinite(v) && v >= 0 ? Math.min(2, v) : 1) * BASE[k]; };
+let MIX = null;
+function mixeur() {
+  if (!AC) return null;
+  if (!MIX || MIX.ctx !== AC) {
+    const m = MIX = { ctx: AC };
+    m.master = AC.createGain(); m.master.gain.value = 0.85;
+    m.lim = AC.createDynamicsCompressor();
+    m.lim.threshold.value = -9; m.lim.knee.value = 6; m.lim.ratio.value = 14; m.lim.attack.value = 0.003; m.lim.release.value = 0.18;
+    m.master.connect(m.lim); m.lim.connect(AC.destination);
+    m.duck = AC.createGain(); m.duck.connect(m.master); // bruitages et public baissent un peu quand quelqu'un parle
+    VOLS.forEach(k => { const g = m[k] = AC.createGain(); g.gain.value = R.muetTout ? 0 : volDe(k); g.connect(k === 'sfx' || k === 'public' ? m.duck : m.master); });
+  }
+  return MIX;
+}
+const dest = k => { const m = mixeur(); return m ? m[k] : AC.destination; };
+function reglerMix() { if (!MIX || !AC) return; VOLS.forEach(k => MIX[k].gain.setTargetAtTime(R.muetTout ? 0 : volDe(k), AC.currentTime, 0.06)); }
+const sortie = () => dest('sfx');
+// Les timbres « console » (carré, triangle brut) sont adoucis par un filtre : plus de sonnerie de jeu vidéo
 function note(f, debut, duree, type, vol, glisse) {
-  const o = AC.createOscillator(), g = AC.createGain();
-  o.type = type || 'sine';
+  const o = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter();
+  type = type || 'sine';
+  o.type = type === 'square' ? 'sawtooth' : type;
+  fl.type = 'lowpass'; fl.frequency.value = type === 'square' ? 1500 : type === 'sawtooth' ? 2600 : type === 'triangle' ? 3200 : 9000; fl.Q.value = 0.5;
   const t = AC.currentTime + debut;
   o.frequency.setValueAtTime(f, t);
   if (glisse) o.frequency.linearRampToValueAtTime(glisse, t + duree);
@@ -2116,7 +2164,7 @@ function note(f, debut, duree, type, vol, glisse) {
   g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.02);
   g.gain.setValueAtTime(vol || 0.2, t + duree * 0.7);
   g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
-  o.connect(g).connect(sortie());
+  o.connect(fl).connect(g).connect(sortie());
   o.start(t); o.stop(t + duree + 0.05);
 }
 function bruit(debut, duree, vol, freq, montee) {
@@ -2127,7 +2175,7 @@ function bruit(debut, duree, vol, freq, montee) {
     d[i] = (Math.random() * 2 - 1) * env;
   }
   const s = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter();
-  f.type = montee ? 'bandpass' : 'lowpass'; f.frequency.value = freq || 900; f.Q.value = montee ? 0.6 : 1;
+  f.type = montee ? 'bandpass' : 'lowpass'; f.frequency.value = Math.min(freq || 900, montee ? 3200 : 4500); f.Q.value = montee ? 0.6 : 0.8; // jamais de souffle aigu : c'est lui qui crépite
   g.gain.value = vol;
   s.buffer = b; s.connect(f).connect(g).connect(sortie()); s.start(AC.currentTime + debut);
 }
@@ -2199,8 +2247,9 @@ function adresseLive() {
   if (R.source === 'euler') return `wss://ws.eulerstream.com?uniqueId=${u}&apiKey=${k}&features.bundleEvents=true&features.rawMessages=false`;
   return R.ws;
 }
-let ws = null, essais = 0, connT = 0, recus = 0;
+let ws = null, essais = 0, connT = 0, recus = 0, dernierRecu = 0, dernierEtat = '';
 function etat(t, ok) {
+  dernierEtat = t;
   $('r-etat').textContent = t;
   $('r-etat').style.color = ok ? '#18904a' : '#c1121f';
   const b = $('bandeau');
@@ -2286,7 +2335,7 @@ function recevoirBrut(o) {
     type = /follow/.test(t) ? 'follow' : /share/.test(t) ? 'share' : '';
   }
   if (!type) return;
-  recus++;
+  recus++; dernierRecu = Date.now();
   TYPES_RECUS[type] = (TYPES_RECUS[type] || 0) + 1;
   // Tout ce qui n'est ni un like ni le compteur de spectateurs est noté (un commentaire est noté avec ce que le jeu en a fait)
   if (type !== 'chat' && type !== 'like' && type !== 'roomUser' && (NOMS_TYPES[type] || /chat|comment|emote/i.test(type))) noter(type, d);
@@ -2572,7 +2621,7 @@ function lancerAmbiance() {
     const lfo = AC.createOscillator(), prof = AC.createGain(); lfo.frequency.value = 4.3; prof.gain.value = 0.18;
     lfo.connect(prof).connect(brouhaha.gain);
     const g = AC.createGain(); g.gain.value = 0.0001;
-    src.connect(bp).connect(lp).connect(brouhaha).connect(g).connect(AC.destination);
+    src.connect(bp).connect(lp).connect(brouhaha).connect(g).connect(dest('public'));
     src.start(); lfo.start();
     g.gain.exponentialRampToValueAtTime(0.16, AC.currentTime + 3);
     ambiance = { src, lfo, g };
@@ -2659,5 +2708,8 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { ctx: { $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe: () => !!(quiz || tirs || finLive !== 0), esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; } };
+window.SELECTION = { ctx: { $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe: () => !!(quiz || tirs || finLive !== 0), esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+  // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
+  connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
+  reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), prolonger: ms => { manche.fin += ms; }, finirManche: () => { manche.fin = Date.now(); }, suspension: () => bloque };
 }

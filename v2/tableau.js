@@ -132,6 +132,7 @@
   V2.chrono = function (reste, m) {
     const s = Math.max(0, Math.ceil(reste / 1000)), fin = X() && X().finLive && X().finLive();
     elC.textContent = mmss(s); elT.textContent = fin ? 'DERNIER MATCH' : 'MATCH ' + m.n;
+    if (s > 10 && jc10.className) { jc10.className = ''; if (V2.vig) V2.vig.classList.remove('on'); } // le dernier chiffre du compte à rebours ne reste jamais collé à l'écran après un match
     const rush = !!m.rush;
     jb.classList.toggle('rush', rush); jb.classList.toggle('urgent', s <= 10);
     document.getElementById('how-x2').classList.toggle('on', rush);

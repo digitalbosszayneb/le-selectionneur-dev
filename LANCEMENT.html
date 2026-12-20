@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lancer un live : iPhone + tablette</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a3d);--ink:light-dark(#16161d,#f3f1ea);--doux:light-dark(#555,#b9c0d6);--carte:light-dark(#f5f3ec,#13254f);--accent:#c1121f;--jaune:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Rubik,Arial,sans-serif;overflow-x:clip}
+header{background:#0b1a3d;color:#fff;padding:40px max(5vw,16px) 34px}
+header h1{font:clamp(34px,7vw,52px)/1.05 Bungee,Impact,sans-serif;color:var(--jaune);margin:0 0 12px}
+header p{max-width:68ch;margin:0;font-size:18px}
+main{max-width:860px;margin:0 auto;padding:10px max(5vw,16px) 60px}
+h2{font:800 26px/1.2 Rubik,Arial,sans-serif;margin:40px 0 10px}
+ol.etapes{list-style:none;padding:0;margin:0;counter-reset:e}
+ol.etapes>li{counter-increment:e;position:relative;padding:16px 18px 16px 70px;background:var(--carte);border-radius:16px;margin:12px 0}
+ol.etapes>li::before{content:counter(e);position:absolute;left:18px;top:14px;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;font:800 20px/38px Rubik,Arial,sans-serif;text-align:center}
+li b,p b{font-weight:800}
+.note{border-left:5px solid var(--accent);padding:6px 16px;margin:16px 0;background:var(--carte);border-radius:0 12px 12px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #8884;vertical-align:top}
+.scroll{overflow-x:auto}
+code{background:var(--carte);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+:root[data-theme=dark] a{color:var(--jaune)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) a{color:var(--jaune)}}
+</style>
+<style>
+.qui{display:inline-block;font:800 13px/1 Rubik,Arial,sans-serif;padding:5px 9px;border-radius:12px;margin-right:6px;color:#fff;vertical-align:middle}
+.iph{background:#0a6ed1}.tab{background:#1faa59}.tik{background:#111}
+.ko{border-left-color:#e08a00}
+</style>
+</head>
+<body>
+<header>
+  <h1>LANCER UN LIVE</h1>
+  <p>iPhone pour diffuser · tablette Samsung pour piloter. Chaque étape dit quel appareil utiliser. Pas besoin de l'ordinateur.</p>
+</header>
+<main>
+<p><span class="qui iph">iPhone</span> = l'appareil qui diffuse le jeu. <span class="qui tab">Tablette</span> = la régie privée. <span class="qui tik">TikTok</span> = l'appli TikTok.</p>
+
+<h2>Une seule fois (avant ton premier live)</h2>
+<ol class="etapes">
+  <li><span class="qui iph">iPhone</span><b>Installe le jeu sur l'écran d'accueil.</b> Ouvre l'adresse du jeu dans <b>Safari</b> (pas dans une autre appli), touche <b>Partager</b> (le carré avec la flèche), puis <b>Sur l'écran d'accueil</b>. Ouvre ensuite le jeu <b>depuis l'icône</b> : c'est ce qui fait disparaître les barres de Safari.
+    <div class="note">Les réglages de l'icône et ceux de Safari sont <b>séparés</b> (c'est comme ça sur iPhone). Fais tous les réglages ci-dessous <b>dans l'icône</b>.</div></li>
+  <li><span class="qui iph">iPhone</span><b>Entre ta connexion TikTok.</b> Touche l'écran, puis la roue ⚙ en haut à droite. Choisis <b>Euler Stream</b>, écris ton pseudo TikTok et ta clé. Cette clé reste sur l'iPhone, elle n'est jamais envoyée à la tablette.</li>
+  <li><span class="qui iph">iPhone</span><b>Crée le code de ta régie.</b> Dans les réglages, descends à « Régie à distance », touche <b>Créer mon code secret</b>. Un QR code et un code de 26 caractères apparaissent.</li>
+  <li><span class="qui tab">Tablette</span><b>Relie la tablette.</b> Scanne le QR code avec l'appareil photo et ouvre le lien. Si ça ne marche pas : ouvre la page <b>regie.html</b> du jeu et écris le code. Quand c'est bon, quatre pastilles vertes s'affichent en haut : <i>canal ✓ · jeu en ligne · TikTok ✓ · son ✓</i>. Ajoute la page à l'écran d'accueil de la tablette pour la retrouver.
+    <div class="note ko">Si « canal » reste rouge : touche <b>Tester la liaison Internet</b>. Il essaie les 3 courtiers gratuits et dit lesquels répondent. Si aucun ne répond, le Wi-Fi bloque (essaie une autre connexion ou coupe le VPN et les bloqueurs de pub).</div></li>
+  <li><span class="qui iph">iPhone</span><b>Choisis la zone libre pour TikTok.</b> Réglages → « Mode diffusion » → « Libérer le bas de l'écran » (20 % est un bon début) → <b>Voir les zones TikTok</b> pendant 1 minute pour vérifier que Dédé et les scores ne sont pas cachés par les commentaires.</li>
+  <li><span class="qui iph">iPhone</span><b>Fais un essai de 10 minutes à blanc</b> (sans live) : touche <b>Démarrer</b>, écoute, regarde la tablette. Tu dois entendre Dédé et Nina sans interruption et voir les pastilles rester vertes.</li>
+</ol>
+
+<h2>À chaque live</h2>
+<ol class="etapes">
+  <li><span class="qui iph">iPhone</span><b>Charge-le et coupe les notifications</b> (mode Ne pas déranger). Un appel ou une notification peut couper le son : le jeu le répare tout seul, sinon touche l'écran une fois.</li>
+  <li><span class="qui iph">iPhone</span>Ouvre le jeu <b>depuis son icône</b>, touche <b>Démarrer</b> (ça active la voix et les bruitages), puis mets le volume du téléphone assez haut.</li>
+  <li><span class="qui tab">Tablette</span>Ouvre la régie. Vérifie : <b>jeu en ligne</b> et <b>son ✓</b>. Si TikTok est rouge, il est normal qu'il le soit tant que ton live n'a pas commencé.</li>
+  <li><span class="qui iph">iPhone</span><b>Passe en mode diffusion</b> : réglages → « Passer en mode diffusion ». La roue ⚙, la barre de connexion et les réglages disparaissent, le zoom et le défilement sont bloqués. <i>Tu peux aussi le faire depuis la tablette (bouton « Mode diffusion »).</i></li>
+  <li><span class="qui tik">TikTok</span><b>Lance ton live</b> avec l'affichage du jeu (partage de l'écran / « Jeu mobile » selon ton TikTok), puis <b>reviens sur le jeu</b> et laisse-le <b>au premier plan</b>.
+    <div class="note ko"><b>Important :</b> sur iPhone, une appli qui passe à l'arrière-plan est mise en veille. Si tu retournes dans TikTok, le jeu peut se figer : la tablette affiche alors « jeu injoignable » ou « jeu masqué ». Reviens simplement sur le jeu. Les noms exacts des menus TikTok changent : suis ceux de ton appli.</div></li>
+  <li><span class="qui tab">Tablette</span><b>Vérifie que les commentaires arrivent</b> (carte « Commentaires reçus ») et que TikTok est <b>✓</b>. Sinon : <b>Reconnecter TikTok</b>.</li>
+  <li><span class="qui tab">Tablette</span><b>Laisse tourner.</b> Le jeu se débrouille seul : Dédé et Nina animent même sans spectateur. Tu n'as rien à presser. La régie sert seulement si besoin.</li>
+</ol>
+
+<h2>Pendant le live : ce que fait la tablette</h2>
+<table>
+<tr><th>Je veux…</th><th>Sur la tablette</th></tr>
+<tr><td>Faire une pause</td><td>Le gros bouton <b>PAUSE</b> en haut (le chrono s'arrête aussi). <b>REPRENDRE</b> pour repartir.</td></tr>
+<tr><td>Baisser la musique, la voix ou les bruitages</td><td>Carte « Voix · musique · bruitages » : un curseur par canal, et <b>Tout couper</b>.</td></tr>
+<tr><td>Arrêter une animation qui gêne</td><td>Carte « Animations » : touche-la, elle devient rouge et ne se lance plus.</td></tr>
+<tr><td>Voir qui commente</td><td>Carte « Commentaires reçus » (ce que le jeu en a fait est écrit dessous).</td></tr>
+<tr><td>Contrôler le match</td><td>Carte « Compétition » : +1 min, finir ce match, dernier match du live.</td></tr>
+<tr><td>Lancer un moment</td><td>Carte « Lancer quelque chose » : tirs au but, quiz, conférence, VAR, dialogue Dédé et Nina…</td></tr>
+<tr><td>Voir si tout va bien</td><td>Les 4 pastilles du haut. Rouge = regarde la carte « Santé du direct ».</td></tr>
+</table>
+<div class="note">Les cadeaux, likes et abonnements ne donnent <b>aucun</b> avantage dans le jeu (ni points, ni sélection, ni victoire). Les boutons de test de la régie ne changent rien non plus au classement.</div>
+
+<h2>Finir le live</h2>
+<ol class="etapes">
+  <li><span class="qui tab">Tablette</span>Touche <b>Dernier match du live</b>. Dédé annonce le dernier match, siffle la fin, remercie et dit au revoir. (<b>Fin du live maintenant</b> coupe tout de suite.)</li>
+  <li><span class="qui iph">iPhone</span>Quand l'écran « Fin du live » apparaît, <span class="qui tik">TikTok</span> arrête ton live.</li>
+  <li><span class="qui tab">Tablette</span>Si le code a été vu par quelqu'un par erreur : sur l'iPhone, réglages → <b>Changer de code</b>. L'ancien code ne marche plus.</li>
+  <li><span class="qui iph">iPhone</span>Pour quitter le mode diffusion : bouton « Mode diffusion » de la tablette, ou <b>7 touches rapides</b> en haut à gauche de l'écran.</li>
+</ol>
+
+<h2>Si quelque chose ne va pas</h2>
+<table>
+<tr><th>Symptôme</th><th>Que faire</th></tr>
+<tr><td>Plus de son</td><td><span class="qui iph">iPhone</span> touche l'écran une fois. Sur la tablette : <b>Contrôler le son</b> (la tablette ne peut pas débloquer l'audio de l'iPhone à elle seule, c'est une règle d'Apple).</td></tr>
+<tr><td>« jeu injoignable »</td><td>L'iPhone est verrouillé, le jeu est passé à l'arrière-plan ou le Wi-Fi est coupé. Rouvre le jeu sur l'iPhone.</td></tr>
+<tr><td>TikTok ✗ pendant un live</td><td>Tablette : <b>Reconnecter TikTok</b>. Vérifie le pseudo et la clé dans les réglages de l'iPhone (la tablette te dit « clé manquante » ou « pseudo manquant », jamais la clé).</td></tr>
+<tr><td>Une scène t'embête</td><td>Tablette : carte « Animations », touche-la pour la désactiver.</td></tr>
+<tr><td>Dédé ou Nina silencieux</td><td>Carte « Voix · musique » : vérifie que « Voix de Dédé » et « Voix de Nina » sont verts et que les curseurs ne sont pas à 0.</td></tr>
+</table>
+
+<h2>Ta sécurité</h2>
+<ul>
+<li>Le code de la régie est <b>un secret</b> : ne le montre jamais en live, ne le publie pas. Sans lui, personne ne peut lire ni commander quoi que ce soit.</li>
+<li>Tout ce qui passe entre l'iPhone et la tablette est <b>chiffré</b>. Les courtiers gratuits qui relaient les messages ne voient que du texte illisible.</li>
+<li>Ta clé de connexion TikTok n'est <b>jamais</b> envoyée à la tablette ni à un serveur du jeu.</li>
+<li>Tu peux faire <b>Arrêter la régie à distance</b> (iPhone, réglages) à tout moment.</li>
+</ul>
+<p><a href="GUIDE.html">← Le mode d'emploi complet du jeu</a></p>
+</main>
+</body>
+</html>

@@ -427,4 +427,40 @@
       S(m("Annonce exceptionnelle : le coach a la tête qui enfle. Merci de reculer."), d("C'est ma casquette qui est trop petite !", 'fache'))
     ]
   };
+
+  // ---------- Chamailleries Dédé / Nina : ils se répondent, se taquinent, se contredisent ----------
+  // E = bâties sur des phrases de Dédé DÉJÀ enregistrées (jouables tout de suite) ; N = nouvelles phrases (jouables dès que leur voix est faite).
+  // Les phrases de Nina (m) sont lues par sa voix de synthèse. Rien ne dépend d'un cadeau, d'un abonnement ou d'un partage.
+  R.chamailleries = {
+    sk: [
+      // --- E : phrases déjà enregistrées ---
+      S(d("Écris ton pays, sinon je mets Nina en attaque."), m("En attaque ? Coach, je suis speakerine. Mon poste, c'est le micro, pas le penalty."), d("Allez, convaincs-moi ! Ton pays, et pourquoi toi."), m("Parce que je sais lire les règles, moi. Toi, tu sais surtout lire ton sifflet.")),
+      S(d("Si personne n'écrit dans trente secondes, je sélectionne la plante verte !"), m("La plante verte a refusé, coach. Elle trouve le niveau trop bas."), d("Moi, j'ai entraîné les plus grands. Enfin… les plus grands de mon quartier."), m("Elle a lu ton CV. Elle a demandé un autre coach.")),
+      S(d("Mon équipe est tellement vide que le ballon joue tout seul !"), m("Le ballon est en meilleure forme que toi, coach. Lui, au moins, il court."), d("En vrai, je suis le meilleur coach de TikTok. Personne peut dire le contraire."), m("Moi. Là, maintenant. Je peux le dire, et je le dis : non.")),
+      S(m("Coach, le tchat est calme. Je lui chante une berceuse ?"), d("Le tchat est plus calme qu'une bibliothèque. Réveille-toi, ça fait peur !"), m("Une bibliothèque ? Tu y es déjà entré, coach ? Ce sont ces grandes pièces pleines de livres."), d("J'ai recalé mon propre neveu ce matin. Alors toi, fais un effort !"), m("Il lisait un livre, ton neveu. D'où le recalage.")),
+      S(d("Chaque commentaire avec ton pays, c'est un point pour ton équipe. Allez !"), m("Exact, coach. Pour une fois, tu as bien lu les règles."), d("Moi, j'ai entraîné les plus grands. Enfin… les plus grands de mon quartier."), m("Je n'ai pas dit que tu étais bon. J'ai dit que tu avais bien lu. Nuance.")),
+      S(d("Je cherche un attaquant, un gardien, et quelqu'un pour porter mon café."), m("Je te propose la plante verte. Elle ne dit rien et elle ne renverse rien."), d("Écris ton pays et ton meilleur talent. Même si c'est dormir, je veux savoir."), m("Alors le tien, coach, c'est dormir devant un micro ouvert.")),
+      S(d("Je suis sévère, mais juste. Enfin… surtout sévère."), m("Surtout sévère. Et pas très juste. Mais très moustachu, ça, c'est vrai."), d("Mon sifflet, c'est mon meilleur ami. Lui au moins, il me répond."), m("Il te répond parce que tu souffles dedans, coach. Ce n'est pas de l'amitié.")),
+      // --- N : nouvelles phrases de Dédé ---
+      S(m("Coach, le match dure trois minutes. Tu as regardé l'heure ?"), d("Je regarde jamais l'heure. C'est l'heure qui me regarde."), m("Elle te regarde surtout arriver en retard."), d("Je suis jamais en retard ! Je suis attendu ailleurs."), m("Tu es attendu à l'entrée du stade depuis vingt minutes."), d("Ah. Alors le stade peut patienter.")),
+      S(d("Nina, rends-moi mon sifflet !"), m("Il est autour de ton cou, coach."), d("Je le savais. C'était un test."), m("Tu as raté ton propre test. Félicitations."), d("Je suis pas fâché. Je suis déçu. Pas contre toi : contre mon sifflet.")),
+      S(d("Nina, un café ! Sans sucre, sans lait, sans eau."), m("Donc de la poudre de café, coach ?"), d("Exactement. Je suis un homme simple."), m("Tu es surtout un homme qui mâche son café.")),
+      S(m("Soyons honnêtes, coach : tu as recalé des gens qui jouaient mieux que toi."), d("Je recale pas les meilleurs. Je recale les gêneurs."), m("Alors pourquoi tu t'es recalé ce matin ?"), d("Parce que j'étais gênant. Et j'ai eu raison."), m("Le seul verdict juste de toute ta carrière.")),
+      S(m("Coach, je pense que je ferais une excellente sélectionneuse."), d("Toi, sélectionneuse ? Tu sais même pas siffler !"), m("Je sais siffler, lire, compter, et rester debout. Je continue la liste ?"), d("Ça va, ça va. Tu as droit à un essai. Un seul. Sur le banc."), m("Sur le banc, il y a déjà ta dignité. Elle attend depuis longtemps.")),
+      S(d("Écoute ça. Le public m'adore."), m("Le public n'a rien dit, coach. C'est ton écho."), d("Alors mon écho m'adore."), m("Ton écho a demandé à partir.")),
+      S(d("Ne parle pas mal de la plante verte. Elle est dans l'équipe depuis ce matin."), m("Elle s'appelle comment ?"), d("Gérard."), m("Gérard défend mieux que toi. Il ne bouge pas."), d("C'est ça, la stratégie.")),
+      S(m("Rappel : un commentaire avec ton pays, un point. Tu as compris, coach ?"), d("Bien sûr. Un commentaire, un café."), m("Un point. Pas un café."), d("Ah. C'est moins bien payé.")),
+      S(d("Moi, je me trompe jamais. Jamais. Même quand je me trompe."), m("Donc tu admets que tu te trompes."), d("Jamais !"), m("Tu viens de le dire deux fois."), d("C'est une stratégie de communication.")),
+      S(m("Coach, quelqu'un a créé ton fan-club."), d("Enfin ! Combien de membres ?"), m("Un. Et c'est ta mère."), d("C'est ma meilleure supportrice. Elle compte pour dix.")),
+      S(d("Nina, ton micro est trop fort. Baisse-le !"), m("Il est réglé exactement comme ton ego, coach : au maximum."), d("Mon ego est parfaitement réglé. Merci."), m("Il déborde sur le tchat, coach.")),
+      S(m("Un jour, tu auras ton Ballon d'or, coach."), d("En or. Pas en plastique."), m("Je disais ça pour te faire plaisir. Déjà, avoir un ballon, c'est bien."), d("Tu verras, Nina. Même toi, tu viendras me féliciter."), m("Oui. Au pot de départ."))
+    ],
+    // petites phrases de Dédé pour les scènes jouées (interview, glissade, sifflet, entraînement)
+    gags: {
+      interview: ["Hier, j'ai fait une sélection. J'ai recalé mon reflet. Il avait pas de raison."],
+      glissade: ["Ça, c'est un tacle !", "Elle m'a fait rire. J'ai le droit, c'est pas le travail."],
+      sifflet: ["Pas mon sifflet !", "Nina, rends-moi ça tout de suite !"],
+      entrainement: ["Entraînement ! Tout le monde s'échauffe !", "Les genoux ! Les genoux, bon sang !"]
+    }
+  };
 })();

@@ -111,13 +111,14 @@
     { id: 'football', actif: true, cd: 90000, re: /\b(le )?(football|foot) (il )?a change\b|\bil a change\b.*\bfoot/, go: footChange },
     { id: 'papafrita', actif: true, cd: 90000, re: /\bpapa ?frita\b/, go: papaFrita }
   ];
+  S.liste = () => SECRETS.map(s => s.id);
   V2.commentaire = function (texte) {
     if (!S.actif || S.enCours || !V2.actif) return;
     const t = norm(texte); if (!t || t.length > 90) return;
     const n = Date.now();
     if (n - S.dernier < 25000) return;
     for (const s of SECRETS) {
-      if (!s.actif || !s.go || !s.re.test(t)) continue;
+      if (!s.actif || !s.go || INTERDITS.has('secret:' + s.id) || !s.re.test(t)) continue;
       if (n - (S.cd[s.id] || 0) < s.cd) return;
       if (V2.vie.occupe || V2.dedeLibre === false || V2.nina.actif || D.st.talk || D.st.mode !== 'idle') return; // jamais pendant un jugement
       S.enCours = true; S.dernier = n; S.cd[s.id] = n; S.nbJoues++;

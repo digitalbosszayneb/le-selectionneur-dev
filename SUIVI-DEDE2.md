@@ -86,3 +86,36 @@ Attribution des commits : « Co-Authored-By: Claude Sonnet 5.5 » + lien de sess
 - Faux serveur TikFinity local : commentaire → +1 puis sélection +10 ; format Euler Stream (messages groupés) lu ; cadeau, like et suivi → scores inchangés + remerciements spontanés ; « Israël » ignoré ; « Palestine » compté.
 - Démo 70 s : 0 erreur, médiane 16,8 ms par image. `?v1` et paysage : ancien décor intact, 0 erreur.
 - Pas encore testé : vrai iPhone (iOS peut démarrer l'audio plus lentement), vrai live TikTok.
+
+## Lot 8 — revue « vrai spectateur », mode diffusion iPhone, régie privée à distance (dépôt dev)
+### Corrigé après revue (son, scènes, cohérence)
+- **Crépitements** : la sortie audio dépassait 0 dB (pic 1,7 = saturation). Mixeur à 5 canaux (voix, Nina, musique, bruitages, public) + limiteur : pic mesuré 0,87, 0 échantillon saturé. Applaudissements, rires, rimshot, cri, coupe, danse refaits (sons plus doux, moins d'aigus). Fondus à l'entrée/sortie de chaque clip de voix (91 mp3 coupés net) et de la voix de Nina.
+- **Musique « jeu vidéo »** : nouveau moteur (batterie douce, basse, accords de piano électrique, nappes) à la place des bips carrés. Jugée seulement par mesures (pas à l'oreille) : à écouter.
+- **Nina interviewe vraiment** : elle pose la question à voix haute, répète la réponse du joueur à voix haute, puis réagit (réaction adaptée à ce qui a été dit, jamais deux fois la même d'affilée). Plus de scène muette : si sa voix n'est pas prête, la bulle reste le temps de la lecture.
+- **Dédé et Nina se répondent** : `repliques2.js` → `chamailleries` (19 mini-scènes, 7 jouables tout de suite, les autres au fur et à mesure que les voix de Dédé sont générées) + 4 scènes animées voisées (interview, glissade, sifflet, entraînement) où ils se répondent. Cadence des prises de parole resserrée.
+- **Animations sans raison** : les rafales de foule aléatoires sont remplacées par des réactions APRÈS une phrase (rires/applaudissements). Chaque événement « chaos » est maintenant commenté (dialogue voisé s'il existe, sinon Nina avec sa voix de synthèse).
+- **Défauts trouvés à l'œil pendant le test de 10 min (corrigés)** : le chiffre « 1 » du compte à rebours restait collé devant Dédé après chaque match sans vainqueur (jusqu'à 90 s) ; l'étiquette « NINA · INTERVIEW » restait affichée sur la pelouse après chaque scène.
+### Mode diffusion iPhone (regie.js, index.html, manifest.json)
+- Installation sur l'écran d'accueil (manifest `standalone` + portrait, balises Apple, icône). Le mode est mémorisé dans l'application installée.
+- En mode diffusion : plus de roue ⚙, de barre de connexion, de panneau de réglages, de texte d'aide ; zoom (pincement, double toucher), défilement et menu contextuel bloqués ; page figée ; l'écran reste allumé ; la régie locale (5 touches) est désactivée. Sortie : la tablette, ou 7 touches rapides en haut à gauche.
+- Zone TikTok : réglage « libérer le bas de l'écran » (0/10/20/30 %), le jeu se range entre la barre du haut (11 %) et la zone libre ; `?zones` ou bouton pour voir où TikTok pose commentaires et boutons (positions approximatives, à vérifier sur ton téléphone).
+### Régie privée à distance (canal.js, telecommande.js, regie.html)
+- Avant : la régie (regie.js, `?regie`) était LOCALE, sans mot de passe : elle ne commandait aucun autre appareil. Elle reste pour les essais.
+- Maintenant : l'iPhone (jeu) et la tablette (regie.html) dialoguent par MQTT sur WebSocket via des courtiers publics gratuits (HiveMQ, EMQX, Mosquitto : repli automatique), sans compte ni serveur à toi. TOUT est chiffré (AES-GCM 256, clé dérivée d'un code secret de 26 caractères tiré au hasard sur l'iPhone, jamais envoyé) ; le sujet du canal dépend aussi du code ; anti-rejeu (horodatage + identifiant unique) ; liste blanche d'ordres ; max 12 ordres/2 s ; la clé Euler Stream et le pseudo ne sont jamais transmis (seulement « clé présente : oui/non »).
+- La tablette montre : connexion TikTok/Euler (état, dernier message, compteurs), son (état audio, alertes), fluidité, commentaires reçus et ce que le jeu en a fait, compétition (chrono, scores, coupe), erreurs ; et commande : pause/reprise (le chrono s'arrête aussi), 5 volumes séparés + coupure générale, interrupteurs (voix de Dédé, Nina, musique, bruitages), désactivation d'une animation par une (mémorisée), tirs/quiz/conférence/VAR/dialogue/chaos/bilan, +1 min / finir le match / dernier match / fin du live, reconnexion TikTok, mode diffusion, zone TikTok. L'iPhone répond à chaque ordre (accusé) ; le jeu continue seul si la tablette est absente.
+- Test de liaison intégré (page de la tablette : « Tester la liaison Internet ») : dit quels courtiers répondent depuis TON réseau.
+### Tests réellement faits
+- Test continu de 10 min 50 s en mode réel sans aucun spectateur, son capturé (0 chevauchement Dédé/Nina, pic -1,2 dB, 0 saturé, 0 erreur ; 39 % du temps de parole, plus long silence de voix 31 s) ; il a révélé le « 1 » collé et l'étiquette Nina, corrigés ensuite ; ces correctifs et la cadence resserrée ont été vérifiés seulement par un essai ciblé de 3 min (chaos commenté, chamaille, scène, étiquette cachée), PAS par un second test de 10 min (arrêté pour économiser les crédits) ; test de 8 min avec interactions simulées (faux serveur TikFinity local : commentaires, cadeaux, likes, abonnements, partages, mots secrets, Israël/Palestine).
+- Régie à distance : 27 vérifications automatiques de bout en bout (deux navigateurs isolés, courtier MQTT local) : liaison par lien/QR, pause, volumes, interrupteurs, animations désactivées, tirs, reconnexion, mode diffusion, zone TikTok ; courtier ne voit que du chiffré ; ordre rejoué / forgé / autre code : ignorés ; coupure puis retour du courtier : reconnexion automatique.
+- Mode diffusion : essai en émulation iPhone 430×932 (roue cachée, pincement et défilement bloqués, page figée, régie locale inactive, sortie par 7 touches).
+### Pas pu être testé ici (à vérifier sur tes appareils)
+- Les courtiers publics eux-mêmes : mon environnement bloque les WebSocket et les ports ≠ 443. Le test de liaison de la page régie le vérifiera en 10 s sur ta tablette.
+- Un vrai iPhone (installation écran d'accueil, audio en arrière-plan, appel/notification), un vrai live TikTok, une vraie clé Euler Stream, la place réelle des commentaires TikTok.
+- Les voix de Dédé des nouvelles répliques : générées en continu par l'outil local (≈ 400 restent à faire) ; tant qu'une réplique n'a pas sa voix, elle n'est jamais jouée.
+
+### Reste à faire (pour reprendre plus tard)
+1. Refaire un test continu de 10 min en mode réel sans spectateur avec le code final (`node sim.js 660 <url> v2` avec `VIDE=1`, voir scratchpad) : vérifier silences (< 20 s visé), « 1 » collé et étiquette Nina disparus.
+2. Laisser le générateur de voix finir (≈ 400 phrases) puis vérifier que les 12 autres chamailleries deviennent jouables.
+3. Essai sur les vrais appareils : installation iPhone, liaison tablette (bouton « Tester la liaison Internet »), audio avec appel/notification, zones TikTok réelles, vraie clé Euler Stream.
+4. Quand tout est validé : reporter le dépôt dev vers le dépôt d'origine (uniquement sur ton accord).
+5. Retirer de l'environnement cloud les 3 hôtes ajoutés pour l'essai (broker.hivemq.com, broker.emqx.io, test.mosquitto.org) : inutiles, le proxy bloque les WebSocket.

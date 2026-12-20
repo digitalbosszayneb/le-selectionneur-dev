@@ -294,14 +294,18 @@
     else if (t === 'tirs') { publicFn.joie(3200); publicFn.fumi(4); }
     else if (t === 'clash') { publicFn.huee(1500); }
   };
-  (function auto() {
-    setTimeout(() => {
-      if (V2.actif && !document.hidden) {
-        const r = Math.random(), top = (V2.top5 || DEFAUT);
-        if (r < .45) { publicFn.joie(1400, Math.random() < .6); if (Math.random() < .3) snd('ahh'); } else if (r < .75) publicFn.fumi(3); else if (r < .93) publicFn.drapeaux([pick(top)], 4500); else publicFn.ola();
-      }
-      auto();
-    }, rnd(18000, 34000));
+  // Le public réagit à ce qu'il entend : après une réplique de Dédé ou de Nina, il rit ou applaudit un peu.
+  // (Avant : des explosions de joie, des fumigènes et des drapeaux au hasard toutes les 20-30 s, sans aucune raison visible.)
+  (function reagir() {
+    const coach = document.getElementById('coach'), micro = document.getElementById('micro'); let der = 0;
+    const fin = (qui, longue) => {
+      const n = Date.now(); if (!V2.actif || document.hidden || n - der < 8000) return;
+      if (Math.random() > (qui === 'dede' ? .42 : .3)) return;
+      der = n;
+      if (Math.random() < .6) { snd('rires'); publicFn.joie(1500, Math.random() < .5); } else { snd('applaus'); publicFn.joie(1300, false); }
+    };
+    const surveiller = (el, cls, qui) => { if (!el) return; new MutationObserver(ms => ms.forEach(m => { const avant = ((m.oldValue || '').split(/\s+/)).includes(cls); if (avant && !el.classList.contains(cls)) fin(qui); })).observe(el, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }); };
+    surveiller(coach, 'parle', 'dede'); surveiller(micro, 'on', 'nina');
   })();
   V2.vie = {
     occupe: false, b1: null, b2: null,

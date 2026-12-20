@@ -14,7 +14,7 @@ const TON = { refoule: 'fache', cris: 'crie', clash: 'crie', coleres: 'crie', pa
 const trouvees = new Map();
 // Les nouvelles scènes (cadeaux, conférence, VAR, chaos) passent en premier dans la liste à enregistrer
 const prio = new Set();
-function marquer(t, ton, chemin) { if (typeof t === 'string' && t.length > 8 && !trouvees.has(t)) { trouvees.set(t, ton); if (/^(spectacle|conference|var|chaos)\b/.test(chemin || '')) prio.add(t); } }
+function marquer(t, ton, chemin) { if (typeof t === 'string' && t.length > 8 && !trouvees.has(t)) { trouvees.set(t, ton); if (/^(chamailleries|spectacle|conference|var|chaos)\b/.test(chemin || '')) prio.add(t); } }
 (function marcher(x, chemin, ton) {
   if (typeof x === 'string') return marquer(x, ton, chemin);
   if (Array.isArray(x)) return x.forEach(y => marcher(y, chemin, ton));

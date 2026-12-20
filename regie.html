@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Régie privée · Le Sélectionneur</title>
+<link rel="icon" href="icone.png">
+<style>
+:root{color-scheme:dark;--fond:#0b1020;--carte:#151d38;--bord:#26335f;--jaune:#ffd23f;--vert:#1faa59;--rouge:#c1121f;--bleu:#9ec1ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:#fff;font:600 16px/1.35 Rubik,system-ui,Arial,sans-serif;-webkit-text-size-adjust:100%;padding:0 0 40px}
+header{position:sticky;top:0;z-index:5;background:#0b1020f2;border-bottom:2px solid var(--bord);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header h1{font-size:18px;margin:0;color:var(--jaune);flex:1 1 180px}
+.puce{padding:6px 12px;border-radius:20px;background:#26335f;font-size:14px;white-space:nowrap}
+.puce.ok{background:#14663a}.puce.ko{background:#8a2230}.puce.att{background:#7a5a00}
+#grand{font:900 20px Rubik,Arial,sans-serif;padding:14px 24px;border:0;border-radius:14px;background:var(--rouge);color:#fff;min-width:210px}
+#grand.reprendre{background:var(--vert)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;padding:12px 14px}
+section{background:var(--carte);border:2px solid var(--bord);border-radius:16px;padding:12px 14px}
+section h2{margin:0 0 8px;font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--bleu)}
+.l{display:flex;flex-wrap:wrap;gap:7px}
+button{font:700 15px Rubik,system-ui,Arial,sans-serif;background:#2a3866;color:#fff;border:0;border-radius:11px;padding:11px 13px;min-height:44px;touch-action:manipulation}
+button:active{background:var(--jaune);color:#111}
+button.on{background:#14663a}button.off{background:#8a2230}button.danger{background:var(--rouge)}
+button[disabled]{opacity:.45}
+.sl{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;margin:7px 0}
+.sl input{width:100%;height:34px}
+.mono{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#cfe0ff;white-space:pre-wrap;word-break:break-word}
+.liste{max-height:260px;overflow:auto;background:#ffffff0d;border-radius:10px;padding:8px 10px;margin-top:6px}
+.liste div{padding:2px 0;border-bottom:1px solid #ffffff10}
+.liste .chat b{color:var(--jaune)}.liste small{color:#9aa7d6}
+.k{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #ffffff10}.k span:last-child{text-align:right;color:#fff}
+.aide{color:#9aa7d6;font-size:13px;margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:14px;font-weight:800;z-index:20;max-width:92vw;display:none}
+#toast.ko{background:#ffb3b3}
+#liaison{max-width:560px;margin:24px auto;padding:0 16px}
+#liaison input{width:100%;font:800 22px ui-monospace,Menlo,monospace;padding:14px;border-radius:12px;border:2px solid var(--bord);background:#0b1020;color:#fff;text-transform:uppercase;letter-spacing:.06em}
+#liaison ol{padding-left:20px;line-height:1.7}
+.cache{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎛 Régie privée · Le Sélectionneur</h1>
+  <span id="p-canal" class="puce att">canal…</span>
+  <span id="p-jeu" class="puce att">jeu…</span>
+  <span id="p-euler" class="puce att">TikTok…</span>
+  <span id="p-audio" class="puce att">son…</span>
+  <button id="grand" type="button" disabled>⏸ PAUSE</button>
+</header>
+
+<div id="liaison" class="cache">
+  <h2>Relier cette tablette à l'iPhone</h2>
+  <ol>
+    <li>Sur l'iPhone : ouvre le jeu, touche l'écran, puis la roue ⚙ (en haut à droite).</li>
+    <li>Descends jusqu'à « Régie à distance » et touche « Créer mon code secret ».</li>
+    <li>Scanne le QR code avec l'appareil photo de la tablette (le lien s'ouvre ici tout seul), <b>ou</b> écris ci-dessous le code de 26 caractères.</li>
+  </ol>
+  <input id="saisie" placeholder="ABCD-EFGH-…" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <p style="margin-top:12px"><button id="relier" type="button">Relier</button></p>
+  <p><button id="tester" type="button">Tester la liaison Internet (3 courtiers)</button></p><div id="test-res" class="mono"></div>
+  <p class="aide">Le code reste dans cette tablette. Il n'est envoyé à aucun serveur : il sert seulement à chiffrer les messages entre tes deux appareils.</p>
+</div>
+
+<main id="tableau" class="cache">
+  <section id="s-sante"><h2>Santé du direct</h2>
+    <div id="sante"></div>
+    <div class="l" style="margin-top:8px"><button data-o="reconnecter">🔌 Reconnecter TikTok</button><button data-o="reveil">🔊 Contrôler le son</button><button data-o="etat">↻ Actualiser</button><button id="tester2" type="button">📡 Tester les courtiers</button></div>
+    <div class="aide">Si le son de l'iPhone est coincé, la tablette ne peut pas le réparer toute seule : il suffit de toucher l'écran de l'iPhone une fois.</div>
+    <div id="alertes" class="liste mono"></div>
+  </section>
+
+  <section id="s-comp"><h2>Compétition</h2>
+    <div id="comp"></div>
+    <div class="l" style="margin-top:8px">
+      <button data-o="match" data-k="plus">+1 min</button>
+      <button data-o="match" data-k="fin">🏁 Finir ce match</button>
+      <button data-o="match" data-k="dernier">Dernier match du live</button>
+      <button id="stop" class="danger" type="button">Fin du live maintenant</button>
+      <button data-o="match" data-k="reprendre">Reprendre le jeu</button>
+    </div>
+  </section>
+
+  <section id="s-evt"><h2>Lancer quelque chose</h2>
+    <div class="l">
+      <button data-o="lancer" data-k="tirs">⚽ Tirs au but</button><button data-o="lancer" data-k="quiz">🏳 Quiz drapeau</button>
+      <button data-o="lancer" data-k="conference">🎤 Conférence</button><button data-o="lancer" data-k="var">📺 VAR</button>
+      <button data-o="lancer" data-k="regle">📘 Rappel des règles</button><button data-o="lancer" data-k="chamaille">💬 Dédé & Nina se chamaillent</button>
+      <button data-o="lancer" data-k="gag">🎬 Scène (interview…)</button><button data-o="lancer" data-k="chaos">🎲 Chaos du stade</button>
+      <button data-o="lancer" data-k="bilan">📊 Bilan</button><button data-o="lancer" data-k="semaine">🏆 Classement de la semaine</button>
+    </div>
+    <div class="aide">Les scènes partent au prochain temps calme, jamais au milieu d'une phrase. Rien ici ne donne d'avantage à un spectateur.</div>
+    <div id="retours" class="liste mono"></div>
+  </section>
+
+  <section id="s-son"><h2>Voix · musique · bruitages</h2>
+    <div id="curseurs"></div>
+    <div class="l" style="margin-top:6px">
+      <button id="muet" type="button">🔇 Tout couper</button>
+      <button data-bas="voixDede" id="b-voixDede">Voix de Dédé</button><button data-bas="speaker" id="b-speaker">Voix de Nina</button>
+      <button data-bas="musique" id="b-musique">Musique</button><button data-bas="sons" id="b-sons">Bruitages</button>
+    </div>
+  </section>
+
+  <section id="s-anim"><h2>Animations (touche pour désactiver)</h2>
+    <div class="l" id="b-reg"></div>
+    <div id="anims"></div>
+    <div class="aide">Rouge = désactivée (elle ne se déclenchera plus, même après un redémarrage de l'iPhone).</div>
+  </section>
+
+  <section id="s-chat"><h2>Commentaires reçus</h2>
+    <div id="types" class="aide"></div>
+    <div id="chat" class="liste"></div>
+  </section>
+
+  <section id="s-aff"><h2>Affichage de l'iPhone</h2>
+    <div class="l"><button id="b-diff" type="button">Mode diffusion</button></div>
+    <div class="aide">Bas de l'écran laissé libre pour les commentaires TikTok (le jeu rétrécit un peu et remonte).</div>
+    <div class="l" id="marges"></div>
+    <div class="l" style="margin-top:8px"><button data-o="zones" data-k="1">Voir les zones TikTok (1 min)</button><button data-o="zones" data-k="0">Cacher les zones</button></div>
+    <div class="aide" id="oublier-aide"><button id="oublier" type="button">Oublier ce code sur cette tablette</button></div>
+  </section>
+</main>
+<div id="toast"></div>
+<script>document.write('<script src="canal.js?v=' + Date.now() + '"><\/script>');</script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const CLE = 'selection.regie.code';
+  let canal = null, etat = null, recuLe = 0, seq = 0, interaction = 0;
+  const attente = new Map();
+
+  // ---------- code secret : lu dans le lien (#cle=…), puis effacé de la barre d'adresse ----------
+  const m = /[#&]cle=([^&]+)/.exec(location.hash);
+  if (m) { try { localStorage.setItem(CLE, decodeURIComponent(m[1])); } catch (e) { /* rien */ } history.replaceState(null, '', location.pathname + location.search); }
+  const code = () => { try { return localStorage.getItem(CLE) || ''; } catch (e) { return ''; } };
+
+  const toast = (t, ko) => { const e = $('toast'); e.textContent = t; e.className = ko ? 'ko' : ''; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3200); };
+  const puce = (id, txt, c) => { const e = $(id); e.textContent = txt; e.className = 'puce ' + c; };
+  const depuis = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s < 90 ? s + ' s' : Math.round(s / 60) + ' min'; };
+  const mmss = ms => { const s = Math.ceil(Math.max(0, ms) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- envoyer un ordre ----------
+  async function ordre(c, a) {
+    if (!canal || canal.etat !== 'connecté') { toast('Pas de liaison avec le canal : réessaie dans un instant', true); return; }
+    const n = ++seq; attente.set(n, setTimeout(() => { attente.delete(n); toast('Pas de réponse du jeu (est-il ouvert sur l\'iPhone ?)', true); }, 5000));
+    await canal.envoyer('ordre', { n, c, a: a || {} });
+  }
+  function ack(d) {
+    const t = attente.get(d.n); if (t) { clearTimeout(t); attente.delete(d.n); }
+    toast((d.ok ? '✓ ' : '✗ ') + d.msg, !d.ok);
+    const r = $('retours'); const l = document.createElement('div'); l.innerHTML = '<small>' + new Date().toLocaleTimeString('fr-FR') + '</small> ' + (d.ok ? '✓ ' : '✗ ') + esc(d.msg); r.prepend(l); while (r.children.length > 30) r.lastChild.remove();
+  }
+
+  // ---------- connexion ----------
+  function demarrer() {
+    const c = code();
+    $('liaison').classList.toggle('cache', !!c); $('tableau').classList.toggle('cache', !c);
+    if (!c) { puce('p-canal', 'pas relié', 'ko'); return; }
+    canal = CANAL.ouvrir(c, {
+      role: 'regie',
+      surEtat: C => { puce('p-canal', C.etat === 'connecté' ? 'canal ✓ ' + C.courtier : 'canal : ' + C.etat, C.etat === 'connecté' ? 'ok' : C.etat === 'connexion' ? 'att' : 'ko'); },
+      surConnecte: () => { setTimeout(() => ordre('etat'), 400); },
+      surMessage: (k, d) => { if (k === 'etat') { etat = d; recuLe = Date.now(); rendre(); } else if (k === 'ack') ack(d); }
+    });
+  }
+  $('relier').onclick = () => { const v = CANAL.propreCode($('saisie').value); if (v.length < 20) { toast('Le code est trop court (26 caractères)', true); return; } localStorage.setItem(CLE, v); location.reload(); };
+  const lancerTest = () => { const z = $('test-res') || $('alertes'); z.textContent = 'Test en cours…'; const l = []; CANAL.tester(r => { l.push((r.ok ? '✓ ' : '✗ ') + r.nom + ' · ' + r.ms + ' ms · ' + r.msg); z.textContent = l.join('\n'); }); };
+  $('tester').onclick = lancerTest; $('tester2').onclick = lancerTest;
+  $('oublier').onclick = () => { if (confirm('Oublier le code ? Il faudra relier la tablette à nouveau.')) { localStorage.removeItem(CLE); location.reload(); } };
+
+  // ---------- construction (une seule fois) ----------
+  const NOMS = { voix: 'Voix de Dédé', nina: 'Voix de Nina', musique: 'Musique', sfx: 'Bruitages', public: 'Foule / public' };
+  const EVT = { conference: 'Conférence', var: 'VAR', chaos: 'Chaos du stade', nina: 'Nina sur le terrain', secrets: 'Animations secrètes', animateur: 'Animateur automatique' };
+  const JOLI = {
+    'cadeau:merci': 'Merci plein écran', 'cadeau:donuts': 'Pluie de donuts', 'cadeau:danse': 'Danse', 'cadeau:rouge': 'Carton rouge', 'cadeau:annonce': 'Annonce', 'cadeau:feux': 'Feux d\'artifice', 'cadeau:lumiere': 'Faisceaux', 'cadeau:mascotte': 'Mascotte', 'cadeau:chaise': 'Chaise', 'cadeau:declaration': 'Déclaration', 'cadeau:ola': 'Ola',
+    'chaos:poule': 'Poule', 'chaos:gardien': 'Gardien endormi', 'chaos:voleuse': 'Renarde voleuse', 'chaos:soucoupe': 'Soucoupe', 'chaos:panne': 'Panne de courant', 'chaos:chevre': 'Chèvre', 'chaos:ballon': 'Ballon fou', 'chaos:banc': 'Banc de touche', 'chaos:envahit': 'Envahisseur',
+    'gag:interview': 'Interview de Nina', 'gag:glissade': 'Glissade', 'gag:sifflet': 'Sifflet volé', 'gag:entrainement': 'Entraînement',
+    'secret:petryk': 'Secret Petryk', 'secret:football': 'Secret « le foot a changé »', 'secret:papafrita': 'Secret Papa Frita',
+    'type:regle': 'Rappel des règles', 'type:dede': 'Phrases de Dédé', 'type:chamaille': 'Chamailleries', 'type:sketch': 'Dialogues', 'type:gag': 'Scènes animées', 'type:chaos': 'Chaos du stade (animateur)', 'type:bilan': 'Bilans', 'type:passants': 'Appels aux passants'
+  };
+  function construire() {
+    $('grand').onclick = () => ordre('pause', { v: !(etat && etat.jeu && etat.jeu.pause) });
+    document.querySelectorAll('button[data-o]').forEach(b => b.onclick = () => ordre(b.dataset.o, b.dataset.k ? { k: b.dataset.k } : {}));
+    $('stop').onclick = () => { if (confirm('Terminer le live tout de suite ? Dédé conclut et dit au revoir.')) ordre('match', { k: 'stop' }); };
+    $('muet').onclick = () => ordre('muet', { v: !(etat && etat.audio && etat.audio.muet) });
+    document.querySelectorAll('button[data-bas]').forEach(b => b.onclick = () => ordre('reg', { k: b.dataset.bas, v: !(etat && etat.audio && etat.audio[b.dataset.bas]) }));
+    $('curseurs').innerHTML = Object.keys(NOMS).map(k => `<div class="sl"><span>${NOMS[k]}</span><input type="range" min="0" max="150" step="5" data-v="${k}" value="100"><b id="v-${k}">100 %</b></div>`).join('');
+    document.querySelectorAll('input[data-v]').forEach(i => {
+      i.addEventListener('input', () => { interaction = Date.now(); $('v-' + i.dataset.v).textContent = i.value + ' %'; });
+      i.addEventListener('change', () => { interaction = Date.now(); ordre('vol', { k: i.dataset.v, v: i.value / 100 }); });
+    });
+    $('b-reg').innerHTML = Object.keys(EVT).map(k => `<button data-e="${k}" id="e-${k}">${EVT[k]}</button>`).join('');
+    document.querySelectorAll('button[data-e]').forEach(b => b.onclick = () => {
+      const k = b.dataset.e, v = !(etat && etat.reg && etat.reg[k]);
+      ordre(k === 'conference' || k === 'var' || k === 'chaos' ? 'evt' : k, k === 'conference' || k === 'var' || k === 'chaos' ? { k, v } : { v });
+    });
+    $('b-diff').onclick = () => ordre('diffusion', { v: !(etat && etat.jeu && etat.jeu.diffusion) });
+    $('marges').innerHTML = [0, 10, 20, 30].map(v => `<button data-m="${v}">${v === 0 ? 'Aucune' : v + ' %'}</button>`).join('');
+    document.querySelectorAll('button[data-m]').forEach(b => b.onclick = () => ordre('marge', { v: Number(b.dataset.m) }));
+  }
+  function animsHtml(cat) {
+    const g = [['Réactions (cadeaux)', 'cadeau', cat.cadeaux], ['Chaos du stade', 'chaos', cat.chaos], ['Scènes animées', 'gag', cat.gags], ['Secrets', 'secret', cat.secrets], ['Types de prises de parole', 'type', cat.types]];
+    return g.filter(x => x[2] && x[2].length).map(([t, p, l]) => `<h2 style="margin-top:12px">${t}</h2><div class="l">${l.map(id => { const k = p + ':' + id; return `<button data-a="${k}" class="${etat.interdits.includes(k) ? 'off' : 'on'}">${esc(JOLI[k] || id)}</button>`; }).join('')}</div>`).join('');
+  }
+
+  // ---------- affichage ----------
+  function rendre() {
+    const e = etat; if (!e || !e.pret) return;
+    const age = Date.now() - recuLe, ok = age < 12000;
+    puce('p-jeu', ok ? (e.jeu.pause ? 'jeu en pause' : e.jeu.demo ? 'jeu en DÉMO' : 'jeu en ligne') : 'jeu injoignable (' + depuis(age) + ')', ok ? (e.jeu.pause ? 'att' : 'ok') : 'ko');
+    const c = e.conn || {}, dern = c.dernierRecu ? Date.now() - recuLe + (e.t - c.dernierRecu) : null;
+    const tikOk = c.demo ? false : c.socket === 1;
+    puce('p-euler', c.demo ? 'démo (pas de TikTok)' : (c.nom || 'TikTok') + (tikOk ? ' ✓' : ' ✗'), c.demo ? 'att' : tikOk ? 'ok' : 'ko');
+    const aud = e.audio || {}, sonOk = aud.etat === 'running';
+    puce('p-audio', sonOk ? 'son ✓' : 'son : ' + aud.etat, sonOk ? 'ok' : 'ko');
+    $('grand').disabled = !ok; $('grand').className = e.jeu.pause ? 'reprendre' : ''; $('grand').textContent = e.jeu.pause ? '▶ REPRENDRE' : '⏸ PAUSE';
+
+    const K = (a, b) => `<div class="k"><span>${a}</span><span>${b}</span></div>`;
+    $('sante').innerHTML =
+      K('Connexion TikTok', esc(c.nom || '?') + ' · ' + (c.demo ? 'démo' : tikOk ? 'connectée' : 'NON connectée')) +
+      K('État', esc(c.etat || '')) +
+      K('Pseudo / clé', c.demo ? '—' : (c.pseudo ? 'pseudo ✓' : 'pseudo manquant') + ' · ' + (c.cle ? 'clé ✓' : 'clé manquante')) +
+      K('Dernier message reçu', dern === null ? 'aucun' : 'il y a ' + depuis(dern)) +
+      K('Messages reçus', esc(c.recus || 0)) +
+      K('Spectateurs (TikTok)', esc(e.jeu.spect) + ' · actifs : ' + esc(e.jeu.actifs)) +
+      K('Voix de Dédé', e.jeu.voixPrete ? 'prêtes' : 'pas prêtes (toucher « Activer le son »)') +
+      K('Fluidité', e.fps ? e.fps + ' images/s' : '…') +
+      K('Écran de l\'iPhone', e.jeu.cachee ? '⚠ jeu masqué (une autre appli est devant)' : 'visible') +
+      K('Jeu allumé depuis', depuis(e.marche * 1000));
+    const al = [].concat(e.alertes || [], (e.erreurs || []).map(x => 'erreur ' + x));
+    $('alertes').textContent = al.length ? al.join('\n') : 'Aucune alerte audio ou erreur récente.';
+
+    const mt = e.match;
+    $('comp').innerHTML = mt ? K('Match', 'n° ' + mt.n + ' · ' + mmss(mt.reste) + (mt.rush ? ' · ×2 !' : '')) +
+      (mt.top.length ? mt.top.map((t, i) => K((i + 1) + '. ' + esc(t[0]), esc(t[2]) + ' pts')).join('') : K('Scores', 'personne n\'a encore marqué')) +
+      K('Coupe du jour', mt.coupe.length ? mt.coupe.map(x => esc(x[0]) + ' ' + x[1]).join(' · ') : '—') +
+      (mt.suspendu ? K('Carton rouge', esc(mt.suspendu[0]) + ' (' + mt.suspendu[1] + ' s)') : '') +
+      (e.stats ? K('Aujourd\'hui', e.stats.admis + ' sélectionnés · ' + e.stats.refoules + ' recalés') : '') +
+      (e.jeu.fin ? K('Fin du live', e.jeu.fin === 1 ? 'dernier match en cours' : 'live terminé') : '') : '';
+
+    // curseurs et interrupteurs (sans les déplacer pendant que tu les touches)
+    if (Date.now() - interaction > 2500) document.querySelectorAll('input[data-v]').forEach(i => { const v = Math.round(100 * (aud.volumes[i.dataset.v] ?? 1)); i.value = v; $('v-' + i.dataset.v).textContent = v + ' %'; });
+    $('muet').className = aud.muet ? 'off' : ''; $('muet').textContent = aud.muet ? '🔊 Remettre le son' : '🔇 Tout couper';
+    ['voixDede', 'speaker', 'musique', 'sons'].forEach(k => { const b = $('b-' + k); b.className = aud[k] ? 'on' : 'off'; });
+    Object.keys(EVT).forEach(k => { const b = $('e-' + k); if (b) b.className = e.reg[k] ? 'on' : 'off'; });
+    const sig = JSON.stringify([e.interdits, e.catalogue]);
+    if ($('anims').dataset.sig !== sig) {
+      $('anims').dataset.sig = sig; $('anims').innerHTML = animsHtml(e.catalogue);
+      $('anims').querySelectorAll('button[data-a]').forEach(b => b.onclick = () => ordre('interdit', { id: b.dataset.a, v: b.classList.contains('on') }));
+    }
+    $('b-diff').className = e.jeu.diffusion ? 'on' : 'off'; $('b-diff').textContent = 'Mode diffusion : ' + (e.jeu.diffusion ? 'OUI' : 'NON');
+    document.querySelectorAll('button[data-m]').forEach(b => b.className = Number(b.dataset.m) === (e.jeu.marge || 0) ? 'on' : '');
+    $('types').textContent = Object.entries(e.types || {}).map(([k, n]) => k + ' ×' + n).join(' · ') || 'Rien reçu pour l\'instant.';
+    $('chat').innerHTML = (e.journal || []).length ? e.journal.map(j => `<div class="chat"><small>${esc(j.h)}</small> <b>${esc(j.qui)}</b> ${j.txt ? '« ' + esc(j.txt) + ' »' : '<i>' + esc(j.type) + '</i>'}${j.res ? '<br><small>→ ' + esc(j.res) + '</small>' : ''}</div>`).join('') : '<small>Aucun commentaire pour l\'instant.</small>';
+  }
+  setInterval(() => { if (etat) rendre(); }, 2000);
+  construire(); demarrer();
+})();
+</script>
+</body>
+</html>
