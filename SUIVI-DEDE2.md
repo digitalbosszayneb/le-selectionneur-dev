@@ -54,3 +54,10 @@ Attribution des commits : « Co-Authored-By: Claude Sonnet 5.5 » + lien de sess
 - Lot 5 livré (chaos du stade) : dans evenements.js ; un événement toutes les 2 min 30 à 4 min 30 quand du monde est actif, jamais pendant quiz/tirs/conférence/VAR ; `SPECTACLE.chaos(id)` pour tester.
 - Lot 3 livré (cadeaux spectaculaires) : spectacle.js, dialogues, testé en démo sans erreur.
 - Lot 4 livré (conférence + VAR) : evenements.js, testé en démo : votes comptés (1 voix par personne), questions filtrées (gros mots, liens, trop court refusés), questions imaginaires clairement étiquetées si personne n'écrit.
+
+
+## Lot 7 — refonte graphique (en cours)
+- Maquettes A/B/C (formes simples) : refusées (trop plates, trop enfantines).
+- Maquette 4 (retenue pour validation) : pièces dessinées hors-ligne (volumes/ombres/textures), Dédé = marionnette articulée en pièces, joueurs et Nina en sprites, stade pré-rendu + écran géant intégré. Animation uniquement par transformations CSS/JS (pas de moteur 3D). Mesure : 60 images/s en navigateur sans carte graphique.
+- Rien du jeu n'est modifié tant qu'elle n'a pas validé. Fichiers de travail : dossier de travail hors dépôt (m4/).
+- Prochaine étape après validation : intégrer le décor, Dédé, les joueurs, Nina et l'écran géant dans le jeu (garder pays, voix, connexions TikTok, génération audio).
