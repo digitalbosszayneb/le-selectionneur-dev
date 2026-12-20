@@ -73,3 +73,4 @@
 {"id":"d2_d2169233","ton":"fache","texte":"Je vais faire une déclaration importante.","entendu":"Je vais faire une déclaration importante.","score":1,"modele":"Je vais faire une déclaration importante."}
 {"id":"d2_4f2fdfb2","ton":"normal","texte":"J'ai oublié.","entendu":"J 'ai oublié  [coupé]","score":1,"modele":"J'ai oublié."}
 {"id":"d2_bf968aee","ton":"content","texte":"C'est vrai, je lis les gros titres !","entendu":"C'est vrai, je lis les gros titres.","score":1,"modele":"C'est vrai, je lis les gros titres !"}
+{"id":"d2_3287c5b7","ton":"normal","texte":"Nina, tu me trouves attachant ?","entendu":"Nina, tu me trouves aux attachants  [coupé]","score":0.92,"modele":"Nina, tu me trouves attachant ?"}
