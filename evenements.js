@@ -192,9 +192,71 @@
     const c = choix[etat.prochain++ % choix.length];
     return () => lancer(c === 'var' ? scenesVAR : sceneConference);
   }
+  // ---------- Chaos du stade : événements courts, qui ne bloquent jamais le jeu ----------
+  // Jamais déclenchés par un cadeau. Dédé et Nina en font un dialogue court (seulement si les voix de Dédé existent).
+  const couche = () => $('spectacle');
+  function passer(emoji, o) {
+    const c = couche(); if (!c) return null;
+    const e = document.createElement('div');
+    e.className = 'sp-emo'; e.textContent = emoji; e.style.top = (o.top || 1500) + 'px'; e.style.left = '0'; e.style.fontSize = (o.taille || 150) + 'px';
+    c.appendChild(e);
+    const de = o.sens === 'g' ? 1260 : -300, vers = o.sens === 'g' ? -300 : 1260, k = [];
+    const n = o.pas || 8;
+    for (let i = 0; i <= n; i++) { const f = i / n; k.push({ transform: `translate(${de + (vers - de) * f}px,${(o.rebond || 0) * (i % 2 ? -1 : 0)}px) rotate(${(i % 2 ? 1 : -1) * (o.rot || 8)}deg) scaleX(${o.sens === 'g' ? -1 : 1})` }); }
+    e.animate(k, { duration: o.duree || 5500, easing: 'linear', fill: 'forwards' });
+    setTimeout(() => e.remove(), (o.duree || 5500) + 300);
+    return e;
+  }
+  function sur(emoji, o) {
+    const c = couche(); if (!c) return null;
+    const e = document.createElement('div');
+    e.className = 'sp-emo'; e.textContent = emoji; e.style.top = o.top + 'px'; e.style.left = o.left + 'px'; e.style.fontSize = (o.taille || 130) + 'px';
+    c.appendChild(e);
+    if (o.anim) e.animate(o.anim, Object.assign({ fill: 'forwards' }, o.opt || { duration: 3000 }));
+    setTimeout(() => e.remove(), ((o.opt && o.opt.duration) || 3000) + 300);
+    return e;
+  }
+  const CHAOS = {
+    poule: () => passer('🐔', { top: 1480, duree: 6500, rebond: 26, rot: 12, pas: 14, sens: Math.random() < .5 ? 'g' : 'd' }),
+    gardien: () => { sur('🧤', { top: 1500, left: 800, taille: 120 }); for (let i = 0; i < 4; i++) setTimeout(() => sur('💤', { top: 1430, left: 880 + i * 20, taille: 70 + i * 12, anim: [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-170px)', opacity: 0 }], opt: { duration: 2200 } }), i * 800); sur('😴', { top: 1490, left: 880, taille: 130, opt: { duration: 4200 } }); },
+    voleuse: () => { passer('🍩', { top: 1560, duree: 5200, taille: 90, sens: 'g', rebond: 20, pas: 12 }); passer('🦊', { top: 1500, duree: 5000, taille: 160, sens: 'g', rebond: 24, rot: 10, pas: 12 }); },
+    soucoupe: () => { passer('🛸', { top: 420, duree: 5200, taille: 170, rebond: 60, pas: 10, sens: 'd' }); setTimeout(() => sur('👽', { top: 1480, left: 420, taille: 170, anim: [{ transform: 'scale(0) rotate(-20deg)' }, { transform: 'scale(1) rotate(8deg)', offset: .25 }, { transform: 'scale(1) rotate(-8deg)', offset: .75 }, { transform: 'scale(0) rotate(0)' }], opt: { duration: 3200 } }), 1800); },
+    panne: () => { const c = couche(); if (!c) return; const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;background:#000;opacity:0'; c.appendChild(d); d.animate([{ opacity: 0 }, { opacity: .88, offset: .08 }, { opacity: .3, offset: .2 }, { opacity: .9, offset: .3 }, { opacity: .45, offset: .45 }, { opacity: .92, offset: .6 }, { opacity: .92, offset: .85 }, { opacity: 0 }], { duration: 4800, fill: 'forwards' }); setTimeout(() => d.remove(), 5000); X().son('choc'); },
+    chevre: () => { passer('🐐', { top: 1490, duree: 6000, rebond: 30, rot: 10, pas: 12, sens: Math.random() < .5 ? 'g' : 'd' }); },
+    ballon: () => { const e = sur('⚽', { top: 1400, left: 460, taille: 150, anim: [{ transform: 'translate(0,0) rotate(0)', offset: 0 }, { transform: 'translate(120px,-20px) rotate(180deg)', offset: .15 }, { transform: 'translate(1100px,-60px) rotate(1500deg)' }], opt: { duration: 3600, easing: 'ease-in' } }); return e; },
+    banc: () => { X().grandEcran('🏆', 'LE BANC DE TOUCHE : MEILLEUR JOUEUR', 'var', 3200); X().son('fanfare'); },
+    envahit: () => { passer('🏃‍♂️', { top: 1500, duree: 5200, taille: 170, rebond: 30, rot: 6, pas: 14, sens: 'd' }); X().son('sifflet'); }
+  };
+  const chaosFait = {};
+  function jouerChaos(id) {
+    const x = X(); if (!x) return false;
+    const m = Date.now();
+    if (!id) {
+      const cand = Object.keys(CHAOS).filter(k => m - (chaosFait[k] || 0) > 600000);
+      if (!cand.length) return false;
+      id = hasard(cand);
+    }
+    if (!CHAOS[id]) return false;
+    chaosFait[id] = m;
+    try { CHAOS[id](); } catch (e) { console.warn('chaos', id, e); return false; }
+    const S = (R().chaos || {})[id], ok = S && S.filter(x.sketchOk);
+    if (ok && ok.length && x.annonces.length < 3) x.annonces.splice(1, 0, { sketch: hasard(ok), expire: m + 30000 });
+    return true;
+  }
+  REGLAGES.chaos = true;
+  const CH = { prochain: Date.now() + 130000 };
+  setInterval(() => {
+    const x = X(); if (!x || !REGLAGES.chaos) return;
+    if (Date.now() < CH.prochain || etat.enCours || (window.SELECTION && (window.SELECTION.pause || window.SELECTION.calme))) return;
+    if (x.occupe() || x.annonces.length > 1 || !x.actifs()) return;
+    CH.prochain = Date.now() + 150000 + Math.random() * 120000; // un événement toutes les 2 min 30 à 4 min 30
+    jouerChaos(null);
+  }, 15000);
+
   Object.assign(window.SPECTACLE = window.SPECTACLE || {}, {
     commentaire, planifier, reglagesEvenements: REGLAGES, lireVote,
     conference: () => lancer(sceneConference), var: () => lancer(scenesVAR),
+    chaos: jouerChaos, chaosListe: () => Object.keys(CHAOS),
     evenementEnCours: () => etat.enCours,
     ouvert: () => !!((etat.var && etat.var.ouvert) || (etat.conf && etat.conf.ouvert))
   });

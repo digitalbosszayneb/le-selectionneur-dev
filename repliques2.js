@@ -351,6 +351,39 @@
     }
   };
 
+  // ---------- Chaos du stade (événements courts, non bloquants) ----------
+  R.chaos = {
+    poule: [
+      S(d("Y a une poule sur le terrain ! Qui l'a fait entrer ?!", 'crie'), m("Elle a un billet, Dédé."), d("Elle joue mieux que mon attaquant !", 'fache')),
+      S(m("Alerte : une poule traverse la pelouse."), d("Laisse-la passer ! C'est la seule qui sait où elle va !", 'content'))
+    ],
+    gardien: [
+      S(d("Le gardien dort ! Réveille-toi ! On est en plein match !", 'crie'), m("Il dort debout. C'est un professionnel."), d("Dans mon équipe, personne dort, sauf moi !", 'fache'))
+    ],
+    voleuse: [
+      S(d("La mascotte a volé mes donuts ! Au voleur !", 'crie'), m("Elle est plus rapide que ton attaque."), d("C'est un scandale sportif !", 'fache'))
+    ],
+    soucoupe: [
+      S(d("Un OVNI ! Y a un OVNI au-dessus du stade !", 'choc'), m("Ils viennent voir le match."), d("Ils vont s'ennuyer, on a même pas de buteur !", 'fache')),
+      S(m("Des extraterrestres viennent d'atterrir."), d("S'ils savent jouer au foot, je les sélectionne !", 'content'))
+    ],
+    panne: [
+      S(d("Qui a éteint la lumière ?! Nina, c'est toi ?!", 'crie'), m("Non, c'est la facture, Dédé."), d("Rallume ! Tout de suite !", 'crie'))
+    ],
+    chevre: [
+      S(d("Un GOAT dans mon stade ! Je veux une photo !", 'content'), m("C'est une chèvre, Dédé."), d("Le plus grand de tous les temps !", 'crie'))
+    ],
+    ballon: [
+      S(d("Où est le ballon ?! Qui a pris le ballon ?!", 'crie'), m("Il est parti. Il en a eu marre."), d("Même le ballon veut plus de moi !", 'choc'))
+    ],
+    banc: [
+      S(m("Le banc de touche vient d'être élu meilleur joueur du match."), d("C'est normal, il bouge pas, il fait pas d'erreurs !", 'content'), m("C'est ta tactique, Dédé ?"), d("C'est ma tactique !", 'crie'))
+    ],
+    envahit: [
+      S(d("Je vais entrer sur le terrain ! Personne m'arrête !", 'crie'), m("L'arbitre non plus ?"), d("Même pas l'arbitre !", 'crie'), m("Il y a pas d'arbitre, Dédé."), d("Alors c'est facile !", 'content'))
+    ]
+  };
+
   // ---------- Moments de spectacle des cadeaux (réactions spontanées, jamais annoncées, aucun avantage de jeu) ----------
   R.spectacle = {
     merci: [
