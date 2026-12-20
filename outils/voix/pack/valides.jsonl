@@ -21,3 +21,4 @@
 {"id":"d2_9ba2f6f4","ton":"normal","texte":"Nina, dis un truc drôle.","entendu":"Nina, dis un truc de rôle.","score":0.96,"modele":"Nina, dis un truc drôle."}
 {"id":"d2_ec0001fe","ton":"fache","texte":"Nina, tu es virée.","entendu":"Nina, tu es viré  [coupé]","score":0.97,"modele":"Nina, tu es virée."}
 {"id":"d2_910df156","ton":"content","texte":"Aujourd'hui, on va écrire l'histoire !","entendu":"Aujourd 'hui, on va écrire l 'histoire.  [coupé]","score":1,"modele":"Aujourd'hui, on va écrire l'histoire !"}
+{"id":"d2_c480d968","ton":"crie","texte":"Trois personnes de qualité !","entendu":"3 personnes de qualité","score":0.88,"modele":"Trois personnes de qualité !"}
