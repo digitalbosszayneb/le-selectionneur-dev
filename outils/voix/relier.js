@@ -24,7 +24,11 @@ for (const [id, dit, ton, t] of liste) {
   if (index.has(t)) continue;
   const deja = ancien.find(([k, , , phrase]) => phrase === t && fs.existsSync(path.join(base,k+'.mp3')));
   if (deja) { pack.phrases.push([t, deja[2], deja[0]]); index.add(t); continue; }
-  const r = resultats.get(id);
+  let r = resultats.get(id);
+  // « 48 » est une graphie correcte du nombre annoncé par le coach.
+  const norm = s => s.toLowerCase().replace(/\b48\b/g,'quarante huit').replace(/[^a-zà-ÿ ]/g,' ').replace(/\s+/g,' ').trim();
+  if (r && /\b48\b/.test(r.entendu) && norm(r.entendu)===norm(dit))
+    r = {...r, scoreBrut:r.score, score:1, controle:'nombre en chiffres ou en lettres'};
   if (!r || r.texte !== dit || !(r.score >= .85)) continue;
   const mots = t => String(t).toLowerCase().replace(/[^a-zà-ÿ ]/g,' ').trim().split(/\s+/);
   const a = mots(dit), b = mots(r.entendu);

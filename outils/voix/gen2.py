@@ -8,11 +8,24 @@ local = os.environ.get("DEDE_MODELE")
 m = (ChatterboxMultilingualTTS.from_local(Path(local), "cpu") if local
      else ChatterboxMultilingualTTS.from_pretrained(device="cpu"))
 # Garde-fou : une phrase courte ne doit jamais produire 40 s de son (sinon mémoire saturée)
+# Option pour un CPU limité. Le décodeur de timbre, la référence et le filigrane restent intacts.
+if os.environ.get('DEDE_T3_INT8') == '1':
+    import gc
+    torch.ao.quantization.quantize_dynamic(m.t3.tfmr, {torch.nn.Linear}, dtype=torch.qint8, inplace=True)
+    gc.collect()
 PLAFOND = [1000]
 _inf = m.t3.inference
 def _inf_plafonnee(*a, **k):
     k["max_new_tokens"] = min(k.get("max_new_tokens", 1000), PLAFOND[0])
-    return _inf(*a, **k)
+    # Chatterbox 0.1.7 ajoute des crochets pour chaque tentative d'alignement.
+    # Retirer seulement ceux de cette tentative afin de libérer leurs tenseurs.
+    modules = [(mod, set(mod._forward_hooks)) for mod in m.t3.tfmr.modules()]
+    try:
+        return _inf(*a, **k)
+    finally:
+        for mod, avant in modules:
+            for i in set(mod._forward_hooks) - avant:
+                mod._forward_hooks.pop(i, None)
 m.t3.inference = _inf_plafonnee
 if os.environ.get("DEDE_WHISPER"):
     # Vérification locale hors connexion sur machine à mémoire limitée.
@@ -41,6 +54,7 @@ if os.path.exists(dossier + "/journal.jsonl"):
 def norm(s):
     s = unicodedata.normalize("NFD", s.lower())
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    s = re.sub(r"\b48\b", "quarante huit", s)
     return re.sub(r"[^a-z0-9 ]+", " ", s).split()
 def score(attendu, entendu):
     a, e = norm(attendu), norm(entendu)
@@ -61,7 +75,7 @@ for item in liste:
     open(f"{dossier}/en-cours.txt", "w").write(nom)
     for essai in range(2 if prenom else 3):
         t = time.time()
-        torch.manual_seed(1000 * essai + 7)
+        torch.manual_seed(1000 * essai + int(os.environ.get("DEDE_GRAINE", "7")))
         if ref_prete != (REFS[ref], ex):
             m.prepare_conditionals(REFS[ref], exaggeration=ex); ref_prete = (REFS[ref], ex)
         w = m.generate(txt, language_id="fr", exaggeration=ex, cfg_weight=cfg)

@@ -122,4 +122,4 @@ Attribution des commits : « Co-Authored-By: Claude Sonnet 5.5 » + lien de sess
 
 ## 20 décembre 2026 · Stabilisation locale
 
-Voir le [bilan des huit clips, des essais et des voix](BILAN-DEDE.md). Branche de travail `codex/dede-stabilite`. Accès GitHub en écriture refusé lors de la sauvegarde. Barème inchangé.
+Voir le [bilan des huit clips, des essais et des voix](BILAN-DEDE.md). Branche de travail `codex/dede-stabilite`. Accès GitHub en écriture rétabli pour le dépôt dev. Suivi des enregistrements dans `outils/voix/pack/valides.jsonl`. Barème inchangé.
