@@ -56,8 +56,18 @@ Attribution des commits : « Co-Authored-By: Claude Sonnet 5.5 » + lien de sess
 - Lot 4 livré (conférence + VAR) : evenements.js, testé en démo : votes comptés (1 voix par personne), questions filtrées (gros mots, liens, trop court refusés), questions imaginaires clairement étiquetées si personne n'écrit.
 
 
-## Lot 7 — refonte graphique (en cours)
-- Maquettes A/B/C (formes simples) : refusées (trop plates, trop enfantines).
-- Maquette 4 (retenue pour validation) : pièces dessinées hors-ligne (volumes/ombres/textures), Dédé = marionnette articulée en pièces, joueurs et Nina en sprites, stade pré-rendu + écran géant intégré. Animation uniquement par transformations CSS/JS (pas de moteur 3D). Mesure : 60 images/s en navigateur sans carte graphique.
-- Rien du jeu n'est modifié tant qu'elle n'a pas validé. Fichiers de travail : dossier de travail hors dépôt (m4/).
-- Prochaine étape après validation : intégrer le décor, Dédé, les joueurs, Nina et l'écran géant dans le jeu (garder pays, voix, connexions TikTok, génération audio).
+## Lot 7 — refonte graphique (intégrée dans le dépôt dev, à tester sur iPhone)
+- Maquette 4 validée. Elle est intégrée comme une couche « V2 » (dossier `v2/`) qui OBSERVE le jeu : la logique du jeu n'est pas modifiée.
+- Retour à l'ancien décor : ajouter `?v1` à l'adresse. La tablette en paysage garde aussi l'ancien décor.
+- Fichiers : `v2/graph.js` (joueurs dessinés au chargement, maillots tirés des drapeaux), `v2/scene.js` (stade, caméra, Dédé articulé, Nina studio, écran géant),
+  `v2/vie.js` (équipe qui s'échauffe en permanence, file = vrais joueurs qui courent, Dédé qui se promène, public), `v2/nina.js` (Nina sur le terrain : interviews),
+  `v2/secrets.js` (animations secrètes), `v2/v2.css`, images `v2/*.webp`.
+- Crochets ajoutés dans jeu.js (tous gardés par `window.V2 &&`) : majFile, sortir, ola, butPays, dessinerGuerre, surCommentaire, popCadeau, quizGagne, lancerTirs, clasher.
+- Vie du stade : l'équipe d'échauffement (5 joueurs, maillots = top 5 des pays) fait des passes, jongle, s'étire ; but = caméra, fumigènes, drapeaux, célébration ; public qui saute / hue / ola / fumigènes / drapeaux (aussi par petites touches automatiques).
+- Nina sur le terrain : ~30 % des joueurs admis (50 s minimum entre deux), elle entre micro en main, pose une question ; réponse = la raison du joueur (jamais si gros mot). Bulles écrites seulement (pas de voix en plus, rien ne se chevauche).
+- Animations secrètes (gratuites, aucun effet sur le jeu, jamais annoncées, jamais promises contre un cadeau/abonnement/partage, seulement quand Dédé n'a personne à juger, 25 s entre deux, 90 s par secret) :
+  - « Petryk » / « capusta » : un lièvre ignore Dédé (seul le lièvre et le chou sont utilisés, jamais la voix ni l'image du créateur, qui est mineur).
+  - « Le football, il a changé » : conférence de presse parodique, citation sur l'écran géant, pluie de billets.
+  - « Papa Frita » : EXISTE dans `secrets.js` mais désactivé (`actif:false`) : référence introuvable, en attente d'explication.
+  - Aucune nouvelle voix de Dédé tant que la liste n'est pas validée (bulles écrites seulement).
+- Tests faits : démo 70 s sans erreur (médiane 16,7 ms/image), `?v1` et paysage inchangés, Nina/Petryk/football testés en capture.

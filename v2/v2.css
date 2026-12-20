@@ -105,3 +105,14 @@ body.v2 #toasts{top:1500px}
 #jh #magie{left:50%;top:50%;scale:.5;z-index:40}
 #jh #magie.on{background:radial-gradient(ellipse,#02050dee,#02050dcc);padding:30px 60px;border-radius:40px}
 #jled{left:0;top:0;width:753px;height:360px;z-index:6;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 7px),repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 2px,transparent 2px 7px),linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,0) 38%),radial-gradient(ellipse at 50% 120%,rgba(60,190,255,.25),transparent 60%)}
+
+/* Nina sur le terrain, bulles, secrets */
+#v2 .bulle2.h{transform:translate(-50%,-100%)}
+#v2 .bulle2.n{background:#e6f2ff;color:#0b1a3a}#v2 .bulle2.n:after{border-top-color:#e6f2ff}
+#v2 .billet{width:24px;height:12px;border-radius:1px;background:linear-gradient(135deg,#4fbf6a,#1f7a3c);border:1px solid #d9ffe0aa;box-shadow:0 1px 2px #0006}
+#v2 .billet i{position:absolute;left:8px;top:2.5px;width:7px;height:7px;border-radius:50%;background:#d9ffe0aa;display:block}
+#jx{left:0;top:0;width:753px;height:360px;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#173a7a,#050b1c 78%);text-align:center}
+#jx.on{display:flex;animation:jxin .35s ease-out}
+@keyframes jxin{from{transform:scale(1.25);opacity:0}to{transform:none;opacity:1}}
+#jx small{font:800 24px -apple-system,Arial,sans-serif;letter-spacing:8px;color:#ff8a94;margin-bottom:14px}
+#jx b{font:900 70px/1.05 "Arial Black",Impact,sans-serif;font-style:italic;transform:skewX(-8deg);background:linear-gradient(180deg,#fff8c8,#ffc933 60%,#e08a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px #ffb30088)}

@@ -240,6 +240,7 @@ function porter(emoji, ou) {
   clearTimeout(accT); accT = setTimeout(() => a.classList.remove('on'), 15000);
 }
 function popCadeau(nomCadeau, diamants, v) {
+  if (window.V2 && V2.ambiance) V2.ambiance('cadeau'); // réaction spontanée du public (aucun avantage de jeu)
   const g = cadeauConnu(nomCadeau);
   if (g && g.porte) porter(g.emojiPorte || g.emoji, g.porte);
   // Chaque cadeau : un moment de spectacle (spectacle.js) ou, à défaut, une dinguerie de Dédé. Jamais annoncé à l'avance, aucun avantage dans le jeu.
@@ -690,6 +691,7 @@ function attenteRejouer(v, maintenant) {
 }
 // Gros mots : le message est censuré, la personne passe vite devant Dédé et se fait recaler en mode clash
 function clasher(v) {
+  if (window.V2 && V2.ambiance) V2.ambiance('clash');
   const maintenant = Date.now();
   if (v.entree) { if (v.entree !== courant && !v.entree.vip) { v.entree.grossier = true; v.entree.raison = ''; } return; }
   if (maintenant - dernierClash < 25000 || maintenant - (v.clash || 0) < 180000) return;
@@ -1033,6 +1035,7 @@ function finQuiz(apres) {
   setTimeout(() => { if (quizAffiche && !quiz) majPasseport(null); }, apres);
 }
 function quizGagne(v) {
+  if (window.V2 && V2.ambiance) V2.ambiance('quiz');
   const code = quiz.code;
   quiz = null;
   quizFini = { code, t: Date.now() };
@@ -1219,6 +1222,7 @@ function noterTir(v, c) {
   if (z) z.querySelector('.tireurs').insertAdjacentHTML('beforeend', `<span class="tir">${v.pays ? imgDrapeau(v.pays, 26, 20) : '⚽'} ${esc(String(v.nom || '').slice(0, 10))}</span>`);
 }
 async function lancerTirs() {
+  if (window.V2 && V2.ambiance) V2.ambiance('tirs');
   tirs = { choix: new Map(), t: Date.now() };
   dernierTirs = Date.now();
   const cg = $('cages'); cg.className = 'on';

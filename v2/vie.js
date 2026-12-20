@@ -208,7 +208,7 @@
     const autres = [...ACT.values()].filter(x => x !== a && !x.exiting);
     setTimeout(async () => {
       if (admis) {
-        a.mode = 'joie'; a.sauter(20, 3); D.viser(a.x, a.y); setTimeout(() => D.cesser(), 1400);
+        a.mode = 'joie'; a.sauter(20, 3); publicFn.joie(1900); D.viser(a.x, a.y); setTimeout(() => D.cesser(), 1400);
         D.aller(a.x - 24, a.y - 62, 110).then(() => { setTimeout(() => D.aller(180, 458, 80), 1300); });
         autres.forEach(x => { if (x.slot >= 0) { x.mode = 'applaudit'; setTimeout(() => { if (x.slot >= 0) x.mode = 'trot'; }, 1500); } });
         if (!(window.V2.entretien && window.V2.entretien(a, e))) {
@@ -274,19 +274,42 @@
     }
   };
   V2.public = (t, a) => { const f = publicFn[t]; if (f) f(a); };
+  // Dédé crie : la file et l'équipe sursautent
+  function peurFile() {
+    for (const a of ACT.values()) if (!a.exiting && a.slot >= 0) { const m0 = a.mode; a.mode = 'peur'; setTimeout(() => { if (a.mode === 'peur') a.mode = 'trot'; }, 900); }
+    for (const a of EQUIPE) { a.mode = 'peur'; setTimeout(() => { if (a.mode === 'peur') a.mode = 'trot'; }, 700); }
+  }
+  // réactions spontanées du public à ce qui se passe dans le jeu (jamais annoncées, aucun effet sur le jeu)
+  let derAmb = 0;
+  V2.ambiance = t => {
+    const n = Date.now(); if (n - derAmb < 1200) return; derAmb = n;
+    if (t === 'cadeau') { publicFn.joie(1800); if (Math.random() < .5) publicFn.fumi(3); const a = pick(EQUIPE); if (a) a.sauter(16, 2); }
+    else if (t === 'quiz') { publicFn.joie(2600); EQUIPE.forEach(a => a.sauter(14, 2)); }
+    else if (t === 'tirs') { publicFn.joie(3200); publicFn.fumi(4); }
+    else if (t === 'clash') { publicFn.huee(1500); }
+  };
+  (function auto() {
+    setTimeout(() => {
+      if (V2.actif && !document.hidden) {
+        const r = Math.random(), top = (V2.top5 || DEFAUT);
+        if (r < .45) publicFn.joie(1400); else if (r < .75) publicFn.fumi(3); else if (r < .93) publicFn.drapeaux([pick(top)], 4500); else publicFn.ola();
+      }
+      auto();
+    }, rnd(18000, 34000));
+  })();
   V2.vie = {
     occupe: false, b1: null, b2: null,
     reaction(t) { if (t === 'oh') publicFn.huee(1200); else if (t === 'joie') publicFn.joie(); },
     poussiere(x, y) { for (let i = 0; i < 8; i++) { const e = mk('div', 'puff fx', fxl, `left:${x + (i - 3.5) * 10}px;top:${y - 4}px;width:14px;height:14px;background:radial-gradient(circle,#c9b98a,#b8a97a 60%,#b8a97a00)`); e.animate([{ transform: 'translate(0,0) scale(.5)', opacity: .8 }, { transform: `translate(${(i - 3.5) * 8}px,-14px) scale(2)`, opacity: 0 }], { duration: 700 }).onfinish = () => e.remove(); } },
     fumee(d) { for (let i = 0; i < 7; i++) setTimeout(() => { [-1, 1].forEach(s => { const e = mk('div', 'puff fx', fxl, `left:${d.x + s * 17}px;top:${d.y - 168 * depth(d.y)}px;width:14px;height:14px`); e.animate([{ transform: 'translate(0,0) scale(.4)', opacity: .9 }, { transform: `translate(${s * 18}px,-34px) scale(1.7)`, opacity: 0 }], { duration: 900 }).onfinish = () => e.remove(); }); }, i * 110); },
-    equipe: EQUIPE, acteurs: ACT, Acteur, sleep, rnd, pick
+    equipe: EQUIPE, acteurs: ACT, Acteur, sleep, rnd, pick, peurFile, pub: publicFn, ACTX: ACT
   };
   V2.vie.eclat = (n, cols, x, y, spread, life, sz) => { for (let i = 0; i < n; i++) { const e = mk('div', 'fx', fxl, `left:${x}px;top:${y}px;width:${sz}px;height:${sz * (Math.random() < .5 ? 1 : .5)}px;background:${cols[i % cols.length]};border-radius:${Math.random() < .4 ? '50%' : '1px'}`); const a = Math.random() * 6.28, r = spread * (.3 + Math.random() * .7), dx = Math.cos(a) * r, dy = Math.sin(a) * r * .8 - spread * .5; e.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${Math.random() * 720}deg)`, opacity: 1, offset: .55 }, { transform: `translate(${dx * 1.1}px,${dy + 60}px) rotate(${Math.random() * 900}deg)`, opacity: 0 }], { duration: life * (.7 + Math.random() * .5), easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => e.remove(); } };
 
   // classement : l'équipe d'échauffement porte les maillots des pays en tête
   V2.classement = function (top) {
     if (!EQUIPE.length) return;
-    const codes = (top || []).map(t => t[0]);
+    const codes = (top || []).map(t => t[0]); V2.top5 = codes.length ? codes : null;
     EQUIPE.forEach((a, i) => { const c = codes[i] || DEFAUT[i]; a.habiller(c); });
   };
   V2.but = function (code, qui) {

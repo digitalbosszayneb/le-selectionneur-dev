@@ -62,7 +62,7 @@
   // ---------- caméra : le décor bouge moins que les personnages (profondeur) ----------
   const CAM = { z: 1, fx: 180, fy: 320, cy: 320 }, CT = { z: 1, fx: 180, fy: 320, cy: 320 }, CV = { z: 0, fx: 0, fy: 0, cy: 0 };
   let shake = 0;
-  const CAMS = { wide: { z: 1, fx: 180, fy: 320, cy: 320 }, dede: { z: 1.3, fx: 180, fy: 352, cy: 400 }, screen: { z: 1.15, fx: 180, fy: 160, cy: 200 }, players: { z: 1.3, fx: 180, fy: 500, cy: 450 } };
+  const CAMS = { wide: { z: 1, fx: 180, fy: 320, cy: 320 }, dede: { z: 1.3, fx: 180, fy: 352, cy: 400 }, screen: { z: 1.15, fx: 180, fy: 160, cy: 200 }, players: { z: 1.3, fx: 180, fy: 500, cy: 450 }, duo: { z: 1.14, fx: 190, fy: 515, cy: 440 } };
   function camFrame(dt) {
     for (const k of ['z', 'fx', 'fy', 'cy']) { CV[k] += ((CT[k] - CAM[k]) * 70 - CV[k] * 14) * dt; CAM[k] += CV[k] * dt; }
     let sx = 0, sy = 0;
@@ -221,7 +221,7 @@
     else if (has('joie')) m = 'joy'; else if (has('choc')) m = 'shock'; else if (has('content')) m = 'open'; else if (has('lit')) m = 'lit';
     if (m !== ST.mode || (m === 'idle' && (ST.mode === 'fallen' || ST.mode === 'slip'))) {
       D.mode(m, m === 'angry' && has('fache') && !has('crie') ? { mouth: 'closed' } : {});
-      if (m === 'angry' && V2.vie) V2.vie.fumee(D);
+      if (m === 'angry' && V2.vie) V2.vie.fumee(D); if (m === 'angry' && has('crie') && V2.vie && V2.vie.peurFile) V2.vie.peurFile();
       if (m === 'whistle') { V2.cam('dede'); }
     }
   };

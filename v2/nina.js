@@ -1,0 +1,130 @@
+// LE SÉLECTIONNEUR — Nina sur le terrain : elle entre avec son micro, interviewe un joueur qui vient d'être sélectionné, puis repart.
+// (Nina dans son studio reste la voix du jeu ; ici c'est la même speakerine en pied. Bulles écrites : aucune voix en plus, donc rien ne se chevauche.)
+(function () {
+  'use strict';
+  const V2 = window.V2; if (!V2 || !V2.vie) return;
+  const { mk, im, act, depth } = V2, D = V2.dede, { sleep, rnd, pick } = V2.vie;
+  const BASEN = .14;
+  const F = V2.nina; F.actif = false; F.dernier = 0; F.proba = .3;
+
+  // ---- la marionnette (pieds = origine ; coordonnées du buste de la maquette décalées de (-140,-746)) ----
+  const el = mk('div', 'act', act); el.style.visibility = 'hidden'; el.style.zIndex = 400;
+  mk('div', 'sh', el, 'left:-40px;top:-8px;width:80px;height:16px');
+  const flip = mk('div', '', el, 'left:0;top:0;width:0;height:0');
+  const rig = mk('div', '', flip, 'left:0;top:0;width:0;height:0;transform-origin:0 0');
+  const piece = (par, name, l, t, w, h, ox, oy, mir) => {
+    const wr = mk('div', '', par, `left:${l}px;top:${t}px;width:${w}px;height:${h}px;transform-origin:${ox}px ${oy}px`);
+    const i = im(name, wr, `left:0;top:0;width:${w}px;height:${h}px;display:block${mir ? ';transform:scaleX(-1)' : ''}`); return { wr, i };
+  };
+  const jg = piece(rig, 'n_leg', -84, -252, 84, 252, 42, 8, false);
+  const jd = piece(rig, 'n_leg', 0, -252, 84, 252, 42, 8, true);
+  const tor = mk('div', '', rig, 'left:0;top:-246px;width:0;height:0;transform-origin:0 0');
+  im('n_hairb', tor, 'left:-140px;top:-500px');
+  im('n_body', tor, 'left:-140px;top:-316px');
+  im('n_hem', tor, 'left:-140px;top:-126px');
+  // bras libre (à gauche) et bras du micro (à droite) ; épaules à (34,266) et (246,266) dans le buste
+  const bras = (sx, nomAvant, side) => {
+    const u = piece(tor, 'n_uarm', sx - 140 - 32, -228 - 18, 64, 150, 32, 18, false);
+    const f = piece(u.wr, nomAvant, 4, 128, 56, nomAvant === 'n_farmmic' ? 250 : 180, 28, 12, false);
+    return { u: u.wr, f: f.wr };
+  };
+  const bg = bras(46, 'n_farm', -1), bm = bras(234, 'n_farmmic', 1);
+  const head = mk('div', '', tor, 'left:-100px;top:-494px;width:200px;height:230px;transform-origin:100px 200px');
+  im('n_head', head, 'left:0;top:0');
+  const mc = im('n_m_c', head, 'left:50px;top:148px'), mo = im('n_m_o', head, 'left:50px;top:146px;display:none'), bl = im('n_blink', head, 'left:0;top:0;display:none');
+  im('n_front', head, 'left:-40px;top:-8px');
+
+  const N = { x: 430, y: 520, dir: -1, bouge: false, cyc: 0, dest: null, parle: false, mic: 0, vx: 0, ph: 0 };
+  F.corps = N;
+  let bulle = null;
+  const bubble = (txt, ms) => {
+    if (bulle) bulle.remove();
+    const b = bulle = mk('div', 'bulle2 h n', act); b.textContent = txt;
+    setTimeout(() => { if (bulle === b) { b.remove(); bulle = null; } }, ms || 3000);
+  };
+  const aller = (x, y, v) => new Promise(res => { if (N.dest && N.dest.res) N.dest.res(); N.dest = { x, y, v: v || 70, res }; });
+
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const C = { la: 4, lf: 10, ma: 4, mf: 10, ll: 0, rl: 0, tl: 0, by: 0, hd: 0, hy: 0 };
+  V2.tick.push((t, dt) => {
+    if (!F.actif) return;
+    // déplacement
+    if (N.dest) {
+      const d = N.dest, dx = d.x - N.x, dy = d.y - N.y, n = Math.hypot(dx, dy), v = d.v * Math.max(.6, depth(N.y));
+      if (n < 2.5) { const r = d.res; N.dest = null; N.bouge = false; N.vx = 0; if (r) r(); }
+      else { const s = Math.min(n, v * dt); N.x += dx / n * s; N.y += dy / n * s; N.vx = dx / n; N.bouge = true; N.cyc += dt * 9; }
+    }
+    const g = Math.sin(N.cyc), T = { la: 4, lf: 10, ma: 4, mf: 10, ll: 0, rl: 0, tl: 0, by: 0, hd: Math.sin(t * 1.1) * 2, hy: 0 };
+    const sg = N.dir;                       // sens vers lequel elle regarde
+    if (N.bouge) {
+      T.ll = 18 * g; T.rl = -18 * g; T.by = -Math.abs(Math.sin(N.cyc)) * 7; T.la = 6 + 18 * g; T.lf = 16; T.tl = N.vx * 2.4;
+      T.ma = -22; T.mf = -72;               // le micro reste levé devant elle
+    } else {
+      T.by = Math.sin(t * 2) * -1.2;
+      if (N.mic) { T.ma = -18; T.mf = -92 - 5 * Math.sin(t * 3); }
+      else { T.ma = -4; T.mf = -8; }
+      if (N.parle) { T.la = 12 + 10 * Math.sin(t * 3.1); T.lf = 24 + 18 * Math.sin(t * 2.6 + 1); T.hd += 3 * Math.sin(t * 5); }
+      else { T.la = 4 + Math.sin(t * 1.3) * 2; T.lf = 10; }
+    }
+    const k = Math.min(1, dt * 12); for (const q in C) C[q] = lerp(C[q], T[q], k);
+    const s = BASEN * depth(N.y);
+    el.style.left = N.x + 'px'; el.style.top = N.y + 'px'; el.style.zIndex = Math.round(N.y);
+    flip.style.transform = `scaleX(${N.dir})`;
+    rig.style.transform = `scale(${s})`;
+    jg.wr.style.transform = `rotate(${C.ll}deg)`; jd.wr.style.transform = `rotate(${C.rl}deg)`;
+    tor.style.transform = `translateY(${C.by}px) rotate(${C.tl}deg)`;
+    bg.u.style.transform = `rotate(${C.la}deg)`; bg.f.style.transform = `rotate(${C.lf}deg)`;
+    bm.u.style.transform = `rotate(${C.ma}deg)`; bm.f.style.transform = `rotate(${C.mf}deg)`;
+    head.style.transform = `rotate(${C.hd}deg)`;
+    const open = N.parle && Math.floor(t * 8) % 3 !== 2;
+    mc.style.display = open ? 'none' : 'block'; mo.style.display = open ? 'block' : 'none'; bl.style.display = V2.nina.blink ? 'block' : 'none';
+    if (bulle) { bulle.style.left = N.x + 'px'; bulle.style.top = (N.y - 740 * s - 8) + 'px'; bulle.style.zIndex = 4000; }
+  });
+
+  // ---- l'interview ----
+  const QUESTIONS = ['Bravo, tu es sélectionné ! Qu\'est-ce que tu ressens ?', 'Dédé t\'a choisi ! Tu t\'y attendais ?', 'Un mot pour tes supporters ?', 'Alors, ça fait quoi d\'entrer sur le terrain ?'];
+  const QUESTION_RAISON = ['Dis-nous : pourquoi ce pays ?', 'Pourquoi as-tu choisi cette équipe ?'];
+  const REPONSES = ['Je suis trop content !', 'Pour mon pays, toujours !', 'Merci Dédé !', 'Je vais tout donner !', 'Je n\'y crois pas !'];
+  const FIN = ['Merci à toi ! Bonne chance !', 'Super ! À tout de suite !', 'Merci ! Et on applaudit !'];
+  const court = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
+  const propre = t => { try { const S = window.SELECTION && window.SELECTION.ctx; return !!t && t.length > 2 && !(S && S.grossier && S.grossier(t)); } catch (x) { return false; } };
+
+  async function scene(a, e) {
+    F.actif = true; F.dernier = Date.now();
+    const studio = V2.nina.studio; studio.classList.add('terrain');
+    const raison = court(e && !e.grossier ? e.raison : '', 64), okRaison = propre(raison);
+    try {
+      V2.cam('duo');
+      // Nina arrive du côté opposé à la sortie du joueur, micro levé
+      const dx = a.x > 180 ? 1 : -1;            // le joueur est-il à droite ou à gauche du centre ?
+      const depart = dx > 0 ? -60 : 420, cible = Math.max(24, Math.min(336, a.x - dx * 54));
+      N.x = depart; N.y = a.y + 8; N.dir = cible > depart ? 1 : -1; N.mic = 1; N.parle = false; N.dest = null;
+      el.style.visibility = '';
+      await aller(cible, a.y + 8, 78);
+      N.dir = a.x > N.x ? 1 : -1; await sleep(250);
+      const q = okRaison && Math.random() < .55 ? pick(QUESTION_RAISON) : pick(QUESTIONS);
+      N.parle = true; bubble(q, 2800); a.mode = 'regarde'; await sleep(2700); N.parle = false;
+      const rep = QUESTION_RAISON.includes(q) && okRaison ? raison : pick(REPONSES);
+      a.mode = 'salue'; a.dire(rep, 3000); await sleep(3000);
+      a.mode = 'joie'; a.sauter(18, 2); N.parle = true; bubble(pick(FIN), 2000); V2.vie.pub.joie(1800); await sleep(1900); N.parle = false;
+    } catch (err) { /* on nettoie quoi qu'il arrive */ }
+    // sortie : le joueur court vers la droite, Nina repart du côté d'où elle est venue
+    try {
+      if (bulle) { bulle.remove(); bulle = null; }
+      a.mode = 'trot'; N.mic = 0;
+      V2.cam('wide');
+      const sortie = a.aller(430, a.y - 20, true, 120);
+      await aller(N.x < 180 ? -70 : 430, N.y, 80);
+      await sortie;
+    } catch (err) { }
+    a.detruire(); V2.vie.acteurs.delete(e.n);
+    el.style.visibility = 'hidden'; N.dest = null; N.x = 430; N.mic = 0;
+    studio.classList.remove('terrain'); F.actif = false;
+  }
+  V2.entretien = (a, e) => {
+    if (F.actif) return false;
+    if (Date.now() - F.dernier < 50000 || Math.random() > F.proba) return false;
+    scene(a, e); return true;
+  };
+  F.forcer = (a, e) => { F.dernier = 0; F.actif = false; scene(a, e || { n: -1, raison: 'Parce que mon pays est le meilleur !' }); };
+})();
