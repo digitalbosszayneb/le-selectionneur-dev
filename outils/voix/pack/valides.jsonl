@@ -52,3 +52,4 @@
 {"id":"d2_c488b7c2","ton":"crie","texte":"Lequel ? Le Roi ? Le Maître ? Le Boss ?","entendu":"lequel le roi, le maître, le boss.","score":1,"modele":"Lequel ? Le Roi ? Le Maître ? Le Boss ?"}
 {"id":"d2_ece3384c","ton":"content","texte":"Tonton Plots ?! Je prends.","entendu":"Ton ton plau, je prends...","score":0.86,"modele":"Tonton Plots ?! Je prends."}
 {"id":"d2_62d17a9d","ton":"fache","texte":"Non.","entendu":"Non  [coupé]","score":1,"modele":"Non."}
+{"id":"d2_5e50b883","ton":"crie","texte":"Je parle jamais à l'arbitre. Je lui crie dessus, c'est différent.","entendu":"Je parle jamais à l'arbitre. Je lui crie des sues, c'est différent.","score":0.98,"modele":"Je parle jamais à l'arbitre. Je lui crie dessus, c'est différent."}
