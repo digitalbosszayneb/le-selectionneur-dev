@@ -119,3 +119,7 @@ Attribution des commits : « Co-Authored-By: Claude Sonnet 5.5 » + lien de sess
 3. Essai sur les vrais appareils : installation iPhone, liaison tablette (bouton « Tester la liaison Internet »), audio avec appel/notification, zones TikTok réelles, vraie clé Euler Stream.
 4. Quand tout est validé : reporter le dépôt dev vers le dépôt d'origine (uniquement sur ton accord).
 5. Retirer de l'environnement cloud les 3 hôtes ajoutés pour l'essai (broker.hivemq.com, broker.emqx.io, test.mosquitto.org) : inutiles, le proxy bloque les WebSocket.
+
+## 20 décembre 2026 · Stabilisation locale
+
+Voir le [bilan des huit clips, des essais et des voix](BILAN-DEDE.md). Branche de travail `codex/dede-stabilite`. Accès GitHub en écriture refusé lors de la sauvegarde. Barème inchangé.

@@ -1,0 +1,16 @@
+MP3;contrôle demandé;texte attendu;transcription initiale;score;durée (ms);pic dBFS;RMS dBFS;début utile (ms);fin silencieuse (ms)
+d2_ecc09b6b.mp3;fin à vérifier;Ça, c'est un tacle !;Ça, c 'est un tâcle  [coupé];1;1947;-2.93;-17.54;27;67
+d2_a67762a7.mp3;texte reconnu, écoute à faire;Pas mon sifflet !;Pas mon sifflet.;1;1086;-2.96;-16.77;33;62
+d2_1f6ed4d4.mp3;mots à vérifier;Nina, rends-moi ça tout de suite !;Nina, rend-moi ça tout de suite.;0.98;3048;-2.74;-16.26;36;0
+d2_17c23fcd.mp3;fin à vérifier;Entraînement ! Tout le monde s'échauffe !;Entraînement, tout le monde s'échauffe.;1;2900;-3.6;-17.03;43;139
+d2_a3b9cefd.mp3;fin recoupée après répétition;Les genoux ! Les genoux, bon sang !;Les genoux, les genoux, bon sang, bon sang.;0.87;2900;-2.94;-17.26;28;123
+d2_9cfb759b.mp3;mots à vérifier;Bonjour ! Écris ton pays et pourquoi tu mérites ta place. Je lis tout.;Bonjour ! Écrite en pays et pourquoi tu mets les ta place. Je lis tout  [coupé];0.92;5258;-2.82;-15.98;42;49
+d2_93b5d4f6.mp3;mots à vérifier;Bonsoir ! Écris ton pays et pourquoi tu mérites ta place. Je lis tout.;Bonsoir, écrit ton pays et pourquoi tu mérites ta place, je l 'ai tout  [coupé];0.96;5057;-2.84;-17.13;44;0
+d2_caae8269.mp3;fin à vérifier;Jamais !;Jamais,  [coupé];1;751;-4.88;-17.23;42;97
+d2_437d874d.mp3;mots à vérifier;En or. Pas en plastique.;En or, pause en plastique.;0.96;3448;-2.83;-18.32;31;0
+d2_51f9d967.mp3;texte reconnu, écoute à faire;Tu verras, Nina. Même toi, tu viendras me féliciter.;Tu verras, Nina. Même toi, tu viendras me féliciter.;1;4165;-2.92;-17.52;43;73
+d2_8d138b73.mp3;mots à vérifier;Elle m'a fait rire. J'ai le droit, c'est pas le travail.;Elle m'a fait lire, j'ai le droit, c'est pas le travail.;0.98;4022;-2.86;-16.97;37;0
+d2_c31d69a9.mp3;texte reconnu, écoute à faire;Le football… il a changé.;Le football il a changé.;1;1882;-3.16;-16.29;38;100
+d2_238c470e.mp3;texte reconnu, écoute à faire;Voilà. Je n'ai rien d'autre à dire.;Voilà, je n'ai rien d'autre à dire.;1;2648;-2.93;-17.79;43;59
+d2_fdd3e795.mp3;mots à vérifier;Papa Frita ! Qui a faim ?!;Papa Frita, qui a ça ?;0.9;3570;-2.86;-16.21;40;0
+d2_edeb4e5d.mp3;mots à vérifier;Hé ! C'étaient les miennes !;Hé, c 'était le mien  [coupé];0.86;1538;-3.2;-15.48;35;0
