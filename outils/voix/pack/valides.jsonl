@@ -60,3 +60,4 @@
 {"id":"d2_1e8dc936","ton":"crie","texte":"Parce qu'elle est secrète !","entendu":"Parce qu'elle est secrée.","score":0.98,"modele":"Parce qu'elle est secrète !"}
 {"id":"d2_d17bbcc3","ton":"crie","texte":"Nina, mets-moi de l'ambiance !","entendu":"Nina, mette-moi de l'ambiance.","score":0.95,"modele":"Nina, mets-moi de l'ambiance !"}
 {"id":"d2_dd4f4af2","ton":"content","texte":"Je me sens en pleine forme aujourd'hui.","entendu":"Je me sens en plainte forme aujourd'hui.","score":0.96,"modele":"Je me sens en pleine forme aujourd'hui."}
+{"id":"d2_59b9771b","ton":"fache","texte":"C'est de la récupération active.","entendu":"c'est de la récupération active","score":1,"modele":"C'est de la récupération active."}
