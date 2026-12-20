@@ -65,3 +65,4 @@
 {"id":"d2_565d5a42","ton":"normal","texte":"Elle a des références ?","entendu":"Elle a des références,  [coupé]","score":1,"modele":"Elle a des références ?"}
 {"id":"d2_733e4c2c","ton":"crie","texte":"Sélectionnée !","entendu":"Sélectionnée,  [coupé]","score":1,"modele":"Sélectionnée !"}
 {"id":"d2_9e6f4f81","ton":"fache","texte":"Nina, il paraît que tu es plus intelligente que moi.","entendu":"Nina, il paraît que tu es plus intelligente que moi.","score":1,"modele":"Nina, il paraît que tu es plus intelligente que moi."}
+{"id":"d2_e2548b65","ton":"crie","texte":"Non, c'est une question !","entendu":"Non, c'est une question.","score":1,"modele":"Non, c'est une question !"}
