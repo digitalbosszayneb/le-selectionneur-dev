@@ -121,9 +121,12 @@
   const POSE = {
     idle: {}, shock: { lu: 40, ru: 40, lf: 60, rf: 60 }, angry: { ru: 170, rf: -35, lu: 40, lf: 20 }, dance: {}, joy: { lu: 158, lf: -18, ru: 158, rf: -18 },
     whistle: { ru: 150, rf: -25, lu: 35, lf: 15 }, shrug: { lu: 62, lf: 70, ru: 62, rf: 70 }, clap: { lu: 36, lf: 112, ru: 36, rf: 112 },
-    ear: { ru: 70, rf: 140, lu: 12, lf: 12 }, open: { lu: 68, lf: 34, ru: 68, rf: 34 }, slip: {}, fallen: { lu: 96, lf: 20, ru: 96, rf: 20 }, lit: { lu: 20, lf: 70, ru: 14, rf: 12 }
+    ear: { ru: 70, rf: 140, lu: 12, lf: 12 }, open: { lu: 68, lf: 34, ru: 68, rf: 34 }, slip: {}, fallen: { lu: 96, lf: 20, ru: 96, rf: 20 }, lit: { lu: 20, lf: 70, ru: 14, rf: 12 },
+    // poses ajoutées pour varier les réactions
+    cross: { lu: 44, lf: 128, ru: 44, rf: 128 }, scratch: { ru: 152, rf: 128, lu: 12, lf: 14 }, facepalm: { ru: 162, rf: 150, lu: 14, lf: 16 },
+    flex: { lu: 92, lf: 108, ru: 92, rf: 108 }, hips: { lu: 40, lf: -52, ru: 40, rf: -52 }
   };
-  const EYES = { idle: 'neutral', angry: 'angry', dance: 'joy', joy: 'joy', whistle: 'squint', shrug: 'squint', clap: 'joy', ear: 'squint', open: 'neutral', fallen: 'shock', shock: 'shock', slip: 'shock', lit: 'squint' };
+  const EYES = { idle: 'neutral', angry: 'angry', dance: 'joy', joy: 'joy', whistle: 'squint', shrug: 'squint', clap: 'joy', ear: 'squint', open: 'neutral', fallen: 'shock', shock: 'shock', slip: 'shock', lit: 'squint', cross: 'angry', scratch: 'squint', facepalm: 'squint', flex: 'joy', hips: 'neutral' };
   const HANDS = { angry: ['fist', 'fist'], whistle: ['point', 'fist'] };
   let aim = null; // bras tendu vers quelqu'un : { side: ±1, ang }
   D.viser = (cx, cy) => { // pointe du doigt vers un point (unités)
@@ -133,7 +136,7 @@
   D.cesser = () => { aim = null; };
   D.mode = (m, o) => {
     o = o || {}; ST.mode = m; ST.eyes = o.eyes || EYES[m] || 'neutral';
-    ST.mouth = o.mouth || (m === 'angry' ? 'shout' : /joy|dance|clap|open/.test(m) ? 'smile' : m === 'whistle' || m === 'shock' || m === 'slip' ? 'o' : 'closed');
+    ST.mouth = o.mouth || (m === 'angry' ? 'shout' : /joy|dance|clap|open|flex/.test(m) ? 'smile' : m === 'whistle' || m === 'shock' || m === 'slip' ? 'o' : 'closed');
     const h = HANDS[m] || ['open', 'open']; ST.hl = h[0]; ST.hr = h[1]; ST.whistle = m === 'whistle';
     root.classList.toggle('hot', m === 'angry');
   };
@@ -219,8 +222,14 @@
     if (has('malaise')) { if (ST.mode !== 'fallen' && ST.mode !== 'slip') { ST.fallDir = Math.random() < .5 ? -1 : 1; D.mode('slip'); setTimeout(() => { if (has('malaise')) { D.mode('fallen'); shake = 1; if (V2.vie) V2.vie.poussiere(D.x, D.y); } }, 450); } return; }
     if (has('siffle')) m = 'whistle'; else if (has('crie')) m = 'angry'; else if (has('fache')) m = 'angry'; else if (has('danse') || has('fesses')) m = 'dance';
     else if (has('joie')) m = 'joy'; else if (has('choc')) m = 'shock'; else if (has('content')) m = 'open'; else if (has('lit')) m = 'lit';
-    if (m !== ST.mode || (m === 'idle' && (ST.mode === 'fallen' || ST.mode === 'slip'))) {
-      D.mode(m, m === 'angry' && has('fache') && !has('crie') ? { mouth: 'closed' } : {});
+    // un même événement ne donne pas toujours la même réaction : on tire une variante, une fois par changement d'état
+    const base = m + (has('fache') ? 'F' : '');
+    if (base !== ST.base || (m === 'idle' && (ST.mode === 'fallen' || ST.mode === 'slip'))) {
+      ST.base = base;
+      const VAR = { open: ['open', 'open', 'clap', 'flex', 'hips'], shock: ['shock', 'shock', 'facepalm', 'scratch'], lit: ['lit', 'lit', 'scratch', 'cross', 'hips'], joy: ['joy', 'joy', 'flex', 'dance'], whistle: ['whistle'] };
+      let mm = m; if (VAR[m]) mm = VAR[m][Math.random() * VAR[m].length | 0];
+      if (m === 'angry' && has('fache') && !has('crie') && Math.random() < .4) mm = 'cross';
+      D.mode(mm, m === 'angry' && has('fache') && !has('crie') && mm === 'angry' ? { mouth: 'closed' } : {});
       if (m === 'angry' && V2.vie) V2.vie.fumee(D); if (m === 'angry' && has('crie') && V2.vie && V2.vie.peurFile) V2.vie.peurFile();
       if (m === 'whistle') { V2.cam('dede'); }
     }

@@ -10,6 +10,10 @@
   const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
   const lerp = (a, b, k) => a + (b - a) * k;
   const BASE = .315;
+  // bruitages du public et gags : passent par le jeu (respectent « Sons » des réglages) ; jamais deux fois le même en moins d'une seconde
+  const dernierSon = {};
+  const snd = (nom, a) => { try { const n = Date.now(); if (n - (dernierSon[nom] || 0) < 1000) return; dernierSon[nom] = n; const x = window.SELECTION && window.SELECTION.ctx; if (x && x.son) x.son(nom, a); } catch (e) { /* rien */ } };
+  V2.snd = snd;
 
   // ---------------------------------------------------------------- joueurs articulés
   const FACE = { n: 'tn', j: 'tj', t: 'tt' };
@@ -163,6 +167,8 @@
       if (Math.random() < .2) { E2.mode = pick(['trot', 'etire']); }
     }
   }
+  function arreterPasses() { fct.token++; if (V2.vie.b1) V2.vie.b1.vis = false; if (V2.vie.b2) V2.vie.b2.vis = false; }
+  function reprise() { EQUIPE.forEach((a, i) => { a.mode = 'trot'; a.aller(POS_EQ[i][0], POS_EQ[i][1], false, 60).then(() => { a.mode = 'trot'; }); }); setTimeout(cycleEquipe, 2400); }
   function equipeCelebre(code) {
     const qui = EQUIPE.find(a => a.o.pays === code) || pick(EQUIPE);
     fct.token++; // arrête les passes
@@ -216,7 +222,7 @@
           a.detruire(); ACT.delete(e.n);
         }
       } else {
-        a.mode = 'tristesse'; V2.vie.reaction('oh');
+        a.mode = 'tristesse'; V2.vie.reaction('oh'); snd(Math.random() < .35 ? 'rires' : 'ooh');
         autres.forEach(x => { if (x.slot >= 0) { x.mode = 'peur'; setTimeout(() => { if (x.slot >= 0) x.mode = 'trot'; }, 1100); } });
         await sleep(900); await a.aller(-70, a.y + 10, false, 50);
         a.detruire(); ACT.delete(e.n);
@@ -251,9 +257,9 @@
   const $f = V2.foule2;
   let tFoule = 0;
   const publicFn = {
-    joie(ms) { $f.classList.remove('huee'); $f.classList.add('saute'); V2.root.classList.add('chaud'); clearTimeout(tFoule); tFoule = setTimeout(() => { $f.classList.remove('saute'); V2.root.classList.remove('chaud'); }, ms || 2600); },
-    huee(ms) { $f.classList.remove('saute'); $f.classList.add('huee'); clearTimeout(tFoule); tFoule = setTimeout(() => $f.classList.remove('huee'), ms || 1600); },
-    ola() { V2.ola.classList.remove('on'); void V2.ola.offsetWidth; V2.ola.classList.add('on'); publicFn.joie(3600); setTimeout(() => V2.ola.classList.remove('on'), 3700); },
+    joie(ms, muet) { if (!muet) snd('applaus', ms > 3500 ? 1.5 : ms > 2000 ? 1 : .6); $f.classList.remove('huee'); $f.classList.add('saute'); V2.root.classList.add('chaud'); clearTimeout(tFoule); tFoule = setTimeout(() => { $f.classList.remove('saute'); V2.root.classList.remove('chaud'); }, ms || 2600); },
+    huee(ms, muet) { if (!muet) snd('huee'); $f.classList.remove('saute'); $f.classList.add('huee'); clearTimeout(tFoule); tFoule = setTimeout(() => $f.classList.remove('huee'), ms || 1600); },
+    ola() { snd('cri'); V2.ola.classList.remove('on'); void V2.ola.offsetWidth; V2.ola.classList.add('on'); publicFn.joie(3600); setTimeout(() => V2.ola.classList.remove('on'), 3700); },
     fumi(n) {
       const cols = ['#ff3b3b', '#22c55e', '#ffffff', '#ffd23a'];
       for (let i = 0; i < (n || 6); i++) setTimeout(() => {
@@ -273,7 +279,7 @@
       setTimeout(() => { els.forEach(e => e.style.opacity = 0); setTimeout(() => els.forEach(e => e.remove()), 700); }, ms || 7000);
     }
   };
-  V2.public = (t, a) => { const f = publicFn[t]; if (f) f(a); };
+  V2.public = (t, a, b) => { const f = publicFn[t]; if (f) f(a, b); };
   // Dédé crie : la file et l'équipe sursautent
   function peurFile() {
     for (const a of ACT.values()) if (!a.exiting && a.slot >= 0) { const m0 = a.mode; a.mode = 'peur'; setTimeout(() => { if (a.mode === 'peur') a.mode = 'trot'; }, 900); }
@@ -292,7 +298,7 @@
     setTimeout(() => {
       if (V2.actif && !document.hidden) {
         const r = Math.random(), top = (V2.top5 || DEFAUT);
-        if (r < .45) publicFn.joie(1400); else if (r < .75) publicFn.fumi(3); else if (r < .93) publicFn.drapeaux([pick(top)], 4500); else publicFn.ola();
+        if (r < .45) { publicFn.joie(1400, Math.random() < .6); if (Math.random() < .3) snd('ahh'); } else if (r < .75) publicFn.fumi(3); else if (r < .93) publicFn.drapeaux([pick(top)], 4500); else publicFn.ola();
       }
       auto();
     }, rnd(18000, 34000));
@@ -302,20 +308,21 @@
     reaction(t) { if (t === 'oh') publicFn.huee(1200); else if (t === 'joie') publicFn.joie(); },
     poussiere(x, y) { for (let i = 0; i < 8; i++) { const e = mk('div', 'puff fx', fxl, `left:${x + (i - 3.5) * 10}px;top:${y - 4}px;width:14px;height:14px;background:radial-gradient(circle,#c9b98a,#b8a97a 60%,#b8a97a00)`); e.animate([{ transform: 'translate(0,0) scale(.5)', opacity: .8 }, { transform: `translate(${(i - 3.5) * 8}px,-14px) scale(2)`, opacity: 0 }], { duration: 700 }).onfinish = () => e.remove(); } },
     fumee(d) { for (let i = 0; i < 7; i++) setTimeout(() => { [-1, 1].forEach(s => { const e = mk('div', 'puff fx', fxl, `left:${d.x + s * 17}px;top:${d.y - 168 * depth(d.y)}px;width:14px;height:14px`); e.animate([{ transform: 'translate(0,0) scale(.4)', opacity: .9 }, { transform: `translate(${s * 18}px,-34px) scale(1.7)`, opacity: 0 }], { duration: 900 }).onfinish = () => e.remove(); }); }, i * 110); },
-    equipe: EQUIPE, acteurs: ACT, Acteur, sleep, rnd, pick, peurFile, pub: publicFn, ACTX: ACT
+    equipe: EQUIPE, acteurs: ACT, Acteur, sleep, rnd, pick, peurFile, pub: publicFn, ACTX: ACT, arreterPasses, reprise
   };
   V2.vie.eclat = (n, cols, x, y, spread, life, sz) => { for (let i = 0; i < n; i++) { const e = mk('div', 'fx', fxl, `left:${x}px;top:${y}px;width:${sz}px;height:${sz * (Math.random() < .5 ? 1 : .5)}px;background:${cols[i % cols.length]};border-radius:${Math.random() < .4 ? '50%' : '1px'}`); const a = Math.random() * 6.28, r = spread * (.3 + Math.random() * .7), dx = Math.cos(a) * r, dy = Math.sin(a) * r * .8 - spread * .5; e.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${Math.random() * 720}deg)`, opacity: 1, offset: .55 }, { transform: `translate(${dx * 1.1}px,${dy + 60}px) rotate(${Math.random() * 900}deg)`, opacity: 0 }], { duration: life * (.7 + Math.random() * .5), easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => e.remove(); } };
 
   // classement : l'équipe d'échauffement porte les maillots des pays en tête
   V2.classement = function (top) {
     if (!EQUIPE.length) return;
-    const codes = (top || []).map(t => t[0]); V2.top5 = codes.length ? codes : null;
+    const codes = (top || []).map(t => t[0]); V2.top5 = codes.length ? codes : null; V2.dernierTop = top || [];
+    if (V2.suspense) V2.suspense.rang(top || []);
     EQUIPE.forEach((a, i) => { const c = codes[i] || DEFAUT[i]; a.habiller(c); });
   };
   V2.but = function (code, qui) {
     if (!EQUIPE.length) return;
     V2.cam('players'); setTimeout(() => V2.cam('wide'), 3600); V2.secousse(.7);
-    publicFn.joie(4200); publicFn.fumi(7); publicFn.drapeaux([code], 6000);
+    snd('coupe'); publicFn.joie(4200, true); publicFn.fumi(7); publicFn.drapeaux([code], 6000);
     equipeCelebre(code);
     V2.vie.eclat(40, ['#ffd23a', '#fff', '#ff4b5c', '#4b9bff'], 180, 330, 150, 1800, 6);
   };

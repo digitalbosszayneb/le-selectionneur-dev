@@ -83,6 +83,9 @@ if (R.v < 3) { if (Number(R.taux) === 35) R.taux = 45; R.v = 3; }
 const sauverReglages = () => { try { localStorage.setItem(CLE_REGLAGES, JSON.stringify(R)); } catch (e) { /* rien */ } };
 sauverReglages();
 const local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// ?live dans l'adresse = vrai live (démo coupée et retenue) ; ?demo = démo. Sans rien, sur Internet, le jeu démarre en démo (sécurité), sur l'ordinateur en vrai.
+if (/[?&]live\b/.test(location.search)) { R.demo = false; sauverReglages(); }
+else if (/[?&]demo\b/.test(location.search)) { R.demo = true; sauverReglages(); }
 const DEMO = R.demo === null ? !local : R.demo;
 if (DEMO) document.body.classList.add('demo');
 
@@ -393,6 +396,7 @@ function tic() {
     son('sifflet');
   }
   majChrono(reste);
+  if (window.V2 && V2.chrono) V2.chrono(reste, manche);
 }
 function majChrono(reste) {
   const s = Math.max(0, Math.ceil(reste / 1000));
@@ -413,6 +417,7 @@ function finManche() {
       (n > 1 ? ` · ${n}e victoire aujourd'hui` : '') + (mvp ? ` · MVP : ${mvp.nom}` : ''), 7000);
     confettis(90);
     ola();
+    if (window.V2 && V2.coupe) V2.coupe(code, n, mvp, !!finLive);
     annonces.unshift({ t: `Coup de sifflet final ! ${PAR_CODE[code]} gagne le ${finLive ? 'dernier ' : ''}match !` + (finLive ? '' : ' Nouveau match, tout le monde repart de zéro !'), expr: 'content',
       micro: `Victoire : ${PAR_CODE[code]} !` + (mvp && nomMicro(mvp) ? ` Le boss du match, c'est ${nomMicro(mvp)} !` : '') +
         (likeur && likeur.n >= 30 && nomMicro(likeur) ? ` Et merci à ${nomMicro(likeur)}, le plus gros supporter du match !` : '') });
@@ -2095,7 +2100,8 @@ async function direMicro(texte, gong, suite, ecrit) {
 }
 
 // ---------- Bruitages ----------
-let AC = null;
+let AC = null, BUS = null;
+const sortie = () => { if (!BUS || BUS.context !== AC) { BUS = AC.createGain(); BUS.gain.value = 1; BUS.connect(AC.destination); } return BUS; };
 function note(f, debut, duree, type, vol, glisse) {
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = type || 'sine';
@@ -2106,7 +2112,7 @@ function note(f, debut, duree, type, vol, glisse) {
   g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.02);
   g.gain.setValueAtTime(vol || 0.2, t + duree * 0.7);
   g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
-  o.connect(g).connect(AC.destination);
+  o.connect(g).connect(sortie());
   o.start(t); o.stop(t + duree + 0.05);
 }
 function bruit(debut, duree, vol, freq, montee) {
@@ -2119,7 +2125,7 @@ function bruit(debut, duree, vol, freq, montee) {
   const s = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter();
   f.type = montee ? 'bandpass' : 'lowpass'; f.frequency.value = freq || 900; f.Q.value = montee ? 0.6 : 1;
   g.gain.value = vol;
-  s.buffer = b; s.connect(f).connect(g).connect(AC.destination); s.start(AC.currentTime + debut);
+  s.buffer = b; s.connect(f).connect(g).connect(sortie()); s.start(AC.currentTime + debut);
 }
 // Sifflet d'arbitre : note aiguë qui roule
 function sifflet(debut, duree) {
@@ -2132,7 +2138,7 @@ function sifflet(debut, duree) {
   g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
   g.gain.setValueAtTime(0.16, t + duree - 0.04);
   g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
-  o.connect(g).connect(AC.destination);
+  o.connect(g).connect(sortie());
   o.start(t); lfo.start(t); o.stop(t + duree + 0.05); lfo.stop(t + duree + 0.05);
 }
 function son(nom, n) {
@@ -2147,14 +2153,15 @@ function son(nom, n) {
       note(f, t, d, 'sawtooth', 0.09, i === 3 ? 310 : 0); note(f / 2, t, d, 'triangle', 0.08); return t + d + 0.04;
     }, 0.25);
     if (nom === 'cadeau') [784, 988, 1175, 1568].forEach((f, i) => note(f, i * 0.07, 0.25, 'triangle', 0.15));
-    if (nom === 'combo') [0, 1, 2].forEach(i => note(520 * (1 + (n || 2) * 0.12) * (1 + i * 0.26), i * 0.06, 0.18, 'square', 0.07));
+    if (nom === 'combo') [0, 1, 2].forEach(i => { note(520 * (1 + (n || 2) * 0.12) * (1 + i * 0.26), i * 0.06, 0.2, 'triangle', 0.11); note(1040 * (1 + (n || 2) * 0.12) * (1 + i * 0.26), i * 0.06, 0.1, 'sine', 0.04); });
     if (nom === 'sifflet') { sifflet(0, 0.22); sifflet(0.32, 0.5); }
     if (nom === 'final') { sifflet(0, 0.25); sifflet(0.4, 0.25); sifflet(0.8, 1.1); bruit(1.6, 2.6, 0.7, 1000, true); }
     if (nom === 'foule') bruit(0, 2.4, 0.7, 1000, true);
-    if (nom === 'danse') [523, 659, 784, 659, 523, 659, 784, 1047, 784, 1047].forEach((f, i) => { note(f, i * 0.17, 0.13, 'square', 0.06); if (i % 2 === 0) bruit(i * 0.17, 0.05, 0.35, 3000); });
+    // Danse : un petit groove funk (basse ronde + coups de main + clap) à la place de l'ancien air « console »
+    if (nom === 'danse') { for (let i = 0; i < 10; i++) { const t = i * 0.17; if (i % 2 === 0) { note(110, t, 0.16, 'sine', 0.5, 62); bruit(t, 0.05, 0.25, 3000); } else bruit(t, 0.07, 0.3, 1800); note([196, 233, 262, 233, 196][i >> 1] * 1, t, 0.14, 'triangle', 0.09); } if (window.SONS2) SONS2.applaus(0.6); }
     // Gros cadeau : coup de cymbale + chute, fanfare + foule, malaise (« piouuu » + bonk)
     if (nom === 'choc') { note(1400, 0, 0.45, 'sawtooth', 0.08, 140); note(55, 0, 0.7, 'sine', 0.6); bruit(0, 1.4, 0.7, 6000); bruit(0.05, 0.9, 0.5, 700); }
-    if (nom === 'fanfare') { [523, 659, 784, 1047].forEach((f, i) => { note(f, i * 0.12, 0.22, 'square', 0.07); note(f / 2, i * 0.12, 0.22, 'triangle', 0.08); }); [523, 659, 784, 1047].forEach(f => note(f, 0.5, 1.1, 'triangle', 0.07)); bruit(0.2, 3.2, 0.9, 1000, true); sifflet(0.5, 0.2); sifflet(0.8, 0.2); }
+    if (nom === 'fanfare') { [523, 659, 784, 1047].forEach((f, i) => { note(f, i * 0.12, 0.22, 'sawtooth', 0.05); note(f / 2, i * 0.12, 0.22, 'triangle', 0.08); }); [523, 659, 784, 1047].forEach(f => note(f, 0.5, 1.1, 'triangle', 0.07)); bruit(0.2, 3.2, 0.9, 1000, true); sifflet(0.5, 0.2); sifflet(0.8, 0.2); }
     if (nom === 'malaise') { note(1300, 0, 1.3, 'sine', 0.18, 180); note(90, 1.35, 0.25, 'sine', 0.6); bruit(1.35, 0.2, 0.6, 400); }
     if (nom === 'telephone') [0, 0.45].forEach(t => { for (let i = 0; i < 6; i++) note(1350 + (i % 2) * 180, t + i * 0.055, 0.05, 'square', 0.05); });
     if (nom === 'doudou') for (let i = 0; i < 16; i++) {
@@ -2172,6 +2179,7 @@ function son(nom, n) {
     if (nom === 'miam') { [0, 0.16, 0.32].forEach(t => bruit(t, 0.07, 0.7, 1100)); note(196, 0.5, 0.45, 'triangle', 0.14, 262); }
     if (nom === 'colere') { note(70, 0, 0.18, 'sine', 0.7); bruit(0, 0.14, 0.8, 300); note(147, 0.08, 0.6, 'sawtooth', 0.11, 98); note(110, 0.08, 0.6, 'square', 0.06, 73); bruit(0.25, 1.6, 0.55, 420, true); }
     if (nom === 'roulement') { for (let i = 0; i < 16; i++) bruit(i * 0.05, 0.06, 0.25 + i * 0.03, 700); note(196, 0.8, 0.25, 'triangle', 0.18); }
+    if (window.SONS2 && SONS2[nom]) SONS2[nom](n);
   } catch (e) { /* audio indisponible */ }
 }
 
@@ -2646,5 +2654,5 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { ctx: { $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe: () => !!(quiz || tirs || finLive !== 0), esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; } };
+window.SELECTION = { ctx: { $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe: () => !!(quiz || tirs || finLive !== 0), esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; } };
 }

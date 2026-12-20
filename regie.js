@@ -87,7 +87,10 @@ body.diffusion{touch-action:manipulation;overscroll-behavior:none}
       bascule('Chaos', () => E.chaos !== false, v => { E.chaos = v; }),
       bascule('Sons', () => R().sons !== false, v => { R().sons = v; sauver(); }),
       bascule('Voix de Dédé', () => R().voixDede !== false, v => { R().voixDede = v; sauver(); }),
-      bascule('Nina (speakerine)', () => R().speaker !== false, v => { R().speaker = v; sauver(); })
+      bascule('Nina (speakerine)', () => R().speaker !== false, v => { R().speaker = v; sauver(); }),
+      bascule('Musique de fond', () => R().musique !== false, v => { R().musique = v; sauver(); }),
+      bascule('Nina sur le terrain', () => !window.V2 || !V2.nina || V2.nina.proba > 0, v => { if (window.V2 && V2.nina) V2.nina.proba = v ? .3 : 0; }),
+      bascule('Animations secrètes', () => !window.V2 || !V2.secrets || V2.secrets.actif, v => { if (window.V2 && V2.secrets) V2.secrets.actif = v; })
     ]);
     groupe('Fidélité (données réelles)', [btn('🏆 Classement de la semaine', () => { if (!S.annoncerSemaine || !S.annoncerSemaine()) alert('Pas encore de classement : il faut au moins un vrai live enregistré cette semaine.'); })]);
     // Diffusion

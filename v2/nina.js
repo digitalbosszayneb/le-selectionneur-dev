@@ -37,6 +37,7 @@
   const N = { x: 430, y: 520, dir: -1, bouge: false, cyc: 0, dest: null, parle: false, mic: 0, vx: 0, ph: 0 };
   F.corps = N;
   let bulle = null;
+  const etiq = mk('div', 'nom', act); etiq.textContent = '🎤 NINA · INTERVIEW'; etiq.style.display = 'none';
   const bubble = (txt, ms) => {
     if (bulle) bulle.remove();
     const b = bulle = mk('div', 'bulle2 h n', act); b.textContent = txt;
@@ -70,7 +71,8 @@
     const s = BASEN * depth(N.y);
     el.style.left = N.x + 'px'; el.style.top = N.y + 'px'; el.style.zIndex = Math.round(N.y);
     flip.style.transform = `scaleX(${N.dir})`;
-    rig.style.transform = `scale(${s})`;
+    N._f = (N._f || 0) + ((N.fall || 0) - (N._f || 0)) * Math.min(1, dt * 10);
+    rig.style.transform = `scale(${s}) rotate(${N._f * 86 * N.dir}deg)`;
     jg.wr.style.transform = `rotate(${C.ll}deg)`; jd.wr.style.transform = `rotate(${C.rl}deg)`;
     tor.style.transform = `translateY(${C.by}px) rotate(${C.tl}deg)`;
     bg.u.style.transform = `rotate(${C.la}deg)`; bg.f.style.transform = `rotate(${C.lf}deg)`;
@@ -78,6 +80,8 @@
     head.style.transform = `rotate(${C.hd}deg)`;
     const open = N.parle && Math.floor(t * 8) % 3 !== 2;
     mc.style.display = open ? 'none' : 'block'; mo.style.display = open ? 'block' : 'none'; bl.style.display = V2.nina.blink ? 'block' : 'none';
+    etiq.style.display = F.actif ? '' : 'none';
+    if (F.actif) { etiq.style.left = N.x + 'px'; etiq.style.top = (N.y + 3) + 'px'; etiq.style.zIndex = Math.round(N.y) + 1; etiq.style.transform = `translate(-50%,0) scale(${Math.max(.75, depth(N.y) * .82)})`; etiq.style.transformOrigin = '50% 0'; }
     if (bulle) { bulle.style.left = N.x + 'px'; bulle.style.top = (N.y - 740 * s - 8) + 'px'; bulle.style.zIndex = 4000; }
   });
 
@@ -125,6 +129,12 @@
     if (F.actif) return false;
     if (Date.now() - F.dernier < 50000 || Math.random() > F.proba) return false;
     scene(a, e); return true;
+  };
+  // petites scènes (gags.js) : Nina entre, parle, repart — sans joueur à interviewer
+  F.api = {
+    N, bubble, aller,
+    entrer(x, y, dir) { F.actif = true; F.dernier = Date.now(); V2.nina.studio.classList.add('terrain'); N.x = x; N.y = y; N.dir = dir; N.mic = 1; N.parle = false; N.fall = 0; N.dest = null; el.style.visibility = ''; },
+    sortir() { if (bulle) { bulle.remove(); bulle = null; } el.style.visibility = 'hidden'; N.dest = null; N.x = 430; N.mic = 0; N.fall = 0; N.parle = false; V2.nina.studio.classList.remove('terrain'); F.actif = false; }
   };
   F.forcer = (a, e) => { F.dernier = 0; F.actif = false; scene(a, e || { n: -1, raison: 'Parce que mon pays est le meilleur !' }); };
 })();

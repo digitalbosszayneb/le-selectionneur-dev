@@ -17,7 +17,7 @@
     const suivre = () => { if (bd !== b) return; const s = V2.BASE * depth(D.y); b.style.left = D.x + 'px'; b.style.top = (D.y - 830 * s - 6) + 'px'; b.style.zIndex = 4000; requestAnimationFrame(suivre); }; suivre();
     setTimeout(() => { if (bd === b) { b.remove(); bd = null; } }, ms || 2600);
   };
-  const libre = on => { V2.dedeLibre = !on; };
+  const libre = on => { V2.dedeLibre = !on; if (!on) D.st.base = null; };
 
   // objet qui vole (parabole)
   const voler = (elem, x0, y0, x1, y1, dur, arc, sc) => new Promise(res => {
@@ -53,7 +53,7 @@
       await pas(700); await entree;
       await marche(238, 492, 2);                               // il passe devant le chou sans un regard
       await pas(250); H.dir = 1; await pas(1000);              // il s'assoit, de dos à Dédé
-      D.mode('shock'); await pas(650); D.mode('shrug'); bulleDede('…Il m\'ignore.', 2400); V2.public('joie', 1500);
+      D.mode('shock'); await pas(650); D.mode('shrug'); bulleDede('…Il m\'ignore.', 2400); V2.public('joie', 1500); V2.snd('rires');
       EQUIPEreg('regarde');
       await pas(2300);
       await marche(-60, 480, 8);                               // et il repart, tranquille
@@ -61,6 +61,7 @@
     } catch (e) { if (e !== STOP) throw e; }
     finally { els.forEach(e => e.remove && e.remove()); if (bd) { bd.remove(); bd = null; } D.cesser(); if (D.st.mode !== 'idle') D.mode('idle'); libre(false); V2.cam('wide'); }
   }
+  S.bulle = bulleDede; S.libre = libre; S.pas = pas; S.STOP = STOP;
   const EQUIPEreg = m => { V2.vie.equipe.forEach(a => { a.mode = m; setTimeout(() => { if (a.mode === m) a.mode = 'trot'; }, 2400); }); };
 
   // ---------------------------------------------------------------- « Le football, il a changé »
@@ -72,7 +73,7 @@
       if (!jx) { jx = mk('div', '', V2.jh); jx.id = 'jx'; jx.innerHTML = '<small>CONFÉRENCE DE PRESSE</small><b>« LE FOOTBALL,<br>IL A CHANGÉ »</b>'; }
       D.mode('open'); await D.aller(180, 446, 60);
       for (let i = 0; i < 3; i++) { V2.white.style.transition = 'opacity .06s'; V2.white.style.opacity = .55; await sleep(70); V2.white.style.transition = 'opacity .25s'; V2.white.style.opacity = 0; await sleep(190); }
-      jx.classList.add('on'); V2.root.classList.add('chaud'); D.mode('shrug'); D.st.talk = true; bulleDede('Le football… il a changé.', 2800);
+      jx.classList.add('on'); V2.root.classList.add('chaud'); V2.snd('applaus', 1); D.mode('shrug'); D.st.talk = true; bulleDede('Le football… il a changé.', 2800);
       EQUIPEreg('regarde');
       // pluie de billets
       for (let i = 0; i < 46; i++) setTimeout(() => {
@@ -86,11 +87,29 @@
     finally { D.st.talk = false; if (jx) jx.classList.remove('on'); billets.forEach(b => b.remove()); V2.root.classList.remove('chaud'); if (bd) { bd.remove(); bd = null; } if (D.st.mode !== 'idle') D.mode('idle'); libre(false); V2.cam('wide'); }
   }
 
+  // ---------------------------------------------------------------- « Papa Frita » : gag de frites (référence neutre, sans contenu sensible)
+  async function papaFrita() {
+    const frites = [], A = V2.nina.api, N = A.N;
+    try {
+      libre(true); V2.cam('duo'); D.cesser(); D.mode('open'); D.st.talk = true; bulleDede('Papa Frita ! Qui a faim ?!', 2600);
+      V2.snd('klaxon');
+      for (let i = 0; i < 26; i++) setTimeout(() => {
+        const b = mk('div', 'fx', fxl, `left:${rnd(10, 350)}px;top:-12px;font-size:${rnd(15, 22)}px;line-height:1`); b.textContent = '🍟'; frites.push(b);
+        b.animate([{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: `translateY(${rnd(360, 520)}px) rotate(${rnd(-300, 300)}deg)`, opacity: 1, offset: .88 }, { opacity: 0, transform: `translateY(${rnd(520, 560)}px)` }], { duration: rnd(2200, 3400), easing: 'ease-in' }).onfinish = () => b.remove();
+      }, i * 110);
+      V2.public('joie', 2200); await pas(2600); D.st.talk = false;
+      A.entrer(430, 466, -1); await A.aller(D.x + 52, D.y + 12, 90); N.dir = -1; N.mic = 0;
+      N.parle = true; A.bubble('Je goûte juste. Un peu de sel ?', 2400); V2.snd('miam'); D.mode('shrug'); await pas(2500); N.parle = false;
+      D.st.talk = true; bulleDede('Hé ! C\'étaient les miennes !', 2000); D.mode('angry'); await pas(1900);
+    } catch (e) { if (e !== STOP) throw e; }
+    finally { D.st.talk = false; frites.forEach(b => b.remove()); A.sortir(); if (bd) { bd.remove(); bd = null; } if (D.st.mode !== 'idle') D.mode('idle'); libre(false); V2.cam('wide'); }
+  }
+
   // ---------------------------------------------------------------- le registre (Papa Frita reste éteint tant que sa référence n'est pas confirmée)
   const SECRETS = [
     { id: 'petryk', actif: true, cd: 90000, re: /\bpetr[iy]k\b|\bcapusta\b|\bpetrique\b|петрик|капусточк/, go: petryk },
     { id: 'football', actif: true, cd: 90000, re: /\b(le )?(football|foot) (il )?a change\b|\bil a change\b.*\bfoot/, go: footChange },
-    { id: 'papafrita', actif: false, cd: 90000, re: /\bpapa frita\b/, go: null }
+    { id: 'papafrita', actif: true, cd: 90000, re: /\bpapa ?frita\b/, go: papaFrita }
   ];
   V2.commentaire = function (texte) {
     if (!S.actif || S.enCours || !V2.actif) return;
