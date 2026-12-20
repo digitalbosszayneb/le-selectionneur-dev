@@ -26,3 +26,4 @@
 {"id":"d2_da411214","ton":"crie","texte":"Coupe son micro.","entendu":"Coups sont micro","score":0.9,"modele":"Coupe son micro."}
 {"id":"d2_d6af12e9","ton":"normal","texte":"Exactement.","entendu":"Exactement,  [coupé]","score":1,"modele":"Exactement."}
 {"id":"d2_5eb59f9d","ton":"content","texte":"Je suis une légende du football.","entendu":"Je suis une légende du football.","score":1,"modele":"Je suis une légende du football."}
+{"id":"d2_982ccea6","ton":"fache","texte":"Question suivante.","entendu":"question suivante.  [coupé]","score":1,"modele":"Question suivante."}
