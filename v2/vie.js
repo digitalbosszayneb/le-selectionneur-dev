@@ -9,7 +9,7 @@
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
   const lerp = (a, b, k) => a + (b - a) * k;
-  const BASE = .315;
+  const BASE = .375;
   // bruitages du public et gags : passent par le jeu (respectent « Sons » des réglages) ; jamais deux fois le même en moins d'une seconde
   const dernierSon = {};
   const snd = (nom, a) => { try { const n = Date.now(); if (n - (dernierSon[nom] || 0) < 1000) return; dernierSon[nom] = n; const x = window.SELECTION && window.SELECTION.ctx; if (x && x.son) x.son(nom, a); } catch (e) { /* rien */ } };
@@ -131,7 +131,7 @@
   }
   function ballonMaj(b, dt) {
     if (b.vol_) { const v = b.vol_; v.t += dt; const f = Math.min(1, v.t / v.dur); b.x = lerp(v.x0, v.x1, f); b.y = lerp(v.y0, v.y1, f); b.z = 4 * v.arc * f * (1 - f); b.rot = (b.rot || 0) + dt * 600; if (f >= 1) { b.vol_ = null; v.res(); } }
-    const s = BASE * depth(b.y) * 1.9;
+    const s = .315 * depth(b.y) * 1.9;
     b.el.style.display = b.vis ? '' : 'none';
     b.el.style.left = b.x + 'px'; b.el.style.top = (b.y - b.z * s * .8) + 'px'; b.el.style.zIndex = Math.round(b.y) + 2;
     b.el.style.transform = `scale(${s})`;
@@ -141,7 +141,7 @@
   // ---------------------------------------------------------------- l'équipe d'échauffement (toujours là)
   const EQUIPE = [];
   const DEFAUT = Array(5).fill('');
-  const POS_EQ = [[70, 392], [135, 410], [250, 396], [302, 414], [210, 380]];
+  const POS_EQ = [[54, 392], [116, 410], [252, 396], [307, 414], [209, 364]];
   const fct = { actifs: false, token: 0 };
   async function lancerEquipe() {
     for (let i = 0; i < 5; i++) { const a = new Acteur({ id: 'eq' + i, pays: DEFAUT[i], x: POS_EQ[i][0], y: POS_EQ[i][1], num: [10, 7, 9, 4, 11][i], petit: .92 }); a.mode = 'trot'; EQUIPE.push(a); }

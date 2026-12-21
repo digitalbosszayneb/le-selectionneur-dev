@@ -144,7 +144,9 @@
       await X.jouerSketch(sac('chamaille', l), interrompre);
     },
     sketch: async () => {
-      const l = (RP.sketchs || []).filter(X.sketchOk); if (!l.length) return TYPES.dede();
+      const l = (RP.sketchs || []).filter(X.sketchOk).filter(sk => !X.actifs() ||
+        !sk.some(e => /personne dans le tchat|personne n.écrit|stade vide|joue tout seul/i.test(e.d || e.m)));
+      if (!l.length) return TYPES.dede();
       await X.jouerSketch(sac('sketch', l), interrompre);
     },
     gag: async () => {
@@ -189,7 +191,7 @@
     ajoute('regle', m - dernier.regle > 55000 ? 4 : 1, m - dernier.regle > 35000);
     ajoute('dede', 3);
     ajoute('chamaille', vide ? 9 : 5, ((RP.chamailleries && RP.chamailleries.sk) || []).some(X.sketchOk));
-    ajoute('sketch', 2, (RP.sketchs || []).some(X.sketchOk));
+    ajoute('sketch', vide ? 6 : 4, (RP.sketchs || []).some(X.sketchOk));
     ajoute('gag', vide ? 5 : 2.2, !!(V && V.actif && V.gags && V.gags.libre && V.gags.libre() && m - dernier.gag > 100000));
     ajoute('chaos', 1.2, !!(window.SPECTACLE && window.SPECTACLE.chaos) && m - dernier.chaos > 130000);
     ajoute('bilan', 1.6, !vide && m - dernier.bilan > 80000 && m - A.debut > 90000);

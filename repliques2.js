@@ -185,6 +185,11 @@
   const d = (t, ton) => ({ d: t, ton: ton || 'normal' });
   const m = t => ({ m: t });
   plus('sketchs', [
+    S(m("Coach, j’ai trouvé ton plan de match."), d("Nina ! Ça devait rester dans le vestiaire !", "choc"),
+      m("Onze moustaches et une flèche vers la buvette ?"), d("Je reviens tout de suite !", "content"),
+      m("Ah, voilà. Il suit la flèche !")),
+    S(m("Dédé, c’est quoi cet oreiller sur le banc ?"), d("C'est de la récupération active."),
+      m("Ah, c’était toi qui ronflais ? J’ai cru qu’on avait démarré la tondeuse !")),
     S(d("Aujourd'hui, on va écrire l'histoire !", 'content'), m("Dédé, il y a trois personnes."), d("Trois personnes de qualité !", 'crie')),
     S(d("À son âge, j'aurais marqué les yeux fermés.", 'fache'), m("T'es essoufflé quand tu changes de chaîne."), d("Coupe son micro.", 'crie'), m("T'as même pas les droits administrateur.")),
     S(m("Le coach annonce une nouvelle stratégie."), d("Exactement.", 'normal'), m("Il a oublié l'ancienne.")),
@@ -433,6 +438,9 @@
   // Les phrases de Nina (m) sont lues par sa voix de synthèse. Rien ne dépend d'un cadeau, d'un abonnement ou d'un partage.
   R.chamailleries = {
     sk: [
+      S(d("Nina, tu me trouves comment, aujourd'hui ?", "content"),
+        m("De beaucoup plus loin ! Je vois enfin les joueurs derrière toi."), d("Merci !", "content"),
+        m("C’était pas un compliment, coach.")),
       // --- E : phrases déjà enregistrées ---
       S(d("Écris ton pays, sinon je mets Nina en attaque."), m("En attaque ? Coach, je suis speakerine. Mon poste, c'est le micro, pas le penalty."), d("Allez, convaincs-moi ! Ton pays, et pourquoi toi."), m("Parce que je sais lire les règles, moi. Toi, tu sais surtout lire ton sifflet.")),
       S(d("Si personne n'écrit dans trente secondes, je sélectionne la plante verte !"), m("La plante verte a refusé, coach. Elle trouve le niveau trop bas."), d("Moi, j'ai entraîné les plus grands. Enfin… les plus grands de mon quartier."), m("Elle a lu ton CV. Elle a demandé un autre coach.")),

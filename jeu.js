@@ -200,8 +200,9 @@ const ignore = t => contient(IGNORES, t);
 const aMot = (n, mots) => mots.split('|').some(m => n.includes(' ' + norm(m) + ' '));
 // Pseudo lisible à voix haute
 function pseudoParle(nom, id) {
-  let p = String(nom).normalize('NFKC').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
-  if (!p) p = String(id).replace(/[._]+/g, ' ').replace(/[^\p{L}\p{N} ]+/gu, '').trim();
+  const net = valeur => String(valeur ?? '').normalize('NFKC')
+    .replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  let p = net(nom) || net(id);
   if (!propre(p) || grossier(p)) p = '';
   if (p.length > 18) p = p.split(' ')[0].slice(0, 18);
   return p || 'champion';
@@ -1371,8 +1372,10 @@ async function jouerSketch(sk, arreter = plusRien) {
     const etape = sk[i];
     const prochaine = sk.slice(i+1).find(x => x.m);
     if (prochaine && !etape.m) ninaPrepare(prochaine.m.replace('{n}',nbPersonnes(NB_SPECT)));
-    if (etape.m) { await speakerineDit(etape.m.replace('{n}', nbPersonnes(NB_SPECT)), i === 0); await attendre(250); }
-    else { await dedeDit(etape.d, etape.ton || 'fache', etape.ton === 'crie' && premierCri); if (etape.ton === 'crie') premierCri = false; await attendre(400); }
+    if (etape.m) await speakerineDit(etape.m.replace('{n}', nbPersonnes(NB_SPECT)), i === 0);
+    else { await dedeDit(etape.d, etape.ton || 'fache', etape.ton === 'crie' && premierCri); if (etape.ton === 'crie') premierCri = false; }
+    // Marquer la chute, mais libérer tout de suite la parole à la fin du sketch.
+    if (i + 1 < sk.length && !arreter()) await attendre(i + 2 === sk.length ? 300 : 180);
   }
 }
 // Les sketchs dont toutes les répliques de Dédé ont sa voix passent d'abord
@@ -2207,7 +2210,9 @@ function nomMicro(q) {
   if (p === 'champion') return '';
   p = p.replace(/([a-zà-ÿ])([A-Z])/g, '$1 $2').replace(/([\p{L}])(\d)/gu, '$1 $2').replace(/(\d)([\p{L}])/gu, '$1 $2');
   p = p.toLowerCase().replace(/(\p{L})\1{2,}/gu, '$1').split(/\s+/).filter(m => !/^x{1,4}$/.test(m)).join(' ').trim();
-  return p.length >= 2 ? p : '';
+  // Ne pas réciter les longs identifiants numériques de secours du réseau.
+  p = p.replace(/\b\d{5,}\b/g, '').replace(/\s+/g, ' ').trim();
+  return p.length >= 2 && propre(p) && !grossier(p) ? p : '';
 }
 // Le message du spectateur, nettoyé pour être lu : sans émojis, sans lettres répétées, pas trop long
 // Le speaker vient d'annoncer le pays : on ne le relit pas dans la candidature (« Algérie, je dribble… » → « je dribble… »)
@@ -2257,7 +2262,8 @@ function decouper(t) {
 }
 function morceauxAppel(e) {
   const nm = nomMicro(e);
-  const appel = (nm ? `Au tour de ${nm}` : 'Joueur suivant') + (e.pays ? `. ${PAR_CODE[e.pays]} !` : ' !');
+  const de = /^[aàâäeéèêëiîïoôöuùûü]/i.test(nm) ? "d'" : 'de ';
+  const appel = (nm ? 'Au tour ' + de + nm : 'Joueur suivant') + (e.pays ? `. ${PAR_CODE[e.pays]} !` : ' !');
   const r = R.lire && e.raison && !e.grossier ? raisonDite(oterPays(e.raison, e.pays)) : '';
   // Il n'a écrit que son pays : pas besoin de le relire
   const lecture = r && motsHorsPays(r) > 0 ? decouper('Sa candidature : ' + r) : [];

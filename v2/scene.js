@@ -110,7 +110,9 @@
   R.al = arm(-1); R.ar = arm(1);
 
   const D = V2.dede = { x: 180, y: 458, vx: 0, vy: 0, dest: null, bouge: false, phase: 0, face: 1 };
-  const BASE = .215;
+  // Le dessin de Dédé mesure environ 930 px, celui du joueur 258.
+  // Même perspective pour les deux, sans cacher la seconde ligne du terrain.
+  const BASE = .13;
   const depth = y => Math.max(.35, (y - 200) / 258);
   V2.depth = depth;
   const CH = ['by', 'br', 'sq', 'tr', 'hd', 'hy', 'cp', 'lu', 'lf', 'lh', 'ru', 'rf', 'rh', 'ltr', 'lts', 'lsr', 'lss', 'rtr', 'rts', 'rsr', 'rss', 'sx'];
@@ -130,7 +132,7 @@
   const HANDS = { angry: ['fist', 'fist'], whistle: ['point', 'fist'] };
   let aim = null; // bras tendu vers quelqu'un : { side: ±1, ang }
   D.viser = (cx, cy) => { // pointe du doigt vers un point (unités)
-    const dx = cx - D.x, dy = Math.max(30, cy - (D.y - 130 * depth(D.y)));
+    const dx = cx - D.x, dy = Math.max(30, cy - (D.y - 605 * BASE * depth(D.y)));
     aim = { side: dx >= 0 ? 1 : -1, ang: Math.min(110, Math.atan2(Math.abs(dx), dy) * 180 / Math.PI + 10) };
   };
   D.cesser = () => { aim = null; };
