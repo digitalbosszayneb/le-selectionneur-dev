@@ -162,6 +162,7 @@ html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:no
   if (/[?&]zones\b/.test(location.search)) window.addEventListener('load', () => zones(true, 600000));
   let touches = [];
   document.addEventListener('pointerdown', e => {
+    if (document.body.classList.contains('partage')) return;
     if (e.clientX > 110 || e.clientY > 110) { touches = []; return; }
     const m = Date.now(), diff = document.body.classList.contains('diffusion');
     touches = touches.filter(t => m - t < (diff ? 4000 : 3000)); touches.push(m);
@@ -174,7 +175,7 @@ html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:no
   function sectionReglages() {
     const reg = document.getElementById('reglages'); if (!reg || document.getElementById('dif-bloc')) return;
     const bloc = document.createElement('div'); bloc.id = 'dif-bloc';
-    bloc.innerHTML = '<h3>Mode diffusion (iPhone)</h3><p class="aide">Juste avant le live : cache la roue ⚙, la barre de connexion, les réglages et les zooms. Pour en sortir : la tablette (régie), ou 7 touches rapides en haut à gauche de l\'écran. <b>Sur iPhone, installe d\'abord le jeu sur l\'écran d\'accueil</b> (Partager → Sur l\'écran d\'accueil) et ouvre-le depuis l\'icône : c\'est ce qui enlève les barres de Safari.</p>' +
+    bloc.innerHTML = '<h3>Mode diffusion (iPhone)</h3><p class="aide">Ce mode masque la barre de connexion. Pour masquer aussi la roue et le bouton Arrêter, coche « Masquer les boutons pendant le jeu » avant de démarrer. Pour arrêter, garde un doigt deux secondes au centre du terrain ou utilise la régie. Les éléments ajoutés par TikTok et iOS restent sous leur contrôle.</p>' +
       '<label>Libérer le bas de l\'écran pour les commentaires TikTok</label><select id="dif-marge"><option value="0">Non (jeu en plein écran)</option><option value="10">Un peu (10 %)</option><option value="20">Moyen (20 %)</option><option value="30">Beaucoup (30 %)</option></select>' +
       '<button id="dif-zones" class="fin doux" type="button">Voir les zones TikTok (1 minute)</button><button id="dif-go" class="fin" type="button">Passer en mode diffusion</button>';
     const cible = Array.from(reg.querySelectorAll('h3')).find(h => /Messages reçus/i.test(h.textContent));

@@ -57,6 +57,28 @@ const origine=process.env.JEU_TEST || 'http://127.0.0.1:8341/';
  assert.ok(await p.evaluate(()=>document.getElementById('r-source').value==='euler'&&!!document.getElementById('r-clelive').value));
  await p.selectOption('#r-source','tiktools');
  assert.ok(await p.evaluate(()=>!document.getElementById('r-clelive').value));
+ if (moteur===chromium) {
+   await p.goto(origine+'?live&partage=1&v='+(process.env.VERSION||'test'));
+   await p.waitForFunction(()=>window.SELECTION&&window.REGIE);
+   assert.ok(await p.isChecked('#partage')&&await p.isVisible('#config-euler')&&await p.isVisible('#engrenage'));
+   await tap('#demarrer');
+   const masque=()=>p.evaluate(()=>['arret-jeu','engrenage','reglages','lancer','bandeau'].every(id=>!document.getElementById(id).getClientRects().length));
+   assert.ok(await masque());
+   if(process.env.IMAGES)await p.screenshot({path:'/tmp/ddpartage.png'});
+   const cdp=await p.context().newCDPSession(p);
+   const toucher=(type,x=195,y=422)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y}]});
+   await toucher('touchStart'); await p.waitForTimeout(500); await toucher('touchEnd');
+   await toucher('touchStart'); await toucher('touchMove',270); await p.waitForTimeout(2100); await toucher('touchEnd');
+   assert.ok(await masque()&&await p.evaluate(()=>!SELECTION.arrete()));
+   await p.evaluate(()=>{TELECOMMANDE.pause(true);connexions.forEach(x=>x.close());});
+   await toucher('touchStart');
+   await p.waitForTimeout(1200);
+   assert.ok(await p.evaluate(()=>!SELECTION.arrete()));
+   await p.waitForFunction(()=>SELECTION.arrete()&&SELECTION.audio().state==='closed',null,{timeout:3500});
+   await toucher('touchEnd');
+   assert.ok(await masque()&&await p.isVisible('#jeu-eteint')&&!await p.isVisible('#retour-jeu'));
+   console.log('Partage sans commandes, appui court et glissement ignorés, arrêt après appui prolongé sans liaison, écran de fin public.');
+ }
  assert.deepEqual(erreurs,[]);
  console.log('Arrêt immédiat y compris en pause, audio fermé, pas de reconnexion, score et configuration conservés, clés séparées.');
  }finally{await b.close();}

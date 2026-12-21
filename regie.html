@@ -13,11 +13,11 @@
 :root{color-scheme:dark;--fond:#0b1020;--carte:#151d38;--bord:#26335f;--jaune:#ffd23f;--vert:#1faa59;--rouge:#c1121f;--bleu:#9ec1ff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:#fff;font:600 16px/1.35 Rubik,system-ui,Arial,sans-serif;-webkit-text-size-adjust:100%;padding:0 0 40px}
-header{position:sticky;top:0;z-index:5;background:#0b1020f2;border-bottom:2px solid var(--bord);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header{position:sticky;top:0;z-index:5;background:#0b1020f2;border-bottom:2px solid var(--bord);padding:max(10px,env(safe-area-inset-top)) 14px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 header h1{font-size:18px;margin:0;color:var(--jaune);flex:1 1 180px}
 .puce{padding:6px 12px;border-radius:20px;background:#26335f;font-size:14px;white-space:nowrap}
 .puce.ok{background:#14663a}.puce.ko{background:#8a2230}.puce.att{background:#7a5a00}
-#grand{font:900 20px Rubik,Arial,sans-serif;padding:14px 24px;border:0;border-radius:14px;background:var(--rouge);color:#fff;min-width:210px}
+#grand{font:900 20px Rubik,Arial,sans-serif;padding:14px 24px;border:0;border-radius:14px;background:#2a3866;color:#fff;min-width:146px}
 #grand.reprendre{background:var(--vert)}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;padding:12px 14px}
 section{background:var(--carte);border:2px solid var(--bord);border-radius:16px;padding:12px 14px}
@@ -51,6 +51,7 @@ button[disabled]{opacity:.45}
   <span id="p-euler" class="puce att">TikTok…</span>
   <span id="p-audio" class="puce att">son…</span>
   <button id="grand" type="button" disabled>⏸ PAUSE</button>
+  <button id="stop" class="danger" type="button" disabled>■ Arrêter le jeu et le son</button>
 </header>
 
 <div id="liaison" class="cache">
@@ -80,7 +81,6 @@ button[disabled]{opacity:.45}
       <button data-o="match" data-k="plus">+1 min</button>
       <button data-o="match" data-k="fin">🏁 Finir ce match</button>
       <button data-o="match" data-k="dernier">Dernier match du live</button>
-      <button id="stop" class="danger" type="button">■ Arrêter le jeu et le son</button>
       <button data-o="match" data-k="reprendre">Reprendre le jeu</button>
     </div>
   </section>
@@ -220,8 +220,11 @@ button[disabled]{opacity:.45}
     puce('p-euler', c.demo ? 'démo (pas de TikTok)' : (c.nom || 'TikTok') + (tikOk ? ' ✓' : ' ✗'), c.demo ? 'att' : tikOk ? 'ok' : 'ko');
     const aud = e.audio || {}, sonOk = aud.etat === 'running';
     puce('p-audio', sonOk ? 'son ✓' : 'son : ' + aud.etat, sonOk ? 'ok' : 'ko');
-    $('grand').disabled = !ok; $('grand').className = e.jeu.pause ? 'reprendre' : ''; $('grand').textContent = e.jeu.pause ? '▶ REPRENDRE' : '⏸ PAUSE';
+    $('stop').disabled = !!e.jeu.arrete;
+    $('stop').textContent = e.jeu.arrete ? '■ Jeu arrêté' : '■ Arrêter le jeu et le son';
+    $('grand').disabled = !ok || !!e.jeu.arrete; $('grand').className = e.jeu.pause ? 'reprendre' : ''; $('grand').textContent = e.jeu.pause ? '▶ REPRENDRE' : '⏸ PAUSE';
 
+    if (e.jeu.arrete) $('grand').textContent = 'Jeu arrêté';
     const K = (a, b) => `<div class="k"><span>${a}</span><span>${b}</span></div>`;
     $('sante').innerHTML =
       K('Connexion TikTok', esc(c.nom || '?') + ' · ' + (c.demo ? 'démo' : tikOk ? 'connectée' : 'NON connectée')) +

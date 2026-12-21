@@ -2897,10 +2897,16 @@ function couperAmbiance() {
   try { ambiance.src.stop(); ambiance.lfo.stop(); } catch (e) { /* rien */ }
   ambiance = null;
 }
+// Le choix reste propre à cet onglet. La préparation se fait avant le partage.
+$('partage').checked = new URLSearchParams(location.search).get('partage') === '1';
 let lance = false;
 function lancer() {
   if (lance || arrete) return;
   $('arret-jeu').hidden = false;
+  if ($('partage').checked) {
+    document.body.classList.add('partage');
+    window.REGIE?.fermer();
+  }
   lance = true;
   manche = nouvelleManche(manche.n);
   // Ouverture dialoguée de Dédé et Nina (animateur.js) ; sinon l'ancien petit accueil
@@ -2931,6 +2937,7 @@ function arretImmediat() {
   sauverJour();
   arrete = true; sonActif = false; lance = false; finLive = 2;
   if (window.SELECTION) window.SELECTION.pause = true;
+  if (document.body.classList.contains('partage')) $('jeu-eteint').querySelector('strong').textContent = 'Merci d’avoir joué !';
   $('jeu-eteint').hidden = false; $('arret-jeu').hidden = true;
   $('reglages').classList.remove('on'); document.body.classList.remove('panneau-ouvert');
   $('engrenage').hidden = true;
@@ -2950,6 +2957,28 @@ function arretImmediat() {
   etat('jeu arrêté', false);
 }
 $('arret-jeu').addEventListener('click', arretImmediat);
+// L'arrêt de secours fonctionne aussi si une fenêtre flottante couvre les boutons.
+// Le haut reste réservé au geste de fin de manche et aux commandes historiques.
+(() => {
+  let appui = null;
+  const annuler = () => { if (appui) clearTimeout(appui.minuteur); appui = null; };
+  document.addEventListener('pointerdown', e => {
+    annuler();
+    if (!lance || arrete || !e.isPrimary || e.button !== 0 || document.hidden) return;
+    if (e.clientY < innerHeight * .35 || e.clientY > innerHeight * .85 ||
+        e.target.closest('button,input,select,a,#reglages,#regie,#guerre')) return;
+    appui = { id:e.pointerId, x:e.clientX, y:e.clientY, minuteur:setTimeout(() => {
+      appui = null;
+      if (!document.hidden && lance && !arrete) arretImmediat();
+    }, 2000) };
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (appui && appui.id === e.pointerId && Math.hypot(e.clientX-appui.x,e.clientY-appui.y)>28) annuler();
+  }, true);
+  for (const nom of ['pointerup','pointercancel','lostpointercapture','visibilitychange']) document.addEventListener(nom,annuler,true);
+  window.addEventListener('blur',annuler);
+  window.addEventListener('pagehide',annuler);
+})();
 $('retour-jeu').addEventListener('click', () => {
   const u = new URL(location.href);
   u.searchParams.delete('demo'); u.searchParams.set('live','1');

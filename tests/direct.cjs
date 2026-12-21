@@ -170,6 +170,7 @@ async function duree(b) {
 async function regie(b) {
   const [c,p]=await ouvrir(b);
   try {
+    await p.check('#partage');
     await p.evaluate(()=>{SELECTION.pause=true; SELECTION.annonces.push({microSeul:'test',expire:1}); SELECTION.ctx.reglages().speaker=false;});
     await p.click('#demarrer');
     const t=await c.newPage(); await t.goto(url+'/regie.html');
@@ -187,6 +188,8 @@ async function regie(b) {
     await p.evaluate(()=>sockets.find(s=>!s.mqtt&&s.readyState===1).message(JSON.stringify({event:'chat',data:{uniqueId:'Nora',comment:'Belgique'}})));
     await t.waitForFunction(()=>document.querySelectorAll('#chat .chat').length>=2);
     verif(await p.evaluate(()=>SELECTION.J().joueurs.Nora.pts===2),'reconnexion des deux canaux et reprise de la réception');
+    await t.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+    verif(await t.evaluate(()=>{const b=document.getElementById('stop').getBoundingClientRect();return b.top>=0&&b.bottom<innerHeight;}) && !await p.isVisible('#arret-jeu'),'arrêt visible après défilement uniquement sur la régie');
     await t.click('#stop');
     await p.waitForFunction(()=>SELECTION.arrete() && SELECTION.audio().state==='closed',null,{timeout:5000});
     verif(await p.locator('#jeu-eteint').isVisible(),'arrêt immédiat depuis la tablette');

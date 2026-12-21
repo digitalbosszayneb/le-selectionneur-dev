@@ -445,12 +445,17 @@ body.panneau-ouvert #arret-jeu{right:calc(max(10px,env(safe-area-inset-right)) +
 #lancer #config-euler{font-size:16px;background:#102441;color:#fff;padding:13px 15px}
 #lancer #etat-accueil{font:600 14px/1.35 Rubik,Arial,sans-serif;color:#374861;margin:12px auto 0}
 #jeu-eteint:not([hidden]){position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:16px;z-index:100000;background:#07152a;text-align:center;padding:25px;font:500 17px/1.4 Rubik,Arial,sans-serif;color:#fff}
+#lancer .option-partage{display:flex;align-items:center;text-align:left;gap:10px;font:700 15px/1.3 Rubik,Arial,sans-serif;cursor:pointer;min-height:44px;margin:12px auto 0;max-width:310px}
+#lancer .option-partage input{width:22px;height:22px;accent-color:#102441;flex:none}
+#lancer #aide-partage{font:500 14px/1.35 Rubik,Arial,sans-serif;margin:6px auto 0;max-width:300px;color:#374861}
+body.partage #engrenage,body.partage #arret-jeu,body.partage #reglages,body.partage #regie,body.partage #bandeau,body.partage #jeu-eteint span,body.partage #retour-jeu{display:none!important}
+body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:none}
 #jeu-eteint strong{font-size:28px;color:#ffd25a}
 #jeu-eteint span{max-width:320px}
 #retour-jeu{min-height:48px;padding:12px 18px;font:700 16px Rubik,Arial,sans-serif;color:#132139;background:#ffd25a;border:0;border-radius:14px}
 #arret-jeu[hidden],#jeu-eteint[hidden]{display:none!important}
 </style>
-<link rel="stylesheet" href="v2/v2.css?v=12211612">
+<link rel="stylesheet" href="v2/v2.css?v=12211615">
 </head>
 <body>
 <div id="scene" aria-label="Écran du jeu Le Sélectionneur">
@@ -727,33 +732,35 @@ body.panneau-ouvert #arret-jeu{right:calc(max(10px,env(safe-area-inset-right)) +
     <p class="aide" style="color:#555;font-size:14px">Démarrer active le jeu et le son. Ton LIVE se lance dans TikTok.</p>
     <button id="config-euler" type="button">⚙ Configurer Euler Stream</button>
     <p id="etat-accueil" role="status"></p>
+    <label class="option-partage"><input type="checkbox" id="partage" aria-describedby="aide-partage">Masquer les boutons pendant le jeu</label>
+    <p id="aide-partage">Pour arrêter le jeu, maintiens un doigt 2 secondes au centre de l’écran ou utilise la régie. Termine le LIVE dans TikTok.</p>
     <button id="demarrer" type="button">Démarrer</button>
   </div>
   <button id="son-demo" type="button">Activer le son</button>
 </div>
 
-<script src="pays.js?v=12211612"></script>
-<script src="repliques.js?v=12211612"></script>
-<script src="repliques2.js?v=12211612"></script>
+<script src="pays.js?v=12211615"></script>
+<script src="repliques.js?v=12211615"></script>
+<script src="repliques2.js?v=12211615"></script>
 <script src="ia.js"></script>
-<script src="voix/voix.js?v=12211612" onerror="void 0"></script>
-<script src="speaker/speaker.js?v=12211612" onerror="void 0"></script>
-<script src="jeu.js?v=12211612"></script>
-<script src="spectacle.js?v=12211612"></script>
-<script src="evenements.js?v=12211612"></script>
-<script src="regie.js?v=12211612"></script>
-<script src="canal.js?v=12211612"></script>
-<script src="telecommande.js?v=12211612"></script>
-<script src="fidelite.js?v=12211612"></script>
-<script src="v2/graph.js?v=12211612"></script>
-<script src="v2/scene.js?v=12211612"></script>
-<script src="v2/vie.js?v=12211612"></script>
-<script src="v2/nina.js?v=12211612"></script>
-<script src="v2/secrets.js?v=12211612"></script>
-<script src="v2/gags.js?v=12211612"></script>
-<script src="v2/tableau.js?v=12211612"></script>
-<script src="v2/coupe.js?v=12211612"></script>
-<script src="v2/son.js?v=12211612"></script>
-<script src="animateur.js?v=12211612"></script>
+<script src="voix/voix.js?v=12211615" onerror="void 0"></script>
+<script src="speaker/speaker.js?v=12211615" onerror="void 0"></script>
+<script src="jeu.js?v=12211615"></script>
+<script src="spectacle.js?v=12211615"></script>
+<script src="evenements.js?v=12211615"></script>
+<script src="regie.js?v=12211615"></script>
+<script src="canal.js?v=12211615"></script>
+<script src="telecommande.js?v=12211615"></script>
+<script src="fidelite.js?v=12211615"></script>
+<script src="v2/graph.js?v=12211615"></script>
+<script src="v2/scene.js?v=12211615"></script>
+<script src="v2/vie.js?v=12211615"></script>
+<script src="v2/nina.js?v=12211615"></script>
+<script src="v2/secrets.js?v=12211615"></script>
+<script src="v2/gags.js?v=12211615"></script>
+<script src="v2/tableau.js?v=12211615"></script>
+<script src="v2/coupe.js?v=12211615"></script>
+<script src="v2/son.js?v=12211615"></script>
+<script src="animateur.js?v=12211615"></script>
 </body>
 </html>
