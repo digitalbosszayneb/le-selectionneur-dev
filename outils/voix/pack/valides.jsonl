@@ -107,3 +107,4 @@
 {"id":"d2_2fbffa27","ton":"content","texte":"Regarde bien ce drapeau. Moi, je sais. Mais je dis rien.","entendu":"Regarde bien ce d'appel, moi je sais, mais je dis rien.","score":0.94,"modele":"Regarde bien ce drapeau. Moi, je sais. Mais je dis rien."}
 {"id":"d2_c0854f4e","ton":"fache","texte":"Même le micro hésite moins que toi !","entendu":"mais le micro-esite moins que toi.","score":0.9,"modele":"Même le micro hésite moins que toi !"}
 {"id":"d2_899d57ea","ton":"fache","texte":"Je te laisse encore un peu. Mais je souffle fort, hein !","entendu":"Je te laisse encore un peu, mais je souffle fort, hein  [coupé]","score":1,"modele":"Je te laisse encore un peu. Mais je souffle fort, hein !"}
+{"id":"d2_7db620ae","ton":"crie","texte":"Tu réfléchis ou tu dors ? Écris un pays, n'importe lequel !","entendu":"Tu réfléchis où tu dors et crée un pays n'importe lequel.","score":0.95,"modele":"Tu réfléchis ou tu dors ? Écris un pays, n'importe lequel !"}
