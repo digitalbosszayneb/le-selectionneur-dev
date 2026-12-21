@@ -111,3 +111,4 @@
 {"id":"d2_0b410624","ton":"crie","texte":"Je vois des gens qui cherchent sur Google ! Je te vois !","entendu":"Je vois des gens qui cherchent sur Google, je te vois.","score":1,"modele":"Je vois des gens qui cherchent sur Google ! Je te vois !"}
 {"id":"d2_ce716fd0","ton":"content","texte":"Bon, je t'aide. Mais c'est la dernière fois !","entendu":"Bon, je t'aide, mais c'est la dernière fois.","score":1,"modele":"Bon, je t'aide. Mais c'est la dernière fois !"}
 {"id":"d2_77cace86","ton":"content","texte":"L'indice, c'est cadeau. Si tu trouves pas maintenant, je pleure.","entendu":"lindit c'est cadeau si tu trouves pas maintenant je pleure","score":0.97,"modele":"L'indice, c'est cadeau. Si tu trouves pas maintenant, je pleure."}
+{"id":"d2_a8769c05","ton":"content","texte":"Zéro ! Tout le monde est recalé en géographie !","entendu":"Zévou, Zévou, tout le monde est récalé en géographie.","score":0.9,"modele":"Zéro ! Tout le monde est recalé en géographie !"}
