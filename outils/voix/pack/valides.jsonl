@@ -127,3 +127,4 @@
 {"id":"d2_cab6be73","ton":"content","texte":"Une deuxième chance ? Reviens dans une minute, on verra.","entendu":"Une deuxième chance, reviens dans une minute, on verra.","score":1,"modele":"Une deuxième chance ? Reviens dans une minute, on verra."}
 {"id":"d2_41d1d23b","ton":"content","texte":"Ça, c'est la classe ! Gros respect !","entendu":"Ça c 'est la classe, gros respect  [coupé]","score":1,"modele":"Ça, c'est la classe ! Gros respect !"}
 {"id":"d2_671efed5","ton":"choc","texte":"Ma moustache ! Ma moustache vient de s'envoler !","entendu":"Ma moustache, ma moustache vient de s'en voler.","score":0.99,"modele":"Ma moustache ! Ma moustache vient de s'envoler !"}
+{"id":"d2_08de9d62","ton":"choc","texte":"Je fais un malaise… Je fais un malaise ! Appelle le médecin du club !","entendu":"Je fais un malaise, je fais un malaise, appelle le médecin du club.","score":1,"modele":"Je fais un malaise… Je fais un malaise ! Appelle le médecin du club !"}
