@@ -470,7 +470,7 @@ d2_d17bbcc3.mp3;1;2437;-3.15;-19.08;44;61;0.95;Nina, mets-moi de l'ambiance !;Ni
 d2_d215ba08.mp3;1;2105;-3.18;-16.91;43;3;1;Un détail administratif !;un détail administratif,  [coupé]
 d2_d2169233.mp3;1;2690;-3.0;-16.22;38;79;1;Je vais faire une déclaration importante.;Je vais faire une déclaration importante.
 d2_d2a12edf.mp3;1;4994;-3.07;-17.53;44;6;0.94;J'ai gagné le trophée de la meilleure moustache de mon quartier.;J'ai gagné l'etropé de la mêlure moustache de mon quartier.
-d2_d3097040.mp3;1;3470;-2.79;-17.45;104;63;0.83;Ma grand-mère tire plus fort. Et elle a quatre-vingt-dix ans.;Ma grand-mère tire plus fort, et elle a 90 ans.
+d2_d3097040.mp3;0;3470;-2.79;-17.45;104;63;;;
 d2_d3d85cd1.mp3;0;4347;-2.92;-16.26;40;93;;;
 d2_d4933750.mp3;1;2376;-2.96;-19.81;45;107;1;Je commence à avoir peur de ma propre voix.;Je commence à avoir peur de ma propre voix.
 d2_d4dd6163.mp3;1;3458;-3.07;-16.07;34;1;;Alors tout le monde debout dans sa tête !;
@@ -486,7 +486,7 @@ d2_d9887412.mp3;1;2551;-2.86;-18.15;38;76;0.97;Tu tires comme tu candidates : à
 d2_da411214.mp3;1;1256;-2.98;-16.47;37;90;0.9;Coupe son micro.;Coups sont micro
 d2_dc951195.mp3;1;3055;-1.83;-16.32;31;47;;Je suis jamais en retard ! Je suis attendu ailleurs.;
 d2_dc96da62.mp3;1;4265;-1.89;-17.38;35;108;;Nina, tu crois qu'ils m'aiment ?;
-d2_dcc8e79e.mp3;1;4090;-2.91;-17.15;102;59;0.83;Arrêt de ouf, ça, c'est du lourd. Applaudis-moi, c'est gratuit !;Arrête de ouvre ça, c'est durur, à peu de mois, c'est gratuit.
+d2_dcc8e79e.mp3;0;4090;-2.91;-17.15;102;59;;;
 d2_dd356e3e.mp3;1;6751;-1.86;-16.89;28;0;;Ce live est gratuit, sans pub et sans surprise. Enfin, on verra. Écris ton pays !;
 d2_dd4f4af2.mp3;1;2409;-3.53;-15.63;29;105;0.96;Je me sens en pleine forme aujourd'hui.;Je me sens en plainte forme aujourd'hui.
 d2_dd735dc0.mp3;1;4292;-1.78;-16.53;43;0;;Personne ne vote ? Alors c'est classé ! Innocent par abandon !;
@@ -1057,6 +1057,7 @@ r_4594213f36.mp3;1;5870;-2.91;-16.43;36;47;1;On a gagné ! Enfin, vous avez gagn
 r_4a2dc9f037.mp3;1;2258;-3.36;-14.72;76;80;1;Non ! Un gardien de la paix !;Non, un gardien de la paix.
 r_4bf5367f6e.mp3;1;3620;-2.93;-16.3;41;230;1;Même mon voisin aurait arrêté ça, et il joue à la pétanque.;Même mon voisin aurait arrêté ça et il joue à la pétanque.
 r_524605a6ea.mp3;1;2438;-3.19;-15.74;36;261;0.98;Nina, rends-moi ça tout de suite !;Nina, rend-moi ça tout de suite.
+r_58f43f80f1.mp3;1;4040;-2.87;-16.82;101;128;0.83;Arrêt de ouf, ça, c'est du lourd. Applaudis-moi, c'est gratuit !;Arrête de ouvre ça, c'est durur, à peu de mois, c'est gratuit.
 r_5a760ceb80.mp3;1;2578;-3.35;-16.53;8;131;1;Nina, tu me trouves comment aujourd'hui ?;Nina, tu me trouves comment aujourd 'hui  [coupé]
 r_5b939b3eae.mp3;1;4558;-3.27;-17.48;45;136;1;Nina, ils sont où les supporters ? Ils sont tous partis acheter du pain ?;Nina, ils sont ou les supporteurs, ils sont tous partis acheter du pain.
 r_5f4118f9f4.mp3;1;3508;-3.44;-16.58;38;218;1;À son âge, j'aurais marqué les yeux fermés.;A son âge, j'aurais marqué les yeux fermés.
@@ -1074,6 +1075,7 @@ r_8d664822bc.mp3;1;2950;-2.91;-16.65;40;115;1;On va supprimer le replay. Pour ta
 r_8e79ab433d.mp3;1;1796;-3.47;-19.87;28;79;1;Non, j'ai révisé la tactique.;Non, j'ai révisé la tactique.
 r_8e95eb0991.mp3;1;5310;-2.9;-16.73;98;9;0.93;Tirs au but ! Moi dans les cages ! Essaye de me battre, si t'en es capable !;Tive sa but, moi dans l'écage, essaye de me battre si t'en es capable.
 r_94223108cd.mp3;1;4840;-2.92;-16.1;42;136;0.92;On a joué comme des lions ! Des lions qui font la sieste, mais des lions.;On a joué comme des liens, des liens qui font l'assiesta, mais des liens.
+r_967aa2a4e8.mp3;1;3825;-2.82;-16.38;95;15;0.83;Ma grand-mère tire plus fort. Et elle a quatre-vingt-dix ans.;Ma grand-mère tire plus fort, et elle a 90 ans.
 r_9bd26d9e97.mp3;1;3020;-2.92;-16.25;45;146;0.94;Du parfum ! Nina, c'est toi qui leur as dit ?;du parfum. Nina, c'est toi qui l'aura dit.
 r_a55768fac1.mp3;1;3290;-2.92;-15.72;38;30;0.94;On reviendra plus forts. Ou au moins plus nombreux.;On resiendra plus fort, au moins plus nombreux.
 r_b22faf771d.mp3;1;3682;-2.91;-15.97;42;6;0.94;Le banc de touche m'a trahi. Je veux plus jamais le voir.;Le banc de touche matraïe, je ne veux plus jamais le voir.
