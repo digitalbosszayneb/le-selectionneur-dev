@@ -79,3 +79,4 @@
 {"id":"d2_4ea362a5","ton":"crie","texte":"De la tactique féline !","entendu":"de la tactique feline,  [coupé]","score":1,"modele":"De la tactique féline !"}
 {"id":"d2_beadc275","ton":"normal","texte":"Nina, est-ce que je suis drôle ?","entendu":"Nina est-ce que je suis drôle?","score":1,"modele":"Nina, est-ce que je suis drôle ?"}
 {"id":"d2_ea882646","ton":"crie","texte":"Je fais jamais exprès !","entendu":"je fais jamais exprès.","score":1,"modele":"Je fais jamais exprès !"}
+{"id":"d2_f4c01787","ton":"fache","texte":"Je te vois ! Tu passes, tu rentres pas, tu dis même pas bonjour. Ok. Ça marche !","entendu":"Je te vois, tu passes, tu rentrais pas, tu dis même pas bonjour, ok ça marche.","score":0.98,"modele":"Je te vois ! Tu passes, tu rentres pas, tu dis même pas bonjour. Ok. Ça marche !"}
