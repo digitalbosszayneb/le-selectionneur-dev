@@ -10,13 +10,41 @@
   const ROW = 42, NB = 5;
   const T = V2.tableau = { rangs: [], retard: {}, derBanniere: 0, derNina: 0, derDede: 0, matchN: -1, phase: 0 };
 
-  // Trois étapes permanentes, même pendant un dialogue ou une remise de coupe.
+  // Une seule consigne à la fois. La ligne d'exemple cède sa place à la fiche.
   const how=mk('div','',sc); how.id='v2how';
-  how.innerHTML='<div><b>1</b> Écris ton pays <em>+1</em></div><div><b>2</b> Dis pourquoi Dédé doit te choisir</div><div><b>3</b> Fais gagner ton pays</div><div id="how-x2">Sélection <em>+10 pts</em></div>';
-  const suite=how.lastElementChild;
+  how.innerHTML='<div>Écris ton pays dans le chat</div><div id="how-x2">+1 point</div>';
+  const suite=how.lastElementChild, invite=how.firstElementChild;
+  const exemple=document.querySelector('#jt .tt');
+  function consigne(m) {
+    const rush=m.rush && m.phase!=='podium';
+    const texte = m.phase==='podium' ? 'Prépare le prochain match' : m.phase==='dernier' ? 'Dédé rend son verdict' : 'Écris ton pays dans le chat';
+    if(invite.textContent!==texte)invite.textContent=texte;
+    suite.hidden=m.phase==='podium'||m.phase==='dernier';
+    const gain=rush?'+2 points':'+1 point';
+    if(suite.textContent!==gain)suite.textContent=gain;
+    suite.classList.toggle('on',rush);
+    const bonus=rush?'20':'10';
+    const message='Dédé te choisit ? +'+bonus+' points';
+    if(m.phase==='attente'||Date.now()>=Number(exemple.dataset.jusque||0)){
+      exemple.classList.remove('point-recu');
+      if(exemple.dataset.texte===message && !exemple.dataset.receipt)return;
+      delete exemple.dataset.receipt;
+      exemple.dataset.texte=message;
+      exemple.innerHTML='<b>'+message+'</b><span>Dis ton talent. Exemple « Je cours super vite ! »</span>';
+    }
+  }
+  V2.pointPays=(pseudo,code,points)=>{
+    const l=String(pseudo).slice(0,16)+' · +'+points+' pour '+nom(code);
+    if(X().interventions().enSelection) { V2.recu(pseudo,'+'+points+' · '+nom(code));return; }
+    exemple.dataset.receipt=l; exemple.dataset.jusque=Date.now()+6500;
+    exemple.classList.add('point-recu');
+    exemple.innerHTML='<b></b><span>Pourquoi Dédé doit te choisir ?</span>';
+    exemple.querySelector('b').textContent=l;
+  };
   const recu=mk('div','',jh); recu.id='recu-match';
   let recuT;
   V2.recu=(nom,texte)=>{
+    if(texte==='fiche reçue')return;
     recu.textContent=String(nom).slice(0,18)+' · '+texte;
     recu.className='on';
     clearTimeout(recuT); recuT=setTimeout(()=>{recu.className='';},1750);
@@ -25,7 +53,7 @@
     const page=document.getElementById('page');
     page.dataset.verdict=ok?'oui':'non';
     page.querySelector('#p-nom').textContent=e.nom;
-    page.querySelector('#p-raison').textContent=ok ? '+'+prime+' pts pour '+nom(e.pays) : 'Pas de bonus · tes points restent acquis';
+    page.querySelector('#p-raison').textContent=ok ? '+'+prime+' pts pour '+nom(e.pays) : e.pays ? 'Tu gardes tes points' : 'Écris ton pays pour rejouer';
   };
 
   // ---- le tableau (dans l'écran géant) ----
@@ -137,6 +165,7 @@
       requestAnimationFrame(()=>{T.scoreFrame=false;});
     } else demander();
     const o = ROWS.get(code), n = Date.now();
+    if(source==='selection' || source==='chat') return;
     const txt = '+' + pts + (SRC[source] || '') + (rush && source === 'chat' ? ' (×2)' : '');
     if (o) {
       if (pts < 5 && n - o.dernierFp < 220) return; o.dernierFp = n;
@@ -152,18 +181,22 @@
   // ---- chronomètre, temps additionnel, compte à rebours ----
   const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   V2.chrono = function (reste, m) {
-    jb.dataset.phase=m.phase;
+    jb.dataset.phase=m.phase; jh.dataset.phase=m.phase; consigne(m);
     if (m.phase!=='jeu' && m.phase!=='prolongation') {
+      const repere=m.phase+':'+m.duree+':'+m.id;
+      if (T.repere===repere) return;
+      T.repere=repere;
       const attente=m.phase==='attente';
       V2.finMatch();
-      jb.classList.remove('urgent','rush'); suite.classList.remove('on');
-      elT.textContent=attente?'ÉCHAUFFEMENT':'MATCH '+m.n;
+      jb.classList.remove('urgent','rush');
+      elT.textContent=attente?'MATCH GRATUIT':'MATCH '+m.n;
       elC.textContent=attente?mmss(Math.ceil(m.duree/1000)):'0:00';
-      elM.textContent=attente?'Le chrono attend ton pays':m.phase==='dernier'?'Dernière action':'Coup de sifflet final';
-      suite.innerHTML='Sélection <em>+10 pts</em>';
-      vide.innerHTML=attente?'<strong>À toi de lancer le match !</strong><span>« Belgique, je tire en pleine lucarne ! »</span>':'Dernière action du match';
+      elM.textContent=attente?'':'Dernière action';
+
+      vide.innerHTML=attente?'<strong>Fais gagner ton pays !</strong><span>Dis ton talent. Si Dédé te choisit, <b>+10 pts</b></span><i>Exemple</i><q>Belgique, je tire en pleine lucarne !</q>':'Dernière action du match';
       return;
     }
+    T.repere=null;
     const s = Math.max(0, Math.ceil(reste / 1000)), fin = X() && X().finLive && X().finLive();
     elC.textContent = mmss(s); elT.textContent = fin ? 'DERNIER MATCH' : 'MATCH ' + m.n;
     if (s > 10 && jc10.className) { jc10.className = ''; if (V2.vig) V2.vig.classList.remove('on'); } // le dernier chiffre du compte à rebours ne reste jamais collé à l'écran après un match
@@ -171,7 +204,7 @@
     const rush = !!m.rush;
     if(m.phase==='prolongation') elT.textContent='PROLONGATION';
     jb.classList.toggle('rush', rush); jb.classList.toggle('urgent', s <= 10);
-    suite.classList.toggle('on',rush); suite.innerHTML=rush?'Sprint final <em>points ×2</em>':'Sélection <em>+10 pts</em>';
+
     elM.textContent = rush ? '30 dernières secondes · ×2' : m.phase==='prolongation' ? 'Départage les pays !' : s <= 60 ? 'DERNIÈRE MINUTE !' : 'Premier à la fin = 🏆';
     const M = window.MUSIQUE;
     if (s > 61) { if (T.phase) { T.phase = 0; M && M.mode('calme'); } return; }

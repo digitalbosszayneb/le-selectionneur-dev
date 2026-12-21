@@ -250,7 +250,10 @@
       }
     }
     for (const [n, a] of ACT) if (!want.has(n) && !a.exiting) { a.exiting = true; a.detruire(); ACT.delete(n); }
-    if (cur) { V2.vie.occupe = true; D.aller(180, 452, 90); } else V2.vie.occupe = false;
+    if (cur) {
+      if(!V2.vie.occupe){D.cesser(); D.aller(180,452,90);}
+      V2.vie.occupe = true;
+    } else V2.vie.occupe = false;
   };
   V2.sortir = function (e, admis, delai) {
     const a = ACT.get(e.n); if (!a) return;
@@ -393,7 +396,11 @@
       merciT=null;
       const groupe=Array.from(donateurs); donateurs.clear();
       if(window.SELECTION.arrete() || V2.cerem?.enCours)return;
+      const deja=document.querySelector('.salut-donateur');
+      if(groupe.length===1 && deja?.textContent.includes(groupe[0].slice(0,20)))return;
+      if(deja)deja.remove();
       const noms=groupe.slice(0,3).map(n=>n.slice(0,13)).join(', ');
+      V2.root.querySelector('.merci-tribune')?.remove();
       const el=mk('div','merci-tribune',V2.root);
       el.textContent='★ Merci '+noms+(groupe.length>3?' et la tribune !':' !');
       setTimeout(()=>el.remove(),3000);

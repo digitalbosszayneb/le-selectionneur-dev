@@ -64,7 +64,7 @@
     'Le mercato est ouvert ! Ton pays et ta raison en commentaire !'
   ];
   const OUVERTURE_NINA = [
-    'Bienvenue au stade ! Moi, c\'est Nina, et voici Coach Dédé !',
+    'Écris ton pays dans le tchat. Ça lui donne un point !',
     'C\'est simple, et c\'est gratuit : écris le nom de ton pays dans le chat, et ton pays gagne un point.',
     'Écris aussi pourquoi tu mérites ta place. Si Dédé te sélectionne, ton pays gagne dix points d\'un coup !',
     'À la fin du match, le pays en tête gagne. Et dans les trente dernières secondes, les points comptent double !'
@@ -80,7 +80,7 @@
     const sk = [];
     // Une entrée courte et une vraie chute. Le reste des règles arrive au fil du jeu.
     sk.push({m:OUVERTURE_NINA[0]}, {d:dedePour(OUVERTURE_DEDE[0]),ton:'content'});
-    sk.push({m:"Sévère ? Hier, t’as recalé ton reflet ! Pour jouer, écris ton pays et dis-nous pourquoi le coach doit te choisir."});
+    sk.push({m:"Hier, t’as recalé ton reflet ! Ajoute pourquoi Dédé doit te choisir. Par exemple, Belgique, je tire en pleine lucarne !"});
     marquerVus('dede',[OUVERTURE_DEDE[0]]); marquerVus('regle',[REGLES[0]]);
     dernier.regle=A.debut;
     // si un vrai spectateur écrit pendant l'ouverture, elle s'arrête à la prochaine réplique et Dédé passe à lui
@@ -95,12 +95,12 @@
     'Ajoute pourquoi tu mérites ta place. Si Dédé te sélectionne, ton pays gagne dix points d\'un coup !',
     'Tu peux écrire souvent, mais ton pays marque un point toutes les trois secondes au maximum.',
     'Le pays en tête à la fin du match remporte la manche. Alors, tu écris pour qui ?',
-    'Dans les trente dernières secondes, c\'est le temps additionnel : tous les points comptent double !',
+    'Dans les trente dernières secondes du match, tes points comptent double !',
     'Chaque victoire compte dans la coupe du jour. Le meilleur pays de la journée soulève le trophée !',
     'Tu ne sais pas quoi écrire ? Ton pays, un petit mot sur ton talent, et laisse faire Dédé.',
     'Écris ton pays, que tout le monde voie ton drapeau sur le terrain !',
     'Une fois sélectionné, tu défends un seul pays. Choisis bien !',
-    'Dédé te refuse ? Pas de panique : tu peux retenter avec un autre pays après vingt secondes.',
+    'Dédé te recale ? Tes points restent à ton pays. Tu pourras retenter ta chance !',
     'Le quiz drapeau est réservé aux joueurs sélectionnés. Entre dans l\'équipe, et tente ta chance !',
     'Tu regardes en silence ? Écris juste ton pays : ça prend deux secondes, et tu fais partie du jeu.',
     'Un quiz gagné, ou un tir au but marqué, et ton pays gagne dix points. Mais d\'abord, il faut être dans l\'équipe !'

@@ -357,6 +357,7 @@ function pousser(v, code) {
   if (!code || suspendu(code) || finLive === 2 || t - (v.pousse || 0) < 3000) return;
   v.pousse = t; poussees[code] = t;
   const points=ajouterPoints(code, 1, false, v);
+  if(points) window.V2?.pointPays?.(v.nom,code,points);
   const match=manche.id;
   setTimeout(() => { if (match===manche.id && !verrouillee()) pastille(v, code, points); }, 160);
 }
@@ -378,6 +379,11 @@ function butPays(code, qui) {
   manche.buts = manche.buts || {}; manche.buts[code] = (manche.buts[code] || 0) + 1;
   if (t - dernierBut < 6000 || $('cages').classList.contains('on')) return; // pendant les tirs au but : les cages montrent déjà les buts
   dernierBut = t;
+  if(courant || verrouillee()) {
+    // Le même but reste compté. Priorité au tampon et à la phrase du coach.
+    window.V2?.public?.('joie',1600,true);
+    return;
+  }
   grandEcran('⚽', 'BUT ! ' + String(PAR_CODE[code] || '').toUpperCase(), 'or', 2400);
   son('fanfare'); confettis(60);
   if (window.V2 && V2.but) V2.but(code, qui);
@@ -429,6 +435,7 @@ function tic() {
     bloque = null; majGuerre(true);
   }
   if (reste <= 0 || manche.phase==='dernier') { finManche(); return; }
+  if (reste<=6500 && !courant) anticiperFin();
   if (reste <= 60000 && !manche.alerte && manche.duree > 90000) {
     manche.alerte = true;
     const top=classement(), ecart=top.length>1 ? top[0][1]-top[1][1] : 0;
@@ -455,11 +462,30 @@ function majChrono(reste) {
 // Le podium est une phase du match terminé. Les résultats ne passent pas
 // par la file des sketches. Une limite indépendante du son clôt la phase.
 function signatureScore() { return JSON.stringify(classement().slice(0,2)); }
+const annonceProlongation='Égalité ! Une minute de prolongation. À toi de faire la différence !';
+const annonceNul='Égalité après le coup de sifflet ! Match nul, la coupe reste en jeu !';
+function phraseVictoire(code,pts,mvp) {
+  const nom=mvp && nomMicro(mvp);
+  return 'Victoire ! '+PAR_CODE[code]+', '+pts+' point'+(pts===1?'':'s')+' !'+(nom ? ' Bravo '+nom+' !' : '');
+}
+function anticiperFin() {
+  if(!speakerActif() || manche.phase==='podium' || manche.fin-Date.now()>6500)return;
+  const [un,deux]=classement();
+  if(!un)return;
+  const [code,pts]=un;
+  const texte=deux && pts===deux[1] ? (!manche.prolongee && !manche.force ? annonceProlongation : annonceNul)
+    : phraseVictoire(code,pts,meilleurJoueur(manche.joueurs,code));
+  // Préparation seulement. Le résultat réel est recalculé au sifflet.
+  if(manche.prechauffe===texte || Date.now()-(manche.prevuA||0)<1200)return;
+  manche.prechauffe=texte; manche.prevuA=Date.now();
+  SPEAKER.preparer(texte,2).catch(()=>{});
+}
 function finManche() {
   if (manche.phase==='podium' || finLive===2) return;
   const t=Date.now();
   if (manche.phase!=='dernier') {
     manche.phase='dernier'; manche.sifflet=t;
+    if(!courant || courant.decision) anticiperFin();
     microUnique.prioriteJoueur();
     window.V2?.finMatch?.();
     window.V2?.chrono?.(0,manche);
@@ -476,7 +502,7 @@ function finManche() {
     $('guerre').classList.remove('rush');
     majChrono(supplement); window.V2?.chrono?.(supplement,manche);
     son('sifflet');
-    direMicro('Égalité ! Une minute de prolongation. À toi de faire la différence !', false,null,null,null,'resultat',{validite:1200,max:6300,avant:t+2800});
+    direMicro(annonceProlongation, false,null,null,null,'resultat',{validite:1200,max:6300,avant:t+2800});
     rejouerReportes();
     return;
   }
@@ -485,7 +511,7 @@ function finManche() {
   manche.rush=false;
   $('guerre').classList.remove('rush');
   microUnique.changerManche();
-  annonces.purger();
+  annonces.length=0;
   clearTimeout(coupeT); $('coupe').classList.remove('on');
   window.V2?.finMatch?.(); window.V2?.chrono?.(0,manche);
   son('final');
@@ -494,24 +520,24 @@ function finManche() {
     const [code,pts]=top[0], pays=PAR_CODE[code], mvp=meilleurJoueur(manche.joueurs,code);
     const n=J.trophees[code]=(J.trophees[code]||0)+1;
     manche.resultat={code,pts,n};
-    ligne='Victoire ! '+pays+', '+pts+' point'+(pts===1?'':'s')+' !'+(mvp && nomMicro(mvp) ? ' Bravo '+nomMicro(mvp)+' !' : '');
+    ligne=phraseVictoire(code,pts,mvp);
     if (window.V2?.coupe) V2.coupe(code,n,mvp,!!finLive,pts);
     else annonce('or',code,'VICTOIRE !',pays+' · '+pts+' pts',8500);
   } else {
     manche.resultat={code:null,pts:top[0]?.[1]||0};
-    ligne=egal ? 'Égalité après le coup de sifflet ! Match nul, la coupe reste en jeu !' : 'Aucun point. On retourne à l’entraînement !';
+    ligne=egal ? annonceNul : 'Aucun point. On retourne à l’entraînement !';
     if (window.V2?.nul) V2.nul(manche.resultat.pts);
     else annonce('',null,'MATCH NUL','La coupe reste en jeu !',7000);
   }
   J.matchs=manche.n;
   sauverJour();
   // Aucun sous-titre tardif, même si le worker de synthèse reprend après le match.
-  direMicro(ligne,false,null,null,null,'resultat',{validite:1400,max:9000,avant:t+3000});
+  direMicro(ligne,false,null,null,null,'resultat',{validite:1400,max:9800,avant:t+5000});
 }
 function suiteMatch() {
   if (manche.phase!=='podium') return;
   microUnique.changerManche();
-  if (finLive) { reportes.length=0; cloturer(); return; }
+  if (finLive) { reportes.length=0; annonces.length=0; cloturer(); return; }
   manche=nouvelleManche(manche.n+1);
   bloque=null; quizFini=null; quiz=null;
   annonces.purger();
@@ -676,7 +702,7 @@ function ajouterFile(v, raison, vip, pays) {
   v.essais = (v.essais || 0) + 1;
   if (finLive === 2) return e; // live terminé : plus personne n'entre dans la file
   jouerMaintenant();
-  v.entree = e;
+  v.entree = e; v.demande=null;
   microUnique.prioriteJoueur();
   reveilJoueur?.();
   if (vip) file.splice(placeVip(), 0, e); else file.push(e);
@@ -807,6 +833,14 @@ function surCommentaire(u, texte) {
     return v.entree ? 'déjà dans la file' : 'vient de passer : attend pour rejouer';
   }
   // Il interpelle le coach sans écrire de pays : répartie au lieu d'une candidature
+  // Deux messages du même auteur valent aussi une candidature. On ne
+  // rattache jamais la raison d'une autre personne ou du match précédent.
+  if (!code && v.demande?.match===manche.id && maintenant<v.demande.fin &&
+      !quiz && !tirs && motsHorsPays(texte)>=2 && !/[?]/.test(texte) &&
+      !/^(?:salut|bonjour|coucou|merci|bonsoir|mdr|bravo)\b/i.test(texte.trim())) {
+    code=v.demande.code;
+    v.demande=null;
+  }
   if (!code && repartie(v, texte)) return 'répartie de Dédé';
   if (!code && petitMot(v, texte)) return 'petit mot de Dédé';
   if (!code) {
@@ -814,7 +848,12 @@ function surCommentaire(u, texte) {
     if (texte.trim().length < 15 || file.length > 4) return 'pas de pays (message trop court)';
   }
   // Juste son pays, sans raison : +1 pour son pays (déjà compté), il ne passe pas devant le coach, donc jamais recalé pour ça
-  if (code && code !== 'ps' && motsHorsPays(texte) < 2) { astucePourquoi(v, code); return 'pays seul : +1 ✔'; }
+  if (code && code !== 'ps' && motsHorsPays(texte) < 2) {
+    v.demande={match:manche.id,code,fin:maintenant+60000};
+    astucePourquoi(v,code);
+    return 'pays reçu · raison facultative';
+  }
+  v.demande=null;
   ajouterFile(v, texte, false, code || null);
   return code ? 'dans la file ✔ ' + PAR_CODE[code] : 'dans la file ✔ (sans pays)';
 }
@@ -822,8 +861,22 @@ function surCommentaire(u, texte) {
 let dernierAstuce = 0;
 function astucePourquoi(v, code) {
   const t = Date.now();
-  if (t - (v.astuce || 0) < 90000 || t - dernierAstuce < 4000) return;
+  if (courant || file.length || t - (v.astuce || 0) < 90000 || t - dernierAstuce < 4000) return;
   v.astuce = t; dernierAstuce = t;
+  if(window.V2?.actif) {
+    if(!manche.rush && Object.keys(manche.joueurs).length===1 && !manche.explication && speakerActif()){
+      manche.explication=true;
+      // Laisser d'abord une chance au deuxième commentaire. Une inférence
+      // Piper commencée est coûteuse, même quand son audio est annulé.
+      const id=manche.id, rev=revision;
+      setTimeout(()=>{
+        if(arrete || rev!==revision || id!==manche.id || manche.phase!=='jeu' || manche.rush ||
+           manche.fin-Date.now()<10000 || file.length || occupe() || santeAudio.enCours || window.SELECTION.pause)return;
+        direMicro('Ton pays a marqué ! Pourquoi toi ?',false,null,null,null,'ambiance',{validite:500,max:5600,avant:Date.now()+2400});
+      },1600);
+    }
+    return;
+  }
   toast(`${imgDrapeau(code, 48, 36)}<span><b>${esc(v.nom)}</b> +${manche.rush ? 2 : 1} pour ${esc(PAR_CODE[code])} · ajoute <b>pourquoi</b> pour être sélectionné (+10)</span>`, 'suivi');
 }
 // Petits messages sans pays (« salut », « mdr ») : Dédé répond de temps en temps, pour que le chat se sente écouté
@@ -990,12 +1043,13 @@ function surCadeauSimple(u, nomCadeau, diamants) {
     popCadeau(nomCadeau, diamants, v);
     son('cadeau');
   }
-  window.V2?.merciTribune?.(v.nom);
-  toast(`<span>🎁 <b>${esc(v.nom)}</b> offre ${esc(nomCadeau)} · merci !</span>`);
+  if (!window.INTERDITS?.has('cadeau:merci')) window.V2?.merciTribune?.(v.nom);
+  if (!window.V2?.actif) toast(`<span>🎁 <b>${esc(v.nom)}</b> offre ${esc(nomCadeau)} · merci !</span>`);
   // « prénom, merci ! » + sa phrase sur le cadeau (les très gros cadeaux ont leur propre réaction)
   if (diamants < 199) remercier(v,nomCadeau);
-  sauverJour();
+  if(!sauvegardeCadeaux) sauvegardeCadeaux=setTimeout(()=>{sauvegardeCadeaux=0;sauverJour();},350);
 }
+let sauvegardeCadeaux=0;
 function remercier(v,nomCadeau) {
   if (Date.now()-(v.merci||0) < 12000 || annonces.some(a => a.cadeau && a.qui === v)) return;
   v.merci=Date.now();
@@ -1589,6 +1643,8 @@ async function traiter(e) {
       file[0].promesse = verdictPour(file[0], false);
       if (R.lire && file[0].raison && !file[0].grossier) preparerVoix(lecture(file[0]), 'lit');
     }
+    $('magie').classList.remove('on');
+    $('reaction').classList.remove('on');
     majFile(); majStats(); majPasseport(e);
     expression('lit');
     ++frappeur;
@@ -1607,7 +1663,7 @@ async function traiter(e) {
     }
     // Les temps de lecture de la fiche et du verdict dépendent de la scène,
     // jamais du temps mis par Piper, le réseau ou un onended manquant.
-    await attendre(2400);
+    await attendre(2450);
     if (arrete || finLive===2) return;
     const x = await promesse;
     if (arrete || finLive===2) return;
@@ -1636,6 +1692,7 @@ async function traiter(e) {
     parler(x.reponse,false,tonV,'verdict',optV).then(ok=>{ verdictLu=ok; });
     await attendre(900);
     if (arrete || finLive===2) return;
+    e.decision=true;
     tamponner(admis);
     montrerVerdict(admis, e);
     jourCourant();
@@ -1656,6 +1713,7 @@ async function traiter(e) {
       son('refoule');
       sortir(e, false, 400);
     }
+    anticiperFin();
     const prime=(J.joueurs[e.id]?.pts||0)-pointsAvant;
     $('p-raison').textContent=admis ? '+'+prime+' pts de sélection' : 'Pas de bonus · tes points restent acquis';
     window.V2?.verdict?.(e,admis,prime);
@@ -3153,6 +3211,7 @@ function lancer() {
   manche.duree=dureeManche();
   if (manche.phase==='jeu') manche.fin=Date.now()+manche.duree;
   majChrono(manche.fin-Date.now());
+  window.V2?.chrono?.(resteActuel(),manche);
   // Ouverture dialoguée de Dédé et Nina (animateur.js) ; sinon l'ancien petit accueil
   if (!file.length && !annonces.length) annonces.push((window.ANIMATEUR && window.ANIMATEUR.intro && window.ANIMATEUR.intro()) || { t: bienvenue(), expr: 'content', micro: 'Bienvenue au stade, la team ! Coach Dédé est dans la place.' });
   if (AC && R.voix) reservesVoix();

@@ -71,9 +71,8 @@
     const bx = 180 + sx * .5 + (180 - CAM.fx) * .12, by = 320 + sy * .5 + (CAM.cy - CAM.fy) * .22;
     fgL.style.transform = `translate(${180 + sx}px,${CAM.cy + sy}px) scale(${z}) translate(${-CAM.fx}px,${-CAM.fy}px)`;
     bgL.style.transform = `translate(${bx}px,${by}px) scale(${zb}) translate(-180px,-320px)`;
-    // l'écran géant (texte du jeu) suit le décor
-    const px = bx + zb * (179.5 - 180), py = by + zb * (136 - 320);
-    jh.style.transform = `translate(${(px - 179.5) * 3}px,${(py - 136) * 3}px) scale(${zb})`;
+    // Les zooms déplacent les acteurs et la tribune. Le cadre des scores
+    // reste ancré sous les consignes, même pendant un but ou une secousse.
   }
   V2.cam = n => Object.assign(CT, CAMS[n] || CAMS.wide);
   V2.secousse = n => { shake = Math.max(shake, n); };
