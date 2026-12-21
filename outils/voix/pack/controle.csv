@@ -196,6 +196,7 @@ d2_3b3dce36.mp3;1;4147;-1.8;-16.14;38;109;;Tu regardes d'où ? Écris ton pays, 
 d2_3db1fe0e.mp3;1;4559;-1.83;-17.32;36;0;;C'est tout pour aujourd'hui ! Je dois aller bouder dans mon coin.;
 d2_3f971028.mp3;1;6468;-1.79;-16.72;41;0;;Mon petit doigt dit que tu vas être bon. Mon petit doigt se trompe souvent. Sélectionné !;
 d2_3f9d5dc1.mp3;1;5834;-1.85;-16.84;37;1;;Ta candidature m'a fait un effet bizarre. Je crois que c'est de l'admiration. Sélectionné !;
+d2_3fea1c7d.mp3;1;3740;-2.64;-16.45;94;224;0.83;Une couronne ! Appelle-moi Sa Majesté Dédé !;Une couronne, appel moi à s'amajister d'aider.
 d2_41cafd16.mp3;1;5356;-1.92;-17.34;46;46;;Dommage. Avec un peu plus d'effort, t'aurais été recalé de justesse.;
 d2_41d1d23b.mp3;1;3203;-2.71;-16.29;26;46;1;Ça, c'est la classe ! Gros respect !;Ça c 'est la classe, gros respect  [coupé]
 d2_41e62976.mp3;1;3939;-1.9;-16.08;40;95;;Écris ton pays pour le faire monter. Moi, je regarde et je juge.;
@@ -263,7 +264,8 @@ d2_671efed5.mp3;1;2897;-2.89;-18.43;44;105;0.99;Ma moustache ! Ma moustache vien
 d2_68c20d24.mp3;1;4078;-1.93;-16.05;39;52;;Mon arbitre m'a dit de me calmer. Je suis calme ! Écris ton pays !;
 d2_69f1a4b6.mp3;1;5466;-1.96;-18.11;36;0;;T'as le droit de réessayer. Mais avec une raison, cette fois !;
 d2_6a8216cb.mp3;1;5172;-1.66;-18.27;38;0;;Allez, convaincs-moi ! Ton pays, et pourquoi toi.;
-d2_6b2e2669.mp3;1;4767;-2.88;-16.93;40;33;0.93;Tirs au but ! Moi dans les cages ! Essaye de me battre, si t'en es capable !;Tive sa but, moi dans l'écage, essaye de me battre si t'en es capable.
+d2_6ad8c84e.mp3;1;950;-2.95;-18.21;110;26;0.02;Gérard.;J'ai rien à faire.
+d2_6b2e2669.mp3;0;4767;-2.88;-16.93;40;33;;;
 d2_6b743dc9.mp3;0;3709;-2.71;-16.77;46;0;;;
 d2_6bf691e0.mp3;1;4067;-1.82;-16.05;40;0;;Mes yeux ! Mes pauvres yeux ! Recalé !;
 d2_6c66af4f.mp3;1;2482;-2.39;-15.85;39;100;;Nina, ta voix, c'est la plus belle du stade.;
@@ -275,7 +277,7 @@ d2_72890104.mp3;1;5486;-1.93;-16.91;46;0;;Question suivante ! Celle-là, je l'ai
 d2_729e2cb1.mp3;1;2228;-2.88;-16.07;32;99;0.9;Alors mets le replay de mon dernier presque-but.;Alors, mais il a replayé de mon dernier presque bu.
 d2_72afffbd.mp3;1;2035;-2.32;-16.03;32;20;;C'est une stratégie de communication.;
 d2_733e4c2c.mp3;0;1980;-3.05;-19.2;37;0;;;
-d2_740f4008.mp3;1;3940;-2.78;-17.9;45;0;0.94;Du parfum ! Nina, c'est toi qui leur as dit ?;du parfum. Nina, c'est toi qui l'aura dit.
+d2_740f4008.mp3;0;3940;-2.78;-17.9;45;0;;;
 d2_7410a149.mp3;0;3129;-2.85;-16.98;39;0;;;
 d2_744ffe65.mp3;1;5031;-2.87;-16.52;45;3;0.96;Je parle tout seul, mais c'est pas grave : j'ai toujours été mon meilleur public.;Je parle tout seul, mais c'est pas grave, j'ai toujours été mommé leur public.
 d2_75baa424.mp3;1;5014;-1.9;-16.97;38;0;;Ah non, pas le VAR ! J'ai rien fait ! Enfin, pas beaucoup !;
@@ -283,6 +285,7 @@ d2_76166b4e.mp3;1;2430;-2.91;-17.62;41;87;1;Je suis pas seul : j'ai ma moustache
 d2_76fdb7a2.mp3;1;6129;-1.7;-18.47;41;0;;Recalé ! Mais je garde ton nom dans mon carnet, rubrique : à surveiller.;
 d2_77cace86.mp3;1;5600;-2.85;-15.61;19;0;0.97;L'indice, c'est cadeau. Si tu trouves pas maintenant, je pleure.;lindit c'est cadeau si tu trouves pas maintenant je pleure
 d2_79093ae2.mp3;1;3847;-1.81;-16.23;35;65;;J'ai trois sifflets, deux chaussettes et zéro joueur ! Ça va pas du tout !;
+d2_79dac17a.mp3;1;1830;-3.12;-19.45;117;153;0.72;Solennelle, pas vraie !;Sola n'elle, pauvret !
 d2_7a01e033.mp3;1;2455;-1.99;-18.55;44;110;;Mais t'as craqué ! Recalé !;
 d2_7a5a4e3e.mp3;1;2373;-1.93;-20.46;46;0;;Même pas l'arbitre !;
 d2_7bd70fab.mp3;1;6174;-1.87;-17.74;32;0;;Je suis tout seul avec Nina. Franchement, aide-moi. Écris ton pays !;
@@ -357,6 +360,7 @@ d2_a67762a7.mp3;1;1086;-2.96;-16.77;33;62;1;Pas mon sifflet !;Pas mon sifflet.
 d2_a7b841e4.mp3;1;2744;-3.48;-16.36;43;39;0.99;Nina, mets le replay de mon dernier but.;Nina, met le replay de mon dernier but.
 d2_a7d0d3b0.mp3;1;5516;-1.91;-16.78;33;0;;Je veux des champions ! Pas des touristes ! Ton pays, et pourquoi toi !;
 d2_a8769c05.mp3;1;3820;-2.9;-16.34;28;55;0.9;Zéro ! Tout le monde est recalé en géographie !;Zévou, Zévou, tout le monde est récalé en géographie.
+d2_a90e83ac.mp3;1;1930;-2.96;-21.61;109;88;0.46;Petryk ? Petryk !;pétrique, pétrique, pétrique
 d2_a9cc4526.mp3;1;3770;-2.85;-15.82;43;83;0.96;Carton rouge pour tout le tchat ! Oui, toi aussi !;Car ton rouge pour tout le chat, oui, toi aussi.
 d2_a9cfaf2c.mp3;1;3723;-1.93;-15.97;34;63;;Sélectionné ! Et rends-moi mon sifflet. Je sais que c'est toi.;
 d2_aa25f76a.mp3;1;2906;-1.95;-16.76;44;110;;Bien sûr. Un commentaire, un café.;
@@ -385,8 +389,9 @@ d2_bb507233.mp3;1;2714;-1.9;-19.22;29;0;;C'est ma tactique !;
 d2_bb9881e7.mp3;1;3894;-1.94;-15.72;43;0;;J'ai acheté un tableau tactique tout neuf et personne s'en sert ! Ça m'énerve !;
 d2_bc9d9926.mp3;1;4497;-1.91;-15.14;38;61;;Je ne commente pas. Mais entre nous, j'avais raison depuis le début.;
 d2_bd58d8cf.mp3;1;5318;-1.89;-15.99;37;8;;Le dernier joueur que j'ai pris jouait avec les mains. Au foot ! Écris ton pays, et sois meilleur !;
-d2_bd762dab.mp3;1;3329;-2.84;-19.05;36;0;1;Surtout moi.;Surtout-moi.
+d2_bd762dab.mp3;0;3329;-2.84;-19.05;36;0;;;
 d2_beadc275.mp3;0;3650;-2.94;-16.48;43;12;;;
+d2_beccc626.mp3;1;1950;-2.89;-19.56;115;112;0.76;Capusta ! Viens, Petryk !;Capusta vient un pétrique.
 d2_bf6ba8e9.mp3;1;3884;-2.87;-16.2;36;106;;Recalé ! Je t'aime bien, mais pas assez pour te mettre sur le terrain.;
 d2_bf968aee.mp3;1;3181;-2.83;-16.64;25;104;1;C'est vrai, je lis les gros titres !;C'est vrai, je lis les gros titres.
 d2_bfcd592a.mp3;1;6208;-1.68;-17.44;42;9;;J'ai demandé à mon équipe d'analystes. Ils ont dit non. L'équipe, c'est moi. Recalé !;
@@ -462,7 +467,7 @@ d2_ed2cda87.mp3;0;5052;-2.91;-16.78;29;0;;;
 d2_ed4ac24a.mp3;1;4318;-2.89;-17.11;38;66;0.94;Tu crois qu'ils vont vraiment trouver, Nina ? Moi, j'y crois pas.;Tu crois qu'elles vont vraiment trouver Nina ? Moi, j'y crois, et pas.
 d2_ed589521.mp3;1;6129;-1.74;-17.03;38;0;;Regarde ça, Nina ! C'est beau, hein ? Je pleure, c'est la fumée !;
 d2_edeb4e5d.mp3;1;1538;-3.2;-15.48;35;0;0.86;Hé ! C'étaient les miennes !;Hé, c 'était le mien  [coupé]
-d2_ee05e74b.mp3;1;5296;-2.71;-17.98;36;0;1;Un micro ! Nina, tu as de la concurrence !;Un micro-nina tu as de la concurrence.
+d2_ee05e74b.mp3;0;5296;-2.71;-17.98;36;0;;;
 d2_eea315bc.mp3;1;4351;-2.69;-17.13;43;0;;Le gardien dort ! Réveille-toi ! On est en plein match !;
 d2_ef3863ab.mp3;1;9204;-1.91;-18.91;43;0;;Le VAR, il connaît rien au football ! Moi, je suis coach !;
 d2_ef6bc2b7.mp3;1;687;-4.09;-15.62;19;76;1;Merci !;Merci.
@@ -981,8 +986,10 @@ r_161fe360e1.mp3;1;4608;-3.27;-16.65;34;83;0.94;Regarde bien ce drapeau. Moi, je
 r_197aa4c929.mp3;1;4178;-3.34;-17.74;41;57;1;Une deuxième chance ? Reviens dans une minute, on verra.;Une deuxième chance, reviens dans une minute, on verra.
 r_23bf615c24.mp3;1;4488;-3.41;-17.12;30;107;1;Je l'ai pas perdu, je l'ai rangé dans un endroit sûr.;Je l'ai pas perdu, je l'ai rangé dans un endroit sur.
 r_2b965ab567.mp3;1;3218;-3.34;-16.39;43;163;0.98;Moi non plus. Je viens de comprendre que c'est nul.;Moi, non plus, je viens de comprendre que c'est nulle.
+r_2d5da6c17d.mp3;1;3800;-2.87;-16.12;36;59;1;Un micro ! Nina, tu as de la concurrence !;Un micro-nina tu as de la concurrence.
 r_313a83975d.mp3;1;2618;-3.31;-15.84;27;142;1;C'est de la récupération active.;c'est de la récupération active
 r_3542d55076.mp3;1;2748;-3.29;-16.2;37;67;0.98;Elle m'a fait rire. J'ai le droit, c'est pas le travail.;Elle m'a fait lire, j'ai le droit, c'est pas le travail.
+r_381b7e3e44.mp3;1;1093;-3.13;-17.17;36;78;1;Surtout moi.;Surtout-moi.
 r_44775ef8c5.mp3;1;2718;-3.38;-15.67;43;281;1;Nina, est-ce que je suis drôle ?;Nina est-ce que je suis drôle?
 r_4a2dc9f037.mp3;1;2258;-3.36;-14.72;76;80;1;Non ! Un gardien de la paix !;Non, un gardien de la paix.
 r_524605a6ea.mp3;1;2438;-3.19;-15.74;36;261;0.98;Nina, rends-moi ça tout de suite !;Nina, rend-moi ça tout de suite.
@@ -998,6 +1005,8 @@ r_8237c98a79.mp3;1;1708;-3.28;-15.72;31;131;0.96;En or. Pas en plastique.;En or,
 r_89b7cc6506.mp3;1;4488;-3.15;-16.4;37;67;0.93;Allô ? Doudou ? Je suis en plein match, rappelle-moi plus tard !;Hello, Dudu, j'essuis en plein match, rappelle-moi plus tard.
 r_8a31c87e49.mp3;1;3138;-3.33;-16.69;44;41;0.92;Nina, comment on appelle un gardien qui arrête rien ?;Nina, comment ton appel un gardien qui arrêtrait rien  [coupé]
 r_8e79ab433d.mp3;1;1796;-3.47;-19.87;28;79;1;Non, j'ai révisé la tactique.;Non, j'ai révisé la tactique.
+r_8e95eb0991.mp3;1;5310;-2.9;-16.73;98;9;0.93;Tirs au but ! Moi dans les cages ! Essaye de me battre, si t'en es capable !;Tive sa but, moi dans l'écage, essaye de me battre si t'en es capable.
+r_9bd26d9e97.mp3;1;3020;-2.92;-16.25;45;146;0.94;Du parfum ! Nina, c'est toi qui leur as dit ?;du parfum. Nina, c'est toi qui l'aura dit.
 r_bcaf551ad8.mp3;1;2768;-3.33;-15.9;38;112;1;Quarante-huit ! Tu as raté celle-là !;48, tu as raté celle-là.
 r_ce8112e991.mp3;1;1498;-3.28;-14.98;35;154;1;Non, c'est une question !;Non, c'est une question.
 r_cf9c328fbe.mp3;1;2948;-3.17;-16.23;46;43;1;Nina ! Ça devait rester dans le vestiaire !;Nina, ça devait rester dans le vestiaire.

@@ -1,9 +1,5 @@
 [
-["d2_6ad8c84e", "Gérard.", "normal", "Gérard."],
-["d2_a90e83ac", "Petryk ? Petryk !", "content", "Petryk ? Petryk !"],
-["d2_beccc626", "Capusta ! Viens, Petryk !", "content", "Capusta ! Viens, Petryk !"],
 ["d2_59e3c68e", "Je surveillais les donuts.", "normal", "Je surveillais les donuts."],
-["d2_79dac17a", "Solennelle, pas vraie !", "crie", "Solennelle, pas vraie !"],
 ["d2_ad781a85", "Hé, toi ! Oui, toi, qui lis ! Écris au moins ton pays, je suis pas contagieux !", "fache", "Hé, toi ! Oui, toi, qui lis ! Écris au moins ton pays, je suis pas contagieux !"],
 ["d2_9883e22f", "Tirs au but ! Je suis une légende dans les cages. Une légende qui a peur, mais une légende.", "crie", "Tirs au but ! Je suis une légende dans les cages. Une légende qui a peur, mais une légende."],
 ["d2_97ec8325", "Allez, tire ! Et vise bien, parce que moi je plonge n'importe où !", "crie", "Allez, tire ! Et vise bien, parce que moi je plonge n'importe où !"],
@@ -33,7 +29,6 @@
 ["d2_f114109d", "Tu avais un but à ta portée, et tu as trouvé le seul endroit où je plonge !", "content", "Tu avais un but à ta portée, et tu as trouvé le seul endroit où je plonge !"],
 ["d2_8efd4774", "Tes tirs sont tellement prévisibles que mon chien les arrête.", "content", "Tes tirs sont tellement prévisibles que mon chien les arrête."],
 ["d2_dcc8e79e", "Arrêt de ouf, ça, c'est du lourd. Applaudis-moi, c'est gratuit !", "content", "Arrêt de ouf, ça, c'est du lourd. Applaudis-moi, c'est gratuit !"],
-["d2_3fea1c7d", "Une couronne ! Appelle-moi Sa Majesté Dédé !", "content", "Une couronne ! Appelle-moi Sa Majesté Dédé !"],
 ["d2_66480cff", "C'est fini pour ce soir ! Merci à tous, c'était incroyable !", "content", "C'est fini pour ce soir ! Merci à tous, c'était incroyable !"],
 ["d2_8e7efaf0", "C'est fini pour aujourd'hui ! Merci à tous, c'était incroyable !", "content", "C'est fini pour aujourd'hui ! Merci à tous, c'était incroyable !"],
 ["d2_261abed8", "Abonne-toi pour pas rater le prochain match ! Bonne soirée, et à très vite !", "content", "Abonne-toi pour pas rater le prochain match ! Bonne soirée, et à très vite !"],
