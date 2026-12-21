@@ -124,3 +124,4 @@
 {"id":"d2_7dc350ad","ton":"crie","texte":"Ceux qui parlent de moi !","entendu":"ceux qui parlent de moi  [coupé]","score":1,"modele":"Ceux qui parlent de moi !"}
 {"id":"d2_01973ee1","ton":"normal","texte":"Nina, tu le sais, toi ?","entendu":"Nina, tu le sais toi  [coupé]","score":1,"modele":"Nina, tu le sais, toi ?"}
 {"id":"d2_f76c27bf","ton":"fache","texte":"La manette, ça compte pas comme entraînement. Recalé !","entendu":"La manette, ça compte pas comment traitement, recalé.","score":0.94,"modele":"La manette, ça compte pas comme entraînement. Recalé !"}
+{"id":"d2_cab6be73","ton":"content","texte":"Une deuxième chance ? Reviens dans une minute, on verra.","entendu":"Une deuxième chance, reviens dans une minute, on verra.","score":1,"modele":"Une deuxième chance ? Reviens dans une minute, on verra."}
