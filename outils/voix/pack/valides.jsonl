@@ -130,3 +130,4 @@
 {"id":"d2_08de9d62","ton":"choc","texte":"Je fais un malaise… Je fais un malaise ! Appelle le médecin du club !","entendu":"Je fais un malaise, je fais un malaise, appelle le médecin du club.","score":1,"modele":"Je fais un malaise… Je fais un malaise ! Appelle le médecin du club !"}
 {"id":"d2_30572e78","ton":"choc","texte":"Non… C'est pas réel. Pince-moi. Pince-moi fort !","entendu":"Non, c'est pas réel, passe-moi, passe-moi fort.","score":0.86,"modele":"Non… C'est pas réel. Pince-moi. Pince-moi fort !"}
 {"id":"d2_20e4a418","ton":"content","texte":"Le feu ! Le stade s'enflamme !","entendu":"Le feu, le stade sans flamme.","score":0.91,"modele":"Le feu ! Le stade s'enflamme !"}
+{"id":"d2_ba4dc3e4","ton":"content","texte":"Un haut-parleur ? Nina, voilà ta petite sœur !","entendu":"Un haut parleur, Nina, voilà ta petite sœur.","score":1,"modele":"Un haut-parleur ? Nina, voilà ta petite sœur !"}
