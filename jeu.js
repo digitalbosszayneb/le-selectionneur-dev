@@ -1,6 +1,8 @@
 // LE SÉLECTIONNEUR — logique du jeu
 {
 const $ = id => document.getElementById(id);
+let arrete = false;
+const lecteursActifs = new Set();
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 const auHasardBrut = l => l[Math.floor(Math.random() * l.length)];
 // Mémoire des phrases déjà dites : Dédé choisit parmi celles qu'il n'a pas dites depuis le plus longtemps (pas de répétition)
@@ -61,7 +63,7 @@ const tirer = l => {
   if (essais >= 2) return;
   fetch(location.pathname + '?frais=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(h => {
     const n = (h.match(/jeu\.js\?v=(\d+)/) || [])[1];
-    if (!n || n === v || lance || sonActif) return;
+    if (!n || n === v || lance || sonActif || arrete || document.body.classList.contains('panneau-ouvert')) return;
     try { sessionStorage.setItem('selection.maj', String(essais + 1)); } catch (e) { /* rien */ }
     const cible = new URL(location.href);
     cible.searchParams.set('v', n);
@@ -222,6 +224,7 @@ function jourCourant() {
   if (J.date !== aujourdhui()) J = jourVide();
 }
 function sauverJour() {
+  if (arrete) return;
   J.vu = Date.now();
   try { localStorage.setItem(CLE_JOUR, JSON.stringify(J)); } catch (e) { /* rien */ }
 }
@@ -586,6 +589,7 @@ function lireUser(d) {
   return { id, nom: nom.slice(0, 30) };
 }
 function recevoir(ev, d) {
+  if (arrete) return;
   jourCourant();
   if (!d) return;
   if (ev === 'chat') noter('chat', d, surCommentaire(lireUser(d), String(d.comment || d.content || '')));
@@ -1135,7 +1139,7 @@ function quizRate() {
 }
 async function boucle() {
   let calme = 0;
-  for (;;) {
+  while (!arrete) {
     if (window.SELECTION?.pause && !annonces.length) { await attendre(200); continue; }
     if (window.V2 && V2.parole && V2.parole()) { await attendre(250); continue; } // Nina interviewe sur le terrain : on attend qu'elle ait fini de parler
     if (tirs || window.SPECTACLE?.evenementEnCours?.()) { await attendre(220); continue; }
@@ -1937,9 +1941,10 @@ function preparerVoix(texte, ton) {
 function jouerVoix(p, texte) {
   const coach = $('coach');
   return Promise.race([p, attendre(9000).then(() => { throw new Error('voix trop lente'); })]).then(url => new Promise((res, rej) => {
-    const a = new Audio(url);
+    if (arrete) return res();
+    const a = new Audio(url); lecteursActifs.add(a);
     let fini = false;
-    const stop = ok => { if (fini) return; fini = true; clearTimeout(t); coach.classList.remove('parle'); ok ? res() : rej(new Error('lecture impossible')); };
+    const stop = ok => { if (fini) return; fini = true; lecteursActifs.delete(a); clearTimeout(t); coach.classList.remove('parle'); ok ? res() : rej(new Error('lecture impossible')); };
     const t = setTimeout(() => stop(true), 5000 + texte.length * 120);
     a.onended = () => stop(true);
     a.onerror = () => stop(false);
@@ -2447,6 +2452,7 @@ const FERMETURES = {
   4555: 'durée maximale de connexion atteinte'
 };
 function connecter() {
+  if (arrete) return;
   if (DEMO) { etat('mode démo (pas de connexion)', true); return; }
   clearTimeout(connT);
   if (enLigne() && (!String(R.pseudo).trim() || !String(R.cleLive).trim())) { etat('écris ton pseudo TikTok et ta clé ' + nomSource() + ' dans les réglages'); return; }
@@ -2649,6 +2655,7 @@ $('reglages').addEventListener('change', e => {
     R.demo = e.target.checked; sauverReglages(); location.reload(); return;
   }
   const ancien = adresseLive();
+  if (e.target.id === 'r-source') changerCle();
   lireReglages();
   montrerBlocs();
   if (e.target.id === 'r-likes' && !DEMO) { objectif = R.likes; majObjectif(); }
@@ -2656,9 +2663,63 @@ $('reglages').addEventListener('change', e => {
   if (adresseLive() !== ancien) reconnecter();
   $('b-qui').textContent = R.nom + ' · sélectionneur';
 });
-$('engrenage').addEventListener('click', () => { remplirReglages(); chargerVoix(); majJournal(); $('reglages').classList.add('on'); });
-$('r-fermer').addEventListener('click', () => $('reglages').classList.remove('on'));
+// Deux services ne doivent jamais partager leur clé par erreur.
+let sourceEditee = R.source;
+const clesSession = new Map();
+let revenirDiffusion = false;
+function changerCle() {
+  const cible = $('r-source').value;
+  if (cible === sourceEditee) return;
+  if (sourceEditee !== 'tikfinity') clesSession.set(sourceEditee, $('r-clelive').value.trim());
+  $('r-clelive').value = clesSession.get(cible) || '';
+  sourceEditee = cible;
+  montrerBlocs();
+}
+function actualiserAccueil() {
+  $('etat-accueil').textContent = DEMO ? 'Simulation' : R.source === 'euler'
+    ? (R.pseudo && R.cleLive ? 'Euler Stream configuré · connexion au démarrage' : 'Euler Stream · renseigne ton pseudo et ta clé')
+    : 'Source actuelle · ' + nomSource();
+}
+function ouvrirOptions(euler) {
+  if (arrete) return;
+  revenirDiffusion = document.body.classList.contains('diffusion');
+  if (lance && revenirDiffusion && !confirm('Réglages privés. As-tu arrêté le partage de ton écran ?')) return;
+  if (revenirDiffusion) window.REGIE?.diffusion(false);
+  remplirReglages(); sourceEditee = R.source;
+  if (euler) { $('r-source').value = 'euler'; changerCle(); }
+  chargerVoix(); majJournal();
+  document.body.classList.add('panneau-ouvert');
+  $('reglages').classList.add('on'); $('reglages').scrollTop = 0;
+}
+function fermerOptions() {
+  $('reglages').classList.remove('on');
+  document.body.classList.remove('panneau-ouvert');
+  actualiserAccueil();
+  if (revenirDiffusion && !arrete) window.REGIE?.diffusion(true);
+  revenirDiffusion = false;
+}
+$('engrenage').addEventListener('click', () => ouvrirOptions(false));
+$('config-euler').addEventListener('click', () => ouvrirOptions(true));
+$('r-fermer').addEventListener('click', fermerOptions);
+$('r-valider').addEventListener('click', () => {
+  const ancienne = adresseLive();
+  changerCle();
+  if ($('r-source').value !== 'tikfinity') {
+    for (const id of ['r-pseudo','r-clelive']) {
+      if (!$(id).value.trim().replace(/^@/, '')) {
+        $('r-etat').textContent = id === 'r-pseudo' ? 'Ajoute ton pseudo TikTok.' : 'Colle la clé de ce service.';
+        $(id).focus(); return;
+      }
+    }
+  }
+  lireReglages();
+  if (ancienne !== adresseLive()) reconnecter();
+  fermerOptions();
+});
+actualiserAccueil();
 $('r-essai').addEventListener('click', async () => {
+  if (arrete) return;
+  $('arret-jeu').hidden = false;
   sonActif = true; lireReglages(); son('sifflet');
   const out = $('r-voixetat');
   const phrase = 'Quoi ?! C\'est ça ta candidature ? Au vestiaire ! Recalé !';
@@ -2756,6 +2817,7 @@ if (window.speechSynthesis) speechSynthesis.onvoiceschanged = chargerVoix;
 let acVu = { t: 0, temps: 0 }, sonCasse = false;
 function debloquerAudio(ac) { try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); } catch (e) { /* rien */ } }
 function nouveauMoteurAudio() {
+  if (arrete) return;
   santeAudio.moteurs++;
   const vieux = AC;
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); debloquerAudio(AC); } catch (e) { AC = vieux; return; }
@@ -2775,6 +2837,7 @@ function verifierSon() {
   try { AC.resume().catch(()=>{}); } catch (e) { /* rien */ }
 }
 function reveillerSon(ev) {
+  if (arrete) return;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* rien */ }
   if (!AC) return;
   if (sonCasse && ev && ev.type === 'pointerdown') { nouveauMoteurAudio(); sonCasse = false; return; }
@@ -2785,6 +2848,7 @@ addEventListener('pointerdown', reveillerSon);
 addEventListener('focus', reveillerSon);
 setInterval(verifierSon, 4000);
 function activerSon() {
+  if (arrete) return;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* rien */ }
   sonActif = true;
   try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) { /* rien */ }
@@ -2835,7 +2899,8 @@ function couperAmbiance() {
 }
 let lance = false;
 function lancer() {
-  if (lance) return;
+  if (lance || arrete) return;
+  $('arret-jeu').hidden = false;
   lance = true;
   manche = nouvelleManche(manche.n);
   // Ouverture dialoguée de Dédé et Nina (animateur.js) ; sinon l'ancien petit accueil
@@ -2849,7 +2914,7 @@ function lancer() {
   lancerAmbiance();
   // Un événement malformé ne doit pas tuer le direct.
   (async () => {
-    for (;;) {
+    while (!arrete) {
       try { await boucle(); }
       catch (_) {
         santeAudio.incidents++;
@@ -2860,13 +2925,44 @@ function lancer() {
   })();
 }
 let verrou = null;
+// Arrêt d'urgence, distinct de la cérémonie de clôture et de la fin de diffusion TikTok.
+function arretImmediat() {
+  if (arrete) return;
+  sauverJour();
+  arrete = true; sonActif = false; lance = false; finLive = 2;
+  if (window.SELECTION) window.SELECTION.pause = true;
+  $('jeu-eteint').hidden = false; $('arret-jeu').hidden = true;
+  $('reglages').classList.remove('on'); document.body.classList.remove('panneau-ouvert');
+  $('engrenage').hidden = true;
+  clearTimeout(connT);
+  const ancien = ws; ws = null;
+  try { ancien?.close(); } catch (_) {}
+  try { couperAmbiance(); } catch (_) {}
+  try { speechSynthesis.cancel(); } catch (_) {}
+  for (const a of lecteursActifs) { a.pause(); a.removeAttribute('src'); }
+  lecteursActifs.clear();
+  document.querySelectorAll('audio,video').forEach(el => el.pause());
+  try { BUS?.disconnect(); } catch (_) {}
+  if (AC && AC.state !== 'closed') AC.close().catch(()=>{});
+  window.SPEAKER?.arreter?.();
+  try { verrou?.release().catch(()=>{}); } catch (_) {}
+  file.length = 0; annonces.length = 0; ARRIVEES.length = 0;
+  etat('jeu arrêté', false);
+}
+$('arret-jeu').addEventListener('click', arretImmediat);
+$('retour-jeu').addEventListener('click', () => {
+  const u = new URL(location.href);
+  u.searchParams.delete('demo'); u.searchParams.set('live','1');
+  u.searchParams.set('diffusion','0');
+  location.replace(u.href);
+});
 async function garderEcranAllume() {
   try { if (navigator.wakeLock && document.visibilityState === 'visible') verrou = await navigator.wakeLock.request('screen'); } catch (e) { /* rien */ }
 }
 document.addEventListener('visibilitychange', () => { if (lance && document.visibilityState === 'visible') garderEcranAllume(); });
 $('demarrer').addEventListener('click', () => {
   activerSon(); $('lancer').classList.add('cache'); lancer(); garderEcranAllume();
-  if (matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  if (!/iPhone|iPad/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
 });
 $('son-demo').addEventListener('click', () => { activerSon(); $('lancer').classList.add('cache'); });
 
@@ -2911,7 +3007,7 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { ctx: { gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length,  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { arretImmediat, arrete: () => arrete, ctx: { gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length,  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
   reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), prolonger: ms => { manche.fin += ms; }, finirManche: () => { manche.fin = Date.now(); }, suspension: () => bloque };

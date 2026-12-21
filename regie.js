@@ -17,7 +17,7 @@
   // ---------- Mode diffusion ----------
   const st = document.createElement('style');
   st.textContent = `
-body.diffusion #engrenage,body.diffusion #reglages,body.diffusion #bandeau,body.diffusion #lancer .aide,body.diffusion #regie{display:none!important}
+body.diffusion #reglages,body.diffusion #bandeau,body.diffusion #lancer .aide,body.diffusion #regie{display:none!important}
 body.diffusion,body.diffusion *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:none;position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 #zones-tiktok{position:fixed;inset:0;z-index:99998;pointer-events:none;font:800 12px Rubik,Arial,sans-serif;color:#fff}
@@ -40,6 +40,8 @@ html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:no
     const b = document.body; on = on === undefined ? !b.classList.contains('diffusion') : on;
     b.classList.toggle('diffusion', on);
     if (on) {
+      document.getElementById('reglages')?.classList.remove('on');
+      b.classList.remove('panneau-ouvert');
       // iPhone : requestFullscreen n'existe pas ; c'est l'installation sur l'écran d'accueil qui masque les barres de Safari. Ailleurs, on essaie.
       const d = document.documentElement;
       if (d.requestFullscreen && !document.fullscreenElement && !/iPhone|iPad/.test(navigator.userAgent)) d.requestFullscreen().catch(() => {});
@@ -154,7 +156,9 @@ html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:no
   if (/[?&]regie\b/.test(location.search)) window.addEventListener('load', () => setTimeout(ouvrir, 800));
   const memoire = (function () { try { return localStorage.getItem('selection.diffusion') === '1' || sessionStorage.getItem('selection.diffusion') === '1'; } catch (e) { return false; } })();
   if (/[?&]diffusion=0\b/.test(location.search)) { try { localStorage.setItem('selection.diffusion', '0'); sessionStorage.setItem('selection.diffusion', '0'); } catch (e) { /* rien */ } }
-  else if (/[?&]diffusion\b/.test(location.search) || /[?&]live\b/.test(location.search) || memoire) window.addEventListener('load', () => diffusion(true, /[?&]diffusion\b/.test(location.search)));
+  else if (/[?&]diffusion\b/.test(location.search) || /[?&]live\b/.test(location.search) || memoire) window.addEventListener('load', () => {
+    if (!document.body.classList.contains('panneau-ouvert')) diffusion(true, /[?&]diffusion\b/.test(location.search));
+  });
   if (/[?&]zones\b/.test(location.search)) window.addEventListener('load', () => zones(true, 600000));
   let touches = [];
   document.addEventListener('pointerdown', e => {

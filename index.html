@@ -432,6 +432,23 @@ body.paysage #verdict.on{transform:none}
 #coach.rougit #rouge{opacity:.85}
 #magie.merci #mg-texte{color:#ffd23f;font-size:88px;animation:merci-rebond .45s ease-in-out infinite alternate}
 @keyframes merci-rebond{to{transform:scale(1.07) rotate(-2deg)}}
+
+/* Barre tactile indépendante du décor, de la régie et du voile de pause. */
+#engrenage,#arret-jeu{position:fixed;top:max(8px,env(safe-area-inset-top));z-index:9100;min-height:44px;touch-action:manipulation;cursor:pointer;opacity:1;box-shadow:0 2px 9px #00132c55}
+#engrenage{right:max(10px,env(safe-area-inset-right));width:44px;height:44px;font-size:26px}
+#arret-jeu{right:calc(max(10px,env(safe-area-inset-right)) + 53px);border:1px solid #fff9;border-radius:22px;background:#a1192e;color:white;font:800 14px Rubik,Arial,sans-serif;padding:0 15px}
+body.panneau-ouvert #engrenage{visibility:hidden}
+body.panneau-ouvert #arret-jeu{right:calc(max(10px,env(safe-area-inset-right)) + 113px)}
+#reglages{z-index:9090;padding-top:calc(max(8px,env(safe-area-inset-top)) + 56px);padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+#r-fermer{top:max(2px,calc(env(safe-area-inset-top) - 6px));margin-right:0}
+#lancer{overflow:auto;padding-top:max(64px,calc(env(safe-area-inset-top) + 56px))}
+#lancer #config-euler{font-size:16px;background:#102441;color:#fff;padding:13px 15px}
+#lancer #etat-accueil{font:600 14px/1.35 Rubik,Arial,sans-serif;color:#374861;margin:12px auto 0}
+#jeu-eteint:not([hidden]){position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:16px;z-index:100000;background:#07152a;text-align:center;padding:25px;font:500 17px/1.4 Rubik,Arial,sans-serif;color:#fff}
+#jeu-eteint strong{font-size:28px;color:#ffd25a}
+#jeu-eteint span{max-width:320px}
+#retour-jeu{min-height:48px;padding:12px 18px;font:700 16px Rubik,Arial,sans-serif;color:#132139;background:#ffd25a;border:0;border-radius:14px}
+#arret-jeu[hidden],#jeu-eteint[hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="v2/v2.css?v=12211535">
 </head>
@@ -589,25 +606,19 @@ body.paysage #verdict.on{transform:none}
 </div>
 
 <button id="engrenage" type="button" aria-label="Réglages" title="Réglages">⚙</button>
+<button id="arret-jeu" type="button" aria-label="Arrêter le jeu et le son immédiatement" hidden>■ Arrêter</button>
+<section id="jeu-eteint" hidden role="status">
+  <strong>Jeu arrêté</strong>
+  <span>Le son du jeu est coupé. Pour terminer ton LIVE, utilise TikTok.</span>
+  <button type="button" id="retour-jeu">Retour à l’accueil</button>
+</section>
 
 <aside id="reglages" aria-label="Réglages du jeu">
   <button id="r-fermer" class="clair" type="button">Fermer</button>
   <h2>Réglages</h2>
   <p class="aide">Ces réglages restent enregistrés dans ce navigateur. Mode d'emploi complet : <a href="GUIDE.html" target="_blank" rel="noopener">GUIDE.html</a></p>
 
-  <h3>Fin du live</h3>
-  <p class="aide">Pour finir proprement : Dédé annonce le dernier match (2 minutes au plus), siffle la fin, remercie tes meilleurs supporters et dit au revoir. Quand l'écran « Fin du live » apparaît, tu peux couper ton live.</p>
-  <p class="aide"><b>Pendant le live, sans ouvrir ce panneau</b> (tes spectateurs le verraient) : tape 3 fois rapidement sur la barre du match (« Match » et le chrono, en haut du jeu) = dernier match. Encore 3 tapes = fin tout de suite. La tablette vibre pour te confirmer.</p>
-  <button id="r-dernier" class="fin" type="button">🏁 Lancer le dernier match</button>
-  <button id="r-finir" class="fin doux" type="button">Terminer tout de suite</button>
-  <button id="r-reprendre" class="fin doux" type="button" hidden>Reprendre le jeu</button>
-  <p id="r-fin-etat" class="aide"></p>
-
-  <h3>Messages reçus</h3>
-  <p class="aide">Ce qui arrive vraiment dans le jeu, et ce que Dédé en a fait. Si un commentaire n'apparaît pas ici, c'est que TikTok ne l'a pas envoyé.</p>
-  <div id="r-journal" class="journal">Rien reçu pour l'instant.</div>
-
-  <h3>Connexion au live</h3>
+  <h3 id="r-connexion">Connexion au LIVE</h3>
   <label for="r-source">D'où viennent le chat et les cadeaux ?</label>
   <select id="r-source">
     <option value="tikfinity">TikFinity (application sur ordinateur)</option>
@@ -624,11 +635,24 @@ body.paysage #verdict.on{transform:none}
     <input id="r-pseudo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dede.selectionneur">
     <label for="r-clelive">Clé API du service</label>
     <input id="r-clelive" type="password" autocomplete="off" spellcheck="false">
-    <p class="aide">Crée un compte sur le site du service, copie ta clé API et colle-la ici. Le jeu se connecte tout seul dès que ton live commence.</p>
+    <p class="aide">Colle ta clé ici, hors partage d’écran. Elle reste enregistrée dans ce navigateur. La connexion est tentée au démarrage du jeu.</p>
   </div>
+  <button id="r-valider" type="button">Enregistrer et fermer</button>
   <p>État : <span id="r-etat">—</span></p>
   <div class="case"><input id="r-demo" type="checkbox"><label for="r-demo" style="margin:0">Mode démo (faux spectateurs, pour tester)</label></div>
   <button id="r-plein" class="clair" type="button">Plein écran</button>
+
+  <h3>Fin du jeu</h3>
+  <p class="aide">Pour finir proprement : Dédé annonce le dernier match (2 minutes au plus), siffle la fin, remercie tes meilleurs supporters et dit au revoir. Quand l'écran « Fin du live » apparaît, tu peux couper ton live.</p>
+  <p class="aide"><b>Pendant le live, sans ouvrir ce panneau</b> (tes spectateurs le verraient) : tape 3 fois rapidement sur la barre du match (« Match » et le chrono, en haut du jeu) = dernier match. Encore 3 tapes = fin tout de suite. La tablette vibre pour te confirmer.</p>
+  <button id="r-dernier" class="fin" type="button">🏁 Lancer le dernier match</button>
+  <button id="r-finir" class="fin doux" type="button">Clôturer avec les adieux de Dédé</button>
+  <button id="r-reprendre" class="fin doux" type="button" hidden>Reprendre le jeu</button>
+  <p id="r-fin-etat" class="aide"></p>
+
+  <h3>Messages reçus</h3>
+  <p class="aide">Ce qui arrive vraiment dans le jeu, et ce que Dédé en a fait. Si un commentaire n'apparaît pas ici, c'est que TikTok ne l'a pas envoyé.</p>
+  <div id="r-journal" class="journal">Rien reçu pour l'instant.</div>
 
   <h3>Voix et sons</h3>
   <div class="case"><input id="r-voix" type="checkbox"><label for="r-voix" style="margin:0">Le coach parle</label></div>
@@ -699,8 +723,10 @@ body.paysage #verdict.on{transform:none}
 <div id="lancer">
   <div class="carte">
     <h2>LE SÉLECTIONNEUR</h2>
-    <p>Clique pour démarrer le jeu. Ça active la voix et les bruitages.</p>
-    <p class="aide" style="color:#555;font-size:14px">Bouge la souris ou touche l'écran : la roue des réglages apparaît en haut à droite.</p>
+    <p>Prépare la connexion avant de partager ton écran.</p>
+    <p class="aide" style="color:#555;font-size:14px">Démarrer active le jeu et le son. Ton LIVE se lance dans TikTok.</p>
+    <button id="config-euler" type="button">⚙ Configurer Euler Stream</button>
+    <p id="etat-accueil" role="status"></p>
     <button id="demarrer" type="button">Démarrer</button>
   </div>
   <button id="son-demo" type="button">Activer le son</button>

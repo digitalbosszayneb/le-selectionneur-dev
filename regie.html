@@ -80,7 +80,7 @@ button[disabled]{opacity:.45}
       <button data-o="match" data-k="plus">+1 min</button>
       <button data-o="match" data-k="fin">🏁 Finir ce match</button>
       <button data-o="match" data-k="dernier">Dernier match du live</button>
-      <button id="stop" class="danger" type="button">Fin du live maintenant</button>
+      <button id="stop" class="danger" type="button">■ Arrêter le jeu et le son</button>
       <button data-o="match" data-k="reprendre">Reprendre le jeu</button>
     </div>
   </section>
@@ -188,7 +188,7 @@ button[disabled]{opacity:.45}
   function construire() {
     $('grand').onclick = () => ordre('pause', { v: !(etat && etat.jeu && etat.jeu.pause) });
     document.querySelectorAll('button[data-o]').forEach(b => b.onclick = () => ordre(b.dataset.o, b.dataset.k ? { k: b.dataset.k } : {}));
-    $('stop').onclick = () => { if (confirm('Terminer le live tout de suite ? Dédé conclut et dit au revoir.')) ordre('match', { k: 'stop' }); };
+    $('stop').onclick = () => { ordre('match', { k: 'stop' }); };
     $('muet').onclick = () => ordre('muet', { v: !(etat && etat.audio && etat.audio.muet) });
     document.querySelectorAll('button[data-bas]').forEach(b => b.onclick = () => ordre('reg', { k: b.dataset.bas, v: !(etat && etat.audio && etat.audio[b.dataset.bas]) }));
     $('curseurs').innerHTML = Object.keys(NOMS).map(k => `<div class="sl"><span>${NOMS[k]}</span><input type="range" min="0" max="150" step="5" data-v="${k}" value="100"><b id="v-${k}">100 %</b></div>`).join('');
@@ -214,7 +214,7 @@ button[disabled]{opacity:.45}
   function rendre() {
     const e = etat; if (!e || !e.pret) return;
     const age = Date.now() - recuLe, ok = age < 12000;
-    puce('p-jeu', ok ? (e.jeu.pause ? 'jeu en pause' : e.jeu.demo ? 'jeu en DÉMO' : 'jeu en ligne') : 'jeu injoignable (' + depuis(age) + ')', ok ? (e.jeu.pause ? 'att' : 'ok') : 'ko');
+    puce('p-jeu', ok ? (e.jeu.arrete ? 'jeu arrêté' : e.jeu.pause ? 'jeu en pause' : e.jeu.demo ? 'jeu en DÉMO' : 'jeu en ligne') : 'jeu injoignable (' + depuis(age) + ')', ok ? (e.jeu.arrete ? 'jeu arrêté' : e.jeu.pause ? 'att' : 'ok') : 'ko');
     const c = e.conn || {}, dern = c.dernierRecu ? Date.now() - recuLe + (e.t - c.dernierRecu) : null;
     const tikOk = c.demo ? false : c.socket === 1;
     puce('p-euler', c.demo ? 'démo (pas de TikTok)' : (c.nom || 'TikTok') + (tikOk ? ' ✓' : ' ✗'), c.demo ? 'att' : tikOk ? 'ok' : 'ko');

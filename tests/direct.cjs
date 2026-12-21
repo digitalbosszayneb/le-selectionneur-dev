@@ -57,7 +57,7 @@ async function ouvrir(b, horloge=false) {
 async function activite(b) {
   const [c,p]=await ouvrir(b,true);
   try {
-    verif(await p.evaluate(()=>document.body.classList.contains('diffusion')&&!SELECTION.ctx.demo && !document.getElementById('engrenage').offsetWidth),'diffusion sans réglages ni démo');
+    verif(await p.evaluate(()=>document.body.classList.contains('diffusion')&&!SELECTION.ctx.demo && document.getElementById('engrenage').offsetWidth>0 && getComputedStyle(document.getElementById('reglages')).display==='none'),'diffusion avec accès aux réglages, panneau masqué, sans démo');
     verif(await p.evaluate(async()=>{
       const x=SELECTION.ctx;
       return !x.actifs() && !await SELECTION.lancerTirs() && !await SPECTACLE.var() && !await SPECTACLE.conference() && !x.lancerQuiz() && !SELECTION.quizCode();
@@ -187,6 +187,9 @@ async function regie(b) {
     await p.evaluate(()=>sockets.find(s=>!s.mqtt&&s.readyState===1).message(JSON.stringify({event:'chat',data:{uniqueId:'Nora',comment:'Belgique'}})));
     await t.waitForFunction(()=>document.querySelectorAll('#chat .chat').length>=2);
     verif(await p.evaluate(()=>SELECTION.J().joueurs.Nora.pts===2),'reconnexion des deux canaux et reprise de la réception');
+    await t.click('#stop');
+    await p.waitForFunction(()=>SELECTION.arrete() && SELECTION.audio().state==='closed',null,{timeout:5000});
+    verif(await p.locator('#jeu-eteint').isVisible(),'arrêt immédiat depuis la tablette');
   } finally {await c.close();}
 }
 async function parcours(b) {

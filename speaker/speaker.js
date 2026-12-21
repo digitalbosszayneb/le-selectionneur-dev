@@ -7,7 +7,7 @@
   // n'appartiennent plus au Worker et restent disponibles pendant la rotation.
   const MAX_SYNTHESES = 64;
   let moteur, courant, charge = false, hz = 22050, n = 0, reprises = 0, rotations = 0;
-  let dernierIncident = null;
+  let dernierIncident = null, ferme = false;
   function terminer(erreur, pcm) {
     const t = courant;
     if (!t) return;
@@ -44,6 +44,7 @@
     } catch (_) { terminer(Error('Piper indisponible (initialisation)')); }
   }
   function fabriquer(texte, urgent) {
+    if (ferme) return Promise.reject(Error('Jeu arrêté'));
     return new Promise((res,rej) => {
       if (file.length >= 8) {
         if (!urgent) return rej(Error('préchargement différé'));
@@ -110,6 +111,15 @@
   }
 
   window.SPEAKER = {
+    arreter() {
+      ferme = true;
+      if (moteur) moteur.terminate();
+      moteur = null; charge = false;
+      const attente = file.splice(0);
+      if (courant) { clearTimeout(courant.garde); attente.push(courant); courant = null; }
+      for (const t of attente) t.rej(Error('Jeu arrêté'));
+      cache.clear();
+    },
     charger: () => charge ? Promise.resolve() : fabriquer('',false),
     preparer, jouer, pret: () => charge, duree: pcm => pcm.length/hz,
     etat: () => ({charge, reprises, rotations, dernierIncident, attente:file.length, cache:cache.size})
