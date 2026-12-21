@@ -1,34 +1,34 @@
 MP3;contrôle demandé;texte attendu;transcription initiale;score;durée (ms);pic dBFS;RMS dBFS;début utile (ms);fin silencieuse (ms)
 d2_ecc09b6b.mp3;fin à vérifier;Ça, c'est un tacle !;Ça, c 'est un tâcle  [coupé];1;1947;-2.93;-17.54;27;67
 d2_a67762a7.mp3;texte reconnu, écoute à faire;Pas mon sifflet !;Pas mon sifflet.;1;1086;-2.96;-16.77;33;62
-d2_1f6ed4d4.mp3;mots à vérifier;Nina, rends-moi ça tout de suite !;Nina, rend-moi ça tout de suite.;0.98;3048;-2.74;-16.26;36;0
+r_524605a6ea.mp3;mots à vérifier;Nina, rends-moi ça tout de suite !;Nina, rend-moi ça tout de suite.;0.98;2438;-3.19;-15.74;36;261
 d2_17c23fcd.mp3;fin à vérifier;Entraînement ! Tout le monde s'échauffe !;Entraînement, tout le monde s'échauffe.;1;2900;-3.6;-17.03;43;139
 d2_a3b9cefd.mp3;fin recoupée après répétition;Les genoux ! Les genoux, bon sang !;Les genoux, les genoux, bon sang, bon sang.;0.87;2900;-2.94;-17.26;28;123
 d2_9cfb759b.mp3;mots à vérifier;Bonjour ! Écris ton pays et pourquoi tu mérites ta place. Je lis tout.;Bonjour ! Écrite en pays et pourquoi tu mets les ta place. Je lis tout  [coupé];0.92;5258;-2.82;-15.98;42;49
 d2_93b5d4f6.mp3;mots à vérifier;Bonsoir ! Écris ton pays et pourquoi tu mérites ta place. Je lis tout.;Bonsoir, écrit ton pays et pourquoi tu mérites ta place, je l 'ai tout  [coupé];0.96;5057;-2.84;-17.13;44;0
 d2_caae8269.mp3;fin à vérifier;Jamais !;Jamais,  [coupé];1;751;-4.88;-17.23;42;97
-d2_437d874d.mp3;mots à vérifier;En or. Pas en plastique.;En or, pause en plastique.;0.96;3448;-2.83;-18.32;31;0
+r_8237c98a79.mp3;mots à vérifier;En or. Pas en plastique.;En or, pause en plastique.;0.96;1708;-3.28;-15.72;31;131
 d2_51f9d967.mp3;texte reconnu, écoute à faire;Tu verras, Nina. Même toi, tu viendras me féliciter.;Tu verras, Nina. Même toi, tu viendras me féliciter.;1;4165;-2.92;-17.52;43;73
-d2_8d138b73.mp3;mots à vérifier;Elle m'a fait rire. J'ai le droit, c'est pas le travail.;Elle m'a fait lire, j'ai le droit, c'est pas le travail.;0.98;4022;-2.86;-16.97;37;0
+r_3542d55076.mp3;mots à vérifier;Elle m'a fait rire. J'ai le droit, c'est pas le travail.;Elle m'a fait lire, j'ai le droit, c'est pas le travail.;0.98;2748;-3.29;-16.2;37;67
 d2_c31d69a9.mp3;texte reconnu, écoute à faire;Le football… il a changé.;Le football il a changé.;1;1882;-3.16;-16.29;38;100
 d2_238c470e.mp3;texte reconnu, écoute à faire;Voilà. Je n'ai rien d'autre à dire.;Voilà, je n'ai rien d'autre à dire.;1;2648;-2.93;-17.79;43;59
 d2_fdd3e795.mp3;mots à vérifier;Papa Frita ! Qui a faim ?!;Papa Frita, qui a ça ?;0.9;3570;-2.86;-16.21;40;0
 d2_edeb4e5d.mp3;mots à vérifier;Hé ! C'étaient les miennes !;Hé, c 'était le mien  [coupé];0.86;1538;-3.2;-15.48;35;0
 d2_ea3b1ace.mp3;mots à vérifier;Nina, un dîner, toi et moi, après le match ?;ni n'a indigné toi et moi après le match.;0.91;2838;-3.24;-16.71;41;82
-d2_6b743dc9.mp3;texte reconnu, écoute à faire;Nina ! Ça devait rester dans le vestiaire !;Nina, ça devait rester dans le vestiaire.;1;3709;-2.71;-16.77;46;0
+r_cf9c328fbe.mp3;texte reconnu, écoute à faire;Nina ! Ça devait rester dans le vestiaire !;Nina, ça devait rester dans le vestiaire.;1;2948;-3.17;-16.23;46;43
 d2_909c2af0.mp3;fin à vérifier;Nina, tu me trouves comment, aujourd'hui ?;Nina, tu me trouves comment aujourd 'hui  [coupé];1;2370;-2.96;-17.5;34;111
 d2_cfbe308e.mp3;mots à vérifier;Nina, tu parles comme un GPS.;Nina, tu parles comme un jippé.;0.89;3684;-2.76;-17.63;37;109
-d2_07865217.mp3;mots à vérifier;Quarante-huit ! Tu as raté celle-là !;48, tu as raté celle-là.;1;3761;-2.88;-16.79;36;0
+r_bcaf551ad8.mp3;mots à vérifier;Quarante-huit ! Tu as raté celle-là !;48, tu as raté celle-là.;1;2768;-3.33;-15.9;38;112
 d2_9ba2f6f4.mp3;mots à vérifier;Nina, dis un truc drôle.;Nina, dis un truc de rôle.;0.96;4721;-2.91;-18.24;46;0
 d2_ec0001fe.mp3;mots à vérifier;Nina, tu es virée.;Nina, tu es viré  [coupé];0.97;1438;-2.99;-16.77;41;108
 d2_910df156.mp3;fin à vérifier;Aujourd'hui, on va écrire l'histoire !;Aujourd 'hui, on va écrire l 'histoire.  [coupé];1;2591;-2.91;-17.48;46;0
 d2_c480d968.mp3;mots à vérifier;Trois personnes de qualité !;3 personnes de qualité;0.88;1811;-2.96;-17.64;49;93
-d2_8dd36a0d.mp3;texte reconnu, écoute à faire;À son âge, j'aurais marqué les yeux fermés.;A son âge, j'aurais marqué les yeux fermés.;1;5738;-2.98;-18.25;38;1
+r_5f4118f9f4.mp3;texte reconnu, écoute à faire;À son âge, j'aurais marqué les yeux fermés.;A son âge, j'aurais marqué les yeux fermés.;1;3508;-3.44;-16.58;38;218
 d2_da411214.mp3;mots à vérifier;Coupe son micro.;Coups sont micro;0.9;1256;-2.98;-16.47;37;90
 d2_d6af12e9.mp3;fin à vérifier;Exactement.;Exactement,  [coupé];1;919;-3.84;-16.44;44;102
 d2_5eb59f9d.mp3;texte reconnu, écoute à faire;Je suis une légende du football.;Je suis une légende du football.;1;2119;-3.14;-16.05;26;77
 d2_982ccea6.mp3;fin à vérifier;Question suivante.;question suivante.  [coupé];1;1370;-2.96;-18.74;29;29
-d2_a65dffcb.mp3;texte reconnu, écoute à faire;Nina, ils sont où les supporteurs ? Ils sont tous partis acheter du pain ?;Nina, ils sont ou les supporteurs, ils sont tous partis acheter du pain.;1;5263;-2.89;-17.65;45;0
+r_5b939b3eae.mp3;texte reconnu, écoute à faire;Nina, ils sont où les supporteurs ? Ils sont tous partis acheter du pain ?;Nina, ils sont ou les supporteurs, ils sont tous partis acheter du pain.;1;4558;-3.27;-17.48;45;136
 d2_b3edffab.mp3;texte reconnu, écoute à faire;Je vais finir par recruter le gardien du parking.;Je vais finir par recruter le gardien du parking.;1;2551;-2.98;-17.54;34;107
 d2_cd2b9b3b.mp3;mots à vérifier;Nina, tu sais ce que j'adore chez moi ? Ma modestie.;Nina, tu sais ce que j'adore chez moi, ma modesty.;0.97;3623;-2.91;-16.33;48;81
 d2_fc13c11a.mp3;mots à vérifier;Elle est cachée. Elle est timide.;Elle est gâchée. Elle est timide.  [coupé];0.97;2357;-3.19;-15.99;33;69
@@ -37,48 +37,48 @@ d2_d215ba08.mp3;fin à vérifier;Un détail administratif !;un détail administr
 d2_a7b841e4.mp3;mots à vérifier;Nina, mets le replay de mon dernier but.;Nina, met le replay de mon dernier but.;0.99;2744;-3.48;-16.36;43;39
 d2_729e2cb1.mp3;mots à vérifier;Alors mets le replay de mon dernier presque-but.;Alors, mais il a replayé de mon dernier presque bu.;0.9;2228;-2.88;-16.07;32;99
 d2_6386002c.mp3;texte reconnu, écoute à faire;Je viens d'avoir une idée de génie !;Je viens d'avoir une idée de génie.;1;2928;-2.95;-17.73;46;105
-d2_02b12ee2.mp3;mots à vérifier;Aucune idée. Je l'ai déjà oubliée.;aucune idée, je l'ai déjà oublié.;0.98;4424;-2.86;-17.54;30;0
+r_7193c1f356.mp3;mots à vérifier;Aucune idée. Je l'ai déjà oubliée.;aucune idée, je l'ai déjà oublié.;0.98;2868;-3.32;-16.11;30;221
 d2_5b6076e0.mp3;fin à vérifier;C'est la nouvelle mode, Nina.;C 'est la nouvelle mode nina  [coupé];1;2210;-3.42;-15.84;34;77
-d2_7410a149.mp3;mots à vérifier;Dans le mien !;Dans les miens.;0.92;3129;-2.85;-16.98;39;0
+r_7ed62e30d4.mp3;mots à vérifier;Dans le mien !;Dans les miens.;0.92;1148;-3.25;-13.09;39;80
 d2_9b3e61c3.mp3;mots à vérifier;Nina, j'ai une question. C'est quoi, un hors-jeu ?;et Nina, j 'ai une question, c 'est quoi un au -jeu  [coupé];0.9;4398;-2.88;-16.37;20;109
 d2_1321fae5.mp3;texte reconnu, écoute à faire;Justement, j'ai plus le temps d'apprendre.;Justement j'ai plus le temps d'apprendre.;1;2140;-2.94;-16.54;26;84
-d2_855ad4dd.mp3;fin à vérifier;Nina, tu me trouves comment aujourd'hui ?;Nina, tu me trouves comment aujourd 'hui  [coupé];1;2876;-2.92;-16.5;23;109
+r_5a760ceb80.mp3;fin à vérifier;Nina, tu me trouves comment aujourd'hui ?;Nina, tu me trouves comment aujourd 'hui  [coupé];1;2578;-3.35;-16.53;8;131
 d2_9ed29627.mp3;mots à vérifier;Dis-moi que je suis beau !;D'y moque, je suis beau.;0.87;1245;-3.2;-15.58;43;117
-d2_f97648d2.mp3;texte reconnu, écoute à faire;Je l'ai pas perdu, je l'ai rangé dans un endroit sûr.;Je l'ai pas perdu, je l'ai rangé dans un endroit sur.;1;4746;-2.96;-16.92;30;1
+r_23bf615c24.mp3;texte reconnu, écoute à faire;Je l'ai pas perdu, je l'ai rangé dans un endroit sûr.;Je l'ai pas perdu, je l'ai rangé dans un endroit sur.;1;4488;-3.41;-17.12;30;107
 d2_c057d8e2.mp3;fin à vérifier;Je sais plus.;Je sais plus,  [coupé];1;792;-4.42;-16.86;12;48
 d2_b81db83b.mp3;mots à vérifier;Nina, fais une annonce solennelle.;Nina fait une annonce solennelle.;0.97;2975;-3.03;-16.32;46;68
 d2_70a99294.mp3;mots à vérifier;Je déclare que j'ai rien à déclarer.;Je déclare que Jérin a déclaré.  [coupé];0.89;2361;-3.01;-17.4;36;83
 d2_ff5bacf5.mp3;mots à vérifier;Nina, si je disparais, tu continues le live ?;Nina, si je disparais, tu continues le livre.;0.99;2956;-2.93;-15.55;44;103
-d2_1dfcdd8f.mp3;texte reconnu, écoute à faire;Je reviens tout de suite !;Je reviens tout de suite.;1;3274;-2.82;-16.53;23;0
+r_d92443ea33.mp3;texte reconnu, écoute à faire;Je reviens tout de suite !;Je reviens tout de suite.;1;1618;-3.24;-14.84;23;138
 d2_c488b7c2.mp3;texte reconnu, écoute à faire;Lequel ? Le Roi ? Le Maître ? Le Boss ?;lequel le roi, le maître, le boss.;1;4281;-2.72;-17.04;38;0
-d2_ece3384c.mp3;mots à vérifier;Tonton Plots ?! Je prends.;Ton ton plau, je prends...;0.86;2271;-2.97;-20.16;43;91
-d2_62d17a9d.mp3;fin à vérifier;Non.;Non  [coupé];1;707;-4.15;-16.75;27;114
+r_791a690974.mp3;mots à vérifier;Tonton Plots ?! Je prends.;Ton ton plau, je prends...;0.86;2138;-3.42;-20.35;43;117
+r_f5693c317a.mp3;fin à vérifier;Non.;Non  [coupé];1;585;-4.61;-16.38;3;152
 d2_5e50b883.mp3;mots à vérifier;Je parle jamais à l'arbitre. Je lui crie dessus, c'est différent.;Je parle jamais à l'arbitre. Je lui crie des sues, c'est différent.;0.98;3589;-2.84;-16.36;31;103
-d2_d55609a9.mp3;mots à vérifier;Nina, comment on appelle un gardien qui arrête rien ?;Nina, comment ton appel un gardien qui arrêtrait rien  [coupé];0.92;3315;-2.91;-16.48;44;0
-d2_4de2f282.mp3;texte reconnu, écoute à faire;Non ! Un gardien de la paix !;Non, un gardien de la paix.;1;4082;-2.91;-16.51;28;1
-d2_fdd69ebf.mp3;mots à vérifier;Moi non plus. Je viens de comprendre que c'est nul.;Moi, non plus, je viens de comprendre que c'est nulle.;0.98;3589;-2.85;-16.41;43;0
+r_8a31c87e49.mp3;mots à vérifier;Nina, comment on appelle un gardien qui arrête rien ?;Nina, comment ton appel un gardien qui arrêtrait rien  [coupé];0.92;3138;-3.33;-16.69;44;41
+r_4a2dc9f037.mp3;texte reconnu, écoute à faire;Non ! Un gardien de la paix !;Non, un gardien de la paix.;1;2258;-3.36;-14.72;76;80
+r_2b965ab567.mp3;mots à vérifier;Moi non plus. Je viens de comprendre que c'est nul.;Moi, non plus, je viens de comprendre que c'est nulle.;0.98;3218;-3.34;-16.39;43;163
 d2_ff48ce21.mp3;mots à vérifier;Je la dévoile jamais.;Je la dévoie jamais.;0.97;1652;-3.01;-16.24;32;104
 d2_1e8dc936.mp3;mots à vérifier;Parce qu'elle est secrète !;Parce qu'elle est secrée.;0.98;2341;-3.01;-21.44;46;115
 d2_d17bbcc3.mp3;mots à vérifier;Nina, mets-moi de l'ambiance !;Nina, mette-moi de l'ambiance.;0.95;2437;-3.15;-19.08;44;61
 d2_dd4f4af2.mp3;mots à vérifier;Je me sens en pleine forme aujourd'hui.;Je me sens en plainte forme aujourd'hui.;0.96;2409;-3.53;-15.63;29;105
-d2_59b9771b.mp3;texte reconnu, écoute à faire;C'est de la récupération active.;c'est de la récupération active;1;3440;-2.81;-15.58;28;0
+r_313a83975d.mp3;texte reconnu, écoute à faire;C'est de la récupération active.;c'est de la récupération active;1;2618;-3.31;-15.84;27;142
 d2_86961fcb.mp3;fin à vérifier;Dis-lui que je crie pas. J'articule fort.;Dis -lui que je crie pas, j 'articule fort,  [coupé];1;2890;-3.06;-20.23;35;2
 d2_565d5a42.mp3;fin à vérifier;Elle a des références ?;Elle a des références,  [coupé];1;1198;-2.95;-16.05;40;2
-d2_733e4c2c.mp3;fin à vérifier;Sélectionnée !;Sélectionnée,  [coupé];1;1980;-3.05;-19.2;37;0
+r_fbc2368173.mp3;fin à vérifier;Sélectionnée !;Sélectionnée,  [coupé];1;1088;-3.5;-19.71;37;168
 d2_9e6f4f81.mp3;texte reconnu, écoute à faire;Nina, il paraît que tu es plus intelligente que moi.;Nina, il paraît que tu es plus intelligente que moi.;1;4340;-2.77;-17.21;39;0
-d2_e2548b65.mp3;texte reconnu, écoute à faire;Non, c'est une question !;Non, c'est une question.;1;4638;-2.87;-18.58;35;0
+r_ce8112e991.mp3;texte reconnu, écoute à faire;Non, c'est une question !;Non, c'est une question.;1;1498;-3.28;-14.98;35;154
 d2_21f246ce.mp3;mots à vérifier;C'est une tactique à l'envers. Personne s'y attend.;C'est une tactique l'envers, personne s'y attend.;0.98;3877;-2.8;-16.4;34;107
 d2_cdea4aad.mp3;mots à vérifier;Nina, rappelle-moi pourquoi j'ai accepté ce live ?;Nina, j'appelais-moi pourquoi j'ai accepté ce livre.;0.91;3535;-2.48;-15.92;39;102
-d2_03d149f4.mp3;mots à vérifier;Et il est où, le chèque ?;et il est il est où le cheque;0.86;3348;-2.89;-16.81;36;21
+r_7ad5333032.mp3;mots à vérifier;Et il est où, le chèque ?;et il est il est où le cheque;0.86;2205;-3.35;-16.68;37;296
 d2_46b1a408.mp3;mots à vérifier;Alors il est où, la gloire ?;Alors, il est tout, la gloire  [coupé];0.96;2046;-3.81;-15.79;42;0
 d2_d2169233.mp3;texte reconnu, écoute à faire;Je vais faire une déclaration importante.;Je vais faire une déclaration importante.;1;2690;-3.0;-16.22;38;79
 d2_4f2fdfb2.mp3;fin à vérifier;J'ai oublié.;J 'ai oublié  [coupé];1;861;-2.98;-16.92;30;54
 d2_bf968aee.mp3;texte reconnu, écoute à faire;C'est vrai, je lis les gros titres !;C'est vrai, je lis les gros titres.;1;3181;-2.83;-16.64;25;104
 d2_3287c5b7.mp3;mots à vérifier;Nina, tu me trouves attachant ?;Nina, tu me trouves aux attachants  [coupé];0.92;2675;-3.05;-17.29;36;103
 d2_ef6bc2b7.mp3;texte reconnu, écoute à faire;Merci !;Merci.;1;687;-4.09;-15.62;19;76
-d2_39fa8f85.mp3;texte reconnu, écoute à faire;Non, j'ai révisé la tactique.;Non, j'ai révisé la tactique.;1;2014;-3.02;-19.93;27;75
+r_8e79ab433d.mp3;texte reconnu, écoute à faire;Non, j'ai révisé la tactique.;Non, j'ai révisé la tactique.;1;1796;-3.47;-19.87;28;79
 d2_4ea362a5.mp3;fin à vérifier;De la tactique féline !;de la tactique feline,  [coupé];1;1542;-2.97;-20.84;45;113
-d2_beadc275.mp3;texte reconnu, écoute à faire;Nina, est-ce que je suis drôle ?;Nina est-ce que je suis drôle?;1;3650;-2.94;-16.48;43;12
+r_44775ef8c5.mp3;texte reconnu, écoute à faire;Nina, est-ce que je suis drôle ?;Nina est-ce que je suis drôle?;1;2718;-3.38;-15.67;43;281
 d2_ea882646.mp3;texte reconnu, écoute à faire;Je fais jamais exprès !;je fais jamais exprès.;1;1692;-3.07;-18.14;36;109
 d2_f4c01787.mp3;mots à vérifier;Je te vois ! Tu passes, tu rentres pas, tu dis même pas bonjour. Ok. Ça marche !;Je te vois, tu passes, tu rentrais pas, tu dis même pas bonjour, ok ça marche.;0.98;5317;-2.54;-16.61;46;91
 d2_618b2797.mp3;mots à vérifier;Tu regardes et tu écris rien ? C'est un match ici, pas un musée !;Tout regardé, tout écrit rien, c'est un match ici, pas amusé.;0.87;5587;-2.67;-17.2;44;0
@@ -102,10 +102,10 @@ d2_4d77631d.mp3;mots à vérifier;Je fais des étirements. Dans ma tête, mais j
 d2_d4933750.mp3;texte reconnu, écoute à faire;Je commence à avoir peur de ma propre voix.;Je commence à avoir peur de ma propre voix.;1;2376;-2.96;-19.81;45;107
 d2_308e34a6.mp3;mots à vérifier;Un jour, ils vont écrire un film sur moi. Un film très court.;Un jour, ils vont écrire un chilme sur moi, un chilme très court.;0.93;5214;-2.94;-17.25;46;0
 d2_76166b4e.mp3;texte reconnu, écoute à faire;Je suis pas seul : j'ai ma moustache.;Je suis pas seul, j'ai ma moustache.;1;2430;-2.91;-17.62;41;87
-d2_ed2cda87.mp3;mots à vérifier;Celui-là, il est facile. Si tu trouves pas, je te recale !;Celui-là, il est facile. Si tu ne trouves pas, j'ai de recal.;0.91;5052;-2.91;-16.78;29;0
+r_ef5c931481.mp3;mots à vérifier;Celui-là, il est facile. Si tu trouves pas, je te recale !;Celui-là, il est facile. Si tu ne trouves pas, j'ai de recal.;0.91;4308;-3.32;-16.54;29;53
 d2_8463e90d.mp3;mots à vérifier;Allez, les cerveaux ! Montre-moi que t'as pas séché la géographie !;Allez les cerveaux, montrez-moi que t'as pas séché la géographie.;0.99;4794;-2.99;-16.92;40;106
 d2_ed4ac24a.mp3;mots à vérifier;Tu crois qu'ils vont vraiment trouver, Nina ? Moi, j'y crois pas.;Tu crois qu'elles vont vraiment trouver Nina ? Moi, j'y crois, et pas.;0.94;4318;-2.89;-17.11;38;66
-d2_2fbffa27.mp3;mots à vérifier;Regarde bien ce drapeau. Moi, je sais. Mais je dis rien.;Regarde bien ce d'appel, moi je sais, mais je dis rien.;0.94;4856;-2.88;-16.43;34;0
+r_161fe360e1.mp3;mots à vérifier;Regarde bien ce drapeau. Moi, je sais. Mais je dis rien.;Regarde bien ce d'appel, moi je sais, mais je dis rien.;0.94;4608;-3.27;-16.65;34;83
 d2_c0854f4e.mp3;mots à vérifier;Même le micro hésite moins que toi !;mais le micro-esite moins que toi.;0.9;2308;-3.01;-16.32;44;11
 d2_899d57ea.mp3;fin à vérifier;Je te laisse encore un peu. Mais je souffle fort, hein !;Je te laisse encore un peu, mais je souffle fort, hein  [coupé];1;4134;-2.93;-15.59;44;106
 d2_7db620ae.mp3;mots à vérifier;Tu réfléchis ou tu dors ? Écris un pays, n'importe lequel !;Tu réfléchis où tu dors et crée un pays n'importe lequel.;0.95;5055;-2.74;-15.01;31;63
@@ -114,11 +114,11 @@ d2_ce716fd0.mp3;texte reconnu, écoute à faire;Bon, je t'aide. Mais c'est la de
 d2_77cace86.mp3;mots à vérifier;L'indice, c'est cadeau. Si tu trouves pas maintenant, je pleure.;lindit c'est cadeau si tu trouves pas maintenant je pleure;0.97;5600;-2.85;-15.61;19;0
 d2_a8769c05.mp3;mots à vérifier;Zéro ! Tout le monde est recalé en géographie !;Zévou, Zévou, tout le monde est récalé en géographie.;0.9;3820;-2.9;-16.34;28;55
 d2_84987f89.mp3;mots à vérifier;Bon. Écris ton pays en attendant le prochain quiz. Ça, tu sais faire.;Bon, écris ton paix, hein ? En attendant, le prochain kiss. Ça, tu sais faire  [coupé];0.89;5018;-2.83;-15.81;39;0
-d2_ffcfa578.mp3;mots à vérifier;Allô ? Doudou ? Je suis en plein match, rappelle-moi plus tard !;Hello, Dudu, j'essuis en plein match, rappelle-moi plus tard.;0.93;5008;-2.74;-16.43;37;10
+r_89b7cc6506.mp3;mots à vérifier;Allô ? Doudou ? Je suis en plein match, rappelle-moi plus tard !;Hello, Dudu, j'essuis en plein match, rappelle-moi plus tard.;0.93;4488;-3.15;-16.4;37;67
 d2_a9cc4526.mp3;mots à vérifier;Carton rouge pour tout le tchatte ! Oui, toi aussi !;Car ton rouge pour tout le chat, oui, toi aussi.;0.96;3770;-2.85;-15.82;43;83
 d2_ebc967c3.mp3;mots à vérifier;VAR ! Nina, envoie les images, vite !;Vart, Nina, en voulait les images, vite  [coupé];0.9;2762;-2.94;-17.97;43;3
 d2_d73b7328.mp3;mots à vérifier;Le football a changé… De mon temps, on jouait avec une canette !;Le football a changé de montant en joué avec une canette.;0.88;4005;-2.77;-15.88;41;77
-d2_179d972c.mp3;mots à vérifier;Qui a sifflé, là ? Ici, c'est moi qui siffle !;qui a soufflé. Là, ici, c'est moi qui souffle.;0.93;5417;-2.94;-17.88;41;61
+r_0fbac62bc8.mp3;mots à vérifier;Qui a sifflé, là ? Ici, c'est moi qui siffle !;qui a soufflé. Là, ici, c'est moi qui souffle.;0.93;3828;-3.38;-16.83;41;65
 d2_6b2e2669.mp3;mots à vérifier;Tirs au but ! Moi dans les cages ! Essaye de me battre, si t'en es capable !;Tive sa but, moi dans l'écage, essaye de me battre si t'en es capable.;0.93;4767;-2.88;-16.93;40;33
 d2_4bcbac55.mp3;mots à vérifier;Tirs au but ! J'ai graissé mes gants, j'ai ciré mes chaussures : t'as aucune chance !;Tire au but, j'ai graisse et mes gants, j'essirais mes chaussures, t'as aucune chance.;0.9;6179;-2.85;-16.77;41;11
 d2_f74677dc.mp3;mots à vérifier;Un, deux ou trois ! Choisis ton coin, je choisis le mien. Et je triche pas. Presque.;1, 2 ou 3, choisis ton coin, je choisis le mien et je triche pas, presque.;0.9;5762;-2.92;-17.42;37;12
