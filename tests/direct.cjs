@@ -31,7 +31,7 @@ async function ouvrir(b, horloge=false) {
     const code=crypto.randomUUID().replaceAll('-','');
     localStorage.setItem('selection.regie.code',code);
     localStorage.setItem('selection.telecommande',JSON.stringify({code,actif:true}));
-    localStorage.setItem('selection.reglages',JSON.stringify({source:'euler',pseudo:'studio',cleLive:crypto.randomUUID(),sons:false,musique:false}));
+    if(!localStorage.getItem('selection.reglages'))localStorage.setItem('selection.reglages',JSON.stringify({source:'euler',pseudo:'studio',cleLive:crypto.randomUUID(),sons:false,musique:false}));
     window.traces=[];
     const d=AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start=function(...args){
@@ -143,6 +143,48 @@ async function minuit(b) {
     },hier),'minuit, premier point du jour intact, équipe et manche conservées');
   } finally {await c.close();}
 }
+async function reglages(b) {
+  const [c,p]=await ouvrir(b,true);
+  try {
+    await p.evaluate(()=>{
+      window.changer=minutes=>{
+        const champ=document.getElementById('r-manche');
+        champ.value=minutes;
+        champ.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      TELECOMMANDE.fermer();
+      document.getElementById('engrenage').click();
+    });
+    verif(await p.evaluate(()=>document.getElementById('r-manche').value==='5'),'réglage initial de cinq minutes');
+    await p.evaluate(()=>{
+      document.getElementById('r-fermer').click();
+      SELECTION.annonces.push({expire:1});
+      V2.coupe=null;
+      document.getElementById('demarrer').click();
+      injecter('chat','Sara','Belgique');
+    });
+    await p.clock.fastForward(61000);
+    verif(await p.evaluate(()=>{
+      const m=SELECTION.manche(),fin=m.fin;
+      changer(7);
+      return m.fin===fin+120000 && m.scores.be===1 && m.n===1;
+    }),'changement à sept minutes sans remise à zéro du temps ou du score');
+    await p.clock.fastForward(331000);
+    verif(await p.evaluate(()=>{
+      const m=SELECTION.manche(),fin=m.fin;
+      changer(3);
+      injecter('chat','Mina','Belgique');
+      return m.rush && m.fin===fin && m.scores.be===3;
+    }),'30 dernières secondes intactes et points doublés');
+    await p.clock.fastForward(30000);
+    verif(await p.evaluate(()=>{
+      const m=SELECTION.manche(),reste=m.fin-Date.now();
+      return m.n===2 && reste>176000 && reste<=180000 && SELECTION.J().trophees.be===1;
+    }),'trois minutes choisies appliquées au match suivant et coupe attribuée');
+    await p.reload();
+    verif(await p.evaluate(()=>SELECTION.ctx.reglages().manche===3),'réglage personnalisé conservé après rechargement');
+  } finally {await c.close();}
+}
 async function duree(b) {
   const [c,p]=await ouvrir(b,true);
   try {
@@ -160,11 +202,11 @@ async function duree(b) {
         injecter('chat','Sara','Belgique',{msgId:'b'+i});
         injecter('gift','Mia','',{giftName:'Rose',msgId:'g'+i});
       },i);
-      await p.clock.fastForward(181000);
+      await p.clock.fastForward(301000);
     }
     const r=await p.evaluate(()=>[SELECTION.J().matchs,SELECTION.J().trophees.be,SELECTION.J().joueurs.Sara.pts,SELECTION.J().rois.Mia.d,SELECTION.journal().length,SELECTION.ctx.actifs(),SELECTION.J().joueurs.Mia]);
     console.log('60 manches', r);
-    verif(r[0]===60 && r[1]===60 && r[2]===60 && r[3]===60 && r[4]<=40 && !r[5] && !r[6],'3 heures simulées, coupe, points, inactivité, journal borné');
+    verif(r[0]===60 && r[1]===60 && r[2]===60 && r[3]===60 && r[4]<=40 && !r[5] && !r[6],'5 heures simulées, coupe, points, inactivité, journal borné');
   } finally {await c.close();}
 }
 async function regie(b) {
@@ -195,6 +237,41 @@ async function regie(b) {
     verif(await p.locator('#jeu-eteint').isVisible(),'arrêt immédiat depuis la tablette');
   } finally {await c.close();}
 }
+async function enchainement(b) {
+  const [c,p]=await ouvrir(b);
+  try{
+    await p.evaluate(()=>{
+      SELECTION.annonces.push({expire:1});
+      V2.nina.proba=1;
+      ANIMATEUR.calme=async()=>true;
+      window.historique=[];
+      const qui=document.getElementById('b-qui');
+      new MutationObserver(()=>{
+        if(qui.textContent.includes('lit la fiche de'))historique.push(qui.textContent.split(' ').pop());
+      }).observe(qui,{childList:true});
+    });
+    await p.click('#demarrer');
+    await p.waitForFunction(()=>SPEAKER.pret(),null,{timeout:45000});
+    await p.evaluate(()=>injecter('chat','Sara','France je cours plus vite que le coach'));
+    await p.waitForFunction(()=>V2.nina.api.N.parle,null,{timeout:22000});
+    await p.evaluate(()=>{
+      injecter('chat','Lina','Belgique je tire dans la lucarne');
+      injecter('chat','Maya','Je suis la meilleure gardienne du quartier');
+      for(let i=0;i<50;i++)injecter('member','Tribune'+i);
+      window.annonceIntruse=false;
+      const m=document.getElementById('micro');
+      new MutationObserver(()=>{
+        if(m.classList.contains('on') && /bienvenue/i.test(m.textContent))annonceIntruse=true;
+      }).observe(m,{attributes:true,attributeFilter:['class']});
+    });
+    await p.waitForFunction(()=>historique.includes('Lina'),null,{timeout:1800});
+    await p.waitForFunction(()=>SELECTION.J().refoules===1,null,{timeout:15500});
+    verif(await p.evaluate(()=>historique.join(',')==='Sara,Lina,Maya' && SELECTION.J().admis===2 &&
+      SELECTION.J().joueurs.Lina.pts===11 && !annonceIntruse && !V2.parole()),
+      'interview interrompue, deux fiches consécutives traitées dans l’ordre malgré 50 arrivées');
+    await p.evaluate(()=>SELECTION.arretImmediat());
+  }finally{await c.close();}
+}
 async function parcours(b) {
   const [c,p]=await ouvrir(b);
   p.setDefaultTimeout(75000);
@@ -209,7 +286,9 @@ async function parcours(b) {
       injecter('WebcastMemberMessage','Lina');
     });
     await p.click('#demarrer');
-    await p.waitForFunction(()=>dits.some(t=>/bienvenue lina/i.test(t)));
+    await p.waitForFunction(()=>dits.some(t=>/bienvenue lina/i.test(t)),null,{timeout:23000}).catch(async e=>{
+      console.log(await p.evaluate(()=>[dits,SPEAKER.etat(),SELECTION.interventions()])); throw e;
+    });
     verif(await p.evaluate(()=>traces.filter(x=>x.signal).length>=2),'accueil en français du pseudo avec signal audio');
     await p.evaluate(()=>injecter('chat','Lina','France je cours plus vite que le coach'));
     await p.waitForFunction(()=>SELECTION.spect('Lina').selectionne && SELECTION.J().joueurs.Lina?.pts>=11);
@@ -265,7 +344,7 @@ async function audio(b){
 (async()=>{
   const b=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'});
   try {
-    for(const [k,f] of Object.entries({activite,regie,audio,minuit,duree,parcours})) if(!process.argv[2]||process.argv.includes(k)) {
+    for(const [k,f] of Object.entries({activite,regie,audio,minuit,reglages,duree,parcours,enchainement})) if(!process.argv[2]||process.argv.includes(k)) {
       try { await f(b); } catch(e){ console.error(k,e.message.slice(0,270));process.exitCode=1; }
     }
   } finally {await b.close();}

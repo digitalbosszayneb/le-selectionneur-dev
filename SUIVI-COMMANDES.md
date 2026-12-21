@@ -37,3 +37,24 @@ Inventaire des séquences dont les répliques fixes de Dédé disposent d’un f
 | Gags animés | 4 |
 
 Ces chiffres mesurent la couverture des fichiers de Dédé. Ils ne valident pas chaque enchaînement en conditions réelles.
+
+## 21 décembre — Candidatures et arrivées en nombre
+
+Le micro de Nina et Dédé est commun. Dans l'ordre de priorité viennent le verdict de Dédé, l'appel du joueur, les annonces, les échanges d'ambiance et les accueils. La file accepte au plus 12 interventions en attente. À priorité égale, la plus ancienne passe en premier. Une candidature coupe l'accueil, y compris les retours d'écho. La synthèse de Nina peut finir en arrière-plan sans pouvoir réactiver le son ou les sous-titres de cette annonce. Un verdict en cours reste prioritaire sur l'appel suivant.
+
+Le jeu réserve les bonjours individuels aux moments libres. Il attend au moins 850 ms pour regrouper les arrivées, espace les débuts d'accueil d'au moins 9 secondes et abandonne les arrivées en attente à 15 secondes. Il garde au maximum 128 arrivées et évite de répéter le même pseudo pendant 15 minutes. Un commentaire du joueur retire son accueil en attente. Un spectateur arrivé pendant une longue série de sélections peut donc ne pas être salué à voix haute. Le délai des sélections et l'inscription des points sont indépendants du lecteur audio. Un événement jouable déjà commencé conserve son déroulement.
+
+### Durée du match
+
+Avant de partager l'écran, ouvrir la roue puis **Jeu** et **Durée du match en minutes**. Par défaut, 5 minutes en mode LIVE, avec les points doublés pendant les 30 dernières secondes. Une ancienne valeur de 3 minutes est passée à 5 une seule fois car l'ancien jeu enregistrait aussi son réglage par défaut. On peut à nouveau choisir 3 minutes, ou une durée de 1 à 30 minutes. Le mode démo reste accéléré.
+
+Changer de durée conserve les points et le temps déjà joué, avec au moins 30 secondes restantes. Pendant le temps additionnel, le changement attend le prochain match. La coupe, le classement, le barème et les règles concernant les cadeaux restent identiques.
+
+### Vérification reproductible
+
+Dans un environnement avec Node, Playwright et Chromium, lancer un serveur local à la racine du jeu avec `python3 -m http.server 8341 --bind 127.0.0.1`, puis dans un second terminal exécuter les tests ci-dessous. Aucun identifiant réel. Tests de navigateur en local, avec événements injectés, sans diffusion.
+
+- `node tests/interventions.cjs` vérifie les priorités, l'ordre, les délais, l'annulation et les erreurs.
+- `node tests/affluence.cjs` et `WEBKIT=1 node tests/affluence.cjs` vérifient les tampons audio, les scores et les sous-titres pendant trois vagues de 10, 50 et 100 arrivées. Le test retarde ensuite un accueil, bloque la synthèse puis contrôle le verdict et les points. Il mesure le signal numérique et les lectures simultanées. La restitution physique sur iPhone reste à tester.
+- `node tests/direct.cjs reglages duree` vérifie les changements de durée et 60 matchs avec une horloge accélérée. La simulation de cinq heures porte sur le jeu et les scores. Elle ne mesure pas cinq heures de lecture audio.
+- `node tests/direct.cjs parcours enchainement audio` couvre les interviews, le retour aux candidatures, les voix de secours et la reprise de Piper.
