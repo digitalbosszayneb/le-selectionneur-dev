@@ -78,7 +78,14 @@ for item in liste:
         torch.manual_seed(1000 * essai + int(os.environ.get("DEDE_GRAINE", "7")))
         if ref_prete != (REFS[ref], ex):
             m.prepare_conditionals(REFS[ref], exaggeration=ex); ref_prete = (REFS[ref], ex)
-        w = m.generate(txt, language_id="fr", exaggeration=ex, cfg_weight=cfg)
+        try:
+            w = m.generate(txt, language_id="fr", exaggeration=ex, cfg_weight=cfg)
+        except IndexError as err:
+            # S3Gen peut rejeter un jeton acoustique isolé. Ne jamais sauver
+            # une prise partielle, ni empêcher le reste de la file de progresser.
+            if "index out of range" not in str(err): raise
+            print(f"{nom} essai {essai}: jeton acoustique refusé", flush=True)
+            continue
         t_gen = time.time() - t
         chemin = f"{dossier}/{nom}.e{essai}.wav"
         ta.save(chemin, w, m.sr)
@@ -99,6 +106,9 @@ for item in liste:
         print(f"{nom} essai {essai} {s:.2f} {round(time.time()-t)}s (voix {t_gen:.0f}s) | {entendu}", flush=True)
         if not meilleur or s > meilleur[0]: meilleur = (s, chemin, entendu)
         if s >= (0.6 if prenom else 0.85): break
+    if meilleur is None:
+        print(f"{nom}: à reprendre séparément", flush=True)
+        continue
     os.replace(meilleur[1], f"{dossier}/{nom}.wav")
     for e in range(3):
         p = f"{dossier}/{nom}.e{e}.wav"
