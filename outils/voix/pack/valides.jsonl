@@ -129,3 +129,4 @@
 {"id":"d2_671efed5","ton":"choc","texte":"Ma moustache ! Ma moustache vient de s'envoler !","entendu":"Ma moustache, ma moustache vient de s'en voler.","score":0.99,"modele":"Ma moustache ! Ma moustache vient de s'envoler !"}
 {"id":"d2_08de9d62","ton":"choc","texte":"Je fais un malaise… Je fais un malaise ! Appelle le médecin du club !","entendu":"Je fais un malaise, je fais un malaise, appelle le médecin du club.","score":1,"modele":"Je fais un malaise… Je fais un malaise ! Appelle le médecin du club !"}
 {"id":"d2_30572e78","ton":"choc","texte":"Non… C'est pas réel. Pince-moi. Pince-moi fort !","entendu":"Non, c'est pas réel, passe-moi, passe-moi fort.","score":0.86,"modele":"Non… C'est pas réel. Pince-moi. Pince-moi fort !"}
+{"id":"d2_20e4a418","ton":"content","texte":"Le feu ! Le stade s'enflamme !","entendu":"Le feu, le stade sans flamme.","score":0.91,"modele":"Le feu ! Le stade s'enflamme !"}
