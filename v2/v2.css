@@ -193,3 +193,28 @@ body.v2:has(#cages.on,#evt.on,#annonce.on) :is(#micro,#bulle){top:960px}
 body.v2:has(#cages.on) #annonce.on{top:405px;padding:12px 20px}
 /* Le décompte ne doit pas recouvrir le visage du coach. */
 body.v2 #jc10{left:10px;top:325px;width:87px;font-size:66px}
+
+/* Un emplacement fixe pour chaque étape, sans couvrir les sous-titres. */
+body.v2 #v2how{grid-template-columns: .92fr 1.28fr;grid-template-rows:1fr 1fr}
+#v2how div{font:800 29px/1 -apple-system,Arial,sans-serif;letter-spacing:-.4px;padding:0 12px;gap:12px;white-space:nowrap}
+#v2how div b{border-radius:50%;background:#ffe168;color:#0b1c39;font:1000 26px/35px Arial,sans-serif;text-align:center;width:35px;height:35px}
+#v2how #how-x2{justify-content:center}
+#jb-m{font-size:23px}
+#jb[data-phase=attente] #jb-h{background:linear-gradient(90deg,#103777,#091632)}
+#jb[data-phase=attente] #jb-c{color:#7edcff}
+#jb[data-phase=prolongation] #jb-h{background:linear-gradient(90deg,#502498,#111541)}
+#jb[data-phase=attente] .jvide{top:48px;display:flex;flex-direction:column;align-items:center;gap:18px}
+#jb[data-phase=attente] .jvide strong{color:#ffdc63;font:900 41px/1.1 -apple-system,Arial,sans-serif}
+#jb[data-phase=attente] .jvide span{font-size:30px}
+#recu-match{display:none;position:absolute;left:0;top:318px;width:753px;height:42px;font:800 27px/42px -apple-system,Arial,sans-serif;text-align:center;color:#fff;background:#144587;z-index:39;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recu-match.on{display:block}
+#jh #p-nom{font-size:32px;max-width:455px}
+#jh #p-raison{font:700 24px/1.12 -apple-system,Arial,sans-serif}
+#jh #page[data-verdict] #p-raison{font-size:23px;color:#ffde88;max-width:430px}
+#jh #page[data-verdict=oui] #p-raison{color:#75ffc9}
+#jh #tampon{transform-origin:center;max-width:223px;white-space:nowrap;overflow:hidden;font-size:25px;box-sizing:border-box}
+#jv em{max-width:715px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#jv b{max-width:720px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.merci-tribune{position:absolute;left:8px;top:355px;width:344px;z-index:18;box-sizing:border-box;padding:5px 8px;text-align:center;border-radius:12px;background:linear-gradient(90deg,#2c175fdf,#541f78ec,#241358e0);color:#ffeb96;font:900 12px/1.1 -apple-system,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:jxin .35s ease-out}
+.merci-tribune~.merci-tribune{display:none}

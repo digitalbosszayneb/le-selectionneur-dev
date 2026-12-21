@@ -128,7 +128,40 @@
   const lignesDede = () => voices([].concat(RP.attente || [], RP.solo || []));
 
   // chaque type renvoie une promesse ; jamais deux fois le même d'affilée
+  // Nina improvise autour des vraies prises du coach. Les réponses déjà
+  // enregistrées restent mot pour mot celles du manifeste.
+  const banc = [
+    [{m:"Dédé, t’as mis le gardien à l’avant et l’attaquant dans les buts.",nina:'doute'},
+     {d:"C'est une tactique à l'envers. Personne s'y attend.",pose:'open'},
+     {m:"Ah si. Le tableau est à l’envers aussi. Tiens, je te le tourne."}],
+    [{m:"Coach, on a demandé ton palmarès. T’as quoi à montrer ?",nina:'doute'},
+     {d:"J'ai gagné le trophée de la meilleure moustache de mon quartier.",pose:'flex'},
+     {m:"J’ai vérifié, le jury c’était toi, ton miroir et ta tondeuse."}],
+    [{d:"Nina, j'ai une question. C'est quoi, un hors-jeu ?",pose:'scratch'},
+     {m:"Attends, t’as vraiment passé ton diplôme de coach ?"},
+     {d:"C'est ma tactique !",pose:'cross'},
+     {m:"Le doute. Ta plus belle feinte depuis le début de la saison."}],
+    [{m:"Le banc veut te parler. Apparemment tu changes jamais les remplaçants."},
+     {d:"Le banc de touche m'a trahi. Je veux plus jamais le voir.",pose:'angry'},
+     {m:"Je lui dis quoi ? Qu’il est suspendu pour deux matchs ?"}],
+    [{d:"J'ai acheté un tableau tactique tout neuf et personne s'en sert ! Ça m'énerve !",pose:'angry'},
+     {m:"T’as dessiné un cœur, trois frites et ton numéro de téléphone."},
+     {d:"C'est ma tactique !",pose:'shrug'},
+     {m:"Ah, excuse-moi. Le fameux quatre, quatre, sauce algérienne."}],
+    [{m:"La vidéo de ton plongeon tourne partout. Tu veux qu’on la repasse ?"},
+     {d:"J'ai plongé à gauche, le ballon est allé à droite. C'est le ballon qui a triché !",pose:'open'},
+     {m:"On vient de revoir les images. Il est même pas parti, le ballon."}],
+    [{d:"Nina, rends-moi mon sifflet !",pose:'angry'},
+     {m:"Regarde autour de ton cou. Doucement, là, juste en dessous de la moustache."},
+     {d:"Quelqu'un a vu mon sifflet ? Non ? Il est autour de mon cou ? Ah.",pose:'scratch'},
+     {m:"On va lui mettre un traceur. Au coach, hein."}],
+    [{m:"Là, tu viens de sprinter pour rattraper le camion de glaces."},
+     {d:"Entraînement ! Tout le monde s'échauffe !",pose:'flex'},
+     {m:"Et le premier qui arrive me prend deux boules pistache."}]
+  ].filter(X.sketchOk);
+  A.banc=banc;
   const TYPES = {
+    vestiaire:async()=>{if(banc.length) await X.jouerSketch(sac('vestiaire',banc),interrompre);},
     regle: async () => {
       await X.speakerineDit(sac('regle', REGLES));
       if (!interrompre() && Math.random() < 0.55) { await pause(350); const l = lignesDede(); if (l.length) await X.dedeDit(sac('dede', l), 'content'); }
@@ -190,6 +223,7 @@
     const vide = !X.actifs();
     ajoute('regle', m - dernier.regle > 55000 ? 4 : 1, m - dernier.regle > 35000);
     ajoute('dede', 3);
+    ajoute('vestiaire',vide?11:5,!!banc.length && m-(dernier.vestiaire||0)>42000);
     ajoute('chamaille', vide ? 9 : 5, ((RP.chamailleries && RP.chamailleries.sk) || []).some(X.sketchOk));
     ajoute('sketch', vide ? 6 : 4, (RP.sketchs || []).some(X.sketchOk));
     ajoute('gag', vide ? 5 : 2.2, !!(V && V.actif && V.gags && V.gags.libre && V.gags.libre() && m - dernier.gag > 100000));
@@ -219,7 +253,7 @@
     if (!A.debut) A.debut = maintenant();
     if (!cible) cible = ecart();
     if (maintenant() - derniereParole < cible) return true; // un silence naturel : on laisse respirer
-    const id = choisirType();
+    const id = banc.length && !A.n && !X.actifs() ? 'vestiaire' : choisirType();
     A.dernierType = id; A.n++; dernier[id] = maintenant();
     A.journal.push([Math.round((maintenant() - A.debut) / 1000), id]);
     if (A.journal.length>100) A.journal.shift();

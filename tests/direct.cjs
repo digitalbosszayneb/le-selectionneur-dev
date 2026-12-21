@@ -177,7 +177,11 @@ async function reglages(b) {
       return m.rush && m.fin===fin && m.scores.be===3;
     }),'30 dernières secondes intactes et points doublés');
     await p.clock.fastForward(30000);
+    verif(await p.evaluate(()=>SELECTION.manche().phase==='podium' && SELECTION.manche().scores.be===3 && SELECTION.J().trophees.be===1),'score final conservé pendant la célébration');
+    await p.clock.fastForward(11500);
     verif(await p.evaluate(()=>{
+      if(SELECTION.manche().phase!=='attente' || SELECTION.reste()!==180000) return false;
+      injecter('chat','Sara','Belgique');
       const m=SELECTION.manche(),reste=m.fin-Date.now();
       return m.n===2 && reste>176000 && reste<=180000 && SELECTION.J().trophees.be===1;
     }),'trois minutes choisies appliquées au match suivant et coupe attribuée');
@@ -203,6 +207,9 @@ async function duree(b) {
         injecter('gift','Mia','',{giftName:'Rose',msgId:'g'+i});
       },i);
       await p.clock.fastForward(301000);
+      assert.equal(await p.evaluate(()=>SELECTION.manche().phase),'podium');
+      await p.clock.fastForward(11500);
+      assert.equal(await p.evaluate(()=>SELECTION.manche().phase),'attente');
     }
     const r=await p.evaluate(()=>[SELECTION.J().matchs,SELECTION.J().trophees.be,SELECTION.J().joueurs.Sara.pts,SELECTION.J().rois.Mia.d,SELECTION.journal().length,SELECTION.ctx.actifs(),SELECTION.J().joueurs.Mia]);
     console.log('60 manches', r);

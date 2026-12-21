@@ -315,15 +315,29 @@ function ligneCoupe() {
   const t = classementCoupe().slice(0, 3);
   return t.length ? '🏆 Coupe du jour : ' + t.map(([c, n]) => imgDrapeau(c, 44, 33) + ' ' + n).join(' · ') : null;
 }
-function nouvelleManche(n) { return { n, fin: Date.now() + dureeManche(), scores: {}, rois: {}, joueurs: {}, likeurs: {}, rush: false, alerte: false }; }
+let numeroSession = 0;
+const supplement = 60000, dureePodium = 10500;
+const reportes = [];
+function nouvelleManche(n) { return { n, id: ++numeroSession, phase:'attente', fin:0, duree:dureeManche(), scores: {}, rois: {}, joueurs: {}, likeurs: {}, rush: false, alerte: false }; }
 let manche = nouvelleManche(J.matchs + 1);
 let finLive = 0; // 0 : jeu normal · 1 : dernier match en cours · 2 : live terminé
 let bloque = null; // pays suspendu par un carton rouge : { code, fin, par }
 const suspendu = code => !!(bloque && code && bloque.code === code && Date.now() < bloque.fin);
 
+function jouerMaintenant() {
+  if (manche.phase!=='attente' || finLive===2 || arrete) return;
+  manche.phase='jeu';
+  manche.fin=Date.now()+manche.duree;
+  dernierTirs=Date.now()-90000; dernierQuiz=Date.now();
+  majChrono(manche.duree);
+  window.V2?.chrono?.(manche.duree,manche);
+}
+const verrouillee = () => manche.phase==='podium' || manche.phase==='dernier';
+const resteActuel = () => manche.phase==='attente' ? manche.duree : Math.max(0,manche.fin-Date.now());
 function ajouterPoints(code, pts, montrer, qui, source) {
   jourCourant();
-  if (!code || pts <= 0) return 0;
+  if (!code || pts <= 0 || manche.phase==='podium' || finLive===2) return 0;
+  jouerMaintenant();
   if (manche.rush) pts *= 2;
   const avant = manche.scores[code] || 0;
   manche.scores[code] = avant + pts;
@@ -342,17 +356,18 @@ function pousser(v, code) {
   const t = Date.now();
   if (!code || suspendu(code) || finLive === 2 || t - (v.pousse || 0) < 3000) return;
   v.pousse = t; poussees[code] = t;
-  ajouterPoints(code, 1, false, v);
-  setTimeout(() => pastille(v, code), 160);
+  const points=ajouterPoints(code, 1, false, v);
+  const match=manche.id;
+  setTimeout(() => { if (match===manche.id && !verrouillee()) pastille(v, code, points); }, 160);
 }
 // Le nom du joueur et son drapeau montent dans la case de son pays
-function pastille(v, code) {
+function pastille(v, code, points) {
   const g = $('guerre');
   if (g.querySelectorAll('.pastille').length > 5) return;
   const slot = g.querySelector(`.slot[data-code="${code}"]`);
   const f = document.createElement('div');
   f.className = 'pastille';
-  f.innerHTML = imgDrapeau(code, 36, 27) + ' ' + esc(String(v.nom || '').slice(0, 14)) + ' <b>+1</b>';
+  f.innerHTML = imgDrapeau(code, 36, 27) + ' ' + esc(String(v.nom || '').slice(0, 14)) + ' <b>+' + points + '</b>';
   f.style.left = (slot ? slot.offsetLeft + slot.offsetWidth / 2 : g.offsetWidth / 2) + 'px';
   g.appendChild(f);
   setTimeout(() => f.remove(), 1500);
@@ -399,83 +414,114 @@ function tic() {
   nettoyerArrivees();
   if (finLive === 2 || window.SELECTION?.pause) return;
   actualiserTerrain();
+  annonces.purger();
+  if (manche.phase==='attente') {
+    majChrono(manche.duree); window.V2?.chrono?.(manche.duree,manche);
+    return;
+  }
+  if (manche.phase==='podium') {
+    if (Date.now()>=manche.fin && (!window.V2?.cerem?.enCours || Date.now()>manche.fin+3500)) suiteMatch();
+    return;
+  }
   const reste = manche.fin - Date.now();
   if (bloque && Date.now() >= bloque.fin) {
     toast(`${imgDrapeau(bloque.code, 48, 36)}<span>Fin de la suspension : <b>${esc(PAR_CODE[bloque.code])}</b> revient sur le terrain</span>`);
     bloque = null; majGuerre(true);
   }
-  if (reste <= 0) { finManche(); return; }
-  if (reste <= 60000 && !manche.alerte && dureeManche() > 90000) {
+  if (reste <= 0 || manche.phase==='dernier') { finManche(); return; }
+  if (reste <= 60000 && !manche.alerte && manche.duree > 90000) {
     manche.alerte = true;
-    toast('<span><b>Dernière minute du match !</b> Écris ton pays pour faire gagner ton équipe</span>', 'rouge');
+    const top=classement(), ecart=top.length>1 ? top[0][1]-top[1][1] : 0;
+    const texte=top.length>1 ? (ecart ? 'Il reste une minute ! '+ecart+' point'+(ecart===1?'':'s')+' entre les deux premiers !' : 'Dernière minute, égalité en tête ! À toi de jouer !') : 'Dernière minute ! Écris ton pays et tente la sélection !';
+    if (reste>50000) annonces.unshift({microSeul:texte, expire:Date.now()+4300, score:signatureScore()});
   }
-  if (reste <= 30000 && !manche.rush) {
+  if (reste <= 30000 && !manche.rush && manche.phase==='jeu') {
     manche.rush = true;
     $('guerre').classList.add('rush');
-    annonce('', null, 'TEMPS ADDITIONNEL', 'Tous les points comptent double pendant 30 secondes !', 3800);
-    if (actifs()) annonces.unshift({microSeul:'Temps additionnel ! Pendant trente secondes, tous les points comptent double !', expire:Date.now()+5000});
+    if (!courant && !window.V2?.actif) annonce('', null, 'SPRINT FINAL', 'Les points comptent double !', 2800);
+    if (actifs() && reste>24000) annonces.unshift({microSeul:'Sprint final ! Tes points comptent double !', expire:Date.now()+3500});
     son('sifflet');
   }
   majChrono(reste);
   if (window.V2 && V2.chrono) V2.chrono(reste, manche);
 }
 function majChrono(reste) {
+  if (manche.phase==='attente') reste=manche.duree;
+  if (verrouillee()) reste=0;
   const s = Math.max(0, Math.ceil(reste / 1000));
   $('g-chrono').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   $('g-lab').firstChild.nodeValue = manche.rush ? 'Points ×2' : finLive ? 'Dernier match' : 'Match ' + manche.n;
 }
+// Le podium est une phase du match terminé. Les résultats ne passent pas
+// par la file des sketches. Une limite indépendante du son clôt la phase.
+function signatureScore() { return JSON.stringify(classement().slice(0,2)); }
 function finManche() {
-  microUnique.annulerAccueil();
-  jourCourant();
-  const top = classement();
-  const mvp = top.length ? meilleurJoueur(manche.joueurs, top[0][0]) : null; // celui qui a rapporté le plus de points à son pays
-  const likeur = roiDesLikes(manche.likeurs);
-  son('final');
-  if (top.length) {
-    const [code, pts] = top[0];
-    const ancienLeader = (classementCoupe()[0] || [])[0];
-    J.trophees[code] = (J.trophees[code] || 0) + 1;
-    const n = J.trophees[code];
-    annonce('or', code, 'VICTOIRE !', `${PAR_CODE[code]} gagne le match ${manche.n} avec ${court(pts)} points` +
-      (n > 1 ? ` · ${n}e victoire aujourd'hui` : '') + (mvp ? ` · MVP : ${mvp.nom}` : ''), 7000);
-    confettis(90);
-    ola();
-    if (window.V2 && V2.coupe) V2.coupe(code, n, mvp, !!finLive);
-    annonces.unshift({ t: `Coup de sifflet final ! ${PAR_CODE[code]} gagne le ${finLive ? 'dernier ' : ''}match !` + (finLive ? '' : ' Nouveau match, tout le monde repart de zéro !'), expr: 'content',
-      micro: `Victoire : ${PAR_CODE[code]} !` + (mvp && nomMicro(mvp) ? ` Le boss du match, c'est ${nomMicro(mvp)} !` : '') +
-        (likeur && likeur.n >= 30 && nomMicro(likeur) ? ` Et merci à ${nomMicro(likeur)}, le plus gros supporter du match !` : '') });
-    if (likeur && likeur.n >= 30) toast(`<span>❤️ Plus gros supporter du match : <b>${esc(likeur.nom)}</b> · merci !</span>`);
-    // Coupe du jour : le classement des victoires de la journée, montré après la victoire
-    const coupe = classementCoupe();
-    const [lead, nLead] = coupe[0];
-    const vict = n => n + ' victoire' + (n > 1 ? 's' : '');
-    let phrase;
-    if (coupe.length === 1) phrase = `Coupe du jour : ${PAR_CODE[lead]} ouvre le compteur avec ${vict(nLead)} !`;
-    else if (lead !== ancienLeader) phrase = `Nouveau leader de la Coupe du jour : ${PAR_CODE[lead]}, ${vict(nLead)} ! Derrière : ${PAR_CODE[coupe[1][0]]}, ${vict(coupe[1][1])}.`;
-    else phrase = `Coupe du jour : ${PAR_CODE[lead]} toujours en tête avec ${vict(nLead)}, devant ${PAR_CODE[coupe[1][0]]}, ${vict(coupe[1][1])}. Qui va les rattraper ?`;
-    if (!finLive) {
-      annonces.splice(1, 0, { t: phrase, expr: 'content' });
-      clearTimeout(coupeT);
-      coupeT = setTimeout(montrerCoupe, 7300);
-      // Réaction de Dédé à la fin du match : fier si ça a beaucoup écrit, de mauvaise foi sinon
-      if (Math.random() < 0.6) {
-        const total = top.reduce((a, x) => a + x[1], 0), liste = total >= 40 ? REPLIQUES.matchGagne : REPLIQUES.matchPerdu;
-        if (liste && liste.length) annonces.splice(2, 0, { t: tirer(avecVoix(liste) || liste), expr: total >= 40 ? 'content' : 'fache', ton: total >= 40 ? 'content' : 'fache', expire: Date.now() + 45000 });
-      }
-    }
-  } else if (!finLive && actifs()) {
-    annonces.unshift('Coup de sifflet final ! Zéro partout, quel match nul. On recommence !');
+  if (manche.phase==='podium' || finLive===2) return;
+  const t=Date.now();
+  if (manche.phase!=='dernier') {
+    manche.phase='dernier'; manche.sifflet=t;
+    microUnique.prioriteJoueur();
+    window.V2?.finMatch?.();
+    window.V2?.chrono?.(0,manche);
+    majChrono(0);
   }
-  J.matchs = manche.n;
-  if (finLive) {
+  // Une fiche déjà ouverte appartient toujours au match qui l'a reçue.
+  if (courant || (tirs && !tirs.annule)) return;
+  if (microUnique.etat().actif==='verdict' && t-manche.sifflet<5300) return;
+  jourCourant();
+  const top=classement(), egal=top.length>1 && top[0][1]===top[1][1];
+  if (egal && !manche.prolongee && !manche.force) {
+    manche.prolongee=true; manche.phase='prolongation'; manche.fin=t+supplement;
+    manche.alerte=true; manche.rush=false;
     $('guerre').classList.remove('rush');
-    sauverJour(); cloturer();
+    majChrono(supplement); window.V2?.chrono?.(supplement,manche);
+    son('sifflet');
+    direMicro('Égalité ! Une minute de prolongation. À toi de faire la différence !', false,null,null,null,'resultat',{validite:1200,max:6300,avant:t+2800});
+    rejouerReportes();
     return;
   }
-  manche = nouvelleManche(manche.n + 1);
-  bloque = null;
+  if (!top.length && finLive===1) { cloturer(); return; }
+  manche.phase='podium'; manche.fin=t+dureePodium;
+  manche.rush=false;
   $('guerre').classList.remove('rush');
-  sauverJour(); majGuerre(true); majDefi(); majChrono(manche.fin - Date.now());
+  microUnique.changerManche();
+  annonces.purger();
+  clearTimeout(coupeT); $('coupe').classList.remove('on');
+  window.V2?.finMatch?.(); window.V2?.chrono?.(0,manche);
+  son('final');
+  let ligne;
+  if (top.length && !egal) {
+    const [code,pts]=top[0], pays=PAR_CODE[code], mvp=meilleurJoueur(manche.joueurs,code);
+    const n=J.trophees[code]=(J.trophees[code]||0)+1;
+    manche.resultat={code,pts,n};
+    ligne='Victoire ! '+pays+', '+pts+' point'+(pts===1?'':'s')+' !'+(mvp && nomMicro(mvp) ? ' Bravo '+nomMicro(mvp)+' !' : '');
+    if (window.V2?.coupe) V2.coupe(code,n,mvp,!!finLive,pts);
+    else annonce('or',code,'VICTOIRE !',pays+' · '+pts+' pts',8500);
+  } else {
+    manche.resultat={code:null,pts:top[0]?.[1]||0};
+    ligne=egal ? 'Égalité après le coup de sifflet ! Match nul, la coupe reste en jeu !' : 'Aucun point. On retourne à l’entraînement !';
+    if (window.V2?.nul) V2.nul(manche.resultat.pts);
+    else annonce('',null,'MATCH NUL','La coupe reste en jeu !',7000);
+  }
+  J.matchs=manche.n;
+  sauverJour();
+  // Aucun sous-titre tardif, même si le worker de synthèse reprend après le match.
+  direMicro(ligne,false,null,null,null,'resultat',{validite:1400,max:9000,avant:t+3000});
+}
+function suiteMatch() {
+  if (manche.phase!=='podium') return;
+  microUnique.changerManche();
+  if (finLive) { reportes.length=0; cloturer(); return; }
+  manche=nouvelleManche(manche.n+1);
+  bloque=null; quizFini=null; quiz=null;
+  annonces.purger();
+  majPasseport(null); majGuerre(true); majDefi(); majChrono(manche.duree);
+  window.V2?.chrono?.(manche.duree,manche);
+  if (file.length) jouerMaintenant();
+  rejouerReportes(); reveilJoueur?.();
+}
+function rejouerReportes() {
+  for (const [u,texte] of reportes.splice(0)) surCommentaire(u,texte);
 }
 
 // ---------- Fin du live ----------
@@ -494,7 +540,9 @@ function dernierMatch(toutDeSuite) {
   const deja = finLive === 1;
   finLive = 1;
   $('reglages').classList.remove('on');
-  if (toutDeSuite) manche.fin = Date.now(); // le chrono siffle la fin à la prochaine seconde
+  if (manche.phase==='podium') { majBoutonsFin(); return; }
+  jouerMaintenant();
+  if (toutDeSuite) { manche.force=true; manche.fin = Date.now(); } // le chrono siffle la fin à la prochaine seconde
   else if (!deja) {
     if (manche.fin - Date.now() > 120000) manche.fin = Date.now() + 120000;
     annonce('', null, 'DERNIER MATCH !', `Dernière chance de faire gagner ton pays ${leSoir() ? 'ce soir' : 'aujourd\'hui'} !`, 4500);
@@ -555,7 +603,7 @@ function reprendre() {
   $('reglages').classList.remove('on');
   document.body.classList.remove('live-fini');
   majPasseport(null);
-  if (etaitFini) manche = nouvelleManche(J.matchs + 1);
+  if (etaitFini) { microUnique.changerManche(); manche = nouvelleManche(J.matchs + 1); annonces.purger(); }
   else if (manche.fin - Date.now() < 60000) manche.fin = Date.now() + dureeManche();
   majBoutonsFin(); majGuerre(true); majDefi(); majChrono(manche.fin - Date.now());
   if (etaitFini) annonces.push({ t: tirer(FIN().reprise || ['On reprend !']), expr: 'content', micro: 'On est de retour, la team ! Le match reprend !' });
@@ -569,10 +617,55 @@ let compteurId = 0;
 let olaReste = 0;
 let likes = 0;
 let objectif = DEMO ? Math.min(R.likes, 300) : R.likes;
-const annonces = [];
+// Même interface pour le coach, la régie et les animations. Les messages du
+// tableau sont invalidés si le classement a changé pendant la synthèse.
+const suivi = { perimees:0, doublons:0, attentesMax:0, profilsRetires:0 };
+const valide = o => !!o && o.match===manche.id && Date.now()<o.expire &&
+  (!o.score || o.score===signatureScore()) && (!o.quiz || o.quiz===quiz);
+class Annonces extends Array {
+  static get [Symbol.species]() { return Array; }
+  purger() {
+    for(let i=this.length-1;i>=0;i--) if (!valide(this[i])) { super.splice(i,1); suivi.perimees++; }
+  }
+  inserer(index,items) {
+    this.purger();
+    for (let o of items) {
+      if (!o) continue;
+      if (typeof o==='string') o={t:o};
+      const entree={...o,match:manche.id,expire:o.expire ?? Date.now()+(finLive===2 ? 75000 : o.cadeau ? 22000 : 11500)};
+      if (entree.match!==manche.id) { suivi.perimees++; continue; }
+      if (this.length>=16) {
+        const i=this.findLastIndex ? this.findLastIndex(x=>!x.cadeau && !x.faire) : this.findIndex(x=>!x.cadeau && !x.faire);
+        suivi.perimees++;
+        if(i<0) continue;
+        super.splice(i,1);
+      }
+      super.splice(index++,0,entree);
+    }
+    suivi.attentesMax=Math.max(suivi.attentesMax,this.length);
+    return this.length;
+  }
+  push(...items) { return this.inserer(this.length,items); }
+  unshift(...items) { return this.inserer(0,items); }
+  splice(i,n,...items) {
+    const supprimes=arguments.length===1 ? super.splice(i) : super.splice(i,n);
+    if(items.length) this.inserer(i,items);
+    return supprimes;
+  }
+}
+const annonces=new Annonces();
 
 function spect(u) {
   let v = SPECT.get(u.id);
+  if (!v && SPECT.size>=1800) {
+    // Une simple arrivée n'a ni équipe ni points. Jamais d'éviction d'un participant.
+    for(const [id,p] of SPECT) {
+      if (!p.vu && !p.pays && !p.entree && !p.selectionne && !p.reserve && !J.joueurs[id] && !J.rois[id]) {
+        SPECT.delete(id); suivi.profilsRetires++;
+      }
+      if(SPECT.size<=1500) break;
+    }
+  }
   if (!v) { v = { id: u.id, nom: u.nom, pays: null, entree: null, dernier: 0, chant: 0, merci: 0 }; SPECT.set(u.id, v); }
   v.nom = u.nom || v.nom;
   return v;
@@ -582,6 +675,7 @@ function ajouterFile(v, raison, vip, pays) {
   const e = { n: ++compteurId, id: v.id, nom: v.nom, parle: pseudoParle(v.nom, v.id), pays: pays === undefined ? v.pays : pays, raison: (raison || '').trim().slice(0, 150), vip: !!vip, t: Date.now(), premier: !(v.essais > 0) };
   v.essais = (v.essais || 0) + 1;
   if (finLive === 2) return e; // live terminé : plus personne n'entre dans la file
+  jouerMaintenant();
   v.entree = e;
   microUnique.prioriteJoueur();
   reveilJoueur?.();
@@ -589,6 +683,7 @@ function ajouterFile(v, raison, vip, pays) {
   if (file.length === 1 && lance) prechargerMicro(e);
   if (file.length > 300) { const x = file.pop(); const s = SPECT.get(x.id); if (s) s.entree = null; }
   majFile(); majStats();
+  window.V2?.recu?.(e.nom, file.length===1 && !courant ? 'fiche reçue' : 'en file · '+file.length);
   return e;
 }
 // ---------- Événements du live ----------
@@ -654,9 +749,16 @@ function surCommentaire(u, texte) {
   if (!texte.trim() || u.id === 'anonyme') return 'message sans texte ou auteur';
   dernierCommentaire = Date.now();
   if (!propre(texte) || ignore(texte)) return 'filtré (lien ou mot interdit)';
+  if (!finLive && (verrouillee() || (manche.phase!=='attente' && Date.now()>=manche.fin))) {
+    // Les commentaires du podium ne peuvent plus changer le résultat affiché.
+    if (reportes.length>=300) return 'file pleine';
+    reportes.push([u,texte.slice(0,500)]);
+    window.V2?.recu?.(u.nom,'pour la reprise');
+    return 'reçu pour la reprise';
+  }
   const v = spect(u);
   v.vu = Date.now(); v.periode = periode;
-  if (accueilEnCours?.length===1 && accueilEnCours[0].v===v) microUnique.annulerAccueil();
+  if (accueilEnCours?.length===1 && accueilEnCours[0].v.id===v.id) microUnique.annulerAccueil();
   if (!estHote(v)) revision++;
   if (window.V2?.repondre && !grossier(texte)) V2.repondre(v,texte);
   if (window.V2 && V2.commentaire) V2.commentaire(texte, v); // animations secrètes (gratuites, sans effet sur le jeu)
@@ -722,7 +824,7 @@ function astucePourquoi(v, code) {
   const t = Date.now();
   if (t - (v.astuce || 0) < 90000 || t - dernierAstuce < 4000) return;
   v.astuce = t; dernierAstuce = t;
-  toast(`${imgDrapeau(code, 48, 36)}<span><b>${esc(v.nom)}</b> +1 pour ${esc(PAR_CODE[code])} · ajoute <b>pourquoi</b> pour être sélectionné (+10)</span>`, 'suivi');
+  toast(`${imgDrapeau(code, 48, 36)}<span><b>${esc(v.nom)}</b> +${manche.rush ? 2 : 1} pour ${esc(PAR_CODE[code])} · ajoute <b>pourquoi</b> pour être sélectionné (+10)</span>`, 'suivi');
 }
 // Petits messages sans pays (« salut », « mdr ») : Dédé répond de temps en temps, pour que le chat se sente écouté
 let dernierPetitMot = 0;
@@ -820,9 +922,10 @@ let reactionA = 0, reactionN = 0, reactionT = 0;
 function reagirGros(v, montant, nomCadeau, cleSerie) {
   const niv = (NIVEAUX.find(([m]) => montant >= m) || [0, 0])[1];
   if (!niv) return;
+  if (courant || file.length || verrouillee() || (tirs && !tirs.annule) || quiz) { remercier(v,nomCadeau); return; }
   if (cleSerie) { if ((niveauSerie.get(cleSerie) || 0) >= niv) return; niveauSerie.set(cleSerie, niv); setTimeout(() => niveauSerie.delete(cleSerie), 120000); }
   // Pas de réactions en rafale : une plus grosse passe toujours, sinon juste des confettis
-  if (Date.now() - reactionA < 7000 && niv <= reactionN) { confettis(30); remercier(v,nomCadeau); return; }
+  if (Date.now() - reactionA < 7000 && niv <= reactionN) { remercier(v,nomCadeau); return; }
   reactionA = Date.now(); reactionN = niv;
   // Tout de suite : flash, secousse, énorme mot à l'écran, bruitage
   const sc = $('scene'), fl = $('flash'), rx = $('reaction');
@@ -873,36 +976,42 @@ function merciPour(v, nomCadeau, sinon) {
 }
 // Cadeaux : un merci par le nom et une petite réaction de Dédé. AUCUN avantage dans le jeu
 // Choix de prudence du jeu. Aucun point, passe-droit ou sélection lié à un cadeau.
+let derniereFete=-Infinity;
 function surCadeauSimple(u, nomCadeau, diamants) {
   const v = spect(u);
   const parle = pseudoParle(v.nom, v.id);
   // Seulement pour dire merci à la fin du live
   const r = J.rois[v.id] || (J.rois[v.id] = { nom: v.nom, parle, d: 0 });
   r.nom = v.nom; r.parle = parle; r.d += diamants;
-  if (diamants >= 30) danser();
-  popCadeau(nomCadeau, diamants, v);
-  son('cadeau');
+  const disponible=!verrouillee() && !courant && !file.length && !tirs && !quiz;
+  if (disponible && Date.now()-derniereFete>=5200) {
+    derniereFete=Date.now();
+    if (diamants >= 30) danser();
+    popCadeau(nomCadeau, diamants, v);
+    son('cadeau');
+  }
+  window.V2?.merciTribune?.(v.nom);
   toast(`<span>🎁 <b>${esc(v.nom)}</b> offre ${esc(nomCadeau)} · merci !</span>`);
   // « prénom, merci ! » + sa phrase sur le cadeau (les très gros cadeaux ont leur propre réaction)
   if (diamants < 199) remercier(v,nomCadeau);
   sauverJour();
 }
 function remercier(v,nomCadeau) {
-  if (Date.now()-v.merci < 12000 || annonces.some(a => a.cadeau && a.qui === v)) return;
+  if (Date.now()-(v.merci||0) < 12000 || annonces.some(a => a.cadeau && a.qui === v)) return;
   v.merci=Date.now();
   const attentes = annonces.filter(a => a.cadeau);
-  if (attentes.length >= 4) {
+  if (attentes.length >= 1) {
     const groupe=attentes.find(a=>a.groupe && a.groupe.length<4);
     if (groupe) {
       groupe.groupe.push(nomMicro(v) || 'champion');
-      groupe.microSeul='Merci pour vos cadeaux, '+listeNoms(groupe.groupe)+' !';
+      groupe.microSeul='Merci pour les cadeaux, '+listeNoms(groupe.groupe)+' !';
       return;
     }
-    if (attentes.length < 10) annonces.push({cadeau:true,groupe:[nomMicro(v)||'champion'],microSeul:'Merci pour ton cadeau, '+(nomMicro(v)||'champion')+' !',expire:Date.now()+60000});
+    if (attentes.length < 3) annonces.push({cadeau:true,groupe:[nomMicro(v)||'champion'],microSeul:'Merci pour ton cadeau, '+(nomMicro(v)||'champion')+' !',expire:Date.now()+22000});
     return;
   }
   const m=merciPour(v,nomCadeau);
-  annonces.splice(attentes.length,0,{...m,cadeau:true,expire:Date.now()+60000});
+  annonces.splice(attentes.length,0,{...m,cadeau:true,expire:Date.now()+22000});
 }
 // Points du quiz gagnés avant d'avoir écrit son pays : gardés en réserve
 function mettreEnReserve(v, pts) {
@@ -935,7 +1044,7 @@ const listeNoms = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + '
 function nettoyerArrivees(maintenant = Date.now()) {
   for (let i=ARRIVEES.length-1;i>=0;i--) {
     const {v,t} = ARRIVEES[i];
-    if (maintenant-t >= FRAICHEUR || v.entree || v.vu >= t || estActif(v) || finiOuVide()) {
+    if (maintenant-t >= FRAICHEUR || v.entree || v.vu >= t || estActif(SPECT.get(v.id)) || finiOuVide()) {
       ARRIVEES.splice(i,1);
       statsAccueils.obsoletes++;
     }
@@ -946,7 +1055,7 @@ function surArrivee(u) {
   if (!u || u.id==='anonyme' || estHote(u) || finiOuVide()) return;
   const maintenant = Date.now();
   if (maintenant - (ACCUEILLIS.get(u.id) ?? -Infinity) < 15*60000) return;
-  const v = spect(u);
+  const v = SPECT.get(u.id) || {id:u.id,nom:u.nom};
   if (estActif(v) || v.entree) return;
   ACCUEILLIS.set(u.id,maintenant);
   if (ACCUEILLIS.size>1500) ACCUEILLIS.delete(ACCUEILLIS.keys().next().value);
@@ -961,7 +1070,7 @@ function peutAccueillir(t=Date.now()) {
   nettoyerArrivees(t);
   return ARRIVEES.length && t-ARRIVEES[0].t >= GROUPEMENT && t-dernierAccueil >= ENTRE_ACCUEILS &&
     !accueilEnCours && !file.length && !annonces.length && !occupe() && !window.V2?.parole?.() &&
-    !window.V2?.cerem?.enCours && !window.SELECTION?.pause && !santeAudio.enCours && manche.fin-t > 6000;
+    !window.V2?.cerem?.enCours && !window.SELECTION?.pause && !santeAudio.enCours && (manche.phase==='attente' || manche.fin-t > 6000);
 }
 function accueillirSiLibre() {
   const maintenant=Date.now();
@@ -971,7 +1080,7 @@ function accueillirSiLibre() {
   const seul=groupe.length===1;
   const nom=seul && nomMicro(groupe[0].v);
   const ligne=nom ? `Bienvenue ${nom} ! À toi de jouer !` :
-    tirer(['Bienvenue dans le stade, les nouveaux !','Bienvenue à tous ! On est en plein match !','Bienvenue la team ! Le terrain est à vous !']);
+    tirer(['Bienvenue dans le stade, les nouveaux !','Bienvenue ! Écris ton pays pour jouer !','Bienvenue la team ! À toi de jouer !']);
   dernierAccueil=maintenant;
   accueilEnCours = groupe;
   const reste = FRAICHEUR - (maintenant-groupe[groupe.length-1].t);
@@ -1131,7 +1240,7 @@ function quizIndice() {
   const nom = PAR_CODE[quiz.code], l = norm(nom)[0].toUpperCase();
   $('p-pays').textContent = l + ' …';
   $('p-raison').textContent = `Indice : ça commence par « ${l} ». Écris juste le nom du pays 👇`;
-  annonces.push({ quiz, t: tirer(REPLIQUES.quizIndice), expr: 'fache', micro: `Allez, je vous aide : ça commence par un ${l} !` });
+  annonces.push({ quiz, t: tirer(REPLIQUES.quizIndice), expr: 'fache', micro: `Allez, je t’aide : ça commence par un ${l} !` });
 }
 function finQuiz(apres) {
   setTimeout(() => { if (quizAffiche && !quiz) majPasseport(null); }, apres);
@@ -1181,6 +1290,8 @@ async function boucle() {
   let calme = 0;
   while (!arrete) {
     if (window.SELECTION?.pause) { if (accueilEnCours) microUnique.annulerAccueil(); await attendre(200); continue; }
+    if (finLive!==2 && (verrouillee() || (manche.phase!=='attente' && Date.now()>=manche.fin))) { await attendre(100); continue; }
+    annonces.purger();
     if (!file.length && window.V2 && V2.parole && V2.parole()) { await attendre(250); continue; } // Nina interviewe sur le terrain : on attend qu'elle ait fini de parler
     if (tirs || window.SPECTACLE?.evenementEnCours?.()) { await attendre(220); continue; }
     // Hors événement jouable en cours, une fiche passe avant tout le reste.
@@ -1193,20 +1304,23 @@ async function boucle() {
       continue;
     }
     if (annonces.length) {
+      // La fiche passe toujours avant la file des annonces.
       const a = annonces.shift();
       const o = typeof a === 'string' ? { t: a } : a;
       if (o.quiz && o.quiz !== quiz) continue;
       if (o.expire && Date.now() > o.expire) continue; // un merci arrivé trop tard : le message à l'écran a suffi
       if (o.siJuge && !(o.qui && o.qui.juge && o.qui.juge.verdict === o.siJuge)) continue;
       if (o.faire) o.faire();
-      if (o.microSeul) { await speakerineDit(o.microSeul); await pauseEntreTours(300); continue; } // Nina seule (un commentaire)
-      if (o.sketch) { await jouerSketch(o.sketch, () => file.length || o.arret?.()); await pauseEntreTours(300); continue; } // dialogue Dédé / Nina
+      if (o.microSeul) { await speakerineDit(o.microSeul,false,o); await pauseEntreTours(300); continue; } // Nina seule (un commentaire)
+      if (o.sketch) { await jouerSketch(o.sketch, () => !valide(o) || file.length || o.arret?.()); await pauseEntreTours(300); continue; } // dialogue Dédé / Nina
       prechargerMicro();
       let opt = o;
-      const ditMicro = !!o.micro && await direMicro(o.micro);
+      const ditMicro = !!o.micro && await direMicro(o.micro,false,null,null,null,'annonce',{annonce:o});
+      if (!valide(o) || (verrouillee() && finLive!==2)) continue;
       if (ditMicro) opt = Object.assign({}, o, { qui: null }); // le speaker a dit le nom : Dédé ne le répète pas
       if (file.length && !o.faire) continue;
       if (o.sifflet) await coupDeSifflet();
+      if (!valide(o)) continue;
       expression(o.expr || 'content');
       if (o.crie) son('colere');
       if (o.special === 'choc') son('choc');
@@ -1216,7 +1330,7 @@ async function boucle() {
       if (file.length && !o.faire) continue;
       if (!voixDedePrete()) bulle(o.t, o.crie || o.gros);
       await parler(o.t, false, tonA, null, opt);
-      if (o.apres) await o.apres();
+      if (o.apres && valide(o)) await o.apres();
       await pauseEntreTours(500);
       continue;
     }
@@ -1323,12 +1437,12 @@ function lancerMagie(id, v) {
 // ---------- Tirs au but : tout le monde tire en même temps (gauche, milieu, droite), Dédé plonge ----------
 let tirs = null, dernierTirs = Date.now() - 90000;
 const actifs = () => joueursActifs().length;
-const occupe = () => !!(quiz || tirs || courant || finLive !== 0 || window.SPECTACLE?.evenementEnCours?.());
+const occupe = () => !!(verrouillee() || quiz || tirs || courant || finLive !== 0 || window.SPECTACLE?.evenementEnCours?.());
 // Le décompte et la remise de la coupe ont leur propre espace. On diffère
 // seulement le DÉPART d'une animation, sans déplacer un point ni écourter un tir.
 function placePour(type) {
   const ms = {tirs:40000, quiz:58000, var:70000, conference:85000}[type];
-  return !window.V2?.cerem?.enCours && manche.fin-Date.now() > ms;
+  return manche.phase==='jeu' && !window.V2?.cerem?.enCours && manche.fin-Date.now() > ms;
 }
 function choixTir(texte) {
   const ch = String(texte).trim().match(/^([123])(\uFE0F?\u20E3)?$/);
@@ -1356,7 +1470,7 @@ async function lancerTirs() {
   const majCg = setInterval(() => { if (!tirs) return; $('cg-chrono').textContent = Math.max(0, Math.ceil((tirs.t + 20000 - Date.now()) / 1000)) + ' s'; $('cg-n').textContent = tirs.choix.size ? tirs.choix.size + ' tir' + (tirs.choix.size > 1 ? 's' : '') : ''; }, 300);
   son('sifflet');
   await speakerineDit('Tirs au but ! Écris 1, 2 ou 3 pour choisir où tu tires !', true);
-  if (!tirs.annule) await dedeDit(tirer(REPLIQUES.tirs.debut), 'crie', false);
+  if (!tirs.annule && Date.now()-tirs.t<15000) await dedeDit(tirer(REPLIQUES.tirs.debut), 'crie', false);
   while (!tirs.annule && Date.now() < tirs.t + 20000) await attendre(300);
   clearInterval(majCg);
   if (tirs.annule) { tirs=null; return false; }
@@ -1398,8 +1512,8 @@ async function dedeDit(t, ton, sifflet) {
 // Terrain et studio attendent tous les deux le début audible.
 function ninaVoix(texte, debut) { return direMicro(texte,false,null,null,debut); }
 const ninaPrepare = t => { if (speakerActif()) SPEAKER.preparer(t).catch(() => {}); };
-async function speakerineDit(t, gong) {
-  if (speakerActif()) return direMicro(t,gong);
+async function speakerineDit(t, gong, annonce) {
+  if (speakerActif()) return direMicro(t,gong,null,null,null,'annonce',{annonce});
   if (R.voix && R.speaker !== false && sonActif) return false;
   const m = $('micro');
   m.querySelector('span').textContent = t; m.classList.add('on');
@@ -1481,7 +1595,7 @@ async function traiter(e) {
     $('bulle').classList.remove('ancienne','longue','cri');
     $('b-qui').textContent = R.nom + ' lit la fiche de ' + e.nom;
     $('b-texte').textContent = '…';
-    await attendre(450);
+    await attendre(250);
     if (arrete || finLive===2) return;
     const [appel] = morceauxAppel(e);
     let appele = false;
@@ -1493,7 +1607,7 @@ async function traiter(e) {
     }
     // Les temps de lecture de la fiche et du verdict dépendent de la scène,
     // jamais du temps mis par Piper, le réseau ou un onended manquant.
-    await attendre(2650);
+    await attendre(2400);
     if (arrete || finLive===2) return;
     const x = await promesse;
     if (arrete || finLive===2) return;
@@ -1530,6 +1644,7 @@ async function traiter(e) {
       confettis(60);
       if (!enPaysage()) annonce('vert', 'ps', 'FREE PALESTINE', `${e.nom} est sélectionné !`, 3500);
     }
+    const pointsAvant=J.joueurs[e.id]?.pts||0;
     if (admis) {
       J.admis++;
       if (e.pays) ajouterPoints(e.pays, 10, undefined, e, 'selection');
@@ -1541,9 +1656,12 @@ async function traiter(e) {
       son('refoule');
       sortir(e, false, 400);
     }
+    const prime=(J.joueurs[e.id]?.pts||0)-pointsAvant;
+    $('p-raison').textContent=admis ? '+'+prime+' pts de sélection' : 'Pas de bonus · tes points restent acquis';
+    window.V2?.verdict?.(e,admis,prime);
     sauverJour(); majStats();
     await attendre(3100);
-    if (!arrete && !file.length && !finLive) {
+    if (!arrete && !file.length && !finLive && !verrouillee() && manche.fin-Date.now()>5000) {
       // Une confirmation n'est jamais en concurrence avec l'appel suivant.
       if (palestine) direMicro(FREE_PALESTINE, false, null, 'Free Palestine ! 🇵🇸');
       else if (admis && verdictLu && estActif(sv) && !window.V2?.parole?.() && !annonces.length) {
@@ -1561,6 +1679,8 @@ async function traiter(e) {
     const fiche=SPECT.get(e.id);
     if (fiche?.entree===e) fiche.entree=null;
     courant=null;
+    if (!arrete) majFile();
+    if (!arrete && manche.phase==='dernier') finManche();
   }
 }
 
@@ -1646,6 +1766,7 @@ function majObjectif() {
 function majPasseport(e) {
   quizAffiche = false;
   const page = $('page');
+  delete page.dataset.verdict;
   $('tampon').className = '';
   page.classList.toggle('est-vip', !!(e && e.vip));
   page.classList.toggle('ouvert', !e);
@@ -2088,8 +2209,11 @@ const microUnique = Interventions.creer({
   incident: () => { santeAudio.incidents++; }
 });
 function auMicro(fn, type = 'ambiance', options) {
-  if (arrete || (file.length && !courant && Interventions.niveau[type] < Interventions.niveau.appel)) return Promise.resolve(false);
-  return microUnique.confier(type, fn, options);
+  const id=manche.id;
+  const permis = () => !arrete && id===manche.id && (!options?.annonce || valide(options.annonce)) &&
+    (Interventions.niveau[type]>=Interventions.niveau.appel || finLive===2 || (!verrouillee() && (!file.length || !!courant)));
+  if (!permis()) return Promise.resolve(false);
+  return microUnique.confier(type, signal=>permis() && fn(signal), options);
 }
 function borne(p, ms, annuler) {
   return new Promise(resolve => {
@@ -2207,7 +2331,7 @@ async function jouerClips(ids, texte, ton, genre, opt) {
     } else if (ids[0]?.startsWith('n_')) {
       const prenom = await voix(ids[0]); if (prenom) fichiers.unshift(prenom);
     }
-    if (signal.aborted) return false;
+    if (signal.aborted || (opt?.match && !valide(opt))) return false;
     if (!phrase || !fichiers[0]) { santeAudio.incidents++; return false; }
     const effacer = () => coach.classList.remove('parle');
     signal.addEventListener('abort',effacer,{once:true});
@@ -2353,6 +2477,7 @@ function prechargerMicro(e) {
 }
 function direMicro(texte, gong, suite, ecrit, terrain, type='annonce', options) {
   if (!texte || !speakerActif()) return Promise.resolve(false);
+  if (options?.annonce) options={...options,avant:options.annonce.expire};
   return auMicro(async signal => {
     const m = $('micro');
     const effacer = () => m.classList.remove('on');
@@ -2373,7 +2498,7 @@ function direMicro(texte, gong, suite, ecrit, terrain, type='annonce', options) 
         if (signal.aborted) return false;
         if (options?.avant && Date.now() >= options.avant) { statsAccueils.obsoletes++; return false; }
         if (pcm && await moteurPret()) {
-          if (signal.aborted || (options?.avant && Date.now()>=options.avant)) return false;
+          if (signal.aborted || (options?.annonce && !valide(options.annonce)) || (options?.avant && Date.now()>=options.avant)) return false;
           const debut = () => afficher(t === texte && ecrit || t);
           const ok = await SPEAKER.jouer(pcm,AC,debut,signal).catch(()=>false);
           if (signal.aborted) return false;
@@ -2381,7 +2506,7 @@ function direMicro(texte, gong, suite, ecrit, terrain, type='annonce', options) 
         }
         if (signal.aborted) return false;
         santeAudio.incidents++;
-        if (type === 'appel' || type === 'accueil') return false;
+        if (type === 'appel' || type === 'accueil' || type==='resultat' || (options?.annonce && !valide(options.annonce))) return false;
         const [id, ligne] = /bienvenue/i.test(t) ? ['bienvenue','Bienvenue au stade ! Écris ton pays et dis-nous pourquoi Dédé doit te choisir !']
           : /cadeau|merci pour/i.test(t) ? ['merci','Merci pour ton cadeau ! Dédé, t’as vu ça ?']
           : ['secours','Une seconde, je règle mon micro. Dédé, à toi !'];
@@ -2625,9 +2750,9 @@ function recevoirBrut(o) {
   if (!d || typeof d !== 'object') return;
   type = TYPES[type] || type;
   const mid = d.common?.msgId || d.msgId || o.msgId;
-  if (mid && String(mid)!=='0' && ['chat','gift','member'].includes(type)) {
+  if (mid && String(mid)!=='0' && ['chat','gift','member','like','follow','share','subscribe','WebcastSocialMessage'].includes(type)) {
     const k=type+':'+mid;
-    if (messagesVus.has(k)) return;
+    if (messagesVus.has(k)) { suivi.doublons++; return; }
     messagesVus.add(k);
     if (messagesVus.size>1500) messagesVus.delete(messagesVus.values().next().value);
   }
@@ -2769,7 +2894,11 @@ $('reglages').addEventListener('change', e => {
   if (e.target.id === 'r-manche' && !finLive && !manche.rush) {
     // Ajouter le delta sans effacer le temps joué ni les points.
     const t=Date.now();
-    manche.fin = lance ? Math.max(t+30000, manche.fin+dureeManche()-dureeAvant) : t+dureeManche();
+    if (manche.phase==='attente') manche.duree=dureeManche();
+    if (manche.phase==='jeu') {
+      manche.fin=Math.max(t+30000, manche.fin+dureeManche()-dureeAvant);
+      manche.duree=dureeManche();
+    }
     if (manche.fin-t>60000) manche.alerte=false;
     majChrono(manche.fin-t);
   }
@@ -3021,7 +3150,8 @@ function lancer() {
     window.REGIE?.fermer();
   }
   lance = true;
-  manche = nouvelleManche(manche.n);
+  manche.duree=dureeManche();
+  if (manche.phase==='jeu') manche.fin=Date.now()+manche.duree;
   majChrono(manche.fin-Date.now());
   // Ouverture dialoguée de Dédé et Nina (animateur.js) ; sinon l'ancien petit accueil
   if (!file.length && !annonces.length) annonces.push((window.ANIMATEUR && window.ANIMATEUR.intro && window.ANIMATEUR.intro()) || { t: bienvenue(), expr: 'content', micro: 'Bienvenue au stade, la team ! Coach Dédé est dans la place.' });
@@ -3069,7 +3199,7 @@ function arretImmediat() {
   reveilJoueur?.();
   window.SPEAKER?.arreter?.();
   try { verrou?.release().catch(()=>{}); } catch (_) {}
-  file.length = 0; annonces.length = 0; ARRIVEES.length = 0;
+  file.length = 0; annonces.length = 0; ARRIVEES.length = 0; reportes.length=0;
   etat('jeu arrêté', false);
 }
 $('arret-jeu').addEventListener('click', arretImmediat);
@@ -3152,8 +3282,8 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { interventions: () => ({...microUnique.etat(), ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, ctx: { interviewPossible: e => !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
-  reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), prolonger: ms => { manche.fin += ms; }, finirManche: () => { manche.fin = Date.now(); }, suspension: () => bloque };
+  reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), reste:resteActuel, prolonger: ms => { if (manche.phase!=='attente') manche.fin += ms; }, finirManche: () => { if (manche.phase==='jeu' || manche.phase==='prolongation') {manche.force=true; manche.fin=Date.now();} }, suspension: () => bloque };
 }

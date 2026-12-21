@@ -149,6 +149,45 @@
     V2.vie.b1 = b; V2.vie.b2 = b2;
     cycleEquipe();
   }
+  // Trois circuits, les mêmes cinq joueurs de décor. Le ballon rejoint le pied
+  // du partenaire. Les courses ne remplacent jamais une cérémonie ni une fiche.
+  let circuit=0;
+  async function permuter(tok) {
+    if (tok!==fct.token || V2.cerem?.enCours || V2.gags?.enCours || V2.vie.occupe) return;
+    const ex=++circuit%3;
+    const cibles=[
+      POS_EQ, [[122,406],[47,437],[291,441],[225,403],[177,386]],
+      [[70,438],[144,396],[233,403],[304,444],[178,360]]
+    ][ex];
+    const b=V2.vie.b1,b2=V2.vie.b2;
+    b.vis=b2.vis=false;
+    V2.vie.circuit=circuit;
+    const etape=ex===1?'sprint':ex===2?'triangle':'relais';
+    V2.vie.exercice=etape;
+    const libre=()=>!V2.vie.occupe && V2.dedeLibre!==false && !D.st.talk && !V2.cerem?.enCours;
+    if(libre()) D.aller([180,275,93][ex],464,82);
+    await Promise.all(EQUIPE.map(async (a,i)=>{
+      if (ex===1) await a.aller(a.x, a.y+(i%2?34:-32),true,86);
+      if (tok!==fct.token) return;
+      await a.aller(...cibles[i],true,96+i*7);
+      if (tok===fct.token) a.mode=i===2?'jongle':i===4?'etire':'regarde';
+    }));
+    if(tok!==fct.token) return;
+    b.vis=b2.vis=true;
+    if(libre()) D.viser(EQUIPE[0].x,EQUIPE[0].y);
+    const passes=ex===2?[0,4,3,1,0]:ex===1?[0,3,1,0]:[0,1,0];
+    for(let i=1;i<passes.length && tok===fct.token;i++){
+      const p=EQUIPE[passes[i-1]],q=EQUIPE[passes[i]],sens=Math.sign(q.x-p.x);
+      b.pose(p.x+6*sens,p.y,0); p.kick(); await sleep(145);
+      if(tok!==fct.token) return;
+      const d=Math.hypot(q.x-p.x,q.y-p.y);
+      await b.vol(p.x+6*sens,p.y,q.x-6*sens,q.y,.37+d/208,8+d*.16);
+      if(tok!==fct.token) return;
+      if(libre())D.viser(q.x,q.y);
+      q.mode='regarde'; await sleep(185);
+    }
+    if(tok===fct.token && libre())D.cesser();
+  }
   async function cycleEquipe() {
     const tok = ++fct.token;
     const [A, B, C, E1, E2] = EQUIPE, b = V2.vie.b1;
@@ -158,11 +197,14 @@
     const sync = () => { b2.pose(C.x + 3, C.y - 1, 0); };
     let t0 = performance.now(); V2.tick.push(function jg() { if (tok !== fct.token) { V2.tick.splice(V2.tick.indexOf(jg), 1); b2.vis = false; return; } const f = (((performance.now() - t0) / 1000 + C.ph) % .55) / .55; b2.pose(C.x + 3, C.y, 8 + 38 * Math.sin(Math.PI * Math.min(1, f * 1.0))); });
     b.vis = true; b.pose(A.x + 6, A.y, 0);
+    let echanges=0;
     while (tok === fct.token) {
+      if(++echanges%3===0) await permuter(tok);
       for (const [P, Q] of [[A, B], [B, A]]) {
         if (tok !== fct.token) return;
-        P.kick(); await sleep(180);
+        P.kick(); await sleep(180); if (tok!==fct.token) return;
         await b.vol(P.x + (Q.x > P.x ? 6 : -6), P.y, Q.x - (Q.x > P.x ? 6 : -6), Q.y, 1.0 + Math.abs(P.x - Q.x) / 260, 28);
+        if (tok!==fct.token) return;
         Q.mode = 'regarde'; await sleep(320);
         if (Math.random() < .12 && tok === fct.token) { E1.mode = pick(['trot', 'etire', 'regarde']); }
       }
@@ -170,14 +212,14 @@
     }
   }
   function arreterPasses() { fct.token++; if (V2.vie.b1) V2.vie.b1.vis = false; if (V2.vie.b2) V2.vie.b2.vis = false; }
-  function reprise() { EQUIPE.forEach((a, i) => { a.mode = 'trot'; a.aller(POS_EQ[i][0], POS_EQ[i][1], false, 60).then(() => { a.mode = 'trot'; }); }); setTimeout(cycleEquipe, 2400); }
+  function reprise() { const n=fct.token; EQUIPE.forEach((a, i) => { a.mode = 'trot'; a.aller(POS_EQ[i][0], POS_EQ[i][1], false, 60).then(() => { a.mode = 'trot'; }); }); setTimeout(()=>{if(n===fct.token)cycleEquipe();}, 2400); }
   function equipeCelebre(code) {
     const qui = EQUIPE.find(a => a.o.pays === code) || pick(EQUIPE);
-    fct.token++; // arrête les passes
+    const n=++fct.token; // arrête les passes
     V2.vie.b1.vis = false; V2.vie.b2.vis = false;
     const cx = qui.x, cy = qui.y;
     EQUIPE.forEach((a, i) => { if (a === qui) { a.mode = 'joie'; a.aller(a.x + rnd(-20, 20), a.y + 14, true, 120).then(() => { a.mode = 'glisse'; setTimeout(() => { a.mode = 'joie'; }, 700); }); } else { a.mode = 'trot'; a.aller(cx + (i % 2 ? 26 : -26) + rnd(-8, 8), cy + rnd(0, 18), true, 130).then(() => { a.mode = 'joie'; }); } });
-    setTimeout(() => { EQUIPE.forEach((a, i) => { a.mode = 'trot'; a.aller(POS_EQ[i][0], POS_EQ[i][1], false, 60).then(() => { a.mode = 'trot'; }); }); setTimeout(cycleEquipe, 2200); }, 4600);
+    setTimeout(()=>{if(n===fct.token)reprise();},4600);
   }
 
   // ---------------------------------------------------------------- les joueurs de la file (les spectateurs)
@@ -212,11 +254,12 @@
   };
   V2.sortir = function (e, admis, delai) {
     const a = ACT.get(e.n); if (!a) return;
+    const style=hash(e.id+e.n)%3;
     a.exiting = true;
     const autres = [...ACT.values()].filter(x => x !== a && !x.exiting);
     setTimeout(async () => {
       if (admis) {
-        a.mode = 'joie'; a.sauter(20, 3); publicFn.joie(1900); D.viser(a.x, a.y); setTimeout(() => D.cesser(), 1400);
+        a.mode = ['joie','salue','danse'][style]; a.sauter(14+style*4,2+style); publicFn.joie(1900); D.viser(a.x, a.y); setTimeout(() => D.cesser(), 1400);
         D.aller(a.x - 24, a.y - 62, 110).then(() => { setTimeout(() => D.aller(180, 458, 80), 1300); });
         autres.forEach(x => { if (x.slot >= 0) { x.mode = 'applaudit'; setTimeout(() => { if (x.slot >= 0) x.mode = 'trot'; }, 1500); } });
         if (!(window.V2.entretien && window.V2.entretien(a, e))) {
@@ -224,9 +267,10 @@
           a.detruire(); ACT.delete(e.n);
         }
       } else {
-        a.mode = 'tristesse'; V2.vie.reaction('oh'); snd(Math.random() < .35 ? 'rires' : 'ooh');
+        a.mode = ['tristesse','peur','regarde'][style]; V2.vie.reaction('oh'); snd(Math.random() < .35 ? 'rires' : 'ooh');
         autres.forEach(x => { if (x.slot >= 0) { x.mode = 'peur'; setTimeout(() => { if (x.slot >= 0) x.mode = 'trot'; }, 1100); } });
-        await sleep(900); await a.aller(-70, a.y + 10, false, 50);
+        if(style===2){ a.mode='salue'; await sleep(500); a.mode='tristesse'; }
+        await sleep(700); await a.aller(style===1?425:-70, a.y + 10, style===1, style===1 ? 114 : 71);
         a.detruire(); ACT.delete(e.n);
       }
     }, delai || 0);
@@ -310,7 +354,7 @@
     surveiller(coach, 'parle', 'dede'); surveiller(micro, 'on', 'nina');
   })();
   V2.vie = {
-    occupe: false, b1: null, b2: null,
+    circuit:0, exercice:'passes', occupe: false, b1: null, b2: null,
     reaction(t) { if (t === 'oh') publicFn.huee(1200); else if (t === 'joie') publicFn.joie(); },
     poussiere(x, y) { for (let i = 0; i < 8; i++) { const e = mk('div', 'puff fx', fxl, `left:${x + (i - 3.5) * 10}px;top:${y - 4}px;width:14px;height:14px;background:radial-gradient(circle,#c9b98a,#b8a97a 60%,#b8a97a00)`); e.animate([{ transform: 'translate(0,0) scale(.5)', opacity: .8 }, { transform: `translate(${(i - 3.5) * 8}px,-14px) scale(2)`, opacity: 0 }], { duration: 700 }).onfinish = () => e.remove(); } },
     fumee(d) { for (let i = 0; i < 7; i++) setTimeout(() => { [-1, 1].forEach(s => { const e = mk('div', 'puff fx', fxl, `left:${d.x + s * 17}px;top:${d.y - 810 * V2.BASE * depth(d.y)}px;width:14px;height:14px`); e.animate([{ transform: 'translate(0,0) scale(.4)', opacity: .9 }, { transform: `translate(${s * 18}px,-34px) scale(1.7)`, opacity: 0 }], { duration: 900 }).onfinish = () => e.remove(); }); }, i * 110); },
@@ -340,6 +384,31 @@
     V2.vie.eclat(40, ['#ffd23a', '#fff', '#ff4b5c', '#4b9bff'], 180, 330, 150, 1800, 6);
   };
   // la ola, les huées… déclenchées par le jeu
+  // Les remerciements occupent les tribunes, sans interrompre une candidature.
+  let donateurs=new Set(), merciT, moment=0;
+  V2.merciTribune=nom=>{
+    if (donateurs.size<80) donateurs.add(nom);
+    if(merciT)return;
+    merciT=setTimeout(()=>{
+      merciT=null;
+      const groupe=Array.from(donateurs); donateurs.clear();
+      if(window.SELECTION.arrete() || V2.cerem?.enCours)return;
+      const noms=groupe.slice(0,3).map(n=>n.slice(0,13)).join(', ');
+      const el=mk('div','merci-tribune',V2.root);
+      el.textContent='★ Merci '+noms+(groupe.length>3?' et la tribune !':' !');
+      setTimeout(()=>el.remove(),3000);
+      if(V2.vie.occupe || V2.gags?.enCours)return;
+      const id=moment++%3;
+      if(id===0) publicFn.ola();
+      if(id===1) publicFn.fumi(3);
+      if(id===2) publicFn.joie(2300,true);
+      EQUIPE.forEach((a,i)=>setTimeout(()=>{
+        if(V2.cerem?.enCours || V2.vie.occupe)return;
+        a.sauter(14+i,2); const pose=['salue','danse','applaudit'][id];
+        a.mode=pose; setTimeout(()=>{if(a.mode===pose)a.mode=i===2?'jongle':'trot';},1350);
+      },120*i));
+    },650);
+  };
   V2.sync = () => { };
 
   // ---------------------------------------------------------------- boucle

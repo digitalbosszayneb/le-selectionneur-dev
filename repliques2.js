@@ -120,7 +120,6 @@
     "Ils nous avaient enterrés, on est revenus avec la pelle !",
     "Appelez les journalistes ! Non, attendez, je vais me recoiffer.",
     "Je dédie cette victoire à ma moustache. Elle a tout vu.",
-    "On a gagné ! Enfin, vous avez gagné. Mais j'ai crié très fort, donc c'est un peu moi aussi.",
     "Cette victoire, c'est la mienne. Et la tienne. Surtout la mienne.",
     "Je suis tellement ému que j'ai plus de mots. C'est rare, profites-en.",
     "Quel match ! Même mon cardiologue a applaudi.",
@@ -274,8 +273,8 @@
     ],
     nina: {
       intro: [
-        "Mesdames et messieurs, le coach Dédé répond à vos questions. Enfin, il répond à côté. Posez-les en commentaire, avec un point d'interrogation !",
-        "Conférence de presse. Écrivez votre question avec un point d'interrogation. Le coach fera semblant de réfléchir.",
+        "Tu veux poser une question au coach ? Mets un point d’interrogation. Dédé va encore répondre à côté !",
+        "Conférence de presse. Écris ta question avec un point d'interrogation. Le coach fera semblant de réfléchir.",
         "Les journalistes sont installés, les flashs sont prêts. Il ne manque plus que des questions, et la modestie de Dédé."
       ],
       vide: [

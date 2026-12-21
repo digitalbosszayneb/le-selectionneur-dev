@@ -10,9 +10,23 @@
   const ROW = 42, NB = 5;
   const T = V2.tableau = { rangs: [], retard: {}, derBanniere: 0, derNina: 0, derDede: 0, matchN: -1, phase: 0 };
 
-  // ---- les règles, en quatre lignes (toujours visibles, au-dessus de l'écran géant) ----
-  const how = mk('div', '', sc); how.id = 'v2how';
-  how.innerHTML = '<div><b>💬</b> Écris ton pays : <em>+1 point</em></div><div><b>✍️</b> + pourquoi : sélection <em>+10</em></div><div><b>🏆</b> N°1 à la fin du match gagne</div><div id="how-x2"><b>⏱</b> 30 dernières sec : <em>points ×2</em></div>';
+  // Trois étapes permanentes, même pendant un dialogue ou une remise de coupe.
+  const how=mk('div','',sc); how.id='v2how';
+  how.innerHTML='<div><b>1</b> Écris ton pays <em>+1</em></div><div><b>2</b> Dis pourquoi Dédé doit te choisir</div><div><b>3</b> Fais gagner ton pays</div><div id="how-x2">Sélection <em>+10 pts</em></div>';
+  const suite=how.lastElementChild;
+  const recu=mk('div','',jh); recu.id='recu-match';
+  let recuT;
+  V2.recu=(nom,texte)=>{
+    recu.textContent=String(nom).slice(0,18)+' · '+texte;
+    recu.className='on';
+    clearTimeout(recuT); recuT=setTimeout(()=>{recu.className='';},1750);
+  };
+  V2.verdict=(e,ok,prime)=>{
+    const page=document.getElementById('page');
+    page.dataset.verdict=ok?'oui':'non';
+    page.querySelector('#p-nom').textContent=e.nom;
+    page.querySelector('#p-raison').textContent=ok ? '+'+prime+' pts pour '+nom(e.pays) : 'Pas de bonus · tes points restent acquis';
+  };
 
   // ---- le tableau (dans l'écran géant) ----
   const jb = mk('div', '', jh); jb.id = 'jb';
@@ -63,7 +77,7 @@
   // ---- dépassements, nouveau leader, remontada ----
   function suivre(codes, top, chef) {
     const av = T.rangs; T.rangs = codes;
-    if (!av.length || chef < 3) return;
+    if (!av.length || chef < 3 || X().interventions().enSelection) return;
     let evt = null;
     // le leader a-t-il changé ?
     if (codes[0] && av[0] && codes[0] !== av[0]) evt = { type: 'lead', code: codes[0], battu: av[0] };
@@ -109,14 +123,19 @@
     if (a && n - T.derNina > 35000) {
       T.derNina = n;
       const t = genre === 'remontada' ? pick([`Remontada ! ${p} était à ${retard} points et passe en tête !`, `Incroyable ! ${p} revient de très loin et prend la tête !`]) : pick([`Retournement de situation ! ${p} passe en tête !`, `${p} prend la tête du match ! Ça change !`]);
-      a.unshift({ microSeul: t, expire: n + 12000 });
+      a.unshift({ microSeul: t, expire: n + 3500, score:JSON.stringify(liste().slice(0,2)) });
     }
   }
 
   // ---- les points gagnés, exactement (fournis par le moteur) ----
   const SRC = { selection: ' SÉLECTION', quiz: ' QUIZ', tir: ' TIR AU BUT', chat: '' };
   V2.points = function (code, pts, qui, source, rush) {
-    rendu();
+    // Une seule reconstruction par frame quand une vague de commentaires arrive.
+    if(!T.scoreFrame) {
+      T.scoreFrame=true;
+      rendu();
+      requestAnimationFrame(()=>{T.scoreFrame=false;});
+    } else demander();
     const o = ROWS.get(code), n = Date.now();
     const txt = '+' + pts + (SRC[source] || '') + (rush && source === 'chat' ? ' (×2)' : '');
     if (o) {
@@ -133,17 +152,31 @@
   // ---- chronomètre, temps additionnel, compte à rebours ----
   const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   V2.chrono = function (reste, m) {
+    jb.dataset.phase=m.phase;
+    if (m.phase!=='jeu' && m.phase!=='prolongation') {
+      const attente=m.phase==='attente';
+      V2.finMatch();
+      jb.classList.remove('urgent','rush'); suite.classList.remove('on');
+      elT.textContent=attente?'ÉCHAUFFEMENT':'MATCH '+m.n;
+      elC.textContent=attente?mmss(Math.ceil(m.duree/1000)):'0:00';
+      elM.textContent=attente?'Le chrono attend ton pays':m.phase==='dernier'?'Dernière action':'Coup de sifflet final';
+      suite.innerHTML='Sélection <em>+10 pts</em>';
+      vide.innerHTML=attente?'<strong>À toi de lancer le match !</strong><span>« Belgique, je tire en pleine lucarne ! »</span>':'Dernière action du match';
+      return;
+    }
     const s = Math.max(0, Math.ceil(reste / 1000)), fin = X() && X().finLive && X().finLive();
     elC.textContent = mmss(s); elT.textContent = fin ? 'DERNIER MATCH' : 'MATCH ' + m.n;
     if (s > 10 && jc10.className) { jc10.className = ''; if (V2.vig) V2.vig.classList.remove('on'); } // le dernier chiffre du compte à rebours ne reste jamais collé à l'écran après un match
+    vide.textContent='Écris ton pays pour marquer le premier point !';
     const rush = !!m.rush;
+    if(m.phase==='prolongation') elT.textContent='PROLONGATION';
     jb.classList.toggle('rush', rush); jb.classList.toggle('urgent', s <= 10);
-    document.getElementById('how-x2').classList.toggle('on', rush);
-    elM.textContent = rush ? '⏱ TEMPS ADDITIONNEL · POINTS ×2' : s <= 60 ? '⚠ DERNIÈRE MINUTE !' : 'N°1 à la fin gagne 🏆';
+    suite.classList.toggle('on',rush); suite.innerHTML=rush?'Sprint final <em>points ×2</em>':'Sélection <em>+10 pts</em>';
+    elM.textContent = rush ? '30 dernières secondes · ×2' : m.phase==='prolongation' ? 'Départage les pays !' : s <= 60 ? 'DERNIÈRE MINUTE !' : 'Premier à la fin = 🏆';
     const M = window.MUSIQUE;
     if (s > 61) { if (T.phase) { T.phase = 0; M && M.mode('calme'); } return; }
     if (s <= 60 && T.phase < 1) { T.phase = 1; M && M.mode('chaud'); V2.snd && V2.snd('ooh'); }
-    if (s <= 30 && T.phase < 2) { T.phase = 2; V2.snd && V2.snd('klaxon'); V2.secousse && V2.secousse(.4); }
+    if (rush && T.phase < 2) { T.phase = 2; V2.snd && V2.snd('klaxon'); V2.secousse && V2.secousse(.4); }
     if (s <= 10 && s >= 1) {
       if (T.phase < 3) { T.phase = 3; M && M.mode('tension'); nina10(); }
       jc10.textContent = s; jc10.className = 'on'; void jc10.offsetWidth; jc10.className = 'on bat';
@@ -155,9 +188,9 @@
   function nina10() {
     const L = liste(), a = X() && X().annonces, n = Date.now(); if (!a || !L.length || n - T.derNina < 15000) return; T.derNina = n;
     const ecart = L[1] ? L[0][1] - L[1][1] : L[0][1];
-    a.unshift({ microSeul: ecart <= 4 && L[1] ? `Dix secondes ! ${nom(L[0][0])} devance ${nom(L[1][0])} de seulement ${ecart} point${ecart > 1 ? 's' : ''} ! Tout peut basculer !` : `Dix secondes ! ${nom(L[0][0])} est en tête, mais tout peut encore basculer !`, expire: n + 7000 });
+    a.unshift({ score:JSON.stringify(L.slice(0,2)), microSeul: ecart===0 ? 'Dix secondes, égalité en tête ! Qui va passer devant ?' : ecart <= 4 && L[1] ? `Dix secondes ! ${nom(L[0][0])} devance ${nom(L[1][0])} de seulement ${ecart} point${ecart > 1 ? 's' : ''} ! Tout peut basculer !` : `Dix secondes ! ${nom(L[0][0])} est en tête, mais tout peut encore basculer !`, expire: n + 1100 });
   }
-  V2.finMatch = () => { jc10.className = ''; if (V2.vig) V2.vig.classList.remove('on'); T.phase = 0; };
+  V2.finMatch = () => { clearTimeout(tBan); jr.className=''; jc10.className = ''; if (V2.vig) V2.vig.classList.remove('on'); T.phase = 0; };
 
   // ---- la coupe du jour (victoires par pays) : à part du match ----
   function majCoupe() {

@@ -135,7 +135,7 @@
     const p0 = `<div class="evt-micros"><b>🎤</b><b>🎤</b><b>🎤</b></div>`;
     flash(); x.son('foule');
     panneau('conf', `<h3>🎤 CONFÉRENCE DE PRESSE</h3><div class="evt-cas">Coach Dédé, devant les journalistes</div><div class="evt-sous">Pose ta question en commentaire, avec un point d'interrogation ?</div>${p0}`);
-    await nina(hasard(N.intro || ['Conférence de presse du coach Dédé. Posez vos questions, il y répondra à côté.']), true);
+    await nina(hasard(N.intro || ['Conférence de presse du coach Dédé. Pose ta question, il va répondre à côté.']), true);
     await dede(L.intro, 'content');
     if (!x.actifs()) return;
     // Réagir à la première question sans laisser la scène immobile pendant 22 secondes.

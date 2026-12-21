@@ -74,7 +74,7 @@
       pret: true, t: Date.now(), v: 1, marche: Math.round((Date.now() - t0) / 1000), fps,
       jeu: { arrete: !!s.arrete?.(), demo: !!x.demo, pause: !!s.pause, diffusion: document.body.classList.contains('diffusion'), fin: s.finLive ? s.finLive() : 0, spect: s.nbSpect ? s.nbSpect() : 0, actifs: x.actifs ? x.actifs() : 0, file: x.annonces ? x.annonces.length : 0, occupe: !!(x.occupe && x.occupe()), voixPrete: !!(s.voixPrete && s.voixPrete()), cachee: document.hidden, marge: R.margeTikTok || 0 },
       conn: s.connexion ? s.connexion() : null,
-      match: m ? { n: m.n, reste: Math.max(0, m.fin - Date.now()), rush: !!m.rush, top, coupe, suspendu: b && Date.now() < b.fin ? [nomPays(b.code), Math.round((b.fin - Date.now()) / 1000)] : null } : null,
+      match: m ? { n: m.n, phase:m.phase, reste:s.reste(), rush: !!m.rush, top, coupe, suspendu: b && Date.now() < b.fin ? [nomPays(b.code), Math.round((b.fin - Date.now()) / 1000)] : null } : null,
       stats: J ? { admis: J.admis || 0, refoules: J.refoules || 0, matchs: J.matchs || 0 } : null,
       audio: { piper: window.SPEAKER?.etat?.(), diagnostic:x.santeAudio, etat: ac ? ac.state : 'absent', volumes: s.volumes ? s.volumes() : {}, muet: !!R.muetTout, sons: R.sons !== false, voix: R.voix !== false, voixDede: R.voixDede !== false, speaker: R.speaker !== false, musique: R.musique !== false },
       reg: {

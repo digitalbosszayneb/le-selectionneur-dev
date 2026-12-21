@@ -9,14 +9,21 @@
   const jv = mk('div', '', jh); jv.id = 'jv';
   const tween = (el, x0, y0, x1, y1, dur, arc) => new Promise(res => { let t = 0; const f = (tt, dt) => { t += dt; const p = Math.min(1, t / dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; el.style.left = (x0 + (x1 - x0) * e) + 'px'; el.style.top = (y0 + (y1 - y0) * e - 4 * arc * p * (1 - p)) + 'px'; if (p >= 1) { V2.tick.splice(V2.tick.indexOf(f), 1); res(); } }; V2.tick.push(f); });
 
-  V2.coupe = async function (code, n, mvp, fin) {
+  V2.nul = points => {
+    jv.innerHTML='<small>FIN DU MATCH</small><b>MATCH NUL</b><em></em>';
+    jv.querySelector('em').textContent=points ? points+' pts à égalité · aucun trophée' : 'Aucun point · retour à l’entraînement';
+    jv.className='on'; setTimeout(()=>{jv.className='';},9500);
+    V.equipe.forEach(a=>a.mode='applaudit');
+    V.pub.joie(1200,true);
+  };
+  V2.coupe = async function (code, n, mvp, fin, pts) {
     if (V2.finMatch) V2.finMatch();
     const M = window.MUSIQUE; if (M) { M.mode('chaud'); setTimeout(() => M.mode('calme'), 16000); }
     if (V2.tableau.majCoupe) setTimeout(V2.tableau.majCoupe, 400);
     // 1) l'écran géant : victoire
     jv.innerHTML = `<small>${fin ? 'DERNIER MATCH · ' : ''}VICTOIRE</small><div class="vl"><span class="tr">🏆</span><img src="drapeaux/${code}.svg" alt=""><span class="tr">🏆</span></div><b></b><em></em>`;
     jv.querySelector('b').textContent = nom(code).toUpperCase();
-    jv.querySelector('em').textContent = (n > 1 ? n + 'e victoire de la journée' : '1re victoire de la journée') + (mvp && mvp.nom ? ' · MVP : ' + mvp.nom : '');
+    jv.querySelector('em').textContent = (pts ? pts+' pts · ' : '') + (n > 1 ? n + 'e victoire de la journée' : '1re victoire de la journée') + (mvp && mvp.nom ? ' · MVP : ' + String(mvp.nom).slice(0,16) : '');
     jv.className = 'on'; setTimeout(() => { jv.className = ''; }, 9000);
     if (C.enCours) return; C.enCours = true;
     const E = V.equipe, libre = !V.occupe, S = V2.secrets, els = [];

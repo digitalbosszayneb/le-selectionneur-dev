@@ -242,7 +242,7 @@ button[disabled]{opacity:.45}
     $('alertes').textContent = al.length ? al.join('\n') : 'Aucune alerte audio ou erreur récente.';
 
     const mt = e.match;
-    $('comp').innerHTML = mt ? K('Match', 'n° ' + mt.n + ' · ' + mmss(mt.reste) + (mt.rush ? ' · ×2 !' : '')) +
+    $('comp').innerHTML = mt ? K('Match', 'n° ' + mt.n + ' · ' + (({attente:'Échauffement',podium:'Célébration',dernier:'Dernière fiche',prolongation:'Prolongation '+mmss(mt.reste)})[mt.phase] || mmss(mt.reste)) + (mt.rush ? ' · ×2 !' : '')) +
       (mt.top.length ? mt.top.map((t, i) => K((i + 1) + '. ' + esc(t[0]), esc(t[2]) + ' pts')).join('') : K('Scores', 'personne n\'a encore marqué')) +
       K('Coupe du jour', mt.coupe.length ? mt.coupe.map(x => esc(x[0]) + ' ' + x[1]).join(' · ') : '—') +
       (mt.suspendu ? K('Carton rouge', esc(mt.suspendu[0]) + ' (' + mt.suspendu[1] + ' s)') : '') +
