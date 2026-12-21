@@ -1371,16 +1371,26 @@ async function speakerineDit(t, gong) {
 const nbPersonnes = n => n === 1 ? 'une personne' : n + ' personnes';
 async function jouerSketch(sk, arreter = plusRien) {
   let premierCri = true;
-  for (let i = 0; i < sk.length; i++) {
-    if (i && arreter()) return; // quelqu'un écrit : le sketch s'arrête, le jeu passe avant
-    const etape = sk[i];
-    const prochaine = sk.slice(i+1).find(x => x.m);
-    if (prochaine && !etape.m) ninaPrepare(prochaine.m.replace('{n}',nbPersonnes(NB_SPECT)));
-    if (etape.m) await speakerineDit(etape.m.replace('{n}', nbPersonnes(NB_SPECT)), i === 0);
-    else { await dedeDit(etape.d, etape.ton || 'fache', etape.ton === 'crie' && premierCri); if (etape.ton === 'crie') premierCri = false; }
-    // Marquer la chute, mais libérer tout de suite la parole à la fin du sketch.
-    if (i + 1 < sk.length && !arreter()) await attendre(i + 2 === sk.length ? 300 : 180);
-  }
+  if (!sk?.length || arrete) return false;
+  try {
+    for (let i=0; i<sk.length; i++) {
+      if (arrete || (i && (arreter() || window.SELECTION?.pause))) return false;
+      const etape = sk[i], fin = i+1 === sk.length;
+      const prochaine = sk.slice(i+1).find(x => x.m);
+      if (prochaine && !etape.m) ninaPrepare(prochaine.m.replace('{n}',nbPersonnes(NB_SPECT)));
+      window.V2?.replique?.(etape, fin);
+      if (etape.m) {
+        const lu = await speakerineDit(etape.m.replace('{n}', nbPersonnes(NB_SPECT)), i===0 && !sk.discret);
+        if (lu === false && speakerActif()) return false;
+      } else {
+        const cri = etape.ton === 'crie';
+        await dedeDit(etape.d, etape.ton || 'fache', cri && premierCri);
+        if (cri) premierCri = false;
+      }
+      if (!fin && !arrete && !arreter()) await attendre(etape.temps ?? (i+2===sk.length ? 300 : 180));
+    }
+    return !arrete;
+  } finally { window.V2?.replique?.(null); }
 }
 // Les sketchs dont toutes les répliques de Dédé ont sa voix passent d'abord
 function sketchsDisponibles() {
@@ -2331,6 +2341,31 @@ function mixeur() {
     m.master.connect(m.lim); m.lim.connect(AC.destination);
     m.duck = AC.createGain(); m.duck.connect(m.master); // bruitages et public baissent un peu quand quelqu'un parle
     VOLS.forEach(k => { const g = m[k] = AC.createGain(); g.gain.value = R.muetTout ? 0 : volDe(k); g.connect(k === 'sfx' || k === 'public' ? m.duck : m.master); });
+    // Deux sondes en dérivation. Elles ne renvoient rien vers la sortie.
+    // Les tampons sont réutilisés et suivent la recréation du contexte sur iOS.
+    m.levres = {};
+    for (const piste of ['voix', 'nina']) {
+      if (!AC.createAnalyser) break;
+      try {
+        const sonde = AC.createAnalyser();
+        sonde.fftSize = 512;
+        const signal = new Uint8Array(sonde.fftSize);
+        m[piste].connect(sonde);
+        let pointe = 0, dernier = 0;
+        m.levres[piste] = () => {
+          if (AC !== m.ctx || AC.state !== 'running' || R.muetTout) return 0;
+          const dt = AC.currentTime - dernier;
+          if (dt < .016) return pointe;
+          dernier = AC.currentTime;
+          sonde.getByteTimeDomainData(signal);
+          let energie = 0;
+          for (let i=0; i<signal.length; i+=2) energie += (signal[i]-128)**2;
+          const rms = Math.sqrt(energie / (signal.length/2)) / 128;
+          pointe = Math.max(pointe * Math.exp(-dt * 22), Math.min(1, Math.max(0, (rms-.006)*11)));
+          return pointe;
+        };
+      } catch (_) { /* Animation de base si le navigateur n’a pas de sonde. */ }
+    }
   }
   return MIX;
 }
@@ -3036,7 +3071,7 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { arretImmediat, arrete: () => arrete, ctx: { gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length,  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, ctx: { gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length,  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
   reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), prolonger: ms => { manche.fin += ms; }, finirManche: () => { manche.fin = Date.now(); }, suspension: () => bloque };

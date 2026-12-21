@@ -4,7 +4,7 @@
   'use strict';
   const V2 = window.V2; if (!V2 || !V2.vie) return;
   const { mk, im, act, depth } = V2, D = V2.dede, { sleep, rnd, pick } = V2.vie;
-  const BASEN = .14;
+  const BASEN = .138;
   const F = V2.nina; F.actif = false; F.dernier = 0; F.proba = .3;
 
   // ---- la marionnette (pieds = origine ; coordonnées du buste de la maquette décalées de (-140,-746)) ----
@@ -78,7 +78,7 @@
     bg.u.style.transform = `rotate(${C.la}deg)`; bg.f.style.transform = `rotate(${C.lf}deg)`;
     bm.u.style.transform = `rotate(${C.ma}deg)`; bm.f.style.transform = `rotate(${C.mf}deg)`;
     head.style.transform = `rotate(${C.hd}deg)`;
-    const open = N.parle && Math.floor(t * 8) % 3 !== 2;
+    const open = N.parle && (F.ouverture ?? 0) > .09;
     mc.style.display = open ? 'none' : 'block'; mo.style.display = open ? 'block' : 'none'; bl.style.display = V2.nina.blink ? 'block' : 'none';
     etiq.style.display = F.actif ? '' : 'none';
     if (F.actif) { etiq.style.left = N.x + 'px'; etiq.style.top = (N.y + 3) + 'px'; etiq.style.zIndex = Math.round(N.y) + 1; etiq.style.transform = `translate(-50%,0) scale(${Math.max(.75, depth(N.y) * .82)})`; etiq.style.transformOrigin = '50% 0'; }

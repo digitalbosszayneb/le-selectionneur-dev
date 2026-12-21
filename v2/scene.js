@@ -85,6 +85,7 @@
   mk('div', 'sh', ombre, 'left:-10px;top:-5px;width:120px;height:12px;transform:rotate(9deg);opacity:.55;transform-origin:0 50%');
   mk('div', 'sh', ombre, 'left:-110px;top:-5px;width:120px;height:12px;transform:rotate(-9deg);opacity:.55;transform-origin:100% 50%');
   const rig = mk('div', 'rig', dw);
+  ombre.style.transformOrigin = '0 0';
   const R = {};
   const part = (par, cls, l, t, w, h, ox, oy) => mk('div', 'rg ' + (cls || ''), par, `left:${l}px;top:${t}px;width:${w}px;height:${h}px;transform-origin:${ox}px ${oy}px`);
   const leg = side => { const th = part(rig, '', side * 60 - 62, -326, 124, 150, 62, 10); im('d_thigh', th); const sh = part(th, '', -5, 118, 134, 196, 67, 10); im('d_shin', sh); return { th, sh }; };
@@ -112,7 +113,7 @@
   const D = V2.dede = { x: 180, y: 458, vx: 0, vy: 0, dest: null, bouge: false, phase: 0, face: 1 };
   // Le dessin de Dédé mesure environ 930 px, celui du joueur 258.
   // Même perspective pour les deux, sans cacher la seconde ligne du terrain.
-  const BASE = .13;
+  const BASE = .111; // 103 unités au premier plan, pour 102 chez un joueur à la même profondeur
   const depth = y => Math.max(.35, (y - 200) / 258);
   V2.depth = depth;
   const CH = ['by', 'br', 'sq', 'tr', 'hd', 'hy', 'cp', 'lu', 'lf', 'lh', 'ru', 'rf', 'rh', 'ltr', 'lts', 'lsr', 'lss', 'rtr', 'rts', 'rsr', 'rss', 'sx'];
@@ -142,6 +143,17 @@
     const h = HANDS[m] || ['open', 'open']; ST.hl = h[0]; ST.hr = h[1]; ST.whistle = m === 'whistle';
     root.classList.toggle('hot', m === 'angry');
   };
+  // Une réaction du partenaire écoute l'autre voix. Une action de jeu garde la priorité.
+  let intention = null;
+  V2.replique = (ligne, fin) => {
+    intention = ligne ? { ligne, fin, debut:performance.now() } : null;
+    nin.dataset.jeu = ligne ? (ligne.nina || (fin ? 'sourire' : 'ecoute')) : '';
+    if (V2.dedeLibre !== false) {
+      if (ligne?.pose && POSE[ligne.pose]) D.mode(ligne.pose);
+      if (!ligne) { ST.base = null; mapCoach(); }
+    }
+  };
+  const niveau = (piste, t) => window.SELECTION?.niveauVoix?.(piste) ?? (Math.floor(t*9)%3 ? .55 : 0);
   function targets(t) {
     const T = {}, m = ST.mode, P = POSE[m] || {};
     for (const k of CH) T[k] = P[k] != null ? P[k] : REST[k];
@@ -165,6 +177,21 @@
       T.lsr = -10 * Math.max(0, g2); T.rsr = -10 * Math.max(0, g);
       T.by = -Math.abs(Math.sin(D.phase)) * 9; T.tr = D.vx * 2.5; T.hd += D.vx * 1.5; T.br = D.vx * 2;
       if (!sp) { T.lu = 12 + 26 * g2; T.ru = 12 + 26 * g; T.lf = 20; T.rf = 20; }
+    }
+    if (intention && !D.bouge && !aim && V2.dedeLibre !== false && !ST.whistle) {
+      const age = (performance.now()-intention.debut)/1000;
+      const accent = Math.sin(Math.min(Math.PI, age*7));
+      if (intention.ligne.m) {
+        const doute = intention.fin || intention.ligne.pose === 'cross';
+        T.hd -= (doute ? 10 : 6) + 4*accent;
+        T.tr -= 3 + accent;
+        T.cp += 8*accent;
+        T.lu = doute ? 46 : 74; T.lf = doute ? 126 : 120;
+        T.ru = doute ? 46 : 18; T.rf = doute ? 126 : 16;
+      } else if (sp) {
+        T.cp -= 9*accent; T.hd += 6*accent;
+        T.by -= 7*accent;
+      }
     }
     if (aim) {
       const sd = aim.side, k = sd > 0 ? ['ru', 'rf'] : ['lu', 'lf'], o = sd > 0 ? ['lu', 'lf'] : ['ru', 'rf'];
@@ -191,11 +218,17 @@
     R.ar.u.style.transform = `rotate(${-X.ru}deg)`; R.ar.f.style.transform = `rotate(${-X.rf}deg)`; R.ar.h.style.transform = `rotate(${-X.rh}deg)`;
     R.ll.th.style.transform = `rotate(${X.ltr}deg) scaleY(${X.lts})`; R.ll.sh.style.transform = `rotate(${X.lsr}deg) scaleY(${X.lss})`;
     R.rl.th.style.transform = `rotate(${-X.rtr}deg) scaleY(${X.rts})`; R.rl.sh.style.transform = `rotate(${-X.rsr}deg) scaleY(${X.rss})`;
-    let ey = ST.eyes; if (ST.blink > 0 && (ey === 'neutral' || ey === 'angry')) ey = 'blink'; show(R.eyes, ey);
+    let ey = ST.eyes;
+    if (intention?.ligne.m && V2.dedeLibre !== false) ey = intention.fin ? 'shock' : 'squint';
+    if (ST.blink > 0 && (ey === 'neutral' || ey === 'angry')) ey = 'blink'; show(R.eyes, ey);
     let mo = ST.mouth;
-    if (ST.talk) { const ph = Math.floor(t * 9 + Math.sin(t * 3) * 2) % 4; mo = ST.mode === 'angry' ? (ph % 2 ? 'shout' : 'talkB') : ['talkA', 'talkB', 'talkA', 'closed'][ph]; }
+    if (ST.talk) {
+      const a = niveau('voix', t);
+      mo = a < .09 ? 'closed' : a < .38 ? 'talkB' : a > .76 && ST.mode === 'angry' ? 'shout' : 'talkA';
+    } else if (intention?.ligne.m && V2.dedeLibre !== false) mo = intention.fin ? 'o' : 'closed';
     show(R.mouth, mo); R.wh.style.opacity = ST.whistle ? 1 : 0; R.wh.style.transform = ST.whistle ? 'scale(1)' : 'scale(.3)';
     show(R.al.hv, aim && aim.side < 0 ? 'point' : ST.hl); show(R.ar.hv, aim && aim.side > 0 ? 'point' : ST.hr);
+    ombre.style.transform = 'scale(' + (.61 * depth(D.y)) + ')';
     ombre.style.opacity = 1 - Math.min(.5, -X.by / 160);
   }
   D.aller = (x, y, v) => new Promise(res => { if (D.dest && D.dest.res) D.dest.res(); D.dest = { x, y, v, res }; });
@@ -206,9 +239,17 @@
   function ninaFrame(t) {
     const s = Math.sin(t * .9);
     nb.style.transform = `scale(.36) rotate(${s * .6}deg)`;
-    N.head.style.transform = `rotate(${Math.sin(t * 1.1) * 1.8 + (V2.nina.parle ? Math.sin(t * 6) * 1.2 : 0)}deg)`;
+    const a = V2.nina.ouverture = (V2.nina.parle || V2.nina.corps?.parle) ? niveau('nina', t) : 0;
+    const age = intention ? (performance.now()-intention.debut)/1000 : 0;
+    const ecoute = intention?.ligne.d ? Math.min(1,age*3) : 0;
+    const sceptique = nin.dataset.jeu === 'doute';
+    const inflexion = (sceptique ? -7 : 5)*ecoute + (sceptique ? -2 : 2)*a;
+    const hoche = Math.sin(Math.min(Math.PI*2,age*8)) * (intention?.fin ? 5 : 2);
+    N.head.style.transform = `translateY(${hoche - 2*a}px) rotate(${Math.sin(t*1.1)*1.8 + inflexion}deg)`;
+    N.mo.style.transformOrigin = 'center 14px';
+    N.mo.style.transform = 'scaleY(' + (.55 + .52*a) + ')';
     N.hb.style.transform = `rotate(${Math.sin(t * .8 + 1) * 1.6}deg)`; N.hb.style.transformOrigin = '140px 40px';
-    const open = V2.nina.parle && Math.floor(t * 8) % 3 !== 2;
+    const open = V2.nina.parle && a > .09;
     N.mc.style.display = open ? 'none' : 'block'; N.mo.style.display = open ? 'block' : 'none'; N.bl.style.display = V2.nina.blink ? 'block' : 'none';
   }
   (function nbk() { V2.nina.blink = 1; setTimeout(() => { V2.nina.blink = 0; setTimeout(nbk, 2600 + Math.random() * 3000); }, 120); })();
@@ -221,6 +262,9 @@
     ST.talk = has('parle');
     if (V2.dedeLibre === false) return; // une scène du décor (chute, entretien…) garde la main
     let m = 'idle';
+    if (intention?.ligne.pose && POSE[intention.ligne.pose] && !has('malaise') && !has('siffle')) {
+      D.mode(intention.ligne.pose); return;
+    }
     if (has('malaise')) { if (ST.mode !== 'fallen' && ST.mode !== 'slip') { ST.fallDir = Math.random() < .5 ? -1 : 1; D.mode('slip'); setTimeout(() => { if (has('malaise')) { D.mode('fallen'); shake = 1; if (V2.vie) V2.vie.poussiere(D.x, D.y); } }, 450); } return; }
     if (has('siffle')) m = 'whistle'; else if (has('crie')) m = 'angry'; else if (has('fache')) m = 'angry'; else if (has('danse') || has('fesses')) m = 'dance';
     else if (has('joie')) m = 'joy'; else if (has('choc')) m = 'shock'; else if (has('content')) m = 'open'; else if (has('lit')) m = 'lit';

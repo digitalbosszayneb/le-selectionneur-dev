@@ -9,7 +9,7 @@
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
   const lerp = (a, b, k) => a + (b - a) * k;
-  const BASE = .375;
+  const BASE = .394;
   // bruitages du public et gags : passent par le jeu (respectent « Sons » des réglages) ; jamais deux fois le même en moins d'une seconde
   const dernierSon = {};
   const snd = (nom, a) => { try { const n = Date.now(); if (n - (dernierSon[nom] || 0) < 1000) return; dernierSon[nom] = n; const x = window.SELECTION && window.SELECTION.ctx; if (x && x.son) x.son(nom, a); } catch (e) { /* rien */ } };
@@ -141,10 +141,10 @@
   // ---------------------------------------------------------------- l'équipe d'échauffement (toujours là)
   const EQUIPE = [];
   const DEFAUT = Array(5).fill('');
-  const POS_EQ = [[54, 392], [116, 410], [252, 396], [307, 414], [209, 364]];
+  const POS_EQ = [[49, 415], [112, 427], [249, 413], [314, 427], [215, 380]];
   const fct = { actifs: false, token: 0 };
   async function lancerEquipe() {
-    for (let i = 0; i < 5; i++) { const a = new Acteur({ id: 'eq' + i, pays: DEFAUT[i], x: POS_EQ[i][0], y: POS_EQ[i][1], num: [10, 7, 9, 4, 11][i], petit: .92 }); a.mode = 'trot'; EQUIPE.push(a); }
+    for (let i = 0; i < 5; i++) { const a = new Acteur({ id: 'eq' + i, pays: DEFAUT[i], x: POS_EQ[i][0], y: POS_EQ[i][1], num: [10, 7, 9, 4, 11][i] }); a.mode = 'trot'; EQUIPE.push(a); }
     const b = await creerBallon(); const b2 = await creerBallon();
     V2.vie.b1 = b; V2.vie.b2 = b2;
     cycleEquipe();
@@ -313,7 +313,7 @@
     occupe: false, b1: null, b2: null,
     reaction(t) { if (t === 'oh') publicFn.huee(1200); else if (t === 'joie') publicFn.joie(); },
     poussiere(x, y) { for (let i = 0; i < 8; i++) { const e = mk('div', 'puff fx', fxl, `left:${x + (i - 3.5) * 10}px;top:${y - 4}px;width:14px;height:14px;background:radial-gradient(circle,#c9b98a,#b8a97a 60%,#b8a97a00)`); e.animate([{ transform: 'translate(0,0) scale(.5)', opacity: .8 }, { transform: `translate(${(i - 3.5) * 8}px,-14px) scale(2)`, opacity: 0 }], { duration: 700 }).onfinish = () => e.remove(); } },
-    fumee(d) { for (let i = 0; i < 7; i++) setTimeout(() => { [-1, 1].forEach(s => { const e = mk('div', 'puff fx', fxl, `left:${d.x + s * 17}px;top:${d.y - 168 * depth(d.y)}px;width:14px;height:14px`); e.animate([{ transform: 'translate(0,0) scale(.4)', opacity: .9 }, { transform: `translate(${s * 18}px,-34px) scale(1.7)`, opacity: 0 }], { duration: 900 }).onfinish = () => e.remove(); }); }, i * 110); },
+    fumee(d) { for (let i = 0; i < 7; i++) setTimeout(() => { [-1, 1].forEach(s => { const e = mk('div', 'puff fx', fxl, `left:${d.x + s * 17}px;top:${d.y - 810 * V2.BASE * depth(d.y)}px;width:14px;height:14px`); e.animate([{ transform: 'translate(0,0) scale(.4)', opacity: .9 }, { transform: `translate(${s * 18}px,-34px) scale(1.7)`, opacity: 0 }], { duration: 900 }).onfinish = () => e.remove(); }); }, i * 110); },
     equipe: EQUIPE, acteurs: ACT, Acteur, sleep, rnd, pick, peurFile, pub: publicFn, ACTX: ACT, arreterPasses, reprise
   };
   V2.vie.eclat = (n, cols, x, y, spread, life, sz) => { for (let i = 0; i < n; i++) { const e = mk('div', 'fx', fxl, `left:${x}px;top:${y}px;width:${sz}px;height:${sz * (Math.random() < .5 ? 1 : .5)}px;background:${cols[i % cols.length]};border-radius:${Math.random() < .4 ? '50%' : '1px'}`); const a = Math.random() * 6.28, r = spread * (.3 + Math.random() * .7), dx = Math.cos(a) * r, dy = Math.sin(a) * r * .8 - spread * .5; e.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${Math.random() * 720}deg)`, opacity: 1, offset: .55 }, { transform: `translate(${dx * 1.1}px,${dy + 60}px) rotate(${Math.random() * 900}deg)`, opacity: 0 }], { duration: life * (.7 + Math.random() * .5), easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => e.remove(); } };
