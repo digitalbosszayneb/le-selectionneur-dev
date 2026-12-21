@@ -3,18 +3,28 @@
   'use strict';
   const url = document.currentScript.src.replace('speaker.js', 'moteur.js');
   const cache = new Map(), file = [];
-  let moteur, courant, charge = false, hz = 22050, n = 0, reprises = 0;
+  // Renouvellement entre deux synthèses. Les PCM déjà lus ou en cache
+  // n'appartiennent plus au Worker et restent disponibles pendant la rotation.
+  const MAX_SYNTHESES = 64;
+  let moteur, courant, charge = false, hz = 22050, n = 0, reprises = 0, rotations = 0;
+  let dernierIncident = null;
   function terminer(erreur, pcm) {
     const t = courant;
     if (!t) return;
     clearTimeout(t.garde); courant = null;
-    if (erreur || ++n >= 180) {
+    const renouveler = !erreur && t.texte && ++n >= MAX_SYNTHESES;
+    if (erreur || renouveler) {
+      if (erreur) dernierIncident = { cause: erreur.message, syntheses: n, urgent: !!t.urgent };
+      else rotations++;
       if (moteur) moteur.terminate();
       moteur = null; charge = false; n = 0;
     }
     if (erreur) { reprises++; t.rej(erreur); }
     else t.res(pcm);
-    suivant();
+    // Profiter de la lecture du tampon prêt pour amorcer le moteur suivant.
+    // Un échec du préchauffage ne déclenche pas de boucle.
+    if (renouveler && !file.length) fabriquer('',false).catch(() => {});
+    else suivant();
   }
   function suivant() {
     if (courant || !file.length) return;
@@ -22,16 +32,16 @@
     try {
       if (!moteur) moteur = new Worker(url);
       const w = moteur;
-      const panne = () => { if (courant === t) terminer(Error('Piper indisponible')); };
-      w.onerror = w.onmessageerror = panne;
+      const panne = cause => { if (courant === t) terminer(Error('Piper indisponible (' + cause + ')')); };
+      w.onerror = w.onmessageerror = () => panne('worker');
       w.onmessage = ({data}) => {
         if (courant !== t) return;
-        if (data.erreur || (t.texte && !data.pcm?.length)) return panne();
+        if (data.erreur || (t.texte && !data.pcm?.length)) return panne(data.erreur ? 'synthèse' : 'tampon vide');
         charge = true; hz = data.hz; terminer(null,data.pcm);
       };
-      t.garde = setTimeout(panne, charge ? 10500 : 24000);
+      t.garde = setTimeout(() => panne('délai'), charge ? 10500 : 24000);
       w.postMessage({texte:t.texte});
-    } catch (e) { terminer(e); }
+    } catch (_) { terminer(Error('Piper indisponible (initialisation)')); }
   }
   function fabriquer(texte, urgent) {
     return new Promise((res,rej) => {
@@ -39,7 +49,7 @@
         if (!urgent) return rej(Error('préchargement différé'));
         file.pop().rej(Error('priorité au direct'));
       }
-      file[urgent ? 'unshift' : 'push']({texte,res,rej});
+      file[urgent ? 'unshift' : 'push']({texte,res,rej,urgent});
       suivant();
     });
   }
@@ -102,6 +112,6 @@
   window.SPEAKER = {
     charger: () => charge ? Promise.resolve() : fabriquer('',false),
     preparer, jouer, pret: () => charge, duree: pcm => pcm.length/hz,
-    etat: () => ({charge, reprises, attente:file.length, cache:cache.size})
+    etat: () => ({charge, reprises, rotations, dernierIncident, attente:file.length, cache:cache.size})
   };
 })();
