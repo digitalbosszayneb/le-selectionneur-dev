@@ -154,7 +154,7 @@ d2_1d6d06b8.mp3;1;4322;-1.93;-17.33;26;1;;Ça fait pas assez sérieux pour mon v
 d2_1dfcdd8f.mp3;0;3274;-2.82;-16.53;23;0;;;
 d2_1e8dc936.mp3;1;2341;-3.01;-21.44;46;115;0.98;Parce qu'elle est secrète !;Parce qu'elle est secrée.
 d2_1f6ed4d4.mp3;0;3048;-2.74;-16.26;36;0;;;
-d2_20e4a418.mp3;1;3972;-2.85;-17.6;8;0;0.91;Le feu ! Le stade s'enflamme !;Le feu, le stade sans flamme.
+d2_20e4a418.mp3;0;3972;-2.85;-17.6;8;0;;;
 d2_21f246ce.mp3;1;3877;-2.8;-16.4;34;107;0.98;C'est une tactique à l'envers. Personne s'y attend.;C'est une tactique l'envers, personne s'y attend.
 d2_238c470e.mp3;1;2648;-2.93;-17.79;43;59;1;Voilà. Je n'ai rien d'autre à dire.;Voilà, je n'ai rien d'autre à dire.
 d2_24ba5fea.mp3;1;2923;-2.63;-15.7;46;0;;Toi, je sais pas encore si t'es un génie ou un problème. Allez, bienvenue !;
@@ -179,7 +179,7 @@ d2_2cc285cf.mp3;1;6232;-2.16;-17.39;45;1;;Innocent ! Je le savais ! Tu vois, Nin
 d2_2e997580.mp3;1;2605;-2.1;-16.73;31;19;;Allez, écris ton pays pour jouer gratuitement !;
 d2_2f638c8f.mp3;1;3896;-1.75;-14.25;41;76;;Enfin quelqu'un de sérieux ce soir. Sélectionné !;
 d2_2fbffa27.mp3;0;4856;-2.88;-16.43;34;0;;;
-d2_30572e78.mp3;1;4438;-2.45;-17.31;41;0;0.86;Non… C'est pas réel. Pince-moi. Pince-moi fort !;Non, c'est pas réel, passe-moi, passe-moi fort.
+d2_30572e78.mp3;0;4438;-2.45;-17.31;41;0;;;
 d2_308e34a6.mp3;1;5214;-2.94;-17.25;46;0;0.93;Un jour, ils vont écrire un film sur moi. Un film très court.;Un jour, ils vont écrire un chilme sur moi, un chilme très court.
 d2_3287c5b7.mp3;1;2675;-3.05;-17.29;36;103;0.92;Nina, tu me trouves attachant ?;Nina, tu me trouves aux attachants  [coupé]
 d2_32f84d91.mp3;1;4672;-1.66;-17.68;39;2;;Ma moustache, elle se laisse pas acheter. Recalé !;
@@ -398,7 +398,7 @@ d2_c7107256.mp3;1;6324;-2.76;-16.46;38;0;0.89;Je te laisse cinq secondes pour é
 d2_c83ebfba.mp3;1;3630;-1.95;-16.01;41;94;;Ton pays est pas encore dans le tableau. Il doit se sentir seul.;
 d2_c9ceb54a.mp3;1;6478;-1.87;-16.47;35;0;;Je sens qu'on va faire de grandes choses. Ou de grosses bêtises. Sélectionné !;
 d2_caae8269.mp3;1;751;-4.88;-17.23;42;97;1;Jamais !;Jamais,  [coupé]
-d2_cab6be73.mp3;1;5187;-2.91;-18.01;38;0;1;Une deuxième chance ? Reviens dans une minute, on verra.;Une deuxième chance, reviens dans une minute, on verra.
+d2_cab6be73.mp3;0;5187;-2.91;-18.01;38;0;;;
 d2_cab91a2a.mp3;1;6394;-2.82;-16.24;43;101;0.95;Il y a un silence ici. Un silence de stade vide. J'adore, ça résonne.;Il y a un silence ici, un silence de stade vide, j'adore sa raison.
 d2_caf726ea.mp3;1;3210;-1.86;-15.97;33;6;;Nina, tu fais quoi après le live ?;
 d2_cc9bafa8.mp3;1;2326;-1.87;-18.46;41;9;;Nina, fais une annonce qui fait peur.;
@@ -470,7 +470,7 @@ d2_f4c01787.mp3;1;5317;-2.54;-16.61;46;91;0.98;Je te vois ! Tu passes, tu rentre
 d2_f54063ba.mp3;1;2911;-1.95;-20.15;48;114;;Nina ! Arrête de raconter ma vie au micro !;
 d2_f57b5213.mp3;1;1131;-2.0;-16.77;39;78;;Alors c'est facile !;
 d2_f74677dc.mp3;1;5762;-2.92;-17.42;37;12;0.9;Un, deux ou trois ! Choisis ton coin, je choisis le mien. Et je triche pas. Presque.;1, 2 ou 3, choisis ton coin, je choisis le mien et je triche pas, presque.
-d2_f76c27bf.mp3;1;4532;-2.83;-17.32;44;0;0.94;La manette, ça compte pas comme entraînement. Recalé !;La manette, ça compte pas comment traitement, recalé.
+d2_f76c27bf.mp3;0;4532;-2.83;-17.32;44;0;;;
 d2_f7995832.mp3;1;5907;-1.9;-15.15;45;0;;Mesdames, messieurs, j'ai une déclaration à faire. Je suis ému. Très ému. Très très ému.;
 d2_f97648d2.mp3;0;4746;-2.96;-16.92;30;1;;;
 d2_fc0a89dc.mp3;1;5927;-1.9;-18.55;38;0;;Là, franchement, même ma moustache a levé un sourcil. Recalé !;
@@ -969,8 +969,10 @@ qr_00.mp3;1;3800;-2.31;-16.03;40;52;1.0;Personne ? Franchement. Je suis déçu. 
 qr_01.mp3;0;3020;-1.87;-15.74;33;105;1.0;Zéro ! Vous êtes tous recalés en géographie !;Zéro, vous êtes tous recalés en géographie.
 qr_02.mp3;1;4506;-1.72;-17.85;43;0;1.0;Même avec l'indice ! J'ai mal à ma moustache.;Même avec l'indice, j'ai mal à ma moustache.
 qr_03.mp3;0;4525;-2.24;-16.68;46;28;1.0;Bon. Écrivez votre pays en attendant le prochain quiz. Ça, vous savez faire.;Bon, écrivez votre pays en attendant le prochain quiz, ça vous savez faire.
+r_0a1004d443.mp3;1;3468;-3.27;-16.61;44;106;0.94;La manette, ça compte pas comme entraînement. Recalé !;La manette, ça compte pas comment traitement, recalé.
 r_0fbac62bc8.mp3;1;3828;-3.38;-16.83;41;65;0.93;Qui a sifflé, là ? Ici, c'est moi qui siffle !;qui a soufflé. Là, ici, c'est moi qui souffle.
 r_161fe360e1.mp3;1;4608;-3.27;-16.65;34;83;0.94;Regarde bien ce drapeau. Moi, je sais. Mais je dis rien.;Regarde bien ce d'appel, moi je sais, mais je dis rien.
+r_197aa4c929.mp3;1;4178;-3.34;-17.74;41;57;1;Une deuxième chance ? Reviens dans une minute, on verra.;Une deuxième chance, reviens dans une minute, on verra.
 r_23bf615c24.mp3;1;4488;-3.41;-17.12;30;107;1;Je l'ai pas perdu, je l'ai rangé dans un endroit sûr.;Je l'ai pas perdu, je l'ai rangé dans un endroit sur.
 r_2b965ab567.mp3;1;3218;-3.34;-16.39;43;163;0.98;Moi non plus. Je viens de comprendre que c'est nul.;Moi, non plus, je viens de comprendre que c'est nulle.
 r_313a83975d.mp3;1;2618;-3.31;-15.84;27;142;1;C'est de la récupération active.;c'est de la récupération active
@@ -984,6 +986,7 @@ r_5f4118f9f4.mp3;1;3508;-3.44;-16.58;38;218;1;À son âge, j'aurais marqué les 
 r_7193c1f356.mp3;1;2868;-3.32;-16.11;30;221;0.98;Aucune idée. Je l'ai déjà oubliée.;aucune idée, je l'ai déjà oublié.
 r_791a690974.mp3;1;2138;-3.42;-20.35;43;117;0.86;Tonton Plots ?! Je prends.;Ton ton plau, je prends...
 r_7ad5333032.mp3;1;2205;-3.35;-16.68;37;296;0.86;Et il est où, le chèque ?;et il est il est où le cheque
+r_7ba8800562.mp3;1;3788;-2.91;-17.07;41;104;0.86;Non… C'est pas réel. Pince-moi. Pince-moi fort !;Non, c'est pas réel, passe-moi, passe-moi fort.
 r_7ed62e30d4.mp3;1;1148;-3.25;-13.09;39;80;0.92;Dans le mien !;Dans les miens.
 r_8237c98a79.mp3;1;1708;-3.28;-15.72;31;131;0.96;En or. Pas en plastique.;En or, pause en plastique.
 r_89b7cc6506.mp3;1;4488;-3.15;-16.4;37;67;0.93;Allô ? Doudou ? Je suis en plein match, rappelle-moi plus tard !;Hello, Dudu, j'essuis en plein match, rappelle-moi plus tard.
@@ -993,6 +996,7 @@ r_bcaf551ad8.mp3;1;2768;-3.33;-15.9;38;112;1;Quarante-huit ! Tu as raté celle-l
 r_ce8112e991.mp3;1;1498;-3.28;-14.98;35;154;1;Non, c'est une question !;Non, c'est une question.
 r_cf9c328fbe.mp3;1;2948;-3.17;-16.23;46;43;1;Nina ! Ça devait rester dans le vestiaire !;Nina, ça devait rester dans le vestiaire.
 r_d92443ea33.mp3;1;1618;-3.24;-14.84;23;138;1;Je reviens tout de suite !;Je reviens tout de suite.
+r_da33af92ac.mp3;1;3088;-3.23;-16.95;9;264;0.91;Le feu ! Le stade s'enflamme !;Le feu, le stade sans flamme.
 r_ef5c931481.mp3;1;4308;-3.32;-16.54;29;53;0.91;Celui-là, il est facile. Si tu trouves pas, je te recale !;Celui-là, il est facile. Si tu ne trouves pas, j'ai de recal.
 r_f5693c317a.mp3;1;585;-4.61;-16.38;3;152;1;Non.;Non  [coupé]
 r_fbc2368173.mp3;1;1088;-3.5;-19.71;37;168;1;Sélectionnée !;Sélectionnée,  [coupé]
