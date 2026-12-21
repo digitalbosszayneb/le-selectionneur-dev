@@ -308,7 +308,7 @@ d2_7e9db5ef.mp3;1;1949;-3.27;-16.18;41;93;;Ah. C'est moins bien payé.;
 d2_7f325ff7.mp3;1;4381;-1.83;-17.78;38;0;;Ah. Alors le stade peut patienter.;
 d2_7fa426e3.mp3;1;4254;-1.93;-16.82;1;15;;Pour une fois que quelqu'un écrit un truc intelligent. Sélectionné, cours !;
 d2_7fcc27e0.mp3;1;6350;-2.91;-16.68;48;104;0.87;Tu passes, tu regardes, tu repars. T'es un touriste ou un supporter ?;Toupasse, tu regardes, tu regardes, tu regardes, t'es un touriste ou un supporter.
-d2_7fdc1880.mp3;1;3094;-2.87;-16.27;41;0;0.92;T'as visé le ballon ou le parking ?;d'aviser le ballon ou le parking
+d2_7fdc1880.mp3;0;3094;-2.87;-16.27;41;0;;;
 d2_8017a148.mp3;1;5217;-2.92;-15.65;44;0;0.97;Je te vois, toi qui regardes sans écrire. Tu fais quoi ? Un documentaire sur moi ?;Je te vois, tout qui regarde sans écrire, tu fais quoi ? Un documentaire sur moi  [coupé]
 d2_802defcd.mp3;1;3596;-1.81;-15.42;44;1;;Mais c'est une blague ?! Qui a écrit ça ?! Recalé !;
 d2_80aa3a3a.mp3;1;3608;-1.94;-16.24;42;88;;Mes joueurs sont à l'ouest, mon gardien est en vacances et moi je crie !;
@@ -331,8 +331,8 @@ d2_8d138b73.mp3;0;4022;-2.86;-16.97;37;0;;;
 d2_8d34206d.mp3;1;4300;-1.87;-17.25;36;96;;Merci à tous ! Je retourne à mes occupations très importantes !;
 d2_8dd36a0d.mp3;0;5738;-2.98;-18.25;38;1;;;
 d2_8e7efaf0.mp3;1;4166;-2.85;-16.81;23;89;0.97;C'est fini pour aujourd'hui ! Merci à tous, c'était incroyable !;C'est Chini pour aujourd'hui. Merci à tous. C'était incroyable.
-d2_8efd4774.mp3;1;4600;-2.87;-17.52;31;2;0.94;Tes tirs sont tellement prévisibles que mon chien les arrête.;Des tirs sont tellement prévisible que mon chien n'est arrête.
-d2_8f8e9ea6.mp3;1;4917;-2.75;-16.46;33;2;0.91;J'ai arrêté ça les yeux fermés. Je les avais fermés pour pas voir ton tir.;J'ai arrêté ça à les yeux fermer, je les avais fermer pour ne pas voir t'entir.
+d2_8efd4774.mp3;0;4600;-2.87;-17.52;31;2;;;
+d2_8f8e9ea6.mp3;0;4917;-2.75;-16.46;33;2;;;
 d2_909c2af0.mp3;1;2370;-2.96;-17.5;34;111;1;Nina, tu me trouves comment, aujourd'hui ?;Nina, tu me trouves comment aujourd 'hui  [coupé]
 d2_910df156.mp3;1;2591;-2.91;-17.48;46;0;1;Aujourd'hui, on va écrire l'histoire !;Aujourd 'hui, on va écrire l 'histoire.  [coupé]
 d2_91164e86.mp3;1;1893;-1.99;-15.72;36;7;;Alors mon écho m'adore.;
@@ -362,10 +362,10 @@ d2_9e921b64.mp3;1;3764;-1.76;-15.66;43;20;;T'as de la chance, aujourd'hui je sui
 d2_9ec7c80a.mp3;1;4773;-1.94;-17.64;38;1;;J'aime bien ton énergie. Le talent, on vérifiera après.;
 d2_9ed29627.mp3;1;1245;-3.2;-15.58;43;117;0.87;Dis-moi que je suis beau !;D'y moque, je suis beau.
 d2_9ee54b2b.mp3;1;4020;-2.23;-16.64;41;23;;Écris ton pays, sinon je mets Nina en attaque.;
-d2_9feed7b8.mp3;1;4292;-2.92;-17.26;41;0;0.98;Hop, dans mes gants ! C'est mon métier, pardon.;Hop, dons mes gants, c'est mon métier, pardon.
+d2_9feed7b8.mp3;0;4292;-2.92;-17.26;41;0;;;
 d2_a0046eba.mp3;1;4676;-1.87;-16.71;37;19;;Moi, je me trompe jamais. Jamais. Même quand je me trompe.;
 d2_a0654624.mp3;1;5103;-1.88;-17.57;36;1;;Un cadeau pour moi ? Je le mérite, mais ça fait plaisir quand même !;
-d2_a194d828.mp3;1;3326;-2.82;-17.04;40;1;1;On va supprimer le replay. Pour ta famille.;On va supprimer le replay pour ta famille.
+d2_a194d828.mp3;0;3326;-2.82;-17.04;40;1;;;
 d2_a1caa785.mp3;1;4506;-1.87;-16.69;33;110;;Je refuse ce verdict ! Je fais appel devant ma mère !;
 d2_a30b0d0d.mp3;1;4958;-1.95;-17.48;35;0;;C'est quoi le meilleur pays ici ? Prouve-le en commentaire !;
 d2_a3736df0.mp3;1;5995;-2.06;-16.66;33;0;;Sélectionné ! Mais si tu rates un seul tir, je dirai que c'est la faute du ballon.;
@@ -426,7 +426,7 @@ d2_c37c503e.mp3;1;4913;-2.88;-15.11;30;46;1;Un tir pareil, c'est une insulte au 
 d2_c45bef87.mp3;1;4313;-1.96;-16.96;40;110;;Parce que j'étais gênant. Et j'ai eu raison.;
 d2_c480d968.mp3;1;1811;-2.96;-17.64;49;93;0.88;Trois personnes de qualité !;3 personnes de qualité
 d2_c488b7c2.mp3;1;4281;-2.72;-17.04;38;0;1;Lequel ? Le Roi ? Le Maître ? Le Boss ?;lequel le roi, le maître, le boss.
-d2_c48f27af.mp3;1;4011;-2.94;-16.74;27;0;0.97;Ce tir, il va falloir le déclarer comme objet perdu.;se tire, il va falloir le déclarer comme objet perdu.
+d2_c48f27af.mp3;0;4011;-2.94;-16.74;27;0;;;
 d2_c7107256.mp3;1;6324;-2.76;-16.46;38;0;0.89;Je te laisse cinq secondes pour écrire un pays. Quatre. Trois. J'ai la flemme de compter.;Je te laisse 5 secondes pour écrire un pays, 4-3, j'ai la flèmme de compter.
 d2_c83ebfba.mp3;1;3630;-1.95;-16.01;41;94;;Ton pays est pas encore dans le tableau. Il doit se sentir seul.;
 d2_c9ceb54a.mp3;1;6478;-1.87;-16.47;35;0;;Je sens qu'on va faire de grandes choses. Ou de grosses bêtises. Sélectionné !;
@@ -448,6 +448,7 @@ d2_d17bbcc3.mp3;1;2437;-3.15;-19.08;44;61;0.95;Nina, mets-moi de l'ambiance !;Ni
 d2_d215ba08.mp3;1;2105;-3.18;-16.91;43;3;1;Un détail administratif !;un détail administratif,  [coupé]
 d2_d2169233.mp3;1;2690;-3.0;-16.22;38;79;1;Je vais faire une déclaration importante.;Je vais faire une déclaration importante.
 d2_d2a12edf.mp3;1;4994;-3.07;-17.53;44;6;0.94;J'ai gagné le trophée de la meilleure moustache de mon quartier.;J'ai gagné l'etropé de la mêlure moustache de mon quartier.
+d2_d3097040.mp3;1;3470;-2.79;-17.45;104;63;0.83;Ma grand-mère tire plus fort. Et elle a quatre-vingt-dix ans.;Ma grand-mère tire plus fort, et elle a 90 ans.
 d2_d4933750.mp3;1;2376;-2.96;-19.81;45;107;1;Je commence à avoir peur de ma propre voix.;Je commence à avoir peur de ma propre voix.
 d2_d4dd6163.mp3;1;3458;-3.07;-16.07;34;1;;Alors tout le monde debout dans sa tête !;
 d2_d55609a9.mp3;0;3315;-2.91;-16.48;44;0;;;
@@ -462,6 +463,7 @@ d2_d9887412.mp3;1;2551;-2.86;-18.15;38;76;0.97;Tu tires comme tu candidates : à
 d2_da411214.mp3;1;1256;-2.98;-16.47;37;90;0.9;Coupe son micro.;Coups sont micro
 d2_dc951195.mp3;1;3055;-1.83;-16.32;31;47;;Je suis jamais en retard ! Je suis attendu ailleurs.;
 d2_dc96da62.mp3;1;4265;-1.89;-17.38;35;108;;Nina, tu crois qu'ils m'aiment ?;
+d2_dcc8e79e.mp3;1;4090;-2.91;-17.15;102;59;0.83;Arrêt de ouf, ça, c'est du lourd. Applaudis-moi, c'est gratuit !;Arrête de ouvre ça, c'est durur, à peu de mois, c'est gratuit.
 d2_dd356e3e.mp3;1;6751;-1.86;-16.89;28;0;;Ce live est gratuit, sans pub et sans surprise. Enfin, on verra. Écris ton pays !;
 d2_dd4f4af2.mp3;1;2409;-3.53;-15.63;29;105;0.96;Je me sens en pleine forme aujourd'hui.;Je me sens en plainte forme aujourd'hui.
 d2_dd735dc0.mp3;1;4292;-1.78;-16.53;43;0;;Personne ne vote ? Alors c'est classé ! Innocent par abandon !;
@@ -1016,12 +1018,14 @@ r_161fe360e1.mp3;1;4608;-3.27;-16.65;34;83;0.94;Regarde bien ce drapeau. Moi, je
 r_197aa4c929.mp3;1;4178;-3.34;-17.74;41;57;1;Une deuxième chance ? Reviens dans une minute, on verra.;Une deuxième chance, reviens dans une minute, on verra.
 r_1e6b80a94c.mp3;1;6040;-3.36;-15.97;37;17;0.96;Tirs au but ! Je suis une légende dans les cages. Une légende qui a peur, mais une légende.;Tire au but, je suis une légende dans l'écage, une légende qui a peur mais une légende.
 r_23bf615c24.mp3;1;4488;-3.41;-17.12;30;107;1;Je l'ai pas perdu, je l'ai rangé dans un endroit sûr.;Je l'ai pas perdu, je l'ai rangé dans un endroit sur.
+r_247f6b522e.mp3;1;4520;-2.91;-15.7;33;89;0.91;J'ai arrêté ça les yeux fermés. Je les avais fermés pour pas voir ton tir.;J'ai arrêté ça à les yeux fermer, je les avais fermer pour ne pas voir t'entir.
 r_2b965ab567.mp3;1;3218;-3.34;-16.39;43;163;0.98;Moi non plus. Je viens de comprendre que c'est nul.;Moi, non plus, je viens de comprendre que c'est nulle.
 r_2d5da6c17d.mp3;1;3800;-2.87;-16.12;36;59;1;Un micro ! Nina, tu as de la concurrence !;Un micro-nina tu as de la concurrence.
 r_313a83975d.mp3;1;2618;-3.31;-15.84;27;142;1;C'est de la récupération active.;c'est de la récupération active
 r_3542d55076.mp3;1;2748;-3.29;-16.2;37;67;0.98;Elle m'a fait rire. J'ai le droit, c'est pas le travail.;Elle m'a fait lire, j'ai le droit, c'est pas le travail.
 r_381b7e3e44.mp3;1;1093;-3.13;-17.17;36;78;1;Surtout moi.;Surtout-moi.
 r_3cdab327a7.mp3;1;4015;-2.89;-16.06;46;20;0.96;Je demande la VAR ! Et un nouveau gardien. Et des vacances.;Je demande le varre et un nouveau gardien et des vacances.
+r_3e8e7abeba.mp3;1;3420;-2.97;-16.02;27;160;0.97;Ce tir, il va falloir le déclarer comme objet perdu.;se tire, il va falloir le déclarer comme objet perdu.
 r_44775ef8c5.mp3;1;2718;-3.38;-15.67;43;281;1;Nina, est-ce que je suis drôle ?;Nina est-ce que je suis drôle?
 r_4a2dc9f037.mp3;1;2258;-3.36;-14.72;76;80;1;Non ! Un gardien de la paix !;Non, un gardien de la paix.
 r_4bf5367f6e.mp3;1;3620;-2.93;-16.3;41;230;1;Même mon voisin aurait arrêté ça, et il joue à la pétanque.;Même mon voisin aurait arrêté ça et il joue à la pétanque.
@@ -1038,16 +1042,20 @@ r_7fde1c2adf.mp3;1;3700;-2.92;-15.97;44;162;1;Bravo à toi. Mais je note ton nom
 r_8237c98a79.mp3;1;1708;-3.28;-15.72;31;131;0.96;En or. Pas en plastique.;En or, pause en plastique.
 r_89b7cc6506.mp3;1;4488;-3.15;-16.4;37;67;0.93;Allô ? Doudou ? Je suis en plein match, rappelle-moi plus tard !;Hello, Dudu, j'essuis en plein match, rappelle-moi plus tard.
 r_8a31c87e49.mp3;1;3138;-3.33;-16.69;44;41;0.92;Nina, comment on appelle un gardien qui arrête rien ?;Nina, comment ton appel un gardien qui arrêtrait rien  [coupé]
+r_8d664822bc.mp3;1;2950;-2.91;-16.65;40;115;1;On va supprimer le replay. Pour ta famille.;On va supprimer le replay pour ta famille.
 r_8e79ab433d.mp3;1;1796;-3.47;-19.87;28;79;1;Non, j'ai révisé la tactique.;Non, j'ai révisé la tactique.
 r_8e95eb0991.mp3;1;5310;-2.9;-16.73;98;9;0.93;Tirs au but ! Moi dans les cages ! Essaye de me battre, si t'en es capable !;Tive sa but, moi dans l'écage, essaye de me battre si t'en es capable.
 r_9bd26d9e97.mp3;1;3020;-2.92;-16.25;45;146;0.94;Du parfum ! Nina, c'est toi qui leur as dit ?;du parfum. Nina, c'est toi qui l'aura dit.
 r_bcaf551ad8.mp3;1;2768;-3.33;-15.9;38;112;1;Quarante-huit ! Tu as raté celle-là !;48, tu as raté celle-là.
+r_c69b9f81a7.mp3;1;3120;-2.96;-15.68;41;171;0.98;Hop, dans mes gants ! C'est mon métier, pardon.;Hop, dons mes gants, c'est mon métier, pardon.
+r_cc2b64d4c7.mp3;1;1940;-4.53;-15.93;43;268;0.92;T'as visé le ballon ou le parking ?;d'aviser le ballon ou le parking
 r_ce8112e991.mp3;1;1498;-3.28;-14.98;35;154;1;Non, c'est une question !;Non, c'est une question.
 r_cf9c328fbe.mp3;1;2948;-3.17;-16.23;46;43;1;Nina ! Ça devait rester dans le vestiaire !;Nina, ça devait rester dans le vestiaire.
 r_d92443ea33.mp3;1;1618;-3.24;-14.84;23;138;1;Je reviens tout de suite !;Je reviens tout de suite.
 r_da33af92ac.mp3;1;3088;-3.23;-16.95;9;264;0.91;Le feu ! Le stade s'enflamme !;Le feu, le stade sans flamme.
 r_e3a989471b.mp3;1;4590;-2.94;-16.0;38;57;0.96;Les cages, c'est mon royaume ! Entre dans ma zone, si tu l'oses !;L'écage, c'est mon royaume, entre dans ma zone si tu l'ose.
 r_ef5c931481.mp3;1;4308;-3.32;-16.54;29;53;0.91;Celui-là, il est facile. Si tu trouves pas, je te recale !;Celui-là, il est facile. Si tu ne trouves pas, j'ai de recal.
+r_f224f8d6cb.mp3;1;3450;-2.96;-16.11;31;206;0.94;Tes tirs sont tellement prévisibles que mon chien les arrête.;Des tirs sont tellement prévisible que mon chien n'est arrête.
 r_f5693c317a.mp3;1;585;-4.61;-16.38;3;152;1;Non.;Non  [coupé]
 r_fbc2368173.mp3;1;1088;-3.5;-19.71;37;168;1;Sélectionnée !;Sélectionnée,  [coupé]
 rachat_00.mp3;0;6657;-1.98;-17.02;33;0;0.99;Attends, attends... J'ai revu les images au ralenti. Finalement, sélectionné !;Attends! Attends! J'ai revu les images au ralenti, finalement, sélectionnée!
