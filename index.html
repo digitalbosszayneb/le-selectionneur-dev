@@ -455,7 +455,7 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
 #retour-jeu{min-height:48px;padding:12px 18px;font:700 16px Rubik,Arial,sans-serif;color:#132139;background:#ffd25a;border:0;border-radius:14px}
 #arret-jeu[hidden],#jeu-eteint[hidden]{display:none!important}
 </style>
-<link rel="stylesheet" href="v2/v2.css?v=12211615">
+<link rel="stylesheet" href="v2/v2.css?v=12211842">
 </head>
 <body>
 <div id="scene" aria-label="Écran du jeu Le Sélectionneur">
@@ -698,8 +698,9 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
   <h3>Jeu</h3>
   <label for="r-nom">Nom du coach</label>
   <input id="r-nom" type="text">
-  <label for="r-manche">Durée d'un match (minutes)</label>
+  <label for="r-manche">Durée du match en minutes (5 par défaut)</label>
   <input id="r-manche" type="number" min="1" max="30" step="1">
+  <p class="aide">Pendant les 30 dernières secondes, une modification s’applique au match suivant.</p>
   <label for="r-likes">Likes pour déclencher la ola</label>
   <input id="r-likes" type="number" min="50" step="50">
   <label for="r-rejouer">Délai avant de pouvoir rejouer (secondes)</label>
@@ -739,28 +740,29 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
   <button id="son-demo" type="button">Activer le son</button>
 </div>
 
-<script src="pays.js?v=12211615"></script>
-<script src="repliques.js?v=12211615"></script>
-<script src="repliques2.js?v=12211615"></script>
+<script src="pays.js?v=12211842"></script>
+<script src="repliques.js?v=12211842"></script>
+<script src="repliques2.js?v=12211842"></script>
 <script src="ia.js"></script>
-<script src="voix/voix.js?v=12211615" onerror="void 0"></script>
-<script src="speaker/speaker.js?v=12211615" onerror="void 0"></script>
-<script src="jeu.js?v=12211615"></script>
-<script src="spectacle.js?v=12211615"></script>
-<script src="evenements.js?v=12211615"></script>
-<script src="regie.js?v=12211615"></script>
-<script src="canal.js?v=12211615"></script>
-<script src="telecommande.js?v=12211615"></script>
-<script src="fidelite.js?v=12211615"></script>
-<script src="v2/graph.js?v=12211615"></script>
-<script src="v2/scene.js?v=12211615"></script>
-<script src="v2/vie.js?v=12211615"></script>
-<script src="v2/nina.js?v=12211615"></script>
-<script src="v2/secrets.js?v=12211615"></script>
-<script src="v2/gags.js?v=12211615"></script>
-<script src="v2/tableau.js?v=12211615"></script>
-<script src="v2/coupe.js?v=12211615"></script>
-<script src="v2/son.js?v=12211615"></script>
-<script src="animateur.js?v=12211615"></script>
+<script src="voix/voix.js?v=12211842" onerror="void 0"></script>
+<script src="speaker/speaker.js?v=12211842" onerror="void 0"></script>
+<script src="interventions.js?v=12211842"></script>
+<script src="jeu.js?v=12211842"></script>
+<script src="spectacle.js?v=12211842"></script>
+<script src="evenements.js?v=12211842"></script>
+<script src="regie.js?v=12211842"></script>
+<script src="canal.js?v=12211842"></script>
+<script src="telecommande.js?v=12211842"></script>
+<script src="fidelite.js?v=12211842"></script>
+<script src="v2/graph.js?v=12211842"></script>
+<script src="v2/scene.js?v=12211842"></script>
+<script src="v2/vie.js?v=12211842"></script>
+<script src="v2/nina.js?v=12211842"></script>
+<script src="v2/secrets.js?v=12211842"></script>
+<script src="v2/gags.js?v=12211842"></script>
+<script src="v2/tableau.js?v=12211842"></script>
+<script src="v2/coupe.js?v=12211842"></script>
+<script src="v2/son.js?v=12211842"></script>
+<script src="animateur.js?v=12211842"></script>
 </body>
 </html>

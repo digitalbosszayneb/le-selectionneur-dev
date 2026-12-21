@@ -130,7 +130,7 @@
       if (bulle) { bulle.remove(); bulle = null; }
     }
   }
-  const present = e => window.SELECTION.ctx.estActif(window.SELECTION.spect(e.id));
+  const present = e => window.SELECTION.ctx.interviewPossible(e) && window.SELECTION.ctx.estActif(window.SELECTION.spect(e.id));
   async function scene(a, e) {
     F.actif = true; F.dernier = Date.now();
     const studio = V2.nina.studio; studio.classList.add('terrain');
@@ -152,12 +152,12 @@
         entretien = {id:e.id,rep:''};
         const pose = await dire(question);
         const fin = Date.now()+6000;
-        while (pose && !entretien.rep && Date.now()<fin && present(e) && !window.SELECTION.file.length) await sleep(200);
+        while (pose && !entretien.rep && Date.now()<fin && present(e)) await sleep(200);
         const rep = entretien.rep;
         if (rep && present(e)) {
           a.mode = 'salue'; await dire('Tu nous dis : ' + rep);
-          a.mode = 'joie'; a.sauter(18, 2); V2.vie.pub.joie(1800); await dire(reactionPour(rep));
-        } else if (pose) await dire('On retourne au match. À toi, Dédé !');
+          if (present(e)) { a.mode = 'joie'; a.sauter(18, 2); V2.vie.pub.joie(1800); await dire(reactionPour(rep)); }
+        } else if (pose && present(e)) await dire('On retourne au match. À toi, Dédé !');
       }
     } catch (err) { /* on nettoie quoi qu'il arrive */ }
     entretien = null;

@@ -76,7 +76,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const CLE_REGLAGES = 'selection.reglages';
 const DEFAUTS = {
   ws: 'ws://localhost:21213/', demo: null, voix: true, lire: true, voixNom: '', vitesse: 1.05, sons: true,
-  cle: '', modele: 'claude-opus-5-5', nom: 'Coach Dédé', manche: 3, likes: 1000, rejouer: 60, taux: 45,
+  cle: '', modele: 'claude-opus-5-5', nom: 'Coach Dédé', manche: 5, likes: 1000, rejouer: 60, taux: 45,
   source: 'tikfinity', pseudo: '', cleLive: '', voixIA: false, cleVoix: '', voixId: '', modeleVoix: 'eleven_v3', voixDede: true, speaker: true
 };
 let R = { ...DEFAUTS };
@@ -84,6 +84,12 @@ try { Object.assign(R, JSON.parse(localStorage.getItem(CLE_REGLAGES) || '{}')); 
 // Version 3 : un coach sévère mais pas trop (environ 45 % de sélectionnés sans IA)
 if (!R.v) { if (Number(R.taux) === 55) R.taux = 35; R.v = 2; }
 if (R.v < 3) { if (Number(R.taux) === 35) R.taux = 45; R.v = 3; }
+// L'ancienne version stockait 3 par défaut, même après un rechargement.
+// Migration unique. Un choix de trois minutes après migration reste respecté.
+if (R.v < 4) {
+  if (Number(R.manche) === 3) R.manche = 5;
+  R.v = 4;
+}
 const sauverReglages = () => { try { localStorage.setItem(CLE_REGLAGES, JSON.stringify(R)); } catch (e) { /* rien */ } };
 sauverReglages();
 const local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -231,7 +237,7 @@ function sauverJour() {
 setInterval(sauverJour, 60000); // garde l'heure du live à jour
 
 // ---------- Matchs ----------
-const dureeManche = () => Math.max(1, (Number(R.manche) === 5 ? 3 : Number(R.manche)) || 3) * 60000 * (DEMO ? 0.4 : 1);
+const dureeManche = () => Math.min(30, Math.max(1, Math.round(Number(R.manche) || 5))) * 60000 * (DEMO ? .4 : 1);
 let dernierCap = 0;
 function capitaine() {
   const e = Object.entries(manche.rois).sort((a, b) => b[1].d - a[1].d)[0];
@@ -390,6 +396,7 @@ function roiDesLikes(table) {
 
 function tic() {
   jourCourant();
+  nettoyerArrivees();
   if (finLive === 2 || window.SELECTION?.pause) return;
   actualiserTerrain();
   const reste = manche.fin - Date.now();
@@ -418,6 +425,7 @@ function majChrono(reste) {
   $('g-lab').firstChild.nodeValue = manche.rush ? 'Points ×2' : finLive ? 'Dernier match' : 'Match ' + manche.n;
 }
 function finManche() {
+  microUnique.annulerAccueil();
   jourCourant();
   const top = classement();
   const mvp = top.length ? meilleurJoueur(manche.joueurs, top[0][0]) : null; // celui qui a rapporté le plus de points à son pays
@@ -481,6 +489,7 @@ function majBoutonsFin() {
   $('guerre').classList.toggle('dernier', finLive === 1);
 }
 function dernierMatch(toutDeSuite) {
+  microUnique.annulerAccueil();
   if (finLive === 2) return;
   const deja = finLive === 1;
   finLive = 1;
@@ -574,7 +583,10 @@ function ajouterFile(v, raison, vip, pays) {
   v.essais = (v.essais || 0) + 1;
   if (finLive === 2) return e; // live terminé : plus personne n'entre dans la file
   v.entree = e;
+  microUnique.prioriteJoueur();
+  reveilJoueur?.();
   if (vip) file.splice(placeVip(), 0, e); else file.push(e);
+  if (file.length === 1 && lance) prechargerMicro(e);
   if (file.length > 300) { const x = file.pop(); const s = SPECT.get(x.id); if (s) s.entree = null; }
   majFile(); majStats();
   return e;
@@ -611,7 +623,7 @@ let NB_SPECT = 0, recuSpect = false, dernierCommentaire = Date.now();
 let periode = 0, revision = 0;
 function surSpectateurs(n) {
   NB_SPECT = n; recuSpect = true;
-  if (!n) { periode++; actualiserTerrain(); }
+  if (!n) { periode++; ARRIVEES.length=0; microUnique.annulerAccueil(); actualiserTerrain(); }
 }
 // Un silence n'est pas un départ. Un commentaire réactive le profil, sans toucher à son équipe.
 function presence(v) {
@@ -644,6 +656,7 @@ function surCommentaire(u, texte) {
   if (!propre(texte) || ignore(texte)) return 'filtré (lien ou mot interdit)';
   const v = spect(u);
   v.vu = Date.now(); v.periode = periode;
+  if (accueilEnCours?.length===1 && accueilEnCours[0].v===v) microUnique.annulerAccueil();
   if (!estHote(v)) revision++;
   if (window.V2?.repondre && !grossier(texte)) V2.repondre(v,texte);
   if (window.V2 && V2.commentaire) V2.commentaire(texte, v); // animations secrètes (gratuites, sans effet sur le jeu)
@@ -913,44 +926,61 @@ function surLikes(n) {
   majObjectif();
 }
 // Quelqu'un arrive dans le live : le speaker l'accueille par son nom et lui dit quoi faire.
-// Personne n'est oublié : les arrivées attendent leur tour (1 min 30 au plus) et sont accueillies par 3 au plus.
-// Quand c'est calme, chacun est accueilli tout de suite ; quand la file est longue, un accueil groupé toutes les 40 s.
+// On conserve des événements brefs, jamais une file de phrases « bienvenue ».
 const ACCUEILLIS = new Map(), ARRIVEES = [];
-let dernierAccueil = 0, dernierToastArrivee = 0;
-function surArrivee(u) {
-  if (!u || u.id === 'anonyme' || finLive === 2) return;
-  const maintenant = Date.now();
-  if (maintenant - (ACCUEILLIS.get(u.id) || -1e9) < 15 * 60000) return; // déjà accueilli il y a moins de 15 min
-  ACCUEILLIS.set(u.id, maintenant);
-  const v = spect(u);
-  if (estHote(v)) return;
-  if (ACCUEILLIS.size>1500) ACCUEILLIS.delete(ACCUEILLIS.keys().next().value);
-  if (ARRIVEES.length>=90) ARRIVEES.shift();
-  if (maintenant - dernierToastArrivee > 4000) { dernierToastArrivee = maintenant; toast(`<span>👋 <b>${esc(v.nom)}</b> arrive dans le stade</span>`, 'suivi'); }
-  if (!ARRIVEES.some(a => a.v.id === v.id)) ARRIVEES.push({ v, t: maintenant });
-}
+const statsAccueils = { individuels:0, collectifs:0, obsoletes:0 };
+const FRAICHEUR = 15000, GROUPEMENT = 850, ENTRE_ACCUEILS = 9000;
+let dernierAccueil = -Infinity, dernierToastArrivee = 0, accueilEnCours = null;
 const listeNoms = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1];
-function accueilAFaire() {
-  if (!ARRIVEES.length || (annonces.length && Date.now()-ARRIVEES[0].t < 15000) || finLive === 2) return null;
+function nettoyerArrivees(maintenant = Date.now()) {
+  for (let i=ARRIVEES.length-1;i>=0;i--) {
+    const {v,t} = ARRIVEES[i];
+    if (maintenant-t >= FRAICHEUR || v.entree || v.vu >= t || estActif(v) || finiOuVide()) {
+      ARRIVEES.splice(i,1);
+      statsAccueils.obsoletes++;
+    }
+  }
+}
+function finiOuVide() { return arrete || finLive===2; }
+function surArrivee(u) {
+  if (!u || u.id==='anonyme' || estHote(u) || finiOuVide()) return;
   const maintenant = Date.now();
-  // Trop vieux, ou déjà en train de jouer (il a écrit son pays) : pas besoin de l'accueillir
-  for (let i = ARRIVEES.length - 1; i >= 0; i--) { const a = ARRIVEES[i]; if (maintenant - a.t > 90000) ARRIVEES.splice(i, 1); }
-  if (!ARRIVEES.length) return null;
-  const calme = file.length <= 3;
-  if (maintenant - dernierAccueil < (calme ? 5000 : 40000)) return null;
-  dernierAccueil = maintenant;
-  const groupe = ARRIVEES.splice(0, 3);
-  const reste = ARRIVEES.length;
-
-  const noms = groupe.map(a => pseudoParle(a.v.nom, a.v.id));
-  const micros = groupe.map(a => nomMicro(a.v)).filter(Boolean);
-  const seul = groupe.length === 1 && !reste;
-  const fin = groupe.some(a => a.v.pays) ? 'On reprend le match !' : seul ? 'Commente ton pays, et pourquoi tu veux être recruté !' : 'Commentez votre pays, et pourquoi vous voulez être recrutés !';
-  const plus = reste ? ' et tous les nouveaux' : '';
-  return {
-    t: `Bienvenue ${listeNoms(noms)}${plus} ! ${fin.replace(', et', ' et')}`, expr: 'content', accueil: true,
-    micro: micros.length ? `Bienvenue ${listeNoms(micros)}${plus} ! ${fin}` : `Bienvenue aux nouveaux supporters ! ${fin}`
-  };
+  if (maintenant - (ACCUEILLIS.get(u.id) ?? -Infinity) < 15*60000) return;
+  const v = spect(u);
+  if (estActif(v) || v.entree) return;
+  ACCUEILLIS.set(u.id,maintenant);
+  if (ACCUEILLIS.size>1500) ACCUEILLIS.delete(ACCUEILLIS.keys().next().value);
+  if (maintenant-dernierToastArrivee > 4000) {
+    dernierToastArrivee=maintenant;
+    toast(`<span>👋 <b>${esc(v.nom)}</b> arrive dans le stade</span>`, 'suivi');
+  }
+  if (ARRIVEES.length>=128) { ARRIVEES.shift(); statsAccueils.obsoletes++; }
+  ARRIVEES.push({v,t:maintenant});
+}
+function peutAccueillir(t=Date.now()) {
+  nettoyerArrivees(t);
+  return ARRIVEES.length && t-ARRIVEES[0].t >= GROUPEMENT && t-dernierAccueil >= ENTRE_ACCUEILS &&
+    !accueilEnCours && !file.length && !annonces.length && !occupe() && !window.V2?.parole?.() &&
+    !window.V2?.cerem?.enCours && !window.SELECTION?.pause && !santeAudio.enCours && manche.fin-t > 6000;
+}
+function accueillirSiLibre() {
+  const maintenant=Date.now();
+  if (!peutAccueillir(maintenant)) return false;
+  const groupe=ARRIVEES.splice(0);
+  if (!speakerActif()) return false;
+  const seul=groupe.length===1;
+  const nom=seul && nomMicro(groupe[0].v);
+  const ligne=nom ? `Bienvenue ${nom} ! À toi de jouer !` :
+    tirer(['Bienvenue dans le stade, les nouveaux !','Bienvenue à tous ! On est en plein match !','Bienvenue la team ! Le terrain est à vous !']);
+  dernierAccueil=maintenant;
+  accueilEnCours = groupe;
+  const reste = FRAICHEUR - (maintenant-groupe[groupe.length-1].t);
+  // Aucun await dans la boucle de jeu. Le candidat peut annuler la synthèse
+  // ou le tampon en cours avant même que le prochain passage de boucle ait lieu.
+  direMicro(ligne,false,null,null,null,'accueil',{validite:reste,max:8000,avant:maintenant+reste})
+    .then(ok=>{ if(ok) statsAccueils[nom?'individuels':'collectifs']++; })
+    .finally(()=>{ if(accueilEnCours===groupe) accueilEnCours=null; });
+  return true;
 }
 let dernierMerci = 0;
 function surSuivi(u) {
@@ -1074,6 +1104,7 @@ function quizPasEquipe(v) {
 const QUIZ_RECENTS = [];
 function lancerQuiz() {
   if (!joueursQuiz() || occupe() || !placePour('quiz')) return false;
+  microUnique.annulerAccueil();
   const choix = QUIZ_PAYS.filter(c => !QUIZ_RECENTS.includes(c));
   const code = tirer(choix.length ? choix : QUIZ_PAYS);
   QUIZ_RECENTS.push(code); if (QUIZ_RECENTS.length > 25) QUIZ_RECENTS.shift();
@@ -1137,13 +1168,30 @@ function quizRate() {
     micro: `Personne a trouvé, sérieux ? C'était : ${PAR_CODE[code]} !` });
   finQuiz(7000);
 }
+let reveilJoueur;
+function pauseEntreTours(ms) {
+  if (file.length) return Promise.resolve();
+  return new Promise(res=>{
+    const t=setTimeout(fin,ms);
+    function fin(){ clearTimeout(t); reveilJoueur=null; res(); }
+    reveilJoueur=fin;
+  });
+}
 async function boucle() {
   let calme = 0;
   while (!arrete) {
-    if (window.SELECTION?.pause && !annonces.length) { await attendre(200); continue; }
-    if (window.V2 && V2.parole && V2.parole()) { await attendre(250); continue; } // Nina interviewe sur le terrain : on attend qu'elle ait fini de parler
+    if (window.SELECTION?.pause) { if (accueilEnCours) microUnique.annulerAccueil(); await attendre(200); continue; }
+    if (!file.length && window.V2 && V2.parole && V2.parole()) { await attendre(250); continue; } // Nina interviewe sur le terrain : on attend qu'elle ait fini de parler
     if (tirs || window.SPECTACLE?.evenementEnCours?.()) { await attendre(220); continue; }
-    const acc = accueilAFaire(); if (acc) annonces.unshift(acc);
+    // Hors événement jouable en cours, une fiche passe avant tout le reste.
+    actualiserTerrain();
+    if (file.length && finLive!==2) {
+      calme=0;
+      const e=file.shift();
+      prechargerMicro(e);
+      await traiter(e);
+      continue;
+    }
     if (annonces.length) {
       const a = annonces.shift();
       const o = typeof a === 'string' ? { t: a } : a;
@@ -1151,18 +1199,13 @@ async function boucle() {
       if (o.expire && Date.now() > o.expire) continue; // un merci arrivé trop tard : le message à l'écran a suffi
       if (o.siJuge && !(o.qui && o.qui.juge && o.qui.juge.verdict === o.siJuge)) continue;
       if (o.faire) o.faire();
-      if (o.microSeul) { await speakerineDit(o.microSeul); await attendre(300); continue; } // Nina seule (un commentaire)
-      if (o.sketch) { await jouerSketch(o.sketch, o.arret || (() => false)); await attendre(300); continue; } // dialogue Dédé / Nina
+      if (o.microSeul) { await speakerineDit(o.microSeul); await pauseEntreTours(300); continue; } // Nina seule (un commentaire)
+      if (o.sketch) { await jouerSketch(o.sketch, () => file.length || o.arret?.()); await pauseEntreTours(300); continue; } // dialogue Dédé / Nina
       prechargerMicro();
       let opt = o;
-      if (o.accueil) expression('content'); // le nom s'affiche pendant que le speaker parle
       const ditMicro = !!o.micro && await direMicro(o.micro);
       if (ditMicro) opt = Object.assign({}, o, { qui: null }); // le speaker a dit le nom : Dédé ne le répète pas
-      if (o.accueil) { // accueil d'un spectateur : le speaker a tout dit ; sinon Dédé le dit avec sa voix enregistrée
-        if (!ditMicro && !speakerActif()) await parler(bienvenue(), false, 'content');
-        await attendre(400);
-        continue;
-      }
+      if (file.length && !o.faire) continue;
       if (o.sifflet) await coupDeSifflet();
       expression(o.expr || 'content');
       if (o.crie) son('colere');
@@ -1170,25 +1213,22 @@ async function boucle() {
       if (o.special === 'malaise') son('malaise');
       if (o.special === 'joie') { son('fanfare'); confettis(90); }
       const tonA = o.ton || (o.crie ? 'crie' : (o.expr || 'content'));
-      const idsA = await pretAParler(o.t, tonA, null, opt);
+      if (file.length && !o.faire) continue;
       if (!voixDedePrete()) bulle(o.t, o.crie || o.gros);
-      await parler(o.t, false, tonA, null, idsA ? Object.assign({}, opt, { ids: idsA }) : opt);
+      await parler(o.t, false, tonA, null, opt);
       if (o.apres) await o.apres();
-      await attendre(500);
+      await pauseEntreTours(500);
       continue;
     }
-    if (window.SELECTION && window.SELECTION.pause) { await attendre(200); continue; } // pour les tests et les vidéos
     if (finLive === 2) { await attendre(500); continue; } // live terminé : plus d'appels
-    // Tirs au but toutes les 2 min 30, même quand il y a du monde dans la file (sinon, avec du monde, ils n'arrivent jamais)
+    // Lancer de nouveaux événements uniquement après les candidatures en attente.
     if (!quiz && finLive === 0 && Date.now() - dernierTirs > 150000 && actifs() > 0 && placePour('tirs')) { await lancerTirs(); calme = 0; continue; }
     // Conférence de presse / VAR de la honte : seulement quand personne n'attend Dédé, et loin des tirs au but
     if (!quiz && finLive === 0 && !file.length && !annonces.length && window.SPECTACLE && window.SPECTACLE.planifier) {
       const sc = window.SPECTACLE.planifier(actifs(), Date.now() - dernierTirs);
-      if (sc) { await sc(); calme = 0; continue; }
+      if (sc) { microUnique.annulerAccueil(); await sc(); calme = 0; continue; }
     }
-    actualiserTerrain();
-    const e = file.shift();
-    if (!e) {
+    if (!file.length) {
       calme++;
       if (calme === 1 && !quizAffiche) majPasseport(null);
       if (quiz && Date.now() - quiz.t > 45000) quizRate();
@@ -1199,14 +1239,12 @@ async function boucle() {
         continue;
       }
       else if (!quiz && calme >= 15 && finLive === 0 && Date.now() - dernierQuiz > 50000 && Date.now() - dernierTirs > 40000 && joueursQuiz() > 0 && placePour('quiz')) { lancerQuiz(); continue; }
+      // Même pendant un accueil, les échéances des événements restent prioritaires.
+      if (!accueilEnCours) accueillirSiLibre();
       // l'animateur (animateur.js) regarde toutes les 3 s s'il est temps de parler ; sans lui, l'ancien rythme : toutes les 10 s
-      if (!quiz && (window.ANIMATEUR && window.ANIMATEUR.actif ? calme % 3 === 2 : calme % 10 === 5)) await momentCalme();
-      await attendre(1000);
-      continue;
+      if (!quiz && !accueilEnCours && (window.ANIMATEUR && window.ANIMATEUR.actif ? calme % 3 === 2 : calme % 10 === 5)) await momentCalme();
+      await pauseEntreTours(1000);
     }
-    calme = 0;
-    prechargerMicro(e);
-    await traiter(e);
   }
 }
 // ---------- Mots magiques : n'importe qui écrit le mot, Dédé réagit tout de suite ----------
@@ -1307,6 +1345,7 @@ function noterTir(v, c) {
 }
 async function lancerTirs() {
   if (occupe() || !actifs() || !placePour('tirs')) return false;
+  microUnique.annulerAccueil();
   if (window.V2 && V2.ambiance) V2.ambiance('tirs');
   tirs = { choix: new Map(), t: Date.now() };
   dernierTirs = Date.now();
@@ -1351,11 +1390,10 @@ let dernierPassants = 0;
 const plusRien = () => file.length > 0 || annonces.length > 0 || !!quiz;
 async function dedeDit(t, ton, sifflet) {
   const crie = ton === 'crie';
-  const ids = await pretAParler(t, ton);
   if (crie) { if (sifflet) await coupDeSifflet(); son('colere'); }
   expression(crie ? 'crie' : ton === 'content' ? 'content' : ton === 'fache' ? 'fache' : '');
   if (!voixDedePrete()) bulle(t, crie);
-  await parler(t, false, ton, null, ids ? { ids } : undefined);
+  return parler(t, false, ton);
 }
 // Terrain et studio attendent tous les deux le début audible.
 function ninaVoix(texte, debut) { return direMicro(texte,false,null,null,debut); }
@@ -1365,7 +1403,7 @@ async function speakerineDit(t, gong) {
   if (R.voix && R.speaker !== false && sonActif) return false;
   const m = $('micro');
   m.querySelector('span').textContent = t; m.classList.add('on');
-  await attendre(1300 + t.length * 45);
+  await pauseEntreTours(1300 + t.length * 45);
   m.classList.remove('on');
 }
 const nbPersonnes = n => n === 1 ? 'une personne' : n + ' personnes';
@@ -1424,89 +1462,106 @@ async function traiter(e) {
   if (e.pays === 'ps' && speakerActif()) SPEAKER.preparer(FREE_PALESTINE).catch(() => {});
   if (quiz) { toast(`${imgDrapeau(quiz.code, 48, 36)}<span>Quiz drapeau : c'était <b>${esc(PAR_CODE[quiz.code])}</b></span>`); quizFini = { code: quiz.code, t: Date.now() }; quiz = null; }
   courant = e;
-  const susp = !e.vip && suspendu(e.pays);
-  const olaActive = !susp && !e.vip && olaReste > 0;
-  if (olaActive) { olaReste--; majObjectif(); }
-  const promesse = susp
-    ? Promise.resolve({ verdict: 'refoule', reponse: remplir(tirer(REPLIQUES.controle), e.parle, e.pays) })
-    : (!olaActive && e.promesse) || verdictPour(e, olaActive);
-  promesse.then(x => { preparerVoix(x.reponse, tonVerdict(x)); preparerClip(x.reponse, tonVerdict(x), 'verdict', e); });
-  if (file[0]) prechargerMicro(file[0]);
-  if (file[0] && !file[0].promesse) {
-    file[0].promesse = verdictPour(file[0], false);
-    if (R.lire && file[0].raison && !file[0].grossier) preparerVoix(lecture(file[0]), 'lit');
-  }
-  majFile(); majStats(); majPasseport(e);
-  expression('lit');
-  ++frappeur;
-  $('bulle').classList.remove('ancienne','longue','cri');
-  $('b-qui').textContent = R.nom + ' lit la fiche de ' + e.nom;
-  $('b-texte').textContent = '…';
-  await attendre(700);
-  const [appel] = morceauxAppel(e);
-  const appele = await direMicro(appel, true, []); // plus court : la candidature est affichée, pas relue
-  if (appele) await attendre(250);
-  else if (R.lire && e.raison && !e.grossier) await parler(lecture(e), !voixIAPrete(), 'lit');
-  else await attendre(1600);
-  const x = await promesse;
-  const admis = x.verdict === 'admis';
-  // Recalé faute de pays : s'il écrit son pays maintenant, il repassera avec sa raison
-  const sv = SPECT.get(e.id);
-  if (sv) sv.juge = { verdict: x.verdict, t: Date.now() }; // le verdict compte dès qu'il s'affiche (pour la répartie)
-  if (sv && admis) sv.selectionne = true; // il peut maintenant jouer au quiz drapeau pour son pays
-  if (sv) sv.attentePays = !e.pays && !e.grossier && e.raison && !admis ? { raison: e.raison, t: Date.now() } : null;
-  const crie = x.ton === 'crie';
-  const tonV = tonVerdict(x), optV = appele ? {} : { qui: e };
-  const pret = pretAParler(x.reponse, tonV, 'verdict', optV);
-  if (crie) { await coupDeSifflet(); son('colere'); }
-  else {
-    son('roulement');
-    $('bulle').classList.remove('cri');
-    $('b-texte').textContent = tirer(SUSPENSE);
-    expression('fache');
+  try {
+    const susp = !e.vip && suspendu(e.pays);
+    const olaActive = !susp && !e.vip && olaReste > 0;
+    if (olaActive) { olaReste--; majObjectif(); }
+    const promesse = susp
+      ? Promise.resolve({ verdict: 'refoule', reponse: remplir(tirer(REPLIQUES.controle), e.parle, e.pays) })
+      : (!olaActive && e.promesse) || verdictPour(e, olaActive);
+    promesse.then(x => { preparerVoix(x.reponse, tonVerdict(x)); preparerClip(x.reponse, tonVerdict(x), 'verdict', e); });
+    if (file[0]) prechargerMicro(file[0]);
+    if (file[0] && !file[0].promesse) {
+      file[0].promesse = verdictPour(file[0], false);
+      if (R.lire && file[0].raison && !file[0].grossier) preparerVoix(lecture(file[0]), 'lit');
+    }
+    majFile(); majStats(); majPasseport(e);
+    expression('lit');
+    ++frappeur;
+    $('bulle').classList.remove('ancienne','longue','cri');
+    $('b-qui').textContent = R.nom + ' lit la fiche de ' + e.nom;
+    $('b-texte').textContent = '…';
+    await attendre(450);
+    if (arrete || finLive===2) return;
+    const [appel] = morceauxAppel(e);
+    let appele = false;
+    if (speakerActif()) {
+      direMicro(appel, true, [], null, null, 'appel', {validite:800, max:4200})
+        .then(ok=>{ appele=ok; });
+    } else if (R.lire && e.raison && !e.grossier) {
+      parler(lecture(e), !voixIAPrete(), 'lit', undefined, {appel:true});
+    }
+    // Les temps de lecture de la fiche et du verdict dépendent de la scène,
+    // jamais du temps mis par Piper, le réseau ou un onended manquant.
+    await attendre(2650);
+    if (arrete || finLive===2) return;
+    const x = await promesse;
+    if (arrete || finLive===2) return;
+    const admis = x.verdict === 'admis';
+    // Recalé faute de pays : s'il écrit son pays maintenant, il repassera avec sa raison
+    const sv = SPECT.get(e.id);
+    if (sv) sv.juge = { verdict: x.verdict, t: Date.now() }; // le verdict compte dès qu'il s'affiche (pour la répartie)
+    if (sv && admis) sv.selectionne = true; // il peut maintenant jouer au quiz drapeau pour son pays
+    if (sv) sv.attentePays = !e.pays && !e.grossier && e.raison && !admis ? { raison: e.raison, t: Date.now() } : null;
+    const crie = x.ton === 'crie';
+    const tonV = tonVerdict(x), optV = appele ? {} : { qui: e };
+    if (crie) { await coupDeSifflet(); son('colere'); }
+    else {
+      son('roulement');
+      $('bulle').classList.remove('cri');
+      $('b-texte').textContent = tirer(SUSPENSE);
+      expression('fache');
+      await attendre(900);
+    }
+    if (arrete || finLive===2) return;
+    if (appele) delete optV.qui;
+    expression(crie ? 'crie' : admis ? 'content' : 'fache');
+    optV.admis = admis;
+    if (!voixDedePrete()) bulle(x.reponse, crie);
+    let verdictLu=false;
+    parler(x.reponse,false,tonV,'verdict',optV).then(ok=>{ verdictLu=ok; });
     await attendre(900);
+    if (arrete || finLive===2) return;
+    tamponner(admis);
+    montrerVerdict(admis, e);
+    jourCourant();
+    const palestine = admis && e.pays === 'ps';
+    if (palestine) {
+      confettis(60);
+      if (!enPaysage()) annonce('vert', 'ps', 'FREE PALESTINE', `${e.nom} est sélectionné !`, 3500);
+    }
+    if (admis) {
+      J.admis++;
+      if (e.pays) ajouterPoints(e.pays, 10, undefined, e, 'selection');
+      ouvrirBarriere(2600);
+      son('admis');
+      sortir(e, true, 500);
+    } else {
+      J.refoules++;
+      son('refoule');
+      sortir(e, false, 400);
+    }
+    sauverJour(); majStats();
+    await attendre(3100);
+    if (!arrete && !file.length && !finLive) {
+      // Une confirmation n'est jamais en concurrence avec l'appel suivant.
+      if (palestine) direMicro(FREE_PALESTINE, false, null, 'Free Palestine ! 🇵🇸');
+      else if (admis && verdictLu && estActif(sv) && !window.V2?.parole?.() && !annonces.length) {
+        const qui = nomMicro(e);
+        direMicro(tirer([`${qui || 'Bravo'}, tu rejoins l’équipe !`, `C’est validé, ${qui || 'champion'} !`, `${qui || 'Bravo'}, bienvenue dans la sélection !`]),false,null,null,null,'ambiance',{validite:500,max:7500});
+      }
+    }
+    const v = SPECT.get(e.id);
+    if (v) {
+      v.dernier = Date.now();
+      v.juge = { verdict: x.verdict, t: Date.now() };
+      v.recaleA = admis ? 0 : Date.now();
+    }
+  } finally {
+    const fiche=SPECT.get(e.id);
+    if (fiche?.entree===e) fiche.entree=null;
+    courant=null;
   }
-  optV.ids = await pret;
-  expression(crie ? 'crie' : admis ? 'content' : 'fache');
-  optV.admis = admis;
-  if (!voixDedePrete()) bulle(x.reponse, crie);
-  const voix = parler(x.reponse, false, tonV, 'verdict', optV);
-  await attendre(900);
-  tamponner(admis);
-  montrerVerdict(admis, e);
-  jourCourant();
-  const palestine = admis && e.pays === 'ps';
-  if (palestine) {
-    confettis(60);
-    if (!enPaysage()) annonce('vert', 'ps', 'FREE PALESTINE', `${e.nom} est sélectionné !`, 3500);
-  }
-  if (admis) {
-    J.admis++;
-    if (e.pays) ajouterPoints(e.pays, 10, undefined, e, 'selection');
-    ouvrirBarriere(2600);
-    son('admis');
-    sortir(e, true, 500);
-  } else {
-    J.refoules++;
-    son('refoule');
-    sortir(e, false, 400);
-  }
-  sauverJour(); majStats();
-  await Promise.all([voix, attendre(1800)]);
-  if (admis && estActif(sv) && file.length < 4) {
-    const qui = nomMicro(e);
-    await direMicro(tirer([`${qui || 'Bravo'}, tu rejoins l’équipe !`, `C’est validé, ${qui || 'champion'} !`, `${qui || 'Bravo'}, bienvenue dans la sélection !`]));
-  }
-  if (palestine) await direMicro(FREE_PALESTINE, false, null, 'Free Palestine ! 🇵🇸'); // le speaker le crie à chaque fois
-  await attendre(600);
-  const v = SPECT.get(e.id);
-  if (v) {
-    if (v.entree === e) v.entree = null;
-    v.dernier = Date.now();
-    v.juge = { verdict: x.verdict, t: Date.now() };
-    v.recaleA = admis ? 0 : Date.now();
-  }
-  courant = null;
 }
 
 // ---------- Affichage ----------
@@ -1948,14 +2003,15 @@ function preparerVoix(texte, ton) {
   }
   return p;
 }
-function jouerVoix(p, texte) {
+function jouerVoix(p, texte, signal) {
   const coach = $('coach');
   return Promise.race([p, attendre(9000).then(() => { throw new Error('voix trop lente'); })]).then(url => new Promise((res, rej) => {
-    if (arrete) return res();
+    if (arrete || signal?.aborted) return res(false);
     const a = new Audio(url); lecteursActifs.add(a);
     let fini = false;
-    const stop = ok => { if (fini) return; fini = true; lecteursActifs.delete(a); clearTimeout(t); coach.classList.remove('parle'); ok ? res() : rej(new Error('lecture impossible')); };
+    const stop = ok => { if (fini) return; fini = true; lecteursActifs.delete(a); clearTimeout(t); a.pause(); coach.classList.remove('parle'); ok ? res() : rej(new Error('lecture impossible')); };
     const t = setTimeout(() => stop(true), 5000 + texte.length * 120);
+    signal?.addEventListener('abort',()=>stop(true),{once:true});
     a.onended = () => stop(true);
     a.onerror = () => stop(false);
     if (window.speechSynthesis) speechSynthesis.cancel();
@@ -2027,14 +2083,13 @@ function clipPour(texte, ton, genre) {
 const AUDIO_PRET = new Map(), SECOURS = new Map();
 const textesMP3 = new Map((PACK?.phrases || []).map(([t,,id]) => [id, t]));
 const santeAudio = { incidents: 0, secours: 0, moteurs: 0, enCours: false };
-let tourVoix = Promise.resolve();
-function auMicro(fn) {
-  const t = tourVoix.then(async () => {
-    santeAudio.enCours = true;
-    try { return await fn(); } finally { santeAudio.enCours = false; }
-  });
-  tourVoix = t.catch(() => { santeAudio.incidents++; });
-  return t.catch(() => false);
+const microUnique = Interventions.creer({
+  etat: valeur => { santeAudio.enCours = valeur; },
+  incident: () => { santeAudio.incidents++; }
+});
+function auMicro(fn, type = 'ambiance', options) {
+  if (arrete || (file.length && !courant && Interventions.niveau[type] < Interventions.niveau.appel)) return Promise.resolve(false);
+  return microUnique.confier(type, fn, options);
 }
 function borne(p, ms, annuler) {
   return new Promise(resolve => {
@@ -2086,13 +2141,6 @@ function idsPour(texte, ton, genre, opt) {
   const nom = opt && opt.qui && ton !== 'lit' ? clipNom(opt.qui) : null;
   return phrase.length ? (nom ? [nom, ...phrase] : phrase) : [];
 }
-// Charge la voix d'une phrase (3,5 s au plus) : la bulle s'affiche quand Dédé est prêt à la dire
-async function pretAParler(texte, ton, genre, opt) {
-  if (!voixDedePrete()) return null;
-  const ids = idsPour(texte, ton, genre, opt);
-  await Promise.race([Promise.all(ids.map(id => chargerClip(id).pret)), attendre(3500)]);
-  return ids;
-}
 function preparerClip(texte, ton, genre, qui) { if (voixDedePrete()) { chargerClip(clipNom(qui)); chargerClip(clipPour(texte, ton, genre)); } }
 // Un délai coupe réellement la source. Une vieille prise ne redémarre jamais sur le prochain dialogue.
 // Le temps audio peut avancer moins vite que l'horloge murale sous charge.
@@ -2110,14 +2158,15 @@ function gardeLecture(ac, debut, duree, fin) {
     if (fige>=3) fin(false);
   },800);
 }
-async function lireTampon(b, canal, debut) {
-  if (!b || !await moteurPret()) return false;
+async function lireTampon(b, canal, debut, signal) {
+  if (!b || signal?.aborted || !await moteurPret() || signal?.aborted) return false;
   const ac = AC;
   return new Promise(resolve => {
     let source, garde, fini = false;
+    const annuler = () => fin(false);
     const fin = ok => {
       if (fini) return;
-      fini = true; clearInterval(garde);
+      fini = true; clearInterval(garde); signal?.removeEventListener("abort",annuler);
       if (source) {
         source.onended = null;
         try { source.stop(); source.disconnect(); } catch (_) {}
@@ -2132,6 +2181,7 @@ async function lireTampon(b, canal, debut) {
       source.connect(f).connect(dest(canal));
       source.onended = () => fin(ac === AC && ac.currentTime >= t + b.duration - .06);
       garde = gardeLecture(ac,t,b.duration,fin);
+      signal?.addEventListener('abort',annuler,{once:true});
       source.start(); debut();
     } catch (_) { fin(false); }
   });
@@ -2141,11 +2191,12 @@ async function jouerClips(ids, texte, ton, genre, opt) {
   // Les phrases dynamiques de la coupe et du chronomètre sont lues en entier par Nina.
   if (genre !== 'verdict' && ton !== 'lit' && (!ids.length || ids.some(id => /^g_/.test(id))) && speakerActif())
     return direMicro(texte);
-  return auMicro(async () => {
+  return auMicro(async signal => {
     const coach = $('coach');
     const voix = async id => (id && await chargerClip(id).pret);
     const composants = ids.filter(id => !id.startsWith('n_'));
     let fichiers = await Promise.all(composants.map(voix));
+    if (signal.aborted) return false;
     // Nina a déjà prononcé le pseudo. N'afficher que les mots contenus dans les MP3 du coach.
     let phrase = opt?.morceaux && !ids[0]?.startsWith('n_') ? opt.morceaux.join(' ') : texte;
     if (!fichiers.length || fichiers.some(b => !b) || (genre === 'verdict' && composants.some(id => !textesMP3.has(id)))) {
@@ -2156,22 +2207,27 @@ async function jouerClips(ids, texte, ton, genre, opt) {
     } else if (ids[0]?.startsWith('n_')) {
       const prenom = await voix(ids[0]); if (prenom) fichiers.unshift(prenom);
     }
+    if (signal.aborted) return false;
     if (!phrase || !fichiers[0]) { santeAudio.incidents++; return false; }
+    const effacer = () => coach.classList.remove('parle');
+    signal.addEventListener('abort',effacer,{once:true});
     try {
       for (let i=0; i<fichiers.length; i++) {
         const affiche = () => {
           if (!i && ton !== 'lit') bulle(phrase, ton === 'crie' || opt?.gros);
           coach.classList.add('parle');
         };
-        if (!await lireTampon(fichiers[i],'voix',affiche)) {
+        if (!await lireTampon(fichiers[i],'voix',affiche,signal)) {
+          if (signal.aborted) return false;
           santeAudio.incidents++; verifierSon();
-          if (!await lireTampon(fichiers[i],'voix',affiche)) return false;
+          if (!await lireTampon(fichiers[i],'voix',affiche,signal)) return false;
         }
         coach.classList.remove('parle');
       }
       return true;
-    } finally { coach.classList.remove('parle'); }
-  });
+    } finally { if (!signal.aborted) effacer(); }
+  }, genre === 'verdict' ? 'verdict' : opt?.appel ? 'appel' : opt?.cadeau ? 'annonce' : 'ambiance',
+     genre === 'verdict' ? {validite:2000, max:9500} : undefined);
 }
 // ton : 'crie', 'fache', 'content', 'lit' ou rien ; genre 'verdict' pour la réponse de Dédé à une fiche
 // opt.qui : le spectateur (Dédé dit son prénom avant) ; opt.morceaux : la phrase en plusieurs bouts enregistrés
@@ -2182,19 +2238,23 @@ function parler(texte, spectateur, ton, genre, opt) {
     const ids = opt && opt.ids ? opt.ids : idsPour(texte, ton, genre, opt);
     return jouerClips(ids, texte, ton, genre, opt);
   }
-  if (!spectateur) {
-    const p = preparerVoix(texte, ton);
-    // Voix réaliste en panne sur une phrase : on ne repasse pas à la voix robot, on affiche juste le texte
-    if (p) return jouerVoix(p, texte).catch(() => parlerAppareil(texte, false, crie, true));
-  }
-  return parlerAppareil(texte, spectateur, crie);
+  return auMicro(async signal => {
+    const p = !spectateur && preparerVoix(texte, ton);
+    if (p) {
+      try { await jouerVoix(p,texte,signal); return !signal.aborted; }
+      catch (_) { if (!signal.aborted) await parlerAppareil(texte,false,crie,true,signal); return false; }
+    }
+    await parlerAppareil(texte,spectateur,crie,false,signal);
+    return !signal.aborted;
+  }, genre==='verdict' ? 'verdict' : opt?.appel ? 'appel' : 'ambiance');
 }
-function parlerAppareil(texte, spectateur, crie, muet) {
+function parlerAppareil(texte, spectateur, crie, muet, signal) {
   const duree = Math.min(7000, 900 + texte.length * 55);
   const coach = $('coach');
   if (muet || !R.voix || !sonActif || !window.speechSynthesis) {
     if (!spectateur) coach.classList.add('parle');
-    return attendre(duree).then(() => coach.classList.remove('parle'));
+    signal?.addEventListener('abort',()=>coach.classList.remove('parle'),{once:true});
+    return attendre(duree).then(() => { if (!signal?.aborted) coach.classList.remove('parle'); });
   }
   const dit = sansEmoji(texte);
   return new Promise(res => {
@@ -2207,9 +2267,11 @@ function parlerAppareil(texte, spectateur, crie, muet) {
     u.volume = 1;
     let fini = false;
     const fin = () => { if (fini) return; fini = true; clearTimeout(t); coach.classList.remove('parle'); res(); };
-    const t = setTimeout(fin, 2500 + texte.length * 110);
+    function couper() { if (fini) return; fin(); speechSynthesis.cancel(); }
+    const t = setTimeout(couper, 2500 + texte.length * 110);
+    signal?.addEventListener('abort',couper,{once:true});
     u.onend = fin; u.onerror = fin;
-    if (!spectateur) u.onstart = () => coach.classList.add('parle');
+    if (!spectateur) u.onstart = () => { if (!fini) coach.classList.add('parle'); };
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
   });
@@ -2286,14 +2348,17 @@ function morceauxAppel(e) {
 }
 function prechargerMicro(e) {
   if (!speakerActif()) return;
-  if (e) ninaPrepare(morceauxAppel(e)[0]);
+  if (e) { SPEAKER.preparer(morceauxAppel(e)[0],3).catch(()=>{}); return; }
   for (const a of annonces.slice(0, 2)) if (a && a.micro) SPEAKER.preparer(a.micro).catch(() => {});
 }
-function direMicro(texte, gong, suite, ecrit, terrain) {
+function direMicro(texte, gong, suite, ecrit, terrain, type='annonce', options) {
   if (!texte || !speakerActif()) return Promise.resolve(false);
-  return auMicro(async () => {
+  return auMicro(async signal => {
     const m = $('micro');
+    const effacer = () => m.classList.remove('on');
+    signal.addEventListener('abort', effacer, {once:true});
     function afficher(t) {
+      if (signal.aborted) return;
       ++frappeur;
       $('bulle').classList.add('ancienne');
       if (terrain) return terrain(t);
@@ -2303,23 +2368,30 @@ function direMicro(texte, gong, suite, ecrit, terrain) {
     try {
       if (gong) { son('gong'); await attendre(380); }
       for (const t of [texte,...(suite || [])]) {
-        const pcm = await borne(SPEAKER.preparer(t,true), SPEAKER.pret() ? 11000 : 14500);
+        if (signal.aborted) return false;
+        const pcm = await borne(SPEAKER.preparer(t,Interventions.niveau[type]), SPEAKER.pret() ? 11000 : 14500);
+        if (signal.aborted) return false;
+        if (options?.avant && Date.now() >= options.avant) { statsAccueils.obsoletes++; return false; }
         if (pcm && await moteurPret()) {
+          if (signal.aborted || (options?.avant && Date.now()>=options.avant)) return false;
           const debut = () => afficher(t === texte && ecrit || t);
-          const ok = await borne(SPEAKER.jouer(pcm,AC,debut), SPEAKER.duree(pcm)*3500+6000);
+          const ok = await SPEAKER.jouer(pcm,AC,debut,signal).catch(()=>false);
+          if (signal.aborted) return false;
           if (ok) { m.classList.remove('on'); continue; }
         }
+        if (signal.aborted) return false;
         santeAudio.incidents++;
+        if (type === 'appel' || type === 'accueil') return false;
         const [id, ligne] = /bienvenue/i.test(t) ? ['bienvenue','Bienvenue au stade ! Écris ton pays et dis-nous pourquoi Dédé doit te choisir !']
           : /cadeau|merci pour/i.test(t) ? ['merci','Merci pour ton cadeau ! Dédé, t’as vu ça ?']
           : ['secours','Une seconde, je règle mon micro. Dédé, à toi !'];
         const b = await chargerClip('nina-' + id,true).pret;
         santeAudio.secours++;
-        return await lireTampon(b,'nina',() => afficher(ligne)).then(ok => ok && id !== 'secours');
+        return await lireTampon(b,'nina',() => afficher(ligne),signal).then(ok => ok && id !== 'secours');
       }
       return true;
-    } finally { m.classList.remove('on'); }
-  });
+    } finally { if (!signal.aborted) effacer(); }
+  }, type, options);
 }
 
 // ---------- Bruitages ----------
@@ -2689,12 +2761,18 @@ $('reglages').addEventListener('change', e => {
   if (e.target.id === 'r-demo') {
     R.demo = e.target.checked; sauverReglages(); location.reload(); return;
   }
-  const ancien = adresseLive();
+  const ancien = adresseLive(), dureeAvant = dureeManche();
   if (e.target.id === 'r-source') changerCle();
   lireReglages();
   montrerBlocs();
   if (e.target.id === 'r-likes' && !DEMO) { objectif = R.likes; majObjectif(); }
-  if (e.target.id === 'r-manche') { manche.fin = Math.min(manche.fin, Date.now() + dureeManche()); }
+  if (e.target.id === 'r-manche' && !finLive && !manche.rush) {
+    // Ajouter le delta sans effacer le temps joué ni les points.
+    const t=Date.now();
+    manche.fin = lance ? Math.max(t+30000, manche.fin+dureeManche()-dureeAvant) : t+dureeManche();
+    if (manche.fin-t>60000) manche.alerte=false;
+    majChrono(manche.fin-t);
+  }
   if (adresseLive() !== ancien) reconnecter();
   $('b-qui').textContent = R.nom + ' · sélectionneur';
 });
@@ -2944,8 +3022,9 @@ function lancer() {
   }
   lance = true;
   manche = nouvelleManche(manche.n);
+  majChrono(manche.fin-Date.now());
   // Ouverture dialoguée de Dédé et Nina (animateur.js) ; sinon l'ancien petit accueil
-  if (!annonces.length) annonces.push((window.ANIMATEUR && window.ANIMATEUR.intro && window.ANIMATEUR.intro()) || { t: bienvenue(), expr: 'content', micro: 'Bienvenue au stade, la team ! Coach Dédé est dans la place.' });
+  if (!file.length && !annonces.length) annonces.push((window.ANIMATEUR && window.ANIMATEUR.intro && window.ANIMATEUR.intro()) || { t: bienvenue(), expr: 'content', micro: 'Bienvenue au stade, la team ! Coach Dédé est dans la place.' });
   if (AC && R.voix) reservesVoix();
   if (window.SPEAKER && R.voix && R.speaker !== false) SPEAKER.charger().catch(() => {});
   connecter();
@@ -2986,6 +3065,8 @@ function arretImmediat() {
   document.querySelectorAll('audio,video').forEach(el => el.pause());
   try { BUS?.disconnect(); } catch (_) {}
   if (AC && AC.state !== 'closed') AC.close().catch(()=>{});
+  microUnique.fermer();
+  reveilJoueur?.();
   window.SPEAKER?.arreter?.();
   try { verrou?.release().catch(()=>{}); } catch (_) {}
   file.length = 0; annonces.length = 0; ARRIVEES.length = 0;
@@ -3071,7 +3152,7 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests
-window.SELECTION = { niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, ctx: { gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length,  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { interventions: () => ({...microUnique.etat(), ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, ctx: { interviewPossible: e => !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
   reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), prolonger: ms => { manche.fin += ms; }, finirManche: () => { manche.fin = Date.now(); }, suspension: () => bloque };

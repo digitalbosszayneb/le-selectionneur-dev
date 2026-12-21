@@ -16,7 +16,7 @@
 
   // ---- le tableau (dans l'écran géant) ----
   const jb = mk('div', '', jh); jb.id = 'jb';
-  jb.innerHTML = '<div id="jb-h"><span id="jb-t">MATCH 1</span><span id="jb-m">N°1 à la fin gagne 🏆</span><span id="jb-c">3:00</span></div><div id="jb-rows"></div>';
+  jb.innerHTML = '<div id="jb-h"><span id="jb-t">MATCH 1</span><span id="jb-m">N°1 à la fin gagne 🏆</span><span id="jb-c">5:00</span></div><div id="jb-rows"></div>';
   const rowsEl = jb.querySelector('#jb-rows'), elT = jb.querySelector('#jb-t'), elM = jb.querySelector('#jb-m'), elC = jb.querySelector('#jb-c');
   const jcoupe = mk('div', '', jh); jcoupe.id = 'jcoupe';
   const jr = mk('div', '', jh); jr.id = 'jr';

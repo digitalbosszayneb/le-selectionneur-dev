@@ -34,7 +34,7 @@
   const nb = () => (S.nbSpect ? S.nbSpect() : 0);
   const occupe = () => !!(X.occupe && X.occupe());
   let depart = 0;
-  const interrompre = () => S.file.length > 0 || S.annonces.length > 0 || occupe() || depart !== X.revision() || X.arrivees() > 0;
+  const interrompre = () => S.file.length > 0 || S.annonces.length > 0 || occupe() || depart !== X.revision() || X.accueilDisponible();
   const pause = ms => new Promise(r => setTimeout(r, ms));
 
   // ---------- Qui parle ? (pour mesurer les silences, tout compris) ----------
@@ -67,7 +67,7 @@
     'Bienvenue au stade ! Moi, c\'est Nina, et voici Coach Dédé !',
     'C\'est simple, et c\'est gratuit : écris le nom de ton pays dans le chat, et ton pays gagne un point.',
     'Écris aussi pourquoi tu mérites ta place. Si Dédé te sélectionne, ton pays gagne dix points d\'un coup !',
-    'Trois minutes par match : le pays en tête gagne. Et dans les trente dernières secondes, les points comptent double !'
+    'À la fin du match, le pays en tête gagne. Et dans les trente dernières secondes, les points comptent double !'
   ];
   // Une réplique de Dédé : celle prévue si elle a sa voix, sinon une autre phrase enregistrée qui explique la même chose
   function dedePour(texte, secours) {
@@ -85,7 +85,7 @@
     dernier.regle=A.debut;
     // si un vrai spectateur écrit pendant l'ouverture, elle s'arrête à la prochaine réplique et Dédé passe à lui
     const debut = X.revision();
-    return { sketch: sk, arret: () => S.file.length > 0 || X.revision() !== debut || X.arrivees() > 0 || S.annonces.length > 0 };
+    return { sketch: sk, arret: () => S.file.length > 0 || X.revision() !== debut || X.accueilDisponible() || S.annonces.length > 0 };
   };
 
   // ---------- 2) Le spectacle à vide ----------
