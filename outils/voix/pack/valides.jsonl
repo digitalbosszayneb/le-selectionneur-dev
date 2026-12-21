@@ -108,3 +108,4 @@
 {"id":"d2_c0854f4e","ton":"fache","texte":"Même le micro hésite moins que toi !","entendu":"mais le micro-esite moins que toi.","score":0.9,"modele":"Même le micro hésite moins que toi !"}
 {"id":"d2_899d57ea","ton":"fache","texte":"Je te laisse encore un peu. Mais je souffle fort, hein !","entendu":"Je te laisse encore un peu, mais je souffle fort, hein  [coupé]","score":1,"modele":"Je te laisse encore un peu. Mais je souffle fort, hein !"}
 {"id":"d2_7db620ae","ton":"crie","texte":"Tu réfléchis ou tu dors ? Écris un pays, n'importe lequel !","entendu":"Tu réfléchis où tu dors et crée un pays n'importe lequel.","score":0.95,"modele":"Tu réfléchis ou tu dors ? Écris un pays, n'importe lequel !"}
+{"id":"d2_0b410624","ton":"crie","texte":"Je vois des gens qui cherchent sur Google ! Je te vois !","entendu":"Je vois des gens qui cherchent sur Google, je te vois.","score":1,"modele":"Je vois des gens qui cherchent sur Google ! Je te vois !"}
