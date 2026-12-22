@@ -1,0 +1,8 @@
+# TikTok LIVE et cadeaux
+
+Lecture des pages officielles en français le 22 décembre 2026. Revoir les textes et l’éligibilité du compte avant diffusion. Aucun jeu tiers ni fournisseur d’événements n’est présumé agréé.
+
+- [Monétisation LIVE](https://www.tiktok.com/live/creators/fr-FR/rules_and_guidance/live_monetization_guidelines) et [fonctionnalités](https://www.tiktok.com/live/creators/fr-FR/live-feature-guidelines). Risque de démonétisation pour les émissions principalement automatisées sans contribution humaine significative, les boucles et les sollicitations mécaniques. Pas de faux public présenté comme réel. La démo doit rester identifiée.
+- [Cadeaux](https://support.tiktok.com/fr/live-gifts-wallet/tiktok-live/live-gifts-on-tiktok). Vérifier âge, zone, accès et état du compte. Par choix du projet, aucune priorité, aucun point ni promesse en échange d’un don. Pas de catalogue, de pression, de classement des dépenses ni de sollicitation. Un merci ponctuel est possible après réception.
+- [Règles LIVE](https://www.tiktok.com/community-guidelines/fr/accounts-features) et [IA](https://support.tiktok.com/fr/using-tiktok/creating-videos/ai-generated-content). La créatrice répond des contenus et des outils tiers, y compris la synthèse. Modérer les pseudos, ne pas lire les messages bruts. Identifier les personnages et voix de synthèse, activer l’étiquetage TikTok approprié pour les contenus réalistes générés par IA.
+- [Modération](https://support.tiktok.com/fr/live-gifts-wallet/tiktok-live/moderating-on-tiktok-live). Présence effective de l’hôte, arbitrage, réactions à la conversation, modération en direct, pause en cas d’absence. Un clic symbolique ne garantit aucune immunité. Le jeu ne termine pas le LIVE TikTok.
