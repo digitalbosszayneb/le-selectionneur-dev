@@ -6,3 +6,6 @@ Dépôt digitalbosszayneb/le-selectionneur-dev, branche codex/dede-selection. La
 
 ## File prête
 Le module selection/moteur.js a passé les essais de logique. Pays, drapeau et traitement de l’identité y sont centralisés. Suppression des exceptions dans pays.js, jeu.js et repliques.js, ajout de drapeaux/il.svg et retrait de la soucoupe dans evenements.js et repliques2.js. Reste à brancher la scène et le son. Aucun trafic Euler réel.
+
+## Son
+selection/micro.js et catalogue prêts. Brancher le rendu, vérifier la parole et les trois rythmes en navigateur. Ne pas utiliser les anciens sketches hors football.

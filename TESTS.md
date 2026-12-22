@@ -8,3 +8,5 @@
 
 ## Nouveau moteur
 Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge contrôlée. Tous les noms et drapeaux testés avec les deux issues, doublons, 100 candidatures en ordre, avec et sans dons, pause, prolongation, podium, groupe de cadeaux, modération et arrêt. Le test de 100 ne mesure pas le son de 100 candidatures.
+
+Le contrôle `node tests/voix-selection.cjs` vérifie les chemins et les associations. Les 24 nouvelles prises de Nina ont été décodées par FFmpeg avec un pic non nul inférieur à la pleine échelle. Écoute humaine encore nécessaire.

@@ -8,3 +8,6 @@
 ### Moteur des candidatures
 - Règles identiques pour les 203 entrées. Une fiche par compte, puis délai de 35 s. Les 100 places en attente sont traitées dans l’ordre. Le doublon de transport est filtré séparément.
 - Un point par fiche jugée, dix de plus si admise. Doublement sur les 30 dernières secondes du temps réglementaire, aucun avantage lié à un don. Départage de 60 s puis nul possible. Profil muet et cadeaux indépendants du classement.
+
+### Son
+Réemploi du micro partagé, fondu anti-clic, délai maximal, secours par verdict, noms puisés dans les voix de Dédé et 24 interventions de Nina produites gratuitement.
