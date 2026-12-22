@@ -94,35 +94,37 @@ html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:no
     const t = document.createElement('h2'); t.innerHTML = '<span>🎛 Régie (privée)</span>';
     t.appendChild(btn('Fermer', fermer, 'x')); panneau.appendChild(t);
     const x = X(), S = SP();
-    // Jeu
-    groupe('Jeu', [
+    // Jeu & Rythme
+    const sel = () => window.SELECTION || {};
+    groupe('Rythme de passage', ['auto', 'court', 'moyen', 'long'].map(r => btn(r.toUpperCase(), () => {
+      sel().setRythme?.(r); majDiag();
+    })));
+    groupe('Animation humaine (régie privée)', [
+      btn('🎙 Duo Nina & Dédé', () => sel().simulerNinaDede?.()),
+      btn('💬 Dialogue au hasard', () => { const l = (window.REPLIQUES || {}).sketchs || []; const ok = l.filter(x.sketchOk); x.annonces.splice(1, 0, { sketch: hasard(ok.length ? ok : l), expire: Date.now() + 20000 }); }),
       btn('⚽ Tirs au but', () => x.lancerTirs()),
       btn('🏳 Quiz drapeau', () => x.lancerQuiz()),
-      btn('💬 Dialogue au hasard', () => { const l = (window.REPLIQUES || {}).sketchs || []; const ok = l.filter(x.sketchOk); x.annonces.splice(1, 0, { sketch: hasard(ok.length ? ok : l), expire: Date.now() + 30000 }); }),
       bascule('Pause du jeu', () => !!window.SELECTION.pause, v => { window.SELECTION.pause = v; })
     ]);
     // Scènes
-    groupe('Scènes longues', [btn('🎤 Conférence de presse', () => S.conference()), btn('📺 VAR de la honte', () => S.var())]);
-    // Cadeaux (réactions : aucun avantage de jeu)
-    if (x.demo) groupe('Cadeaux (test, aucun avantage)', [
-      btn('Petit', () => S.jouer(hasard(['merci', 'donuts', 'chaise']), { nom: 'Test' }, 0)),
-      btn('Moyen', () => S.jouer(hasard(['feux', 'lumiere', 'mascotte', 'rouge']), { nom: 'Test' }, 1)),
-      btn('Gros', () => S.jouer(hasard(['ola', 'declaration', 'feux']), { nom: 'Test' }, 2))
+    groupe('Scènes football', [btn('🎤 Conférence de presse', () => S.conference()), btn('📺 VAR de la honte', () => S.var())]);
+    // Tests en mode démo (aucun avantage de jeu)
+    if (x.demo) groupe('Simulation démo (aucun avantage)', [
+      btn('🌊 100 commentaires', () => sel().simuler100?.()),
+      btn('✅ Tester Sélection', () => sel().simulerCandidat?.('', true)),
+      btn('❌ Tester Refus', () => sel().simulerCandidat?.('', false)),
+      btn('🎁 Cadeau spontané', () => sel().simulerCadeauSpontane?.())
     ]);
-    if (x.demo) groupe('Moments de spectacle', (S.liste ? S.liste() : []).map(id => btn(id, () => S.jouer(id, { nom: 'Test' }))));
-    groupe('Chaos du stade', [btn('🎲 Au hasard', () => S.chaos(null))].concat((S.chaosListe ? S.chaosListe() : []).map(id => btn(id, () => S.chaos(id)))));
     // Réglages en direct
     const R = () => (x.reglages ? x.reglages() : {}), sauver = () => x.sauverReglages && x.sauverReglages();
     const E = S.reglagesEvenements || {};
     groupe('Réglages en direct', [
       bascule('Conférence', () => E.conference !== false, v => { E.conference = v; }),
       bascule('VAR', () => E.var !== false, v => { E.var = v; }),
-      bascule('Chaos', () => E.chaos !== false, v => { E.chaos = v; }),
       bascule('Sons', () => R().sons !== false, v => { R().sons = v; sauver(); }),
       bascule('Voix de Dédé', () => R().voixDede !== false, v => { R().voixDede = v; sauver(); }),
       bascule('Nina (speakerine)', () => R().speaker !== false, v => { R().speaker = v; sauver(); }),
       bascule('Musique de fond', () => R().musique !== false, v => { R().musique = v; sauver(); }),
-      bascule('Nina sur le terrain', () => !window.V2 || !V2.nina || V2.nina.proba > 0, v => { if (window.V2 && V2.nina) V2.nina.proba = v ? .3 : 0; }),
       bascule('Animations secrètes', () => !window.V2 || !V2.secrets || V2.secrets.actif, v => { if (window.V2 && V2.secrets) V2.secrets.actif = v; })
     ]);
     groupe('Fidélité (données réelles)', [btn('🏆 Classement de la semaine', () => { if (!S.annoncerSemaine || !S.annoncerSemaine()) alert('Pas encore de classement : il faut au moins un vrai live enregistré cette semaine.'); })]);
@@ -137,11 +139,14 @@ html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:no
   }
   function majDiag() {
     if (!diag) return;
-    const x = X(), V = window.VOIX_DEDE;
+    const x = X(), V = window.VOIX_DEDE, S = window.SELECTION || {};
+    const m = S.moteurResume ? S.moteurResume() : null;
     const l = [
-      'Voix de Dédé : ' + (V ? V.phrases.length + ' phrases' + (window.SELECTION && window.SELECTION.voixPrete && window.SELECTION.voixPrete() ? ' (prêtes)' : ' (pas encore chargées : touche « Activer le son »)') : 'absentes'),
-      'File d\'annonces : ' + (x ? x.annonces.length : '?') + ' · spectateurs actifs : ' + (x ? x.actifs() : '?'),
-      'Scène en cours : ' + (SP().evenementEnCours && SP().evenementEnCours() ? 'oui' : 'non'),
+      'Mode : ' + (x && x.demo ? 'SIMULATION (démo)' : 'TIKTOK RÉEL'),
+      'File d\'attente : ' + (m ? `${m.taille} / ${m.capacite}` : '?') + ' · rythme : ' + (S.rythme ? S.rythme() : 'auto'),
+      'Voix de Dédé : ' + (V ? V.phrases.length + ' phrases' + (S.voixPrete && S.voixPrete() ? ' (prêtes)' : ' (touche « Activer le son »)') : 'absentes'),
+      'Annonces en attente : ' + (x ? x.annonces.length : '?') + ' · doublons filtrés : ' + (m ? m.stats.doublons : 0),
+      'Sélectionnés : ' + (m ? m.stats.oui : 0) + ' · Recalés : ' + (m ? m.stats.non : 0) + ' · Cadeaux reçus : ' + (m ? m.stats.cadeaux : 0),
       'Erreurs récentes : ' + (erreurs.length ? '\n  ' + erreurs.join('\n  ') : 'aucune')
     ];
     diag.textContent = l.join('\n');

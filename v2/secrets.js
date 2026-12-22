@@ -108,9 +108,9 @@
 
   // ---------------------------------------------------------------- le registre (Papa Frita reste éteint tant que sa référence n'est pas confirmée)
   const SECRETS = [
-    { id: 'petryk', actif: true, cd: 90000, re: /\bpetr[iy]k\b|\bcapusta\b|\bpetrique\b|петрик|капусточк/, go: petryk },
+    { id: 'petryk', actif: false, cd: 90000, re: /\bpetr[iy]k\b|\bcapusta\b|\bpetrique\b|петрик|капусточк/, go: petryk },
     { id: 'football', actif: true, cd: 90000, re: /\b(le )?(football|foot) (il )?a change\b|\bil a change\b.*\bfoot/, go: footChange },
-    { id: 'papafrita', actif: true, cd: 90000, re: /\bpapa ?frita\b/, go: papaFrita }
+    { id: 'papafrita', actif: false, cd: 90000, re: /\bpapa ?frita\b/, go: papaFrita }
   ];
   S.liste = () => SECRETS.map(s => s.id);
   V2.commentaire = function (texte) {

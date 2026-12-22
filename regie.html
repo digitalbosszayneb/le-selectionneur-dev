@@ -179,11 +179,11 @@ button[disabled]{opacity:.45}
   const NOMS = { voix: 'Voix de Dédé', nina: 'Voix de Nina', musique: 'Musique', sfx: 'Bruitages', public: 'Foule / public' };
   const EVT = { conference: 'Conférence', var: 'VAR', chaos: 'Chaos du stade', nina: 'Nina sur le terrain', secrets: 'Animations secrètes', animateur: 'Animateur automatique' };
   const JOLI = {
-    'cadeau:merci': 'Merci plein écran', 'cadeau:donuts': 'Pluie de donuts', 'cadeau:danse': 'Danse', 'cadeau:rouge': 'Carton rouge', 'cadeau:annonce': 'Annonce', 'cadeau:feux': 'Feux d\'artifice', 'cadeau:lumiere': 'Faisceaux', 'cadeau:mascotte': 'Mascotte', 'cadeau:chaise': 'Chaise', 'cadeau:declaration': 'Déclaration', 'cadeau:ola': 'Ola',
-    'chaos:poule': 'Poule', 'chaos:gardien': 'Gardien endormi', 'chaos:voleuse': 'Renarde voleuse', 'chaos:soucoupe': 'Soucoupe', 'chaos:panne': 'Panne de courant', 'chaos:chevre': 'Chèvre', 'chaos:ballon': 'Ballon fou', 'chaos:banc': 'Banc de touche', 'chaos:envahit': 'Envahisseur',
-    'gag:interview': 'Interview de Nina', 'gag:glissade': 'Glissade', 'gag:sifflet': 'Sifflet volé', 'gag:entrainement': 'Entraînement',
-    'secret:petryk': 'Secret Petryk', 'secret:football': 'Secret « le foot a changé »', 'secret:papafrita': 'Secret Papa Frita',
-    'type:regle': 'Rappel des règles', 'type:dede': 'Phrases de Dédé', 'type:chamaille': 'Chamailleries', 'type:sketch': 'Dialogues', 'type:gag': 'Scènes animées', 'type:chaos': 'Chaos du stade (animateur)', 'type:bilan': 'Bilans', 'type:passants': 'Appels aux passants'
+    'cadeau:merci': 'Merci discret', 'cadeau:donuts': 'Pluie de donuts', 'cadeau:danse': 'Danse', 'cadeau:rouge': 'Carton rouge', 'cadeau:annonce': 'Annonce', 'cadeau:feux': 'Feux d\'artifice', 'cadeau:lumiere': 'Faisceaux', 'cadeau:mascotte': 'Mascotte', 'cadeau:chaise': 'Chaise', 'cadeau:declaration': 'Déclaration', 'cadeau:ola': 'Ola',
+    'chaos:gardien': 'Gardien endormi', 'chaos:panne': 'Panne de courant', 'chaos:ballon': 'Ballon fou', 'chaos:banc': 'Banc de touche', 'chaos:envahit': 'Envahisseur',
+    'gag:interview': 'Interview de Nina', 'gag:sifflet': 'Sifflet volé', 'gag:entrainement': 'Entraînement',
+    'secret:football': 'Secret « le foot a changé »',
+    'type:regle': 'Rappel des règles', 'type:dede': 'Phrases de Dédé', 'type:vestiaire': 'Duo Nina & Dédé', 'type:chamaille': 'Chamailleries', 'type:sketch': 'Dialogues', 'type:gag': 'Scènes animées', 'type:bilan': 'Bilans', 'type:passants': 'Appels aux passants'
   };
   function construire() {
     $('grand').onclick = () => ordre('pause', { v: !(etat && etat.jeu && etat.jeu.pause) });

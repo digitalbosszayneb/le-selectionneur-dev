@@ -264,7 +264,7 @@
     }
     return true;
   }
-  REGLAGES.chaos = true;
+  REGLAGES.chaos = false;
   const CH = { prochain: Date.now() + 130000 };
   setInterval(() => {
     const x = X(); if (!x || !REGLAGES.chaos) return;

@@ -9,7 +9,7 @@
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
   const lerp = (a, b, k) => a + (b - a) * k;
-  const BASE = .394;
+  const BASE = .18;
   // bruitages du public et gags : passent par le jeu (respectent « Sons » des réglages) ; jamais deux fois le même en moins d'une seconde
   const dernierSon = {};
   const snd = (nom, a) => { try { const n = Date.now(); if (n - (dernierSon[nom] || 0) < 1000) return; dernierSon[nom] = n; const x = window.SELECTION && window.SELECTION.ctx; if (x && x.son) x.son(nom, a); } catch (e) { /* rien */ } };
@@ -141,23 +141,22 @@
   // ---------------------------------------------------------------- l'équipe d'échauffement (toujours là)
   const EQUIPE = [];
   const DEFAUT = Array(5).fill('');
-  const POS_EQ = [[49, 415], [112, 427], [249, 413], [314, 427], [215, 380]];
+  const POS_EQ = [[34, 366], [76, 356], [284, 356], [326, 366], [56, 382]];
   const fct = { actifs: false, token: 0 };
   async function lancerEquipe() {
-    for (let i = 0; i < 5; i++) { const a = new Acteur({ id: 'eq' + i, pays: DEFAUT[i], x: POS_EQ[i][0], y: POS_EQ[i][1], num: [10, 7, 9, 4, 11][i] }); a.mode = 'trot'; EQUIPE.push(a); }
+    for (let i = 0; i < 5; i++) { const a = new Acteur({ id: 'eq' + i, pays: DEFAUT[i], x: POS_EQ[i][0], y: POS_EQ[i][1], num: [10, 7, 9, 4, 11][i], petit: .72 }); a.mode = 'trot'; EQUIPE.push(a); }
     const b = await creerBallon(); const b2 = await creerBallon();
     V2.vie.b1 = b; V2.vie.b2 = b2;
     cycleEquipe();
   }
-  // Trois circuits, les mêmes cinq joueurs de décor. Le ballon rejoint le pied
-  // du partenaire. Les courses ne remplacent jamais une cérémonie ni une fiche.
+  // Trois circuits, les mêmes cinq joueurs de décor sur les côtés (Dédé reste central).
   let circuit=0;
   async function permuter(tok) {
     if (tok!==fct.token || V2.cerem?.enCours || V2.gags?.enCours || V2.vie.occupe) return;
     const ex=++circuit%3;
     const cibles=[
-      POS_EQ, [[122,406],[47,437],[291,441],[225,403],[177,386]],
-      [[70,438],[144,396],[233,403],[304,444],[178,360]]
+      POS_EQ, [[42,374],[84,362],[276,362],[318,374],[302,382]],
+      [[30,362],[68,378],[292,378],[330,362],[48,370]]
     ][ex];
     const b=V2.vie.b1,b2=V2.vie.b2;
     b.vis=b2.vis=false;
@@ -165,7 +164,7 @@
     const etape=ex===1?'sprint':ex===2?'triangle':'relais';
     V2.vie.exercice=etape;
     const libre=()=>!V2.vie.occupe && V2.dedeLibre!==false && !D.st.talk && !V2.cerem?.enCours;
-    if(libre()) D.aller([180,275,93][ex],464,82);
+    if(libre()) D.aller(180,408,70);
     await Promise.all(EQUIPE.map(async (a,i)=>{
       if (ex===1) await a.aller(a.x, a.y+(i%2?34:-32),true,86);
       if (tok!==fct.token) return;
@@ -234,49 +233,17 @@
     a.x = ENTREE(s[0]); a.y = s[1]; a.mode = 'trot';
     return a;
   }
-  V2.file = function (cur, vis) {
-    const want = new Map();
-    if (cur) want.set(cur.n, { e: cur, i: -1 });
-    vis.forEach((e, i) => want.set(e.n, { e, i }));
-    for (const [n, w] of want) {
-      let a = ACT.get(n); if (a && a.exiting) continue;
-      if (!a) { a = creer(w.e); ACT.set(n, a); }
-      if (w.e.pays && w.e.pays !== a.o.pays) a.habiller(w.e.pays);
-      if (a.slot !== w.i) {
-        a.slot = w.i;
-        const s = w.i < 0 ? SLOT_COUR : SLOTS[w.i];
-        a.mode = 'trot';
-        a.aller(s[0], s[1], true).then(() => { if (a.slot === w.i && !a.exiting) { a.mode = w.i < 0 ? 'regarde' : pick(['trot', 'etire', 'regarde', 'trot']); a.reprise = performance.now(); } });
-      }
-    }
-    for (const [n, a] of ACT) if (!want.has(n) && !a.exiting) { a.exiting = true; a.detruire(); ACT.delete(n); }
+  V2.file = function (cur) {
+    // La file visible est affichée dans #d2-file (propre, FIFO, 0/100) sans masquer Dédé.
+    for (const [n, a] of ACT) { a.exiting = true; a.detruire(); ACT.delete(n); }
     if (cur) {
-      if(!V2.vie.occupe){D.cesser(); D.aller(180,452,90);}
+      if(!V2.vie.occupe){D.cesser(); D.aller(180,408,90);}
       V2.vie.occupe = true;
     } else V2.vie.occupe = false;
   };
-  V2.sortir = function (e, admis, delai) {
-    const a = ACT.get(e.n); if (!a) return;
-    const style=hash(e.id+e.n)%3;
-    a.exiting = true;
-    const autres = [...ACT.values()].filter(x => x !== a && !x.exiting);
-    setTimeout(async () => {
-      if (admis) {
-        a.mode = ['joie','salue','danse'][style]; a.sauter(14+style*4,2+style); publicFn.joie(1900); D.viser(a.x, a.y); setTimeout(() => D.cesser(), 1400);
-        D.aller(a.x - 24, a.y - 62, 110).then(() => { setTimeout(() => D.aller(180, 458, 80), 1300); });
-        autres.forEach(x => { if (x.slot >= 0) { x.mode = 'applaudit'; setTimeout(() => { if (x.slot >= 0) x.mode = 'trot'; }, 1500); } });
-        if (!(window.V2.entretien && window.V2.entretien(a, e))) {
-          await sleep(1700); a.mode = 'trot'; await a.aller(430, a.y - 20, true, 120);
-          a.detruire(); ACT.delete(e.n);
-        }
-      } else {
-        a.mode = ['tristesse','peur','regarde'][style]; V2.vie.reaction('oh'); snd(Math.random() < .35 ? 'rires' : 'ooh');
-        autres.forEach(x => { if (x.slot >= 0) { x.mode = 'peur'; setTimeout(() => { if (x.slot >= 0) x.mode = 'trot'; }, 1100); } });
-        if(style===2){ a.mode='salue'; await sleep(500); a.mode='tristesse'; }
-        await sleep(700); await a.aller(style===1?425:-70, a.y + 10, style===1, style===1 ? 114 : 71);
-        a.detruire(); ACT.delete(e.n);
-      }
-    }, delai || 0);
+  V2.sortir = function (e, admis) {
+    if (admis) { publicFn.joie(1900); }
+    else { V2.vie.reaction('oh'); snd(Math.random() < .35 ? 'rires' : 'ooh'); }
   };
   // comportements des spectateurs qui attendent
   setInterval(() => {
@@ -286,19 +253,14 @@
     }
   }, 2600);
 
-  // ---------------------------------------------------------------- vie de Dédé (il se promène quand il n'a rien à juger)
+  // ---------------------------------------------------------------- vie de Dédé (il reste au centre, expressif et présent)
   function errance() {
     if (V2.vie.occupe || V2.dedeLibre === false || D.st.mode !== 'idle' || D.st.talk || D.dest) return;
     const r = Math.random();
-    if (r < .5) { // il va voir un joueur de l'équipe et lui parle
-      const a = pick(EQUIPE); D.aller(a.x + (a.x > 180 ? -34 : 34), a.y + 38, 55).then(async () => {
-        if (V2.vie.occupe) return; D.viser(a.x, a.y); await sleep(1500); D.cesser(); D.mode('open'); await sleep(1800); if (D.st.mode === 'open') D.mode('idle');
-        a.mode = 'applaudit'; setTimeout(() => { a.mode = 'trot'; }, 1300);
-        if (!V2.vie.occupe) D.aller(180 + rnd(-40, 40), 440 + rnd(0, 30), 50);
-      });
-    } else if (r < .7) { D.aller(180 + rnd(-70, 70), 430 + rnd(0, 40), 50); }
-    else if (r < .85) { D.mode('whistle'); setTimeout(() => { if (D.st.mode === 'whistle') D.mode('idle'); }, 1100); EQUIPE.forEach(a => { a.mode = 'peur'; setTimeout(() => { a.mode = 'trot'; }, 800); }); }
-    else { D.mode('shrug'); setTimeout(() => { if (D.st.mode === 'shrug') D.mode('idle'); }, 1600); }
+    if (r < .35) { D.aller(180 + rnd(-16, 16), 408 + rnd(-3, 3), 45); }
+    else if (r < .6) { D.mode('shrug'); setTimeout(() => { if (D.st.mode === 'shrug') D.mode('idle'); }, 1500); }
+    else if (r < .8) { D.mode('cross'); setTimeout(() => { if (D.st.mode === 'cross') D.mode('idle'); }, 1500); }
+    else { D.mode('whistle'); setTimeout(() => { if (D.st.mode === 'whistle') D.mode('idle'); }, 1000); }
   }
   setInterval(errance, 7500);
 

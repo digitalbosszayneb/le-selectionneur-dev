@@ -46,18 +46,18 @@ function auteur(data) {
   return {id,nom,dit};
 }
 function classe(scores){return Object.entries(scores).sort((a,b)=>b[1]-a[1]);}
-const durees={court:4.7,moyen:7.8,long:11};
+const durees={court:4.5,moyen:7.5,long:11};
 function creer({heure=Date.now,hasard=Math.random,duree=300000}={}){
   const file=[],attente=new Map(),finies=new Map(),bannis=new Set(),vus=new Set();
-  const stats={chat:0,likes:0,cadeaux:0,arrivees:0,doublons:0,places:0,oui:0,non:0,recus:0};
+  const stats={chat:0,likes:0,cadeaux:0,arrivees:0,doublons:0,places:0,oui:0,non:0,recus:0,moderes:0,refusFile:0};
   const coupe={},scores={},idMatch=()=>etat.manche;
-  const etat={file,coupe,scores,stats,phase:'attente',manche:1,fin:0,actif:null,numero:0,dernier:null,pause:false,termine:false};
+  const etat={file,coupe,scores,stats,phase:'attente',manche:1,fin:0,actif:null,numero:0,dernier:null,pause:false,termine:false,rythme:'auto'};
   let pauseA=0;
   function inscrit(q,code){
     const id=q.id;
     if(attente.has(id))return {raison:'déjà inscrit',rang:attente.get(id)===etat.actif?0:file.indexOf(attente.get(id))+1};
     if((finies.get(id)||0)>heure())return {raison:'laisse passer les autres'};
-    if(file.length>=100)return {raison:'file complète'};
+    if(file.length>=100){stats.refusFile++;return {raison:'file complète'};}
     const e={...q,code,n:++etat.numero,arrive:heure()};
     file.push(e);attente.set(id,e);stats.places++;
     actualiser();
@@ -85,7 +85,7 @@ function creer({heure=Date.now,hasard=Math.random,duree=300000}={}){
       return {raison:'merci',don:u};
     }
     const t=String(d.comment||d.content||'').slice(0,200);
-    if(!propre(t))return {raison:'modéré'};
+    if(!propre(t)){stats.moderes++;return {raison:'modéré'};}
     const code=lirePays(t);
     return code?inscrit(u,code):{raison:'sans pays'};
   }
@@ -104,14 +104,21 @@ function creer({heure=Date.now,hasard=Math.random,duree=300000}={}){
     if(vainqueur)coupe[vainqueur]=(coupe[vainqueur]||0)+1;
     etat.phase='podium';etat.fin=t+7500;etat.vainqueur=vainqueur;
   }
-  function prendre(rythme='auto'){
+  function choisirTempo(rythme,n){
+    if(durees[rythme])return rythme;
+    if(file.length>=3)return 'court';
+    if(file.length===0&&n%3===0)return 'long';
+    return 'moyen';
+  }
+  function prendre(rythme=etat.rythme||'auto', forcerAdmis=null){
     actualiser();
     if(etat.pause||etat.termine||etat.actif||!file.length||etat.phase==='podium')return;
     const e=etat.actif=file.shift();
     e.match=idMatch();
-    e.tempo=durees[rythme]?rythme:file.length>=3?'court':file.length===0&&e.n%3===0?'long':'moyen';
+    e.tempo=choisirTempo(rythme,e.n);
+    e.dureeSec=durees[e.tempo];
     e.debut=heure();
-    e.admis=hasard()<.55;
+    e.admis=typeof forcerAdmis==='boolean'?forcerAdmis:hasard()<.5;
     e.rush=etat.phase==='match'&&etat.fin-e.debut<=30000;
     return e;
   }
@@ -141,10 +148,22 @@ function creer({heure=Date.now,hasard=Math.random,duree=300000}={}){
     if(on)pauseA=heure();else if(etat.fin)etat.fin+=heure()-pauseA;
     etat.pause=on;
   }
+  function setRythme(r){
+    if(r==='auto'||durees[r])etat.rythme=r;
+    return etat.rythme;
+  }
   function stop(){
     etat.termine=true;etat.actif=null;etat.phase='fin';file.length=0;attente.clear();
   }
-  return {etat,entree,prendre,trancher,finir,actualiser,bloquer,pause,stop,reste:()=>etat.fin?Math.max(0,etat.fin-(etat.pause?pauseA:heure())):duree};
+  function resume(){
+    return {
+      taille:file.length, capacite:100, rythme:etat.rythme, phase:etat.phase,
+      actif:etat.actif?{id:etat.actif.id,nom:etat.actif.nom,code:etat.actif.code,tempo:etat.actif.tempo}:null,
+      prochains:file.slice(0,8).map((e,i)=>({rang:i+1,id:e.id,nom:e.nom,code:e.code})),
+      stats:{...stats}
+    };
+  }
+  return {etat,entree,prendre,trancher,finir,actualiser,bloquer,pause,setRythme,stop,resume,choisirTempo,reste:()=>etat.fin?Math.max(0,etat.fin-(etat.pause?pauseA:heure())):duree};
 }
 g.SelectionFoot={creer,lirePays,pays,auteur,classe,norm,durees};
 })(globalThis);

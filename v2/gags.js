@@ -19,11 +19,11 @@
     V2.cam('duo'); D.cesser(); D.mode('idle');
     A.entrer(430, 462, -1); await A.aller(D.x + 52, D.y + 12, 80); N.dir = -1;
     await ninaDit('Dédé, question piège : tu t\'es déjà sélectionné toi-même ?');
-    D.mode('lit'); await pas(500); await dedeDit('Hier, j\'ai fait une sélection. J\'ai recalé mon reflet. Il avait pas de raison.', 'scratch', 3600);
+    D.mode('lit'); await pas(500); await dedeDit('C\'est ma tactique !', 'scratch', 2800);
     snd('rimshot'); V2.public('joie', 1400); await pas(300); snd('rires');
     D.mode('facepalm'); await ninaDit('Courage, coach.');
   }
-  // 2) Nina présente « la météo des buts » et glisse
+  // 2) Nina présente « la météo des buts » et glisse (désactivé par défaut)
   async function glissade() {
     V2.cam('wide'); D.cesser();
     A.entrer(430, 490, -1);
@@ -50,15 +50,15 @@
     V2.cam('wide'); D.cesser(); D.mode('open'); snd('sifflet'); equipe('etire');
     await dedeDit('Entraînement ! Tout le monde s\'échauffe !', 'open', 2300); equipe('etire');
     snd('sifflet'); D.mode('flex'); equipe('jongle'); await pas(1600);
-    A.entrer(430, 490, -1); const v = A.aller(330, 492, 80); await ninaDit('Ils s\'entraînent pendant que le tchat réfléchit à son pays. Moi, je chronomètre.'); await v;
+    A.entrer(430, 490, -1); const v = A.aller(330, 492, 80); await ninaDit('Ils s\'entraînent pendant que le tchat choisit son pays. Moi, je chronomètre.'); await v;
     D.mode('hips'); equipe('danse'); snd('rimshot'); await dedeDit('Les genoux ! Les genoux, bon sang !', 'hips', 2000);
   }
-  const GAGS = { interview, glissade, sifflet, entrainement };
+  const GAGS = { interview, sifflet, entrainement };
   async function jouer(id) {
-    if (G.enCours || F.actif || S.enCours || INTERDITS.has('gag:' + id)) return;
+    if (!GAGS[id] || G.enCours || F.actif || S.enCours || INTERDITS.has('gag:' + id)) return;
     G.enCours = true; G.dernier = Date.now(); G.dernierId = id; S.libre(true);
     try { await GAGS[id](); } catch (e) { if (e !== STOP) console.warn(e); }
-    finally { A.sortir(); if (D.st.mode !== 'idle') D.mode('idle'); D.st.talk = false; D.cesser(); S.libre(false); V2.cam('wide'); G.enCours = false; if (!V2.vie.occupe) D.aller(180, 446, 70); }
+    finally { A.sortir(); if (D.st.mode !== 'idle') D.mode('idle'); D.st.talk = false; D.cesser(); S.libre(false); V2.cam('wide'); G.enCours = false; if (!V2.vie.occupe) D.aller(180, 408, 70); }
   }
   G.jouer = jouer;
   G.libre = () => libre();

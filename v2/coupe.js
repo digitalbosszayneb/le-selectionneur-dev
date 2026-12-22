@@ -56,7 +56,7 @@
     finally {
       els.forEach(e => e.remove && e.remove());
       E.forEach(a => { a.mode = 'trot'; }); V.reprise();
-      if (libre && V2.dedeLibre === false) { S.libre(false); D.mode('idle'); D.aller(180, 446, 70); }
+      if (libre && V2.dedeLibre === false) { S.libre(false); D.mode('idle'); D.aller(180, 408, 70); }
       V2.cam('wide'); C.enCours = false; V2.terrain();
     }
   };

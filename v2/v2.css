@@ -255,3 +255,162 @@ body.v2 #jh:has(#jv.on) #magie{display:none}
 body.v2 #v2 .nom{font-size:9.5px}
 .merci-tribune{position:absolute;left:8px;top:355px;width:344px;z-index:18;box-sizing:border-box;padding:5px 8px;text-align:center;
  border-radius:12px;background:linear-gradient(90deg,#2c175fdf,#541f78ec,#241358e0);color:#ffeb96;font:900 12px/1.1 -apple-system,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:jxin .35s ease-out}
+
+/* =====================================================================
+   DÉDÉ 2.0 — 9:16 « Dédé au centre », verdict immédiat, file visible
+   ===================================================================== */
+body.v2 #v2logo{left:12px;top:8px;height:20px;font-size:9.5px;padding:0 8px 0 6px}
+body.v2 #bandeau{top:20px!important;left:auto!important;right:40px!important;transform:none!important;font-size:20px!important;padding:5px 14px!important;border-radius:16px!important;background:#a8192ce8!important;color:#fff!important;letter-spacing:.2px;z-index:45!important;max-width:560px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Consigne simple en haut */
+body.v2 #v2how{left:40px;top:84px;width:1000px;height:74px;padding:0 22px;justify-content:space-between;border-radius:20px;
+  background:linear-gradient(110deg,#10315f,#071936);border:2px solid #5d98e0aa;box-shadow:0 8px 24px #0006}
+body.v2 #v2how div{font-size:38px;letter-spacing:-.4px}
+body.v2 #v2how #how-x2{font-size:26px;padding:10px 18px;border-radius:14px;background:#ffd84a;color:#081c36;font-weight:900}
+
+/* Classement secondaire compact (ne domine plus Dédé) */
+body.v2 #jh{left:40px;top:168px;width:1000px;height:158px;border-radius:18px;background:linear-gradient(135deg,#0c2246f0,#040e22ee);border:2px solid #5a93de66;box-shadow:0 8px 24px #0007}
+body.v2 #jh #jb{height:158px}
+body.v2 #jh #jb-h{height:44px;padding:0 20px}
+body.v2 #jh #jb-t{font-size:24px}
+body.v2 #jh #jb-m{font-size:21px;color:#9fc9ff}
+body.v2 #jh #jb-c{font-size:30px}
+body.v2 #jh #jb-rows{top:44px;height:114px;overflow:hidden}
+body.v2 #jh .jrow{height:38px;padding:0 16px;gap:10px}
+body.v2 #jh .jrow .rk{font-size:22px;width:24px}
+body.v2 #jh .jrow .fl{width:38px;height:28px}
+body.v2 #jh .jrow .nm{font-size:25px;width:240px}
+body.v2 #jh .jrow .pt{font-size:28px;width:58px}
+body.v2 #jh .jrow .gp{font-size:20px;width:128px}
+body.v2 #jh #jb[data-phase=attente] #jb-h{height:46px}
+body.v2 #jh #jb[data-phase=attente] .jvide{top:18px;gap:4px}
+body.v2 #jh #jb[data-phase=attente] .jvide strong{font-size:32px}
+body.v2 #jh #jb[data-phase=attente] .jvide span{font-size:24px}
+/* On masque l'ancien bandeau fiche/exemple serré dans #jh : #d2-card prend le relais en grand */
+body.v2 #jh #jt,body.v2 #jh #passeport,body.v2 #jh #recu-match,body.v2 #jh #jcoupe{display:none!important}
+body.v2 #jh #jr{top:44px;height:114px}
+body.v2 #jh #jv{height:158px}
+body.v2 #jh #jv small{font-size:22px;letter-spacing:6px}
+body.v2 #jh #jv .vl img{width:96px;height:72px}
+body.v2 #jh #jv .tr{font-size:52px}
+body.v2 #jh #jv b{font-size:44px}
+body.v2 #jh #jv em{font-size:20px;margin-top:2px}
+
+/* Nina (studio) + bulle de dialogue : propres, jamais superposées */
+body.v2 #v2nina{left:14px;top:114px;width:64px;height:66px;border-radius:10px;border:1.5px solid #6fb7ff88;box-shadow:0 4px 12px #000b}
+body.v2 #v2ninab{left:-10px;top:2px;transform:scale(.29);transform-origin:0 0}
+body.v2 #v2nina[data-jeu=""] #v2ntag{background:linear-gradient(90deg,#0a1230f0,#1b2f78f0)}
+body.v2 #v2ntag{height:14px;padding:0 5px;font-size:7px;letter-spacing:.7px}
+body.v2 #v2ntag i{font-size:5.5px}
+body.v2 #v2nina.parle-actif{border-color:#ffd84a;box-shadow:0 0 14px #ffd84a99}
+
+body.v2 #bulle,body.v2 #micro{left:252px;top:346px;width:788px;max-width:788px;border-radius:26px;padding:14px 24px 16px;
+  background:linear-gradient(180deg,#0b1734f2,#060d22f2);box-shadow:0 12px 32px #0009;z-index:18}
+body.v2 #bulle{border:3px solid #ffd23f77}
+body.v2 #bulle.cri{border-color:#ff4b5c}
+body.v2 #b-qui{font-size:19px;letter-spacing:2.4px;color:#ffd84a;margin-bottom:4px}
+body.v2 #b-texte{font-size:33px;line-height:1.2;max-height:122px;overflow:hidden}
+body.v2 #bulle.cri #b-texte{font-size:35px;line-height:1.18}
+body.v2 #bulle.longue #b-texte{font-size:29px;line-height:1.16}
+body.v2 #micro{border:3px solid #69baff99;gap:4px 14px}
+body.v2 #micro b{font-size:20px;letter-spacing:3.5px;color:#8ad0ff}
+body.v2 #micro span{font-size:31px;line-height:1.2}
+body.v2:has(#cages.on,#evt.on,#annonce.on) :is(#micro,#bulle){top:346px}
+
+/* Décompte de fin de match à droite de Dédé (sans jamais couvrir son visage) */
+body.v2 #jc10{left:auto;right:12px;top:210px;width:72px;font-size:56px}
+
+/* Merci cadeau spontané discret sous la zone centrale */
+body.v2 .merci-tribune{top:418px;left:18px;width:324px;padding:6px 10px;font-size:11.5px;z-index:35;border:1.5px solid #ffd84aaa}
+
+/* =====================================================================
+   Carte centrale Candidat & Verdict (style douane interactif, 9:16)
+   ===================================================================== */
+#d2-card{display:none}
+body.v2 #d2-card{display:flex;flex-direction:column;gap:14px;position:absolute;left:40px;right:40px;top:1232px;min-height:248px;padding:20px 26px 22px;z-index:26;
+  border-radius:30px;background:linear-gradient(160deg,#0f2a22f5,#07161cf7);border:3px solid #48c78e66;box-shadow:0 18px 46px #000b,inset 0 1px 0 #ffffff1a;
+  transition:border-color .25s,box-shadow .25s,transform .2s}
+body.v2 #d2-card.etat-examen{border-color:#ffd23fcc;box-shadow:0 18px 46px #000b,0 0 34px #ffd23f44}
+body.v2 #d2-card.etat-oui{border-color:#22c55e;box-shadow:0 18px 46px #000b,0 0 46px #22c55e77;animation:d2pop .32s cubic-bezier(.2,1.5,.4,1)}
+body.v2 #d2-card.etat-non{border-color:#ef4444;box-shadow:0 18px 46px #000b,0 0 46px #ef444477;animation:d2shake .36s ease-out}
+@keyframes d2pop{0%{transform:scale(.95)}60%{transform:scale(1.025)}100%{transform:scale(1)}}
+@keyframes d2shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}45%{transform:translateX(12px)}70%{transform:translateX(-6px)}}
+
+#d2-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#d2-card-kicker{font:800 22px/1 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;letter-spacing:2.4px;color:#9cdbc0;text-transform:uppercase}
+.tempo-pill{font:900 19px/1 -apple-system,Arial,sans-serif;padding:7px 14px;border-radius:12px;background:#1a3a5c;color:#bfe0ff;border:1.5px solid #6cb4ff55;letter-spacing:.8px}
+.tempo-pill.court{background:#123d2d;color:#7dffb8;border-color:#22c55e88}
+.tempo-pill.long{background:#462e10;color:#ffd970;border-color:#f59e0b88}
+
+#d2-card-who{display:flex;align-items:center;gap:20px;min-height:66px}
+#d2-flag{width:84px;height:60px;object-fit:cover;border-radius:10px;box-shadow:0 0 0 3px #ffffffcc,0 6px 18px #0009;flex:none}
+#d2-flag-empty{font-size:54px;line-height:1;width:72px;text-align:center;flex:none}
+#d2-who-txt{min-width:0;flex:1}
+#d2-pseudo{font:900 44px/1.05 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px #0008}
+#d2-note{font:600 24px/1.2 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#c9e8da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+
+#d2-verdict{margin-top:2px}
+#d2-v-idle{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.d2-btn-prev{display:flex;align-items:center;justify-content:center;height:78px;border-radius:20px;font:900 32px/1 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;letter-spacing:.8px;color:#fff;box-shadow:0 6px 0 #0004}
+.d2-btn-prev.oui{background:linear-gradient(180deg,#1f9d55,#13723d)}
+.d2-btn-prev.non{background:linear-gradient(180deg,#c9303e,#8f1d28)}
+
+#d2-v-badge{display:flex;align-items:center;justify-content:center;gap:14px;height:86px;border-radius:22px;font:900 42px/1 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;letter-spacing:1.4px;color:#fff;text-shadow:0 3px 0 #0005}
+#d2-v-badge.examen{background:linear-gradient(180deg,#d98a0b,#9f5d00);font-size:34px;animation:v2blk 1s infinite}
+#d2-v-badge.oui{background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 8px 26px #22c55e66}
+#d2-v-badge.non{background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 8px 26px #ef444466}
+
+/* =====================================================================
+   File d'attente visible, intelligente et équitable (0 / 100)
+   ===================================================================== */
+#d2-file{display:none}
+body.v2 #d2-file{display:flex;flex-direction:column;gap:10px;position:absolute;left:40px;right:40px;top:1498px;min-height:134px;padding:14px 20px 16px;z-index:25;
+  border-radius:24px;background:linear-gradient(180deg,#091936f2,#050e20f5);border:2px solid #5994df66;box-shadow:0 12px 30px #0008}
+#d2-file-h{display:flex;align-items:center;gap:14px;font-family:-apple-system,"Segoe UI",Rubik,Arial,sans-serif}
+.d2-fh-titre{font:900 20px/1 -apple-system,Arial,sans-serif;letter-spacing:2px;color:#8fc7ff}
+#d2-file-count{font:900 22px/1 -apple-system,Arial,sans-serif;color:#ffd84a;background:#ffffff14;padding:5px 12px;border-radius:10px}
+#d2-file-rythme{margin-left:auto;font:700 20px/1 -apple-system,Arial,sans-serif;color:#cfe4ff}
+#d2-file-list{display:flex;align-items:center;gap:10px;overflow:hidden;min-height:56px}
+.d2-file-vide{font:600 24px/1.2 -apple-system,Arial,sans-serif;color:#9ab6dc}
+.d2-qchip{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;background:#ffffff14;border:1.5px solid #ffffff22;font:800 22px/1 -apple-system,Arial,sans-serif;color:#fff;white-space:nowrap;flex:none}
+.d2-qchip b{color:#ffd84a;font-size:19px}
+.d2-qchip img{width:30px;height:21px;object-fit:cover;border-radius:3px}
+.d2-qmore{padding:8px 14px;border-radius:14px;background:#1a3a6b;color:#ffd84a;font:900 22px/1 -apple-system,Arial,sans-serif;flex:none}
+
+/* On masque les éléments qui pourraient distraire sur le portrait 9:16 */
+body.v2 #v2smoke,body.v2 #toasts{display:none!important}
+body.v2 #d2-card~#mega{top:1050px}
+body.v2 #v2 #dhead{filter:drop-shadow(0 6px 14px #0006)}
+
+/* =====================================================================
+   Dock tactile de démonstration iPhone (mode démo uniquement)
+   ===================================================================== */
+#demo-dock{display:none}
+body.demo #demo-dock{display:block;position:fixed;left:0;right:0;bottom:0;z-index:80;
+  padding:8px 10px max(10px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(8,18,40,.92),rgba(4,10,24,.98));
+  border-top:1.5px solid #60a5fa55;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-family:-apple-system,"Segoe UI",Rubik,Arial,sans-serif}
+body.diffusion #demo-dock,body.partage #demo-dock,body.panneau-ouvert #demo-dock{display:none!important}
+#demo-dock-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dd-badge{font:900 10.5px/1 -apple-system,Arial,sans-serif;letter-spacing:.7px;padding:4px 8px;border-radius:99px;background:#b91c1c;color:#fff}
+#dd-diag{font:800 11.5px/1 -apple-system,Arial,sans-serif;color:#ffd84a;margin-right:auto}
+#dd-toggle{background:#1e3a5f;color:#e0f2fe;border:0;border-radius:10px;padding:6px 10px;font:700 11.5px/1 -apple-system,Arial,sans-serif;min-height:30px}
+#demo-dock.reduit #demo-dock-body{display:none}
+#demo-dock.reduit #demo-dock-head{margin-bottom:0}
+#dd-form{display:flex;gap:6px;margin-bottom:6px}
+#dd-input{flex:1;min-width:0;padding:8px 11px;border-radius:11px;border:1.5px solid #60a5fa55;background:#071226;color:#fff;font:600 14px/1.2 -apple-system,Arial,sans-serif}
+#dd-input::placeholder{color:#8fa6c9}
+#dd-send{background:#2563eb;color:#fff;border:0;border-radius:11px;padding:0 13px;font:800 13px/1 -apple-system,Arial,sans-serif;min-height:36px}
+#dd-flags{display:flex;gap:5px;overflow-x:auto;margin-bottom:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+#dd-flags button{flex:1 0 auto;min-width:38px;height:34px;border:1px solid #ffffff26;border-radius:9px;background:#102344;font-size:19px;padding:0 4px}
+#dd-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#dd-actions button{border:0;border-radius:10px;padding:8px 4px;min-height:36px;background:#1b3158;color:#fff;font:800 11px/1.1 -apple-system,Arial,sans-serif;white-space:nowrap;touch-action:manipulation}
+#dd-actions button:active{transform:scale(.96);filter:brightness(1.2)}
+#dd-actions .dd-accent{background:#0284c7}
+#dd-actions .dd-oui{background:#15803d}
+#dd-actions .dd-non{background:#b91c1c}
+body.demo #scene{--demo-pad:0px}
+body.demo #lancer #son-demo{font-size:18px;padding:15px 24px;border-radius:18px;background:linear-gradient(180deg,#ff9429,#e65c00);color:#fff;font-weight:900;box-shadow:0 8px 24px #0008}
+body.demo:not(:has(#lancer.cache)) #demo-dock{display:none}
+

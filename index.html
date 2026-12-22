@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="manifest" href="manifest.json">
 <title>Le Sélectionneur</title>
-<meta name="claude:search" content="Jeu interactif pour live TikTok : Coach Dédé, un sélectionneur moustachu et de mauvaise foi, lit les messages du chat, répond à voix haute et tamponne chaque fiche joueur sélectionné ou recalé. Chaque joueur sélectionné rapporte des points à son pays dans des matchs de 5 minutes. Le jeu se joue uniquement avec les commentaires ; les cadeaux reçoivent un merci. Écran vertical de stade de nuit avec un banc de touche et une file de joueurs.">
+<meta name="claude:search" content="Jeu interactif vertical 9:16 pour live TikTok : Coach Dédé examine les pays et drapeaux écrits dans le chat et rend son verdict SÉLECTIONNÉ ou RECALÉ avec humour, accompagné de Nina. File d'attente visible, équitable et bornée à 100 places. Cadeaux spontanés sans aucune influence sur le résultat.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;800&family=Special+Elite&display=swap" rel="stylesheet">
@@ -455,7 +455,7 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
 #retour-jeu{min-height:48px;padding:12px 18px;font:700 16px Rubik,Arial,sans-serif;color:#132139;background:#ffd25a;border:0;border-radius:14px}
 #arret-jeu[hidden],#jeu-eteint[hidden]{display:none!important}
 </style>
-<link rel="stylesheet" href="v2/v2.css?v=12212025">
+<link rel="stylesheet" href="v2/v2.css?v=2026122301">
 </head>
 <body>
 <div id="scene" aria-label="Écran du jeu Le Sélectionneur">
@@ -597,11 +597,46 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
   <div id="toasts"></div>
 
   <div id="objectif"><div id="o-texte"></div><div id="o-barre"><div id="o-rempli"></div></div></div>
-  <div id="legende"><b>Écris ton pays</b> = ton pays avance ⚽ <b>+1</b><br><b>+ pourquoi</b> = Dédé peut te sélectionner <b>+10</b><br>Tous les 20 points : <b>BUT !</b> · 🏆 le 1er à la fin du match gagne</div>
+  <div id="legende"><b>Écris ton pays ou ton drapeau</b> = tu passes devant Dédé !<br>Verdict en direct : <b>SÉLECTIONNÉ</b> ou <b>RECALÉ</b><br>Même règle pour tous les pays · Cadeaux spontanés sans influence</div>
   <div id="defi"></div>
   <div id="cages"><div class="z"><span class="zn">1</span><div class="tireurs"></div><div class="zr"></div></div><div class="z"><span class="zn">2</span><div class="tireurs"></div><div class="zr"></div></div><div class="z"><span class="zn">3</span><div class="tireurs"></div><div class="zr"></div></div><div id="cg-txt">TIRS AU BUT · écris <b>1</b>, <b>2</b> ou <b>3</b></div><div id="cg-chrono"></div><div id="cg-n"></div></div>
   <div id="spectacle"></div>
   <div id="magie"><div id="mg-icone"></div><div id="mg-texte"></div></div>
+
+  <!-- Carte centrale Candidat & Verdict (style douane 9:16, lisible sur TikTok) -->
+  <section id="d2-card" class="etat-attente" aria-live="polite">
+    <div id="d2-card-top">
+      <span id="d2-card-kicker">CANDIDAT À LA SÉLECTION</span>
+      <span id="d2-card-tempo" class="tempo-pill">AUTO</span>
+    </div>
+    <div id="d2-card-who">
+      <img id="d2-flag" alt="" hidden>
+      <span id="d2-flag-empty">⚽</span>
+      <div id="d2-who-txt">
+        <div id="d2-pseudo">Écris ton pays ou ton drapeau</div>
+        <div id="d2-note">Même règle pour tous · Participation gratuite</div>
+      </div>
+    </div>
+    <div id="d2-verdict">
+      <div id="d2-v-idle">
+        <span class="d2-btn-prev oui">✓ SÉLECTIONNÉ</span>
+        <span class="d2-btn-prev non">✕ RECALÉ</span>
+      </div>
+      <div id="d2-v-badge" hidden></div>
+    </div>
+  </section>
+
+  <!-- File d'attente visible, intelligente et équitable (0..100) -->
+  <section id="d2-file" aria-label="File d'attente">
+    <div id="d2-file-h">
+      <span class="d2-fh-titre">FILE D'ATTENTE</span>
+      <span id="d2-file-count">0 / 100</span>
+      <span id="d2-file-rythme">Rythme : Auto</span>
+    </div>
+    <div id="d2-file-list">
+      <span class="d2-file-vide">File vide — envoie un pays ou un drapeau !</span>
+    </div>
+  </section>
 
   <div id="mega"><img id="m-drapeau" alt=""><div><div id="m-titre"></div><div id="m-texte"></div></div></div>
   <div id="verdict"><img id="v-drapeau" alt=""><span id="v-mot"></span><span id="v-nom"></span></div>
@@ -713,10 +748,10 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
     <h3>Simulation (mode démo)</h3>
     <button class="clair" type="button" data-sim="com">Commentaire</button>
     <button class="clair" type="button" data-sim="rose">Rose</button>
-    <button class="clair" type="button" data-sim="moyen">Brassard (30)</button>
+    <button class="clair" type="button" data-sim="moyen">Donut (30)</button>
     <button class="clair" type="button" data-sim="mercato">Cadeau 99</button>
     <button class="clair" type="button" data-sim="waouh">Waouh (299)</button>
-    <button class="clair" type="button" data-sim="gros">Carton rouge (1000)</button>
+    <button class="clair" type="button" data-sim="gros">Galaxie (1000)</button>
     <button class="clair" type="button" data-sim="enorme">Cadeau énorme (Lion)</button>
     <button class="clair" type="button" data-sim="likes">200 likes</button>
     <button class="clair" type="button" data-sim="suivi">Follow</button>
@@ -726,10 +761,45 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
   </div>
 </aside>
 
+<!-- Barre de test tactile iPhone (uniquement en mode démo, jamais en LIVE/diffusion) -->
+<section id="demo-dock" aria-label="Panneau de démonstration">
+  <div id="demo-dock-head">
+    <span class="dd-badge">SIMULATION · DÉMO</span>
+    <span id="dd-diag">0/100</span>
+    <button id="dd-toggle" type="button" aria-expanded="true">Masquer ▼</button>
+  </div>
+  <div id="demo-dock-body">
+    <form id="dd-form" autocomplete="off">
+      <input id="dd-input" type="text" placeholder="Pays ou drapeau (ex: Maroc, 🇧🇪…)" enterkeyhint="send">
+      <button id="dd-send" type="submit">Envoyer</button>
+    </form>
+    <div id="dd-flags" aria-label="Pays rapides">
+      <button type="button" data-dd-pays="Maroc">🇲🇦</button>
+      <button type="button" data-dd-pays="Belgique">🇧🇪</button>
+      <button type="button" data-dd-pays="France">🇫🇷</button>
+      <button type="button" data-dd-pays="Italie">🇮🇹</button>
+      <button type="button" data-dd-pays="Brésil">🇧🇷</button>
+      <button type="button" data-dd-pays="Israël">🇮🇱</button>
+      <button type="button" data-dd-pays="Palestine">🇵🇸</button>
+      <button type="button" data-dd-pays="Sénégal">🇸🇳</button>
+    </div>
+    <div id="dd-actions">
+      <button type="button" id="dd-burst" class="dd-accent">🌊 100 coms</button>
+      <button type="button" id="dd-oui" class="dd-oui">✅ Sélection</button>
+      <button type="button" id="dd-non" class="dd-non">❌ Refus</button>
+      <button type="button" id="dd-nina">🎙 Nina & Dédé</button>
+      <button type="button" id="dd-gift">🎁 Cadeau</button>
+      <button type="button" id="dd-rythme">⏱ Auto</button>
+      <button type="button" id="dd-pause">⏸ Pause</button>
+      <button type="button" id="dd-son">🔊 Son</button>
+    </div>
+  </div>
+</section>
+
 <div id="lancer">
   <div class="carte">
     <h2>LE SÉLECTIONNEUR</h2>
-    <p>Prépare la connexion avant de partager ton écran.</p>
+    <p>Écris ton pays ou ton drapeau. Dédé décide : <b>Sélectionné</b> ou <b>Recalé</b> !</p>
     <p class="aide" style="color:#555;font-size:14px">Démarrer active le jeu et le son. Ton LIVE se lance dans TikTok.</p>
     <button id="config-euler" type="button">⚙ Configurer Euler Stream</button>
     <p id="etat-accueil" role="status"></p>
@@ -737,32 +807,33 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
     <p id="aide-partage">Pour arrêter le jeu, maintiens un doigt 2 secondes au centre de l’écran ou utilise la régie. Termine le LIVE dans TikTok.</p>
     <button id="demarrer" type="button">Démarrer</button>
   </div>
-  <button id="son-demo" type="button">Activer le son</button>
+  <button id="son-demo" type="button">▶ Activer le son & tester la démo</button>
 </div>
 
-<script src="pays.js?v=12212025"></script>
-<script src="repliques.js?v=12212025"></script>
-<script src="repliques2.js?v=12212025"></script>
+<script src="pays.js?v=2026122301"></script>
+<script src="repliques.js?v=2026122301"></script>
+<script src="repliques2.js?v=2026122301"></script>
 <script src="ia.js"></script>
-<script src="voix/voix.js?v=12212025" onerror="void 0"></script>
-<script src="speaker/speaker.js?v=12212025" onerror="void 0"></script>
-<script src="interventions.js?v=12212025"></script>
-<script src="jeu.js?v=12212025"></script>
-<script src="spectacle.js?v=12212025"></script>
-<script src="evenements.js?v=12212025"></script>
-<script src="regie.js?v=12212025"></script>
-<script src="canal.js?v=12212025"></script>
-<script src="telecommande.js?v=12212025"></script>
-<script src="fidelite.js?v=12212025"></script>
-<script src="v2/graph.js?v=12212025"></script>
-<script src="v2/scene.js?v=12212025"></script>
-<script src="v2/vie.js?v=12212025"></script>
-<script src="v2/nina.js?v=12212025"></script>
-<script src="v2/secrets.js?v=12212025"></script>
-<script src="v2/gags.js?v=12212025"></script>
-<script src="v2/tableau.js?v=12212025"></script>
-<script src="v2/coupe.js?v=12212025"></script>
-<script src="v2/son.js?v=12212025"></script>
-<script src="animateur.js?v=12212025"></script>
+<script src="voix/voix.js?v=2026122301" onerror="void 0"></script>
+<script src="speaker/speaker.js?v=2026122301" onerror="void 0"></script>
+<script src="interventions.js?v=2026122301"></script>
+<script src="selection/moteur.js?v=2026122301"></script>
+<script src="jeu.js?v=2026122301"></script>
+<script src="spectacle.js?v=2026122301"></script>
+<script src="evenements.js?v=2026122301"></script>
+<script src="regie.js?v=2026122301"></script>
+<script src="canal.js?v=2026122301"></script>
+<script src="telecommande.js?v=2026122301"></script>
+<script src="fidelite.js?v=2026122301"></script>
+<script src="v2/graph.js?v=2026122301"></script>
+<script src="v2/scene.js?v=2026122301"></script>
+<script src="v2/vie.js?v=2026122301"></script>
+<script src="v2/nina.js?v=2026122301"></script>
+<script src="v2/secrets.js?v=2026122301"></script>
+<script src="v2/gags.js?v=2026122301"></script>
+<script src="v2/tableau.js?v=2026122301"></script>
+<script src="v2/coupe.js?v=2026122301"></script>
+<script src="v2/son.js?v=2026122301"></script>
+<script src="animateur.js?v=2026122301"></script>
 </body>
 </html>

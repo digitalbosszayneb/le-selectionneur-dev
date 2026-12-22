@@ -62,7 +62,7 @@
   // ---------- caméra : le décor bouge moins que les personnages (profondeur) ----------
   const CAM = { z: 1, fx: 180, fy: 320, cy: 320 }, CT = { z: 1, fx: 180, fy: 320, cy: 320 }, CV = { z: 0, fx: 0, fy: 0, cy: 0 };
   let shake = 0;
-  const CAMS = { wide: { z: 1, fx: 180, fy: 320, cy: 320 }, dede: { z: 1.3, fx: 180, fy: 352, cy: 400 }, screen: { z: 1.15, fx: 180, fy: 160, cy: 200 }, players: { z: 1.3, fx: 180, fy: 500, cy: 450 }, duo: { z: 1.14, fx: 190, fy: 515, cy: 440 } };
+  const CAMS = { wide: { z: 1, fx: 180, fy: 320, cy: 320 }, dede: { z: 1.12, fx: 180, fy: 300, cy: 315 }, screen: { z: 1.05, fx: 180, fy: 260, cy: 290 }, players: { z: 1.06, fx: 180, fy: 340, cy: 325 }, duo: { z: 1.08, fx: 184, fy: 315, cy: 320 } };
   function camFrame(dt) {
     for (const k of ['z', 'fx', 'fy', 'cy']) { CV[k] += ((CT[k] - CAM[k]) * 70 - CV[k] * 14) * dt; CAM[k] += CV[k] * dt; }
     let sx = 0, sy = 0;
@@ -77,12 +77,14 @@
   V2.cam = n => Object.assign(CT, CAMS[n] || CAMS.wide);
   V2.secousse = n => { shake = Math.max(shake, n); };
 
-  // ---------- Dédé : marionnette articulée ----------
-  const dw = mk('div', '', act, 'position:absolute;left:180px;top:458px;width:0;height:0;z-index:458');
+  // ---------- Dédé : marionnette articulée (héros central 9:16) ----------
+  const heroGlow = mk('div', '', act, 'position:absolute;left:180px;top:315px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,100,.24) 0%,rgba(60,150,255,.16) 45%,transparent 72%);pointer-events:none;z-index:200');
+  V2.heroGlow = heroGlow;
+  const dw = mk('div', '', act, 'position:absolute;left:180px;top:408px;width:0;height:0;z-index:458');
   const ombre = mk('div', '', dw, 'position:absolute;left:0;top:0;width:0;height:0');
-  mk('div', 'sh', ombre, 'left:-48px;top:-9px;width:96px;height:18px');
-  mk('div', 'sh', ombre, 'left:-10px;top:-5px;width:120px;height:12px;transform:rotate(9deg);opacity:.55;transform-origin:0 50%');
-  mk('div', 'sh', ombre, 'left:-110px;top:-5px;width:120px;height:12px;transform:rotate(-9deg);opacity:.55;transform-origin:100% 50%');
+  mk('div', 'sh', ombre, 'left:-68px;top:-11px;width:136px;height:22px');
+  mk('div', 'sh', ombre, 'left:-10px;top:-5px;width:130px;height:14px;transform:rotate(8deg);opacity:.45;transform-origin:0 50%');
+  mk('div', 'sh', ombre, 'left:-120px;top:-5px;width:130px;height:14px;transform:rotate(-8deg);opacity:.45;transform-origin:100% 50%');
   const rig = mk('div', 'rig', dw);
   ombre.style.transformOrigin = '0 0';
   const R = {};
@@ -109,11 +111,10 @@
   };
   R.al = arm(-1); R.ar = arm(1);
 
-  const D = V2.dede = { x: 180, y: 458, vx: 0, vy: 0, dest: null, bouge: false, phase: 0, face: 1 };
-  // Le dessin de Dédé mesure environ 930 px, celui du joueur 258.
-  // Même perspective pour les deux, sans cacher la seconde ligne du terrain.
-  const BASE = .111; // 103 unités au premier plan, pour 102 chez un joueur à la même profondeur
-  const depth = y => Math.max(.35, (y - 200) / 258);
+  const D = V2.dede = { x: 180, y: 408, vx: 0, vy: 0, dest: null, bouge: false, phase: 0, face: 1 };
+  // Dédé est la star centrale : visage, sourcils, moustache et gestes parfaitement visibles sur TikTok 9:16.
+  const BASE = .255;
+  const depth = y => Math.max(.35, (y - 200) / 208);
   V2.depth = depth;
   const CH = ['by', 'br', 'sq', 'tr', 'hd', 'hy', 'cp', 'lu', 'lf', 'lh', 'ru', 'rf', 'rh', 'ltr', 'lts', 'lsr', 'lss', 'rtr', 'rts', 'rsr', 'rss', 'sx'];
   const REST = { by: 0, br: 0, sq: 1, tr: 0, hd: 0, hy: 0, cp: 0, lu: 7, lf: 9, lh: 0, ru: 7, rf: 9, rh: 0, ltr: 3, lts: 1, lsr: 0, lss: 1, rtr: 3, rts: 1, rsr: 0, rss: 1, sx: 1 };
@@ -281,7 +282,7 @@
   };
   if (coach) new MutationObserver(mapCoach).observe(coach, { attributes: true, attributeFilter: ['class'] });
   const micro = $('micro');
-  if (micro) new MutationObserver(() => { V2.nina.parle = micro.classList.contains('on'); }).observe(micro, { attributes: true, attributeFilter: ['class'] });
+  if (micro) new MutationObserver(() => { const on = micro.classList.contains('on'); V2.nina.parle = on; nin.classList.toggle('parle-actif', on); }).observe(micro, { attributes: true, attributeFilter: ['class'] });
   const pass = $('passeport');
   const majJumbo = () => { jh.dataset.m = pass.classList.contains('vide') ? 'idle' : 'pass'; };
   if (pass) new MutationObserver(majJumbo).observe(pass, { attributes: true, attributeFilter: ['class'] });

@@ -10,36 +10,37 @@
   const ROW = 42, NB = 5;
   const T = V2.tableau = { rangs: [], retard: {}, derBanniere: 0, derNina: 0, derDede: 0, matchN: -1, phase: 0 };
 
-  // Une seule consigne à la fois. La ligne d'exemple cède sa place à la fiche.
+  // Une seule consigne simple : ton pays ou ton drapeau.
   const how=mk('div','',sc); how.id='v2how';
-  how.innerHTML='<div>Écris ton pays dans le chat</div><div id="how-x2">+1 point</div>';
+  how.innerHTML='<div>Écris ton pays ou ton drapeau</div><div id="how-x2">SÉLECTION</div>';
   const suite=how.lastElementChild, invite=how.firstElementChild;
   const exemple=document.querySelector('#jt .tt');
   function consigne(m) {
     const rush=m.rush && m.phase!=='podium';
-    const texte = m.phase==='podium' ? 'Prépare le prochain match' : m.phase==='dernier' ? 'Dédé rend son verdict' : 'Écris ton pays dans le chat';
+    const texte = m.phase==='podium' ? 'Prochain match bientôt' : m.phase==='dernier' ? 'Dédé rend son verdict' : 'Écris ton pays ou ton drapeau';
     if(invite.textContent!==texte)invite.textContent=texte;
     suite.hidden=m.phase==='podium'||m.phase==='dernier';
-    const gain=rush?'+2 points':'+1 point';
+    const gain=rush?'×2':'GRATUITE';
     if(suite.textContent!==gain)suite.textContent=gain;
     suite.classList.toggle('on',rush);
-    const bonus=rush?'20':'10';
-    const message='Dédé te choisit ? +'+bonus+' points';
-    if(m.phase==='attente'||Date.now()>=Number(exemple.dataset.jusque||0)){
+    const message=rush?'30 dernières secondes · points ×2':'Même règle pour tous les pays';
+    if(exemple && (m.phase==='attente'||Date.now()>=Number(exemple.dataset.jusque||0))){
       exemple.classList.remove('point-recu');
       if(exemple.dataset.texte===message && !exemple.dataset.receipt)return;
       delete exemple.dataset.receipt;
       exemple.dataset.texte=message;
-      exemple.innerHTML='<b>'+message+'</b><span>Dis ton talent. Exemple « Je cours super vite ! »</span>';
+      exemple.innerHTML='<b>'+message+'</b><span>Ton pays ou ton drapeau, et tu passes devant Dédé !</span>';
     }
   }
   V2.pointPays=(pseudo,code,points)=>{
-    const l=String(pseudo).slice(0,16)+' · +'+points+' pour '+nom(code);
-    if(X().interventions().enSelection) { V2.recu(pseudo,'+'+points+' · '+nom(code));return; }
-    exemple.dataset.receipt=l; exemple.dataset.jusque=Date.now()+6500;
-    exemple.classList.add('point-recu');
-    exemple.innerHTML='<b></b><span>Pourquoi Dédé doit te choisir ?</span>';
-    exemple.querySelector('b').textContent=l;
+    const l=String(pseudo).slice(0,16)+' · +'+points+' '+nom(code);
+    V2.recu(pseudo,'+'+points+' · '+nom(code));
+    if(exemple && !X().interventions().enSelection){
+      exemple.dataset.receipt=l; exemple.dataset.jusque=Date.now()+4000;
+      exemple.classList.add('point-recu');
+      exemple.innerHTML='<b></b><span>En file pour passer devant Dédé</span>';
+      exemple.querySelector('b').textContent=l;
+    }
   };
   const recu=mk('div','',jh); recu.id='recu-match';
   let recuT;
@@ -47,23 +48,23 @@
     if(texte==='fiche reçue')return;
     recu.textContent=String(nom).slice(0,18)+' · '+texte;
     recu.className='on';
-    clearTimeout(recuT); recuT=setTimeout(()=>{recu.className='';},1750);
+    clearTimeout(recuT); recuT=setTimeout(()=>{recu.className='';},1600);
   };
   V2.verdict=(e,ok,prime)=>{
     const page=document.getElementById('page');
     page.dataset.verdict=ok?'oui':'non';
     page.querySelector('#p-nom').textContent=e.nom;
-    page.querySelector('#p-raison').textContent=ok ? '+'+prime+' pts pour '+nom(e.pays) : e.pays ? 'Tu gardes tes points' : 'Écris ton pays pour rejouer';
+    page.querySelector('#p-raison').textContent=ok ? '+'+prime+' pts pour '+nom(e.pays) : e.pays ? 'Tu gardes tes points' : 'Écris ton pays ou ton drapeau';
   };
 
-  // ---- le tableau (dans l'écran géant) ----
+  // ---- le tableau secondaire (compact, dans l'écran du haut) ----
   const jb = mk('div', '', jh); jb.id = 'jb';
-  jb.innerHTML = '<div id="jb-h"><span id="jb-t">MATCH 1</span><span id="jb-m">N°1 à la fin gagne 🏆</span><span id="jb-c">5:00</span></div><div id="jb-rows"></div>';
+  jb.innerHTML = '<div id="jb-h"><span id="jb-t">MATCH 1</span><span id="jb-m">Classement secondaire</span><span id="jb-c">5:00</span></div><div id="jb-rows"></div>';
   const rowsEl = jb.querySelector('#jb-rows'), elT = jb.querySelector('#jb-t'), elM = jb.querySelector('#jb-m'), elC = jb.querySelector('#jb-c');
   const jcoupe = mk('div', '', jh); jcoupe.id = 'jcoupe';
   const jr = mk('div', '', jh); jr.id = 'jr';
   const jc10 = mk('div', '', V2.root); jc10.id = 'jc10';
-  const vide = mk('div', '', rowsEl); vide.className = 'jvide'; vide.textContent = 'Aucun point pour l\'instant : écris ton pays !';
+  const vide = mk('div', '', rowsEl); vide.className = 'jvide'; vide.textContent = 'Écris ton pays ou ton drapeau';
   const ROWS = new Map();
 
   function creerLigne(code) {
@@ -193,14 +194,14 @@
       elC.textContent=attente?mmss(Math.ceil(m.duree/1000)):'0:00';
       elM.textContent=attente?'':'Dernière action';
 
-      vide.innerHTML=attente?'<strong>Fais gagner ton pays !</strong><span>Dis ton talent. Si Dédé te choisit, <b>+10 pts</b></span><i>Exemple</i><q>Belgique, je tire en pleine lucarne !</q>':'Dernière action du match';
+      vide.innerHTML=attente?'<strong>Ton pays ou ton drapeau !</strong><span>Dédé te juge en direct · <b>Sélectionné ou Recalé</b></span>':'Dernière action du match';
       return;
     }
     T.repere=null;
     const s = Math.max(0, Math.ceil(reste / 1000)), fin = X() && X().finLive && X().finLive();
     elC.textContent = mmss(s); elT.textContent = fin ? 'DERNIER MATCH' : 'MATCH ' + m.n;
     if (s > 10 && jc10.className) { jc10.className = ''; if (V2.vig) V2.vig.classList.remove('on'); } // le dernier chiffre du compte à rebours ne reste jamais collé à l'écran après un match
-    vide.textContent='Écris ton pays pour marquer le premier point !';
+    vide.textContent='Écris ton pays ou ton drapeau !';
     const rush = !!m.rush;
     if(m.phase==='prolongation') elT.textContent='PROLONGATION';
     jb.classList.toggle('rush', rush); jb.classList.toggle('urgent', s <= 10);
