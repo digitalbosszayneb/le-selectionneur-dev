@@ -4,3 +4,7 @@
 - Création de la branche dédiée et des huit documents de référence.
 - Conservation de 546f57f (coordination des annonces, podium, entraînements et mesures) et 4cb0df7 (réception en deux commentaires, maintien du verdict). Le nouveau concept remplace la nécessité d’écrire une justification.
 - Référence GitHub antérieure 2f71b77. Aucun changement de la branche principale.
+
+### Moteur des candidatures
+- Règles identiques pour les 203 entrées. Une fiche par compte, puis délai de 35 s. Les 100 places en attente sont traitées dans l’ordre. Le doublon de transport est filtré séparément.
+- Un point par fiche jugée, dix de plus si admise. Doublement sur les 30 dernières secondes du temps réglementaire, aucun avantage lié à un don. Départage de 60 s puis nul possible. Profil muet et cadeaux indépendants du classement.

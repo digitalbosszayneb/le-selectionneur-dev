@@ -1,6 +1,6 @@
 // Dédé 2.0 — Lot 4 : conférence de presse et VAR de la honte.
 // RÈGLES : aucun cadeau, like ni abonnement n'influence quoi que ce soit ici. Un vote = un spectateur, quel que soit ce qu'il a offert.
-// Les questions des spectateurs sont filtrées (liens, gros mots, Israël) AVANT d'être lues par Nina. Rien n'est promis à l'avance.
+// Les questions des spectateurs sont filtrées (liens, gros mots) AVANT d'être lues par Nina. Rien n'est promis à l'avance.
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -226,7 +226,6 @@
     poule: () => passer('🐔', { top: 1480, duree: 6500, rebond: 26, rot: 12, pas: 14, sens: Math.random() < .5 ? 'g' : 'd' }),
     gardien: () => { sur('🧤', { top: 1500, left: 800, taille: 120 }); for (let i = 0; i < 4; i++) setTimeout(() => sur('💤', { top: 1430, left: 880 + i * 20, taille: 70 + i * 12, anim: [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-170px)', opacity: 0 }], opt: { duration: 2200 } }), i * 800); sur('😴', { top: 1490, left: 880, taille: 130, opt: { duration: 4200 } }); },
     voleuse: () => { passer('🍩', { top: 1560, duree: 5200, taille: 90, sens: 'g', rebond: 20, pas: 12 }); passer('🦊', { top: 1500, duree: 5000, taille: 160, sens: 'g', rebond: 24, rot: 10, pas: 12 }); },
-    soucoupe: () => { passer('🛸', { top: 420, duree: 5200, taille: 170, rebond: 60, pas: 10, sens: 'd' }); setTimeout(() => sur('👽', { top: 1480, left: 420, taille: 170, anim: [{ transform: 'scale(0) rotate(-20deg)' }, { transform: 'scale(1) rotate(8deg)', offset: .25 }, { transform: 'scale(1) rotate(-8deg)', offset: .75 }, { transform: 'scale(0) rotate(0)' }], opt: { duration: 3200 } }), 1800); },
     panne: () => { const c = couche(); if (!c) return; const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;background:#000;opacity:0'; c.appendChild(d); d.animate([{ opacity: 0 }, { opacity: .88, offset: .08 }, { opacity: .3, offset: .2 }, { opacity: .9, offset: .3 }, { opacity: .45, offset: .45 }, { opacity: .92, offset: .6 }, { opacity: .92, offset: .85 }, { opacity: 0 }], { duration: 4800, fill: 'forwards' }); setTimeout(() => d.remove(), 5000); X().son('choc'); },
     chevre: () => { passer('🐐', { top: 1490, duree: 6000, rebond: 30, rot: 10, pas: 12, sens: Math.random() < .5 ? 'g' : 'd' }); },
     ballon: () => { const e = sur('⚽', { top: 1400, left: 460, taille: 150, anim: [{ transform: 'translate(0,0) rotate(0)', offset: 0 }, { transform: 'translate(120px,-20px) rotate(180deg)', offset: .15 }, { transform: 'translate(1100px,-60px) rotate(1500deg)' }], opt: { duration: 3600, easing: 'ease-in' } }); return e; },
@@ -239,7 +238,6 @@
     poule: ['Une poule sur le terrain ? Je préfère ne pas poser de questions.', 'Une poule traverse la pelouse. Elle a plus de sens tactique que Dédé.'],
     gardien: ['Le gardien s\'est endormi, encore. C\'est un vrai professionnel du repos.', 'Chut. Le gardien fait sa sieste d\'avant-match.'],
     voleuse: ['Une renarde vient de voler le donut de Dédé ! Il va être inconsolable.', 'Une renarde file avec un donut. Coach, ton goûter !'],
-    soucoupe: ['Un OVNI au-dessus du stade ! Dédé, tu avais commandé ça ?', 'Des extraterrestres ! Ils viennent sûrement recruter notre équipe.'],
     panne: ['Panne de courant dans le stade ! Dédé, tu as payé la facture ?', 'Plus de lumière ! Ne bougez pas, on rallume tout de suite.'],
     chevre: ['Une chèvre sur la pelouse ! La meilleure joueuse du jour, sans doute.', 'Une chèvre traverse le terrain. Personne ne l\'a recalée, elle.'],
     ballon: ['Quelqu\'un a shooté dans les tribunes ! Le ballon a décidé de voyager.', 'Un ballon perdu file vers les gradins. Dédé n\'a rien vu.'],

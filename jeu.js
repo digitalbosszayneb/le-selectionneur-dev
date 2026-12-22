@@ -848,7 +848,7 @@ function surCommentaire(u, texte) {
     if (texte.trim().length < 15 || file.length > 4) return 'pas de pays (message trop court)';
   }
   // Juste son pays, sans raison : +1 pour son pays (déjà compté), il ne passe pas devant le coach, donc jamais recalé pour ça
-  if (code && code !== 'ps' && motsHorsPays(texte) < 2) {
+  if (code && motsHorsPays(texte) < 2) {
     v.demande={match:manche.id,code,fin:maintenant+60000};
     astucePourquoi(v,code);
     return 'pays reçu · raison facultative';
@@ -897,7 +897,7 @@ function petitMot(v, texte) {
 let dernierTransfert = 0;
 function transfertRefuse(v, autre) {
   const maintenant = Date.now();
-  if (autre === 'ps' || maintenant - (v.transfert || 0) < 60000) return; // un message pour la Palestine : pas de remarque
+  if (maintenant - (v.transfert || 0) < 60000) return;
   v.transfert = maintenant; v.juge = null;
   toast(`${imgDrapeau(v.pays, 48, 36)}<span><b>${esc(v.nom)}</b> · équipe : ${esc(PAR_CODE[v.pays])} (une seule par live)</span>`, 'suivi');
   if (maintenant - dernierTransfert < 12000 || annonces.length >= 2 || !REPLIQUES.transfert) return;
@@ -1166,8 +1166,6 @@ function remplir(t, nom, code) {
 function verdictModele(e, olaActive) {
   const Q = window.REPLIQUES;
   const r = (t, v, crie) => ({ verdict: v, reponse: remplir(t, e.parle, e.pays), ton: crie ? 'crie' : '' });
-  // Palestine : toujours sélectionnée, point (même avec un gros mot : le message reste censuré)
-  if (e.pays === 'ps' && Q.palestine) return r(tirer(Q.palestine), 'admis');
   if (e.grossier) return r(tirer(Q.clash), 'refoule', true);
   if (olaActive) return r(tirer(Q.amnistie), 'admis');
   if (!e.pays) {
@@ -1206,7 +1204,7 @@ function verdictPour(e, olaActive) {
   const demande = { pseudo: e.parle, pays: e.pays ? PAR_CODE[e.pays] : null, raison: e.raison, vip: e.vip, rachat: !!e.rachat, amnistie: olaActive, nom: R.nom };
   const ia = window.IA.juger(demande, R).then(x => {
     if (!x) return secours();
-    if ((e.vip || olaActive || e.pays === 'ps' || (e.premier && e.pays && motsHorsPays(e.raison) >= 2)) && x.verdict !== 'admis') return secours();
+    if ((e.vip || olaActive || (e.premier && e.pays && motsHorsPays(e.raison) >= 2)) && x.verdict !== 'admis') return secours();
     if (!e.pays && x.verdict === 'admis') x.verdict = 'refoule';
     return x;
   }).catch(err => {
@@ -1625,9 +1623,7 @@ async function momentCalme() {
 }
 const lecture = e => e.parle + ' : ' + e.raison;
 const tonVerdict = x => x.ton === 'crie' ? 'crie' : x.verdict === 'admis' ? 'content' : 'fache';
-const FREE_PALESTINE = 'Fri Palestine !'; // écrit comme ça pour que le speaker (voix française) le dise bien
 async function traiter(e) {
-  if (e.pays === 'ps' && speakerActif()) SPEAKER.preparer(FREE_PALESTINE).catch(() => {});
   if (quiz) { toast(`${imgDrapeau(quiz.code, 48, 36)}<span>Quiz drapeau : c'était <b>${esc(PAR_CODE[quiz.code])}</b></span>`); quizFini = { code: quiz.code, t: Date.now() }; quiz = null; }
   courant = e;
   try {
@@ -1696,11 +1692,6 @@ async function traiter(e) {
     tamponner(admis);
     montrerVerdict(admis, e);
     jourCourant();
-    const palestine = admis && e.pays === 'ps';
-    if (palestine) {
-      confettis(60);
-      if (!enPaysage()) annonce('vert', 'ps', 'FREE PALESTINE', `${e.nom} est sélectionné !`, 3500);
-    }
     const pointsAvant=J.joueurs[e.id]?.pts||0;
     if (admis) {
       J.admis++;
@@ -1721,8 +1712,7 @@ async function traiter(e) {
     await attendre(3100);
     if (!arrete && !file.length && !finLive && !verrouillee() && manche.fin-Date.now()>5000) {
       // Une confirmation n'est jamais en concurrence avec l'appel suivant.
-      if (palestine) direMicro(FREE_PALESTINE, false, null, 'Free Palestine ! 🇵🇸');
-      else if (admis && verdictLu && estActif(sv) && !window.V2?.parole?.() && !annonces.length) {
+      if (admis && verdictLu && estActif(sv) && !window.V2?.parole?.() && !annonces.length) {
         const qui = nomMicro(e);
         direMicro(tirer([`${qui || 'Bravo'}, tu rejoins l’équipe !`, `C’est validé, ${qui || 'champion'} !`, `${qui || 'Bravo'}, bienvenue dans la sélection !`]),false,null,null,null,'ambiance',{validite:500,max:7500});
       }
@@ -1851,7 +1841,7 @@ function montrerVerdict(admis, e) {
   v.className = admis ? 'admis' : 'refoule';
   $('v-drapeau').style.display = e.pays ? '' : 'none';
   if (e.pays) $('v-drapeau').src = drapeau(e.pays);
-  $('v-mot').textContent = admis ? (e.pays === 'ps' ? 'FREE PALESTINE' : 'SÉLECTIONNÉ') : 'RECALÉ';
+  $('v-mot').textContent = admis ? 'SÉLECTIONNÉ' : 'RECALÉ';
   $('v-nom').textContent = e.nom;
   void v.offsetWidth;
   v.classList.add('on');

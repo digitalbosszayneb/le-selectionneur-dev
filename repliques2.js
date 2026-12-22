@@ -367,10 +367,6 @@
     voleuse: [
       S(d("La mascotte a volé mes donuts ! Au voleur !", 'crie'), m("Elle est plus rapide que ton attaque."), d("C'est un scandale sportif !", 'fache'))
     ],
-    soucoupe: [
-      S(d("Un OVNI ! Y a un OVNI au-dessus du stade !", 'choc'), m("Ils viennent voir le match."), d("Ils vont s'ennuyer, on a même pas de buteur !", 'fache')),
-      S(m("Des extraterrestres viennent d'atterrir."), d("S'ils savent jouer au foot, je les sélectionne !", 'content'))
-    ],
     panne: [
       S(d("Qui a éteint la lumière ?! Nina, c'est toi ?!", 'crie'), m("Non, c'est la facture, Dédé."), d("Rallume ! Tout de suite !", 'crie'))
     ],

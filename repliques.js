@@ -543,15 +543,6 @@ window.REPLIQUES.cadeauMicro = ['Gros respect à ce supporter, c\'est un vrai !'
     { fr: 'un micro', mots: 'microphone|micro|mic', emoji: '🎤', t: ['Un micro ! Nina, tu as de la concurrence !'], m: ['Je partage pas mon micro. C\'est mort.'] }
   );
 })();
-// Palestine : toujours sélectionnée (sauf gros mots, qui restent clashés comme pour tout le monde)
-window.REPLIQUES.palestine = [
-  'La Palestine ? Même pas besoin de lire. Sélectionné, direct !',
-  'Palestine ! Chez moi, tu passes toujours. Sélectionné !',
-  'Pour la Palestine, Dédé dit toujours oui. Sélectionné, mon grand !',
-  'Palestine ? Le carnet s\'ouvre tout seul. Sélectionné !',
-  'La Palestine, c\'est le seul pays que je ne recale jamais. Sélectionné !',
-  'Ah, la Palestine ! Titulaire, et capitaine si tu veux. Sélectionné !'
-];
 window.MOTS_INTERDITS = [
   'pd', 'pede', 'tapette', 'negre', 'negro', 'nigga', 'nigger', 'bougnoul', 'bougnoule',
   'youpin', 'bicot', 'chinetoque', 'sale arabe', 'sale noir', 'sale juif', 'sale blanc', 'sale musulman',

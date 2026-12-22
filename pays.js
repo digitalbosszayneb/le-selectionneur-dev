@@ -1,6 +1,6 @@
 // LE SÉLECTIONNEUR — liste des pays
 // Format : [code, nom affiché, autres façons de l'écrire séparées par |]
-// Tous les pays membres de l'ONU (sauf Israël) + Palestine, Vatican, Kosovo, Taïwan.
+// Tous les pays membres de l'ONU + Palestine, Vatican, Kosovo, Taïwan.
 // Tu peux ajouter des mots : ils sont reconnus sans majuscules ni accents.
 window.PAYS = [
   // Afrique
@@ -151,6 +151,7 @@ window.PAYS = [
   ['tr', 'Turquie', 'turc|turque|turkey|turkiye|+90'],
   ['vn', 'Vietnam', 'vietnamien|viet nam'],
   ['ye', 'Yémen', 'yemenite'],
+  ['il', 'Israël', 'israel|israelien|israelienne|israeliens|israeli|972|tel aviv'],
   ['ps', 'Palestine', 'palestinien|falestin|970|palestina|filastin|falastin|falastine|gaza'],
   ['tw', 'Taïwan', 'taiwanais'],
   // Amériques
@@ -215,12 +216,10 @@ window.PAYS = [
 
 // Les mêmes pays écrits en arabe (comparés tels quels, sans voyelles ni hamza)
 window.PAYS_ARABE = [
-  ['dz', 'الجزائر|جزائر|دزاير'], ['ma', 'المغرب|مغرب'], ['tn', 'تونس'], ['ps', 'فلسطين|غزة'], ['eg', 'مصر'], ['ly', 'ليبيا'],
+  ['dz', 'الجزائر|جزائر|دزاير'], ['ma', 'المغرب|مغرب'], ['tn', 'تونس'], ['il', 'إسرائيل|اسرائيل'], ['ps', 'فلسطين|غزة'], ['eg', 'مصر'], ['ly', 'ليبيا'],
   ['mr', 'موريتانيا'], ['sa', 'السعودية'], ['iq', 'العراق'], ['sy', 'سوريا|سورية'], ['lb', 'لبنان'], ['jo', 'الاردن'],
   ['ye', 'اليمن'], ['sd', 'السودان'], ['so', 'الصومال'], ['dj', 'جيبوتي'], ['km', 'جزر القمر'], ['kw', 'الكويت'], ['qa', 'قطر'],
   ['ae', 'الامارات'], ['om', 'سلطنة عمان'], ['bh', 'البحرين'], ['tr', 'تركيا'], ['fr', 'فرنسا'], ['be', 'بلجيكا'], ['de', 'المانيا'],
   ['es', 'اسبانيا'], ['it', 'ايطاليا'], ['ca', 'كندا'], ['us', 'امريكا'], ['sn', 'السنغال'], ['ir', 'ايران'],
   ['af', 'افغانستان'], ['pk', 'باكستان'], ['gb', 'بريطانيا|انجلترا'], ['nl', 'هولندا'], ['ch', 'سويسرا']
 ];
-// Messages ignorés sans aucune réaction (ni affichés, ni lus) : Israël a été retiré du jeu.
-window.PAYS_IGNORES = ['israel', 'israelien', 'israelienne', 'israeliens', 'tel aviv'];
