@@ -46,6 +46,9 @@
     #ap-barre button{border:0;border-radius:11px;padding:10px 6px;font:900 12px/1 -apple-system,Arial,sans-serif;color:#fff;touch-action:manipulation;background:#2b3a5c}
     #ap-barre button:disabled{opacity:.4}
     #ap-vote{background:#7c3aed !important}#ap-allo{background:#15803d !important}#ap-kdo{background:#a21caf !important}#ap-feinte{background:#b45309 !important}#ap-eq{background:#0e7490 !important}
+    #ap-tir{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99997;display:none;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:#050b1ae6;border:2px solid #ffd23f;color:#fff;font:800 14px/1 -apple-system,Arial,sans-serif}
+    #ap-tir button{border:0;border-radius:12px;padding:12px 14px;font:900 18px/1 -apple-system,Arial,sans-serif;background:#16a34a;color:#fff;touch-action:manipulation}
+    #ap-tir.fait button{opacity:.45}
     #ap-depart{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;
       background:linear-gradient(180deg,#0b1d3a,#050b1a);color:#fff;font:600 17px/1.4 -apple-system,Arial,sans-serif}
     #ap-depart h2{margin:0;font:900 28px/1.1 -apple-system,Arial,sans-serif}
@@ -79,9 +82,39 @@
   function equipe() {
     if (!demarre) return;
     const S = jeu();
-    for (let i = 0; S.equipeTaille() < 10 && i < CANDIDATS.length; i++) S.equipeAjouter({ id: 'eq_' + CANDIDATS[i].id, nom: CANDIDATS[CANDIDATS.length - 1 - i].nom });
+    for (let i = 0; S.equipeTaille() < 10 && i < CANDIDATS.length; i++) { const c = CANDIDATS[CANDIDATS.length - 1 - i]; S.equipeAjouter({ id: 'eq_' + CANDIDATS[i].id, nom: c.nom, pays: S.trouverPays ? S.trouverPays(c.com) : null }); }
     const f = S.file;
     if (f.length) f[0].forcerAdmis = true; else ajouter({ forcerAdmis: true });
+  }
+  // Finale (tirs au but) : les faux joueurs répondent au bout d'un délai au hasard (certains oublient : le jeu tire alors au hasard) ;
+  // un petit panneau permet de tirer soi-même pour le dernier sélectionné, comme un vrai spectateur qui écrit 1, 2 ou 3.
+  let tourFinale = 0, moi = null;
+  function repondreFinale(id, nom, c) { jeu().recevoir('chat', { uniqueId: id, nickname: String(nom).replace(/^@/, ''), comment: String(c), msgId: 'ap_t_' + (++compteur) + '_' + Date.now() }); }
+  function suiviFinale() {
+    if (!demarre) return;
+    const F = jeu().finale ? jeu().finale() : { actif: false };
+    const p = $('ap-tir');
+    if (!F.actif) { tourFinale = 0; moi = null; if (p) p.style.display = 'none'; return; }
+    if (!moi) moi = F.vivants[F.vivants.length - 1];
+    if (F.tour !== tourFinale) {
+      tourFinale = F.tour;
+      for (const j of F.vivants) {
+        if (moi && j.id === moi.id) continue;
+        if (Math.random() < 0.8) setTimeout(() => repondreFinale(j.id, j.nom, 1 + Math.floor(Math.random() * 3)), 900 + Math.random() * 5500);
+      }
+    }
+    const vivant = moi && F.vivants.some(j => j.id === moi.id);
+    if (p) {
+      p.style.display = vivant ? 'flex' : 'none';
+      if (vivant) { p.querySelector('span').textContent = 'Tu es ' + moi.nom + ' · tire :'; p.classList.toggle('fait', F.repondu.includes(moi.id)); }
+    }
+  }
+  function panneauTir() {
+    const p = document.createElement('div'); p.id = 'ap-tir';
+    p.innerHTML = '<span></span><button data-c="1">1 ◀</button><button data-c="2">2 ▲</button><button data-c="3">3 ▶</button>';
+    p.style.display = 'none'; document.body.appendChild(p);
+    p.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (moi) repondreFinale(moi.id, moi.nom, b.dataset.c); }));
+    setInterval(suiviFinale, 400);
   }
   function allo() {
     if (!demarre) return;
@@ -115,6 +148,7 @@
     $('ap-allo').addEventListener('click', allo);
     $('ap-feinte').addEventListener('click', feinte);
     $('ap-eq').addEventListener('click', equipe);
+    panneauTir();
     $('ap-kdo').addEventListener('click', merci);
     // La file reste toujours un peu remplie, comme dans un vrai live chargé
     setInterval(() => { if (demarre && rang < CANDIDATS.length && jeu().file.length < 3) ajouter(); }, 3500);
@@ -122,7 +156,7 @@
   }
   function depart() {
     const d = document.createElement('div'); d.id = 'ap-depart';
-    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne écrit pourquoi Dédé doit la prendre (son pays est facultatif) et attend dans la file.<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel et prend un maillot dans l’<b>équipe de la soirée</b>. ✕ RECALÉ : elle repart.<br><b>5.</b> À 11 maillots : coup d’envoi, tirage au sort du <b>buteur</b> parmi les onze, puis une nouvelle équipe.<br><span style="color:#9ab6dc">Boutons : « ⚽ 10/11 » = remplit l’équipe pour voir le coup d’envoi et le buteur, « Allô » = gag, « Merci » = cadeau reçu (aucun effet sur le jeu).</span></div>' +
+    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne écrit son pays et pourquoi Dédé doit la choisir, puis attend dans la file (sans pays : elle joue pour « Le Monde »).<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel et prend un maillot dans l’<b>équipe de la soirée</b>. ✕ RECALÉ : elle repart.<br><b>5.</b> À 11 maillots : <b>tirs au but</b> entre les onze (chacun écrit 1, 2 ou 3, le gardien plonge au hasard, les arrêtés sont éliminés). Le dernier gagne la <b>coupe pour son pays</b>, puis une nouvelle équipe commence.<br><span style="color:#9ab6dc">Boutons : « ⚽ 10/11 » = remplit l’équipe pour voir les tirs au but (tu tires pour le dernier joueur avec les boutons 1 2 3 en bas), « Allô » = gag, « Merci » = cadeau reçu (aucun effet sur le jeu).</span></div>' +
       '<button id="ap-go" type="button">▶ Lancer la scène</button><small>Mets le volume et la sonnerie de l’iPhone (interrupteur sur le côté). Rien n’est envoyé, rien n’est publié. Faux joueurs et faux cadeaux : seulement dans cet aperçu.</small>';
     document.body.appendChild(d);
     $('ap-go').addEventListener('click', () => {

@@ -10,14 +10,14 @@
   const ROW = 42, NB = 5;
   const T = V2.tableau = { rangs: [], retard: {}, derBanniere: 0, derNina: 0, derDede: 0, matchN: -1, phase: 0 };
 
-  // Une seule consigne simple : dis pourquoi Dédé doit te prendre (le pays est facultatif).
+  // Une seule consigne simple : ton pays + pourquoi Dédé te choisit (sans pays, on joue pour « Le Monde »).
   const how=mk('div','',sc); how.id='v2how';
-  how.innerHTML='<div>Dis pourquoi Dédé doit te prendre</div><div id="how-x2">SÉLECTION</div>';
+  how.innerHTML='<div>Ton pays + pourquoi Dédé te choisit</div><div id="how-x2">SÉLECTION</div>';
   const suite=how.lastElementChild, invite=how.firstElementChild;
   const exemple=document.querySelector('#jt .tt');
   function consigne(m) {
     const rush=m.rush && m.phase!=='podium';
-    const texte = window.VOTE_EN_COURS ? 'VOTE ! Écris OUI ou NON' : m.phase==='podium' ? 'Prochain match bientôt' : m.phase==='dernier' ? 'Dédé rend son verdict' : 'Dis pourquoi Dédé doit te prendre';
+    const texte = window.VOTE_EN_COURS ? 'VOTE ! Écris OUI ou NON' : m.phase==='podium' ? 'Prochain match bientôt' : m.phase==='dernier' ? 'Dédé rend son verdict' : 'Ton pays + pourquoi Dédé te choisit';
     if(invite.textContent!==texte)invite.textContent=texte;
     suite.hidden=m.phase==='podium'||m.phase==='dernier'||!!window.VOTE_EN_COURS;
     const gain=rush?'×2':'GRATUITE';
@@ -29,7 +29,7 @@
       if(exemple.dataset.texte===message && !exemple.dataset.receipt)return;
       delete exemple.dataset.receipt;
       exemple.dataset.texte=message;
-      exemple.innerHTML='<b>'+message+'</b><span>Écris ta raison (ton drapeau si tu veux), et tu passes devant Dédé !</span>';
+      exemple.innerHTML='<b>'+message+'</b><span>Écris ton pays et ta raison, et tu passes devant Dédé !</span>';
     }
   }
   V2.pointPays=(pseudo,code,points)=>{
@@ -64,7 +64,7 @@
   const jcoupe = mk('div', '', jh); jcoupe.id = 'jcoupe';
   const jr = mk('div', '', jh); jr.id = 'jr';
   const jc10 = mk('div', '', V2.root); jc10.id = 'jc10';
-  const vide = mk('div', '', rowsEl); vide.className = 'jvide'; vide.textContent = 'Dis pourquoi Dédé doit te prendre';
+  const vide = mk('div', '', rowsEl); vide.className = 'jvide'; vide.textContent = 'Ton pays + pourquoi Dédé te choisit';
   const ROWS = new Map();
 
   function creerLigne(code) {
@@ -201,7 +201,7 @@
     const s = Math.max(0, Math.ceil(reste / 1000)), fin = X() && X().finLive && X().finLive();
     elC.textContent = mmss(s); elT.textContent = fin ? 'DERNIER MATCH' : 'MATCH ' + m.n;
     if (s > 10 && jc10.className) { jc10.className = ''; if (V2.vig) V2.vig.classList.remove('on'); } // le dernier chiffre du compte à rebours ne reste jamais collé à l'écran après un match
-    vide.textContent='Dis pourquoi Dédé doit te prendre !';
+    vide.textContent='Ton pays + pourquoi Dédé te choisit !';
     const rush = !!m.rush;
     if(m.phase==='prolongation') elT.textContent='PROLONGATION';
     jb.classList.toggle('rush', rush); jb.classList.toggle('urgent', s <= 10);

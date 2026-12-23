@@ -59,11 +59,11 @@
   // ---------- 1) L'ouverture ----------
   const OUVERTURE_DEDE = [
     'Je suis sévère, mais juste. Enfin… surtout sévère.',
-    'Qui veut se faire recaler en direct ? Dis pourquoi Dédé doit te prendre !',
-    'Allez, dis pourquoi Dédé doit te prendre. C\'est lui qui décide !'
+    'Qui veut se faire recaler en direct ? Écris ton pays et pourquoi Dédé doit te choisir !',
+    'Allez, écris ton pays et ta raison. C\'est Dédé qui décide !'
   ];
   const OUVERTURE_NINA = [
-    'Dis pourquoi Dédé doit te prendre, dans le chat : il examine ta fiche tout de suite !',
+    'Écris ton pays et pourquoi Dédé doit te choisir, dans le chat : il examine ta fiche tout de suite !',
     'C\'est simple et gratuit : un pays ou un drapeau, un peu de suspense, et le verdict !',
     'Sélectionné ou recalé ? Même règle pour tous les pays, sans exception.',
     'Les cadeaux restent spontanés et ne changent jamais une sélection.'
@@ -88,13 +88,13 @@
 
   // ---------- 2) Le spectacle à vide ----------
   const REGLES = [
-    'Petit rappel : écris juste pourquoi Dédé doit te prendre, dans le chat, et passe devant lui !',
-    'C\'est gratuit et rapide : ta raison, puis verdict sélectionné ou recalé !',
+    'Petit rappel : écris ton pays et pourquoi Dédé doit te choisir, et passe devant lui !',
+    'C\'est gratuit et rapide : ton pays, ta raison, puis verdict sélectionné ou recalé !',
     'Tout le monde a les mêmes chances, quel que soit le pays ou le drapeau.',
     'La file d\'attente est visible à l\'écran : une place par personne à la fois.',
     'Après ton passage, laisse un petit tour aux autres avant de repasser.',
     'Aucun cadeau n\'influence Dédé. Ici, c\'est son humeur et son sifflet !',
-    'Tu regardes ? Envoie juste ta raison dans le chat pour tenter ta chance.',
+    'Tu regardes ? Envoie ton pays et ta raison dans le chat pour tenter ta chance.',
     'Sélectionné ? Bravo, tu prends un maillot dans l\'équipe de la soirée.',
     'Recalé ? Pas grave, tu pourras retenter après la file.'
   ];
@@ -199,7 +199,7 @@
     passants: async () => {
       const n = nb(); if (n < 1) return TYPES.bilan();
       const qui = n === 1 ? 'une personne regarde' : n + ' personnes regardent';
-      await X.speakerineDit('Dans le stade, ' + qui + ' la sélection. Dis juste pourquoi Dédé doit te prendre !', true);
+      await X.speakerineDit('Dans le stade, ' + qui + ' la sélection. Écris ton pays et pourquoi Dédé doit te choisir !', true);
       if (!interrompre()) { const l = voices((RP.passants || []).filter(x => !/raison/i.test(x))); if (l.length) { await pause(300); await X.dedeDit(sac('passants', l), Math.random() < 0.5 ? 'fache' : 'content', false); } }
     }
   };

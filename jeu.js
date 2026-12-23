@@ -26,7 +26,7 @@ const duMoment = l => {
   const ok = l.filter(x => !hors.test(typeof x === 'string' ? x : (x && x.t) || ''));
   return ok.length ? ok : l;
 };
-const bienvenue = () => (leSoir() ? 'Bonsoir' : 'Bonjour') + ' ! Dis pourquoi Dédé doit te prendre. Il décide : sélectionné ou recalé !';
+const bienvenue = () => (leSoir() ? 'Bonsoir' : 'Bonjour') + ' ! Écris ton pays et pourquoi Dédé doit te choisir. Il décide : sélectionné ou recalé !';
 // Avec la voix enregistrée, Dédé choisit d'abord parmi les phrases qu'il sait dire
 let AVEC_VOIX = null;
 // Une liste de phrases, réduite à celles qui ont la voix de Dédé (null s'il n'y en a aucune : on prend une autre liste)
@@ -848,6 +848,8 @@ function surCommentaire(u, texte, metaCommentaire) {
   if (window.V2 && V2.commentaire) V2.commentaire(texte, v); // animations secrètes (gratuites, sans effet sur le jeu)
   if (window.SPECTACLE && window.SPECTACLE.vu) window.SPECTACLE.vu(v); // fidélité : habitués reconnus (données réelles seulement)
   if (finLive === 2) { vestiaireFerme(v); return 'live terminé'; }
+  // Finale : seuls les joueurs encore en jeu tirent (1, 2 ou 3). Les autres spectateurs continuent d'écrire pour la file.
+  if (TF.actif && TF.vivants.has(v.id)) { const c = choixTir(texte); if (c) { noterFinale(v.id, c); return 'finale : ' + c; } }
   let code = window.SelectionFoot ? SelectionFoot.lirePays(texte) : trouverPays(texte);
   if (quiz && code === quiz.code && !grossier(texte)) {
     if (!peutJouerQuiz(v)) { quizPasEquipe(v); return 'quiz : bonne réponse mais pas encore sélectionné'; }
@@ -1623,7 +1625,7 @@ function lancerMagie(id, v) {
 // ---------- Tirs au but : tout le monde tire en même temps (gauche, milieu, droite), Dédé plonge ----------
 let tirs = null, dernierTirs = Date.now() - 90000;
 const actifs = () => joueursActifs().length;
-const occupe = () => !!(verrouillee() || quiz || tirs || courant || finLive !== 0 || window.SPECTACLE?.evenementEnCours?.());
+const occupe = () => !!(verrouillee() || quiz || tirs || courant || finLive !== 0 || EQ.coup || TF.actif || window.SPECTACLE?.evenementEnCours?.());
 // Le décompte et la remise de la coupe ont leur propre espace. On diffère
 // seulement le DÉPART d'une animation, sans déplacer un point ni écourter un tir.
 function placePour(type) {
@@ -1811,7 +1813,7 @@ function majD2Card(e, phase, admis, prime) {
     tempoEl.textContent = libelleRythme(rythmeMode).toUpperCase();
     tempoEl.className = 'tempo-pill' + (rythmeMode === 'court' ? ' court' : rythmeMode === 'long' ? ' long' : '');
     flag.hidden = true; empty.hidden = false;
-    pseudo.textContent = finLive === 2 ? 'Merci à tous !' : 'Dis pourquoi Dédé doit te prendre';
+    pseudo.textContent = finLive === 2 ? 'Merci à tous !' : 'Ton pays + pourquoi Dédé te choisit';
     note.textContent = finLive === 2 ? 'À bientôt pour le prochain match' : 'Même règle pour tous · Participation gratuite';
     idle.hidden = false; badge.hidden = true; badge.className = '';
     return;
@@ -1954,7 +1956,7 @@ setInterval(majCompteurs, 600);
 // ---------- ÉQUIPE DE LA SOIRÉE : le but du jeu. Chaque SÉLECTIONNÉ prend un maillot (pseudo + photo) ; à 11, coup d'envoi, puis nouvelle équipe.
 // Pays, cadeaux, likes : aucun effet ici. On entre dans l'équipe seulement parce que Dédé a dit SÉLECTIONNÉ.
 const EQ_TAILLE = 11;
-const EQ = { n: 1, places: [], coup: false };
+const EQ = { n: 1, places: [], coup: false, coupes: {} };
 function initEquipe() {
   const g = $('d2-eq-grid'); if (!g || g.dataset.pret) return;
   g.dataset.pret = '1';
@@ -1967,32 +1969,46 @@ function initEquipe() {
   b.innerHTML = '<div class="eq-p">⚽</div><div class="eq-nm"></div>';
   g.appendChild(b);
 }
+// Photo de profil (ou avatar dessiné si elle manque ou ne charge pas) dans un conteneur
+function photoDans(z, p) {
+  z.textContent = '';
+  if (p.photo) {
+    const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.decoding = 'async';
+    im.onerror = () => { im.remove(); z.insertAdjacentHTML('afterbegin', avatarSVG(p.id)); };
+    im.src = p.photo; z.appendChild(im);
+  } else z.innerHTML = avatarSVG(p.id);
+}
+// Petit drapeau du pays pour lequel il joue ; sans pays : « Le Monde »
+const drapeauPlace = p => p.pays ? `<img class="eq-fl" src="${drapeau(p.pays)}" alt="">` : '<span class="eq-fl monde">🌍</span>';
+const nomEquipe = p => p.pays ? PAR_CODE[p.pays] : 'Le Monde';
 function remplirPlace(i, p, neuf) {
   const c = $('d2-eq-grid')?.children[i]; if (!c) return;
-  const z = c.querySelector('.eq-p'); z.innerHTML = '';
+  const z = c.querySelector('.eq-p');
   const h = hachage(p.id);
   c.style.setProperty('--mc', ['#d62839', '#1f7a4d', '#2563eb', '#f59e0b', '#7c3aed', '#0ea5a4'][(h >> 6) % 6]);
   c.classList.add('plein'); c.classList.toggle('neuf', !!neuf);
-  if (p.photo) {
-    const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.decoding = 'async';
-    im.onerror = () => { z.querySelector('img')?.remove(); z.insertAdjacentHTML('afterbegin', avatarSVG(p.id)); };
-    im.src = p.photo; z.appendChild(im);
-  } else z.innerHTML = avatarSVG(p.id);
+  photoDans(z, p);
   z.insertAdjacentHTML('beforeend', '<i>' + (i + 1) + '</i>');
+  c.querySelector('.eq-fl')?.remove();
+  c.insertAdjacentHTML('beforeend', drapeauPlace(p));
   c.querySelector('.eq-nm').textContent = p.nom;
 }
-// La 12e case (le ballon) garde le dernier buteur de la soirée
+// La 12e case (le ballon) garde le dernier champion de la soirée
 function montrerButeur(p) {
   const c = $('d2-eq-grid')?.querySelector('.eq-ball'); if (!c || !p) return;
-  const z = c.querySelector('.eq-p'); z.innerHTML = '';
-  if (p.photo) {
-    const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.decoding = 'async';
-    im.onerror = () => { z.querySelector('img')?.remove(); z.insertAdjacentHTML('afterbegin', avatarSVG(p.id)); };
-    im.src = p.photo; z.appendChild(im);
-  } else z.innerHTML = avatarSVG(p.id);
-  z.insertAdjacentHTML('beforeend', '<i>⚽</i>');
+  const z = c.querySelector('.eq-p');
+  photoDans(z, p);
+  z.insertAdjacentHTML('beforeend', '<i>🏆</i>');
+  c.querySelector('.eq-fl')?.remove();
+  c.insertAdjacentHTML('beforeend', drapeauPlace(p));
   c.classList.add('buteur');
   c.querySelector('.eq-nm').textContent = p.nom;
+}
+// Tableau des coupes gagnées ce soir, par pays (aucun point, juste la mémoire de la soirée)
+function majCoupes() {
+  const el = $('eq-coupes'); if (!el) return;
+  const l = Object.entries(EQ.coupes).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  el.innerHTML = l.length ? '🏆' + l.map(([c, n]) => (c === 'monde' ? '<span>🌍</span>' : `<img src="${drapeau(c)}" alt="">`) + (n > 1 ? `<b>×${n}</b>` : '')).join('') : '';
 }
 function majEnteteEquipe() {
   const k = EQ.places.length, eq = $('d2-equipe'); if (!eq) return;
@@ -2003,59 +2019,145 @@ function majEnteteEquipe() {
 function ajouterEquipe(e) {
   initEquipe();
   if (!e || EQ.coup || EQ.places.length >= EQ_TAILLE || EQ.places.some(p => p.id === e.id)) return false;
-  const p = { id: e.id, nom: String(e.nom || e.id).replace(/^@/, '').slice(0, 14), photo: e.photo || '', dit: nomMicro(e) };
+  const p = { id: e.id, nom: String(e.nom || e.id).replace(/^@/, '').slice(0, 14), photo: e.photo || '', dit: nomMicro(e), pays: e.pays || null };
   EQ.places.push(p);
   remplirPlace(EQ.places.length - 1, p, true);
   majEnteteEquipe();
   return true;
 }
-// Tirage du buteur : même chance pour les onze (1 sur 11). Aucun cadeau, like, pays ni ordre d'arrivée n'entre dans le tirage.
-async function tirageButeur(places, gagnant) {
-  const cases = [...($('d2-eq-grid')?.children || [])].slice(0, places.length);
-  if (!cases.length) return;
-  const tours = places.length * 2 + gagnant;           // deux tours complets puis arrêt sur le gagnant
-  for (let k = 0; k <= tours; k++) {
-    cases.forEach((c, i) => c.classList.toggle('tire', i === k % places.length));
-    son('roulement');
-    await attendre(70 + Math.pow(k / tours, 3) * 360);   // de plus en plus lent : suspense
+// ---------- FINALE : tirs au but entre les 11 sélectionnés ----------
+// Chaque joueur écrit 1, 2 ou 3 (gauche, milieu, droite). Dédé plonge au hasard : même côté = arrêté et éliminé, sinon il reste. Le dernier gagne la coupe pour son pays.
+// Égalité totale : le plongeon est un tirage au hasard, ni les cadeaux, ni les likes, ni le pays, ni l'ordre d'arrivée n'y changent rien. Sans réponse à temps, le tir est tiré au hasard.
+const TF = { actif: false, vivants: new Map(), choix: new Map(), auto: new Set(), tour: 0 };
+const COTES = ['gauche', 'milieu', 'droite'];
+function etatPlace(id, classe, on = true) {
+  const i = EQ.places.findIndex(p => p.id === id);
+  $('d2-eq-grid')?.children[i]?.classList.toggle(classe, on);
+}
+function majCages() {
+  const cg = $('cages'); if (!cg) return;
+  const zs = cg.querySelectorAll('.z');
+  zs.forEach(z => { z.querySelector('.tireurs').textContent = ''; });
+  for (const [id, c] of TF.choix) {
+    const p = TF.vivants.get(id); if (!p) continue;
+    const z = zs[COTES.indexOf(c)]; if (!z) continue;
+    z.querySelector('.tireurs').insertAdjacentHTML('beforeend', `<span class="tir${TF.auto.has(id) ? ' auto' : ''}">${p.pays ? imgDrapeau(p.pays, 26, 20) : '🌍'} ${esc(p.nom.slice(0, 8))}</span>`);
   }
-  cases[gagnant].classList.add('buteur-eq');
+  const rep = [...TF.choix.keys()].filter(id => !TF.auto.has(id)).length;
+  $('cg-n').textContent = '✓ ' + rep + '/' + TF.vivants.size;
+}
+function noterFinale(id, c) {
+  if (TF.choix.has(id) && !TF.auto.has(id) && false) return;
+  TF.choix.set(id, c); TF.auto.delete(id);
+  etatPlace(id, 'repondu');
+  majCages();
+}
+function enteteFinale(txt) {
+  $('d2-eq-t').textContent = txt;
+  $('eq-k').textContent = TF.vivants.size;
+}
+async function finaleTirs(places) {
+  TF.actif = true; TF.tour = 0; TF.vivants = new Map(places.map(p => [p.id, p]));
+  places.forEach(p => { etatPlace(p.id, 'vivant'); });
+  const cg = $('cages');
+  try {
+    let garde = 0, egalites = 0;
+    while (TF.vivants.size > 1 && garde++ < 8 && !arrete) {
+      TF.tour++; TF.choix = new Map(); TF.auto = new Set();
+      TF.vivants.forEach((p, id) => etatPlace(id, 'repondu', false));
+      const n = TF.vivants.size;
+      enteteFinale('TIRS AU BUT · TOUR ' + TF.tour);
+      cg.className = 'on finale' + (n > 6 ? ' dense' : '');
+      cg.querySelectorAll('.zr').forEach(x => { x.textContent = ''; });
+      cg.querySelectorAll('.z').forEach(z => z.classList.remove('arret', 'but'));
+      $('cg-txt').innerHTML = `TOUR ${TF.tour} · <b>${n}</b> joueur${n > 1 ? 's' : ''} · écris <b>1</b>, <b>2</b> ou <b>3</b>`;
+      cg.classList.toggle('dense', n > 6);
+      majCages();
+      son('sifflet');
+      if (TF.tour === 1) Promise.race([speakerineDit('Tirs au but ! Les onze joueurs écrivent un, deux ou trois !', false).catch(() => 0), attendre(6000)]);
+      else if (n === 2) Promise.race([speakerineDit('Dernier duel !', false).catch(() => 0), attendre(4000)]);
+      const duree = TF.tour === 1 ? 11000 : (n > 3 && TF.tour < 4 ? 8000 : 5500), t0 = Date.now();
+      while (!arrete && Date.now() - t0 < duree) {
+        $('cg-chrono').textContent = Math.max(0, Math.ceil((t0 + duree - Date.now()) / 1000)) + ' s';
+        if (TF.choix.size >= n && Date.now() - t0 > 2500) break;
+        await attendre(250);
+      }
+      // Sans réponse : tir au hasard (le jeu ne reste jamais bloqué)
+      for (const id of TF.vivants.keys()) if (!TF.choix.has(id)) { TF.choix.set(id, auHasardBrut(COTES)); TF.auto.add(id); }
+      majCages();
+      // Le gardien plonge, tirage égal
+      const cote = auHasardBrut(COTES), num = COTES.indexOf(cote) + 1;
+      cg.className = 'on finale' + (n > 6 ? ' dense' : '') + ' plonge-' + num; $('cg-chrono').textContent = '🧤';
+      const reste = [...TF.vivants.keys()].filter(id => TF.choix.get(id) !== cote);
+      cg.querySelectorAll('.z').forEach((z, i) => {
+        const nb = z.querySelectorAll('.tir').length;
+        if (i === num - 1) { z.classList.add('arret'); z.querySelector('.zr').textContent = nb ? '🧤 ARRÊTÉS' : '🧤'; }
+        else if (nb) { z.classList.add('but'); z.querySelector('.zr').textContent = '⚽ BUT !'; }
+      });
+      son('tir');
+      await attendre(900);
+      if (!reste.length) {
+        $('cg-txt').textContent = 'PERSONNE N\'A MARQUÉ · ON RECOMMENCE';
+        Promise.race([speakerineDit('Personne n\'a marqué, on recommence !', false).catch(() => 0), attendre(4500)]);
+        son('choc'); expression('fache');
+      } else {
+        for (const id of [...TF.vivants.keys()]) if (!reste.includes(id)) { TF.vivants.delete(id); etatPlace(id, 'vivant', false); etatPlace(id, 'elimine'); }
+        $('cg-txt').innerHTML = `<b>${reste.length}</b> joueur${reste.length > 1 ? 's' : ''} reste${reste.length > 1 ? 'nt' : ''} en jeu`;
+        if (reste.length === n) expression('fache'); else expression('content');
+        if (n - reste.length) son('refoule');
+      }
+      enteteFinale('TIRS AU BUT · TOUR ' + TF.tour);
+      // Duel à deux qui ne se décide pas (les deux marquent ou les deux sont arrêtés) : après 3 manches nulles, le sort tranche
+      if (n === 2 && (!reste.length || reste.length === 2)) egalites++;
+      if (egalites >= 3 && TF.vivants.size === 2) { $('cg-txt').textContent = 'ÉGALITÉ PARFAITE · LE SORT DÉSIGNE LE CHAMPION'; await attendre(2200); cg.className = ''; break; }
+      await attendre(2600);
+      cg.className = '';
+    }
+    const gagnants = [...TF.vivants.values()];
+    return gagnants.length ? auHasardBrut(gagnants) : null;
+  } finally {
+    TF.actif = false; cg.className = '';
+    $('d2-eq-grid')?.querySelectorAll('.vivant,.elimine,.repondu').forEach(c => c.classList.remove('vivant', 'elimine', 'repondu'));
+  }
 }
 function texteButeur(p, i) { return p.dit ? `Et le buteur, c'est ${p.dit} !` : `Et le buteur, c'est le numéro ${i + 1} !`; }
+function montrerKick(ico, t2, t3, t4) {
+  const k = $('d2-kick'); if (!k) return;
+  const k1 = k.querySelector('.k1'); k1.textContent = '';
+  if (typeof ico === 'string') k1.textContent = ico; else k1.appendChild(ico);
+  k.querySelector('.k2').textContent = t2; k.querySelector('.k3').textContent = t3;
+  const k4 = k.querySelector('.k4'); k4.innerHTML = t4 || '';
+  k.classList.remove('on'); void k.offsetWidth; k.classList.add('on');
+}
 async function coupDEnvoi() {
   EQ.coup = true;
   const n = EQ.n, places = EQ.places.slice();
-  const gagnant = Math.floor(Math.random() * places.length);
-  const but = places[gagnant];
+  let champion = null, indexChampion = 0;
   try {
-    const k = $('d2-kick');
-    const montrerKick = (ico, t2, t3) => { if (!k) return; const k1 = k.querySelector('.k1'); k1.textContent = ''; typeof ico === 'string' ? (k1.textContent = ico) : k1.appendChild(ico); k.querySelector('.k2').textContent = t2; k.querySelector('.k3').textContent = t3; k.classList.remove('on'); void k.offsetWidth; k.classList.add('on'); };
     $('d2-equipe')?.classList.add('complete'); $('d2-eq-t').textContent = 'ÉQUIPE N°' + n + ' COMPLÈTE !';
-    montrerKick('⚽', 'ÉQUIPE N°' + n + ' COMPLÈTE !', 'COUP D\'ENVOI');
-    son('sifflet'); son('fanfare'); confettis(90); danser(); expression('joie');
-    // Nina félicite pendant que le tirage tourne (jamais plus de 6,5 s d'attente : la file repart même si la voix traîne)
-    const intro = Promise.race([speakerineDit('L\'équipe numéro ' + n + ' est complète. Bravo aux onze !', false).catch(() => 0), attendre(6500)]);
-    await attendre(2200);
-    await Promise.all([intro, tirageButeur(places, gagnant)]);
-    // Le buteur : sa photo en grand, son pseudo, un coup de fanfare
-    const bp = document.createElement('span'); bp.className = 'k1-p';
-    if (but.photo) {
-      const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer';
-      im.onerror = () => { im.remove(); bp.innerHTML = avatarSVG(but.id); };
-      im.src = but.photo; bp.appendChild(im);
-    } else bp.innerHTML = avatarSVG(but.id);
-    montrerKick(bp, 'BUUUT !', '⚽ ' + but.nom);
-    son('fanfare'); son('sifflet'); confettis(120); expression('joie');
-    montrerButeur(but);
-    await Promise.race([speakerineDit(texteButeur(but, gagnant), false).catch(() => 0), attendre(6500)]);
-    await attendre(1500);
+    montrerKick('⚽', 'ÉQUIPE N°' + n + ' COMPLÈTE !', 'TIRS AU BUT');
+    son('sifflet'); son('fanfare'); confettis(70); danser(); expression('joie');
+    await Promise.all([Promise.race([speakerineDit('L\'équipe numéro ' + n + ' est complète. Bravo aux onze !', false).catch(() => 0), attendre(6000)]), attendre(3200)]);
+    $('d2-equipe')?.classList.remove('complete');
+    champion = await finaleTirs(places);
+    if (champion) {
+      $('d2-eq-t').textContent = 'ÉQUIPE N°' + n + ' · CHAMPION !'; $('eq-k').textContent = places.length;
+      indexChampion = places.findIndex(p => p.id === champion.id);
+      etatPlace(champion.id, 'champion');
+      const ph = document.createElement('span'); ph.className = 'k1-p'; photoDans(ph, champion);
+      montrerKick(ph, 'CHAMPION !', '🏆 ' + champion.nom, `${drapeauPlace(champion)} COUPE POUR ${esc(nomEquipe(champion).toUpperCase())}`);
+      const cle = champion.pays || 'monde'; EQ.coupes[cle] = (EQ.coupes[cle] || 0) + 1; majCoupes();
+      son('fanfare'); son('sifflet'); confettis(140); danser(); expression('joie');
+      montrerButeur(champion);
+      await Promise.race([speakerineDit(texteButeur(champion, indexChampion), false).catch(() => 0), attendre(6500)]);
+      await attendre(2200);
+    }
   } finally {
     EQ.n++; EQ.places = [];
     const g = $('d2-eq-grid');
-    const dernier = EQ.dernierButeur = but;
     if (g) { delete g.dataset.pret; g.innerHTML = ''; }
     initEquipe();
-    if (dernier) montrerButeur(dernier);
+    if (champion) montrerButeur(champion);
     $('d2-equipe')?.classList.remove('complete');
     majEnteteEquipe();
     EQ.coup = false;
@@ -2139,7 +2241,7 @@ async function voter(e, x) {
   majVote(e, duree, t0);
   const iv = setInterval(() => majVote(e, duree, t0), 250);
   const ban = document.querySelector('#v2how > div'); if (ban) ban.textContent = 'VOTE ! Écris OUI ou NON';
-  try { await attendre(duree); } finally { clearInterval(iv); VOTE.actif = false; window.VOTE_EN_COURS = false; if (ban) ban.textContent = 'Dis pourquoi Dédé doit te prendre'; }
+  try { await attendre(duree); } finally { clearInterval(iv); VOTE.actif = false; window.VOTE_EN_COURS = false; if (ban) ban.textContent = 'Ton pays + pourquoi Dédé te choisit'; }
   const o = VOTE.o, n = VOTE.n, avant = x.verdict === 'admis';
   let msg = 'Personne n’a voté : Dédé tranche';
   if (o !== n) {
@@ -2350,7 +2452,7 @@ function dessinerGuerre() {
   let h = '';
   for (let i = 0; i < 5; i++) {
     const t = top[i];
-    if (!t) { h += `<div class="slot vide">${i === 0 ? 'Écris ta raison' : '?'}</div>`; continue; }
+    if (!t) { h += `<div class="slot vide">${i === 0 ? 'Écris ton pays' : '?'}</div>`; continue; }
     const pct = Math.round((t[1] % BUT_PTS) / BUT_PTS * 100), pulse = Date.now() - (poussees[t[0]] || 0) < 700;
     h += `<div class="slot${i === 0 ? ' tete' : ''}${pulse ? ' pousse' : ''}" data-code="${t[0]}"><span class="rg">${i + 1}</span>${imgDrapeau(t[0], 56, 42)}<span class="pts">${court(t[1])}</span><span class="course"><i style="width:${pct}%"></i><b style="left:${pct}%">⚽</b></span>${t[0] === susp ? '<span class="susp">SUSPENDU</span>' : ''}</div>`;
   }
@@ -2378,7 +2480,7 @@ function majPasseport(e) {
     $('p-pays').textContent = '';
     $('p-type').textContent = finLive === 2 ? 'VESTIAIRE FERMÉ' : 'DÉTECTION OUVERTE';
     $('p-nom').textContent = finLive === 2 ? 'Merci à tous !' : 'À qui le tour ?';
-    $('p-raison').textContent = finLive === 2 ? 'On se retrouve au prochain live. Abonne-toi pour ne pas le rater !' : 'Dis pourquoi Dédé doit te prendre 👇';
+    $('p-raison').textContent = finLive === 2 ? 'On se retrouve au prochain live. Abonne-toi pour ne pas le rater !' : 'Ton pays + pourquoi Dédé te choisit 👇';
     return;
   }
   $('p-drapeau').style.visibility = e.pays ? 'visible' : 'hidden';
@@ -4019,7 +4121,7 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests et la régie privée
-window.SELECTION = { verdictTest: e => verdictModele(e), texteButeur: e => texteButeur({ dit: nomMicro(e) }, 0), equipeAjouter: e => ajouterEquipe(e), equipeTaille: () => EQ.places.length, equipeNumero: () => EQ.n, interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, rythme: () => rythmeMode, setRythme, moteurResume: () => MOTEUR ? { ...MOTEUR.resume(), taille: file.length, rythme: rythmeMode } : { taille: file.length, capacite: 100, rythme: rythmeMode, stats: { doublons: 0, oui: J.admis, non: J.refoules, cadeaux: 0 } }, simuler100, simulerCandidat, simulerNinaDede, simulerCadeauSpontane, bloquer: id => { MOTEUR?.bloquer(id); const i = file.findIndex(x => x.id === id); if (i >= 0) { const x = file.splice(i, 1)[0]; const s = SPECT.get(x.id); if (s?.entree === x) s.entree = null; majFile(); majD2File(); } }, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, lignesNina: e => ({ appel: appelNina(e), oui: vannePour(e, true), non: vannePour(e, false), feinte: vannePour(e, true, true) }), merciVisuel: (n, c) => ajouterMerci(n, c), verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { verdictTest: e => verdictModele(e), finale: () => ({ actif: TF.actif, tour: TF.tour, vivants: [...TF.vivants.values()].map(p => ({ id: p.id, nom: p.nom })), repondu: [...TF.choix.keys()] }), texteButeur: e => texteButeur({ dit: nomMicro(e) }, 0), equipeAjouter: e => ajouterEquipe(e), equipeTaille: () => EQ.places.length, equipeNumero: () => EQ.n, interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, rythme: () => rythmeMode, setRythme, moteurResume: () => MOTEUR ? { ...MOTEUR.resume(), taille: file.length, rythme: rythmeMode } : { taille: file.length, capacite: 100, rythme: rythmeMode, stats: { doublons: 0, oui: J.admis, non: J.refoules, cadeaux: 0 } }, simuler100, simulerCandidat, simulerNinaDede, simulerCadeauSpontane, bloquer: id => { MOTEUR?.bloquer(id); const i = file.findIndex(x => x.id === id); if (i >= 0) { const x = file.splice(i, 1)[0]; const s = SPECT.get(x.id); if (s?.entree === x) s.entree = null; majFile(); majD2File(); } }, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, lignesNina: e => ({ appel: appelNina(e), oui: vannePour(e, true), non: vannePour(e, false), feinte: vannePour(e, true, true) }), merciVisuel: (n, c) => ajouterMerci(n, c), verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
   reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), reste:resteActuel, prolonger: ms => { if (manche.phase!=='attente') manche.fin += ms; }, finirManche: () => { if (manche.phase==='jeu' || manche.phase==='prolongation') {manche.force=true; manche.fin=Date.now();} }, suspension: () => bloque };

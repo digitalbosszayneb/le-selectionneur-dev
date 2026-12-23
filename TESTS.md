@@ -62,3 +62,9 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Mesure sur les 106 clips de l'aperçu : voir HANDOVER « Étape 4 ». 26 coupés ; après coupe, spectrogramme et niveau des 4 clips d'essai : fin propre (−39 à −74 dB au dernier instant), phrase entière toujours transcrite.
 - Limite : je ne peux pas écouter ; un « heu » au milieu d'une phrase n'est pas détecté. Validation à l'oreille par Zayneb nécessaire.
 
+## Étape 5 · finale de tirs au but (Chromium Linux 430×932, pas d'iPhone)
+- Aperçu reconstruit : bouton ⚽ 10/11 → 11e sélection → bannière → 3 à 7 tours selon le hasard (45 s à 90 s mesurées sur 5 passages) → « CHAMPION ! » avec drapeau → coupe ajoutée au tableau → équipe n°2 à 0/11 ; 0 erreur de page, 0 fichier manquant.
+- Corrigé en testant : texte de la cage caché par le tunnel (z-index), noms trop petits (21–27 px de scène), bannière du champion qui mordait sur la fiche, en-tête du tableau trop chargé (compteurs ✓/✕ compacts), duels à deux interminables (plafond à 3 nuls).
+- Aucune écoute humaine ; voix de Nina de l'aperçu = enregistrements Piper.
+- Non testé : vrais joueurs qui écrivent 1/2/3 dans un vrai chat TikTok (latence, messages mal formés), pseudos très longs, photos réelles, durée réelle acceptable pour les autres spectateurs, iPhone.
+

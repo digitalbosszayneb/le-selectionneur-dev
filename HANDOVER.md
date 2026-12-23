@@ -93,3 +93,12 @@ Retour de Zayneb : « il y a encore des je heu ho bizarres, des bruits bizarres 
 - Les 4 nouvelles voix jeunes de la page d'écoute sont coupées par la même méthode (`outils/voix/nettoyer.py`, qui coupe puis applique le traitement habituel). Outils : `scan2.py` (mesure la queue de bruit), `couper2.py` (coupe + vérifie).
 - Pas corrigé : un « heu » AU MILIEU d'une phrase ou un mot mal prononcé par la voix (ex. `th9n_01` « recalé » dit « eucalé ») ; seule une nouvelle fabrication peut le régler. Clips de `voix/` hors aperçu (≈ 1 200 fichiers) non contrôlés.
 
+## Étape 5 · sélection nationale + tirs au but (23/12/2026)
+Retour de Zayneb : « les pays servent à quoi ? sans pays, pourquoi un stade de foot ? » puis idée : une fois 11 joueurs sélectionnés (pays + raison), tirs au but, 1/2/3, les perdants éliminés. Elle a dit « construis, on va voir ce que ça donne ; sinon on changera de jeu ». Construit dans l'aperçu uniquement.
+- Règle : pays + pourquoi Dédé te choisit (sans pays : « Le Monde » ; une raison seule entre toujours). Consignes à l'écran et annonces de Nina mises à jour.
+- jeu.js : `finaleTirs(places)` (état `TF`), `noterFinale`, `majCages`, `coupDEnvoi` (bannière équipe complète → Nina → finale → sacre du champion → nouvelle équipe), tableau des coupes `EQ.coupes` / `majCoupes`, drapeau sur chaque maillot (`drapeauPlace`). Seuls les survivants tirent ; les autres messages suivent le circuit normal. `occupe()` bloque les autres animations pendant la finale.
+- Réutilise le décor des cages de l'ancien tir au but collectif (`#cages`, agrandi en mode `.finale`).
+- Rythme : 11 s au 1er tour, 8 s ensuite, 5,5 s quand ≤ 3 joueurs ; fin anticipée quand tout le monde a répondu ; 3 duels nuls à deux ⇒ le sort tranche.
+- Aperçu : les faux joueurs répondent au hasard (80 %), un panneau 1·2·3 en bas permet de tirer pour le dernier sélectionné ; 4 phrases de Nina enregistrées de plus.
+- L'ancien tirage au sort du buteur est remplacé par la finale ; `CONCEPT.md` réécrit.
+

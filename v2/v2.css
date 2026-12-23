@@ -535,11 +535,11 @@ body.v2 #d2-equipe{display:block;position:absolute;left:30px;right:30px;top:1398
 
 /* Coup d'envoi : bannière au centre de l'écran quand l'équipe de 11 est complète */
 #d2-kick{display:none}
-body.v2 #d2-kick{display:block;position:absolute;left:0;right:0;top:620px;z-index:35;text-align:center;pointer-events:none;opacity:0}
+body.v2 #d2-kick{display:block;position:absolute;left:0;right:0;top:575px;z-index:35;text-align:center;pointer-events:none;opacity:0}
 #d2-kick.on{animation:kickin 5.4s ease both}
 #d2-kick .k1{font-size:150px;line-height:1;filter:drop-shadow(0 10px 18px #000a)}
-#d2-kick .k2{font:900 84px/1.05 Impact,"Arial Black",-apple-system,sans-serif;color:#fff;-webkit-text-stroke:7px #0b3a1c;paint-order:stroke fill;text-shadow:0 8px 0 #0b3a1c,0 16px 28px #000a;padding:0 30px}
-#d2-kick .k3{display:inline-block;margin-top:16px;padding:10px 38px;border-radius:40px;background:#ffd23f;border:4px solid #fff;color:#1b1b1b;font:900 56px/1.1 Impact,"Arial Black",-apple-system,sans-serif;letter-spacing:3px;box-shadow:0 8px 18px #000a}
+#d2-kick .k2{font:900 76px/1.05 Impact,"Arial Black",-apple-system,sans-serif;color:#fff;-webkit-text-stroke:7px #0b3a1c;paint-order:stroke fill;text-shadow:0 8px 0 #0b3a1c,0 16px 28px #000a;padding:0 30px}
+#d2-kick .k3{display:inline-block;margin-top:10px;padding:8px 34px;border-radius:40px;background:#ffd23f;border:4px solid #fff;color:#1b1b1b;font:900 50px/1.1 Impact,"Arial Black",-apple-system,sans-serif;letter-spacing:3px;box-shadow:0 8px 18px #000a}
 @keyframes kickin{0%{opacity:0;transform:scale(.3)}8%{opacity:1;transform:scale(1.12)}13%{transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
 /* Aperçu : le cadre vide du haut (ancien tableau des scores) n'a plus rien à contenir */
 html.apercu #jh{background:none !important;border:0 !important;box-shadow:none !important;backdrop-filter:none !important}
@@ -549,5 +549,39 @@ html.apercu #jh{background:none !important;border:0 !important;box-shadow:none !
 #d2-eq-grid .eq-s.buteur-eq .eq-p{outline:7px solid #fff;outline-offset:3px;transform:scale(1.18);box-shadow:0 0 34px 10px #ffd23f}
 #d2-eq-grid .eq-s.buteur .eq-p{border:4px solid #ffd23f;border-style:solid;background:#102a17}
 #d2-eq-grid .eq-s.buteur .eq-p img,#d2-eq-grid .eq-s.buteur .eq-p svg{width:100%;height:100%;border-radius:50%;object-fit:cover}
-#d2-kick .k1-p{display:inline-block;width:190px;height:190px;border-radius:50%;overflow:hidden;border:8px solid #ffd23f;background:#102a17;box-shadow:0 10px 24px #000a}
+#d2-kick .k1-p{display:inline-block;width:150px;height:150px;border-radius:50%;overflow:hidden;border:8px solid #ffd23f;background:#102a17;box-shadow:0 10px 24px #000a}
 #d2-kick .k1-p img,#d2-kick .k1-p svg{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---- Finale : drapeaux, états des joueurs, bannière du champion, tableau des coupes ---- */
+.eq-s{position:relative}
+.eq-s .eq-fl{position:absolute;left:calc(50% + 16px);top:60px;width:34px;height:24px;border-radius:4px;border:2px solid #fff;object-fit:cover;z-index:4;background:#fff}
+.eq-s .eq-fl.monde{border:0;background:none;width:auto;height:auto;font-size:26px;line-height:1;top:58px}
+#eq-coupes{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font:900 22px/1 sans-serif;color:#ffd23f}
+#eq-coupes img{width:30px;height:22px;border-radius:3px;border:2px solid #fff;object-fit:cover}
+#eq-coupes b{color:#fff;font-size:20px}
+.eq-s.vivant .eq-p{box-shadow:0 0 0 4px #22c55e}
+.eq-s.repondu .eq-p::after{content:"✓";position:absolute;right:0;bottom:0;width:30px;height:30px;border-radius:50%;background:#22c55e;color:#fff;font:900 20px/30px sans-serif;text-align:center}
+.eq-s.elimine{opacity:.42;filter:grayscale(1)}
+.eq-s.elimine .eq-p::after{content:"✕";position:absolute;inset:0;background:#c1121f99;color:#fff;font:900 56px/94px sans-serif;text-align:center}
+.eq-s.champion .eq-p{box-shadow:0 0 0 6px #ffd23f,0 0 36px 12px #ffd23f;transform:scale(1.15)}
+#d2-kick .k4{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;font:900 40px/1.1 Impact,"Arial Black",sans-serif;color:#fff;-webkit-text-stroke:5px #0b3a1c;paint-order:stroke fill;text-shadow:0 6px 0 #0b3a1c}
+#d2-kick .k4 .eq-fl{position:static;width:64px;height:44px;border-radius:6px;border:4px solid #fff}
+#d2-kick .k4 .eq-fl.monde{font-size:50px;border:0}
+#cages.finale{z-index:30;top:630px;height:350px}
+#cages.finale .zn{font-size:70px}
+#cages.finale .tireurs{max-height:150px;gap:5px}
+#cages.finale .tir{font:700 27px/1 Rubik,Arial,sans-serif;padding:3px 9px}
+#cages.finale .tir img{width:32px;height:24px}
+#cages.finale.dense .tir{font-size:21px;padding:2px 7px}
+#cages.finale.dense .tir img{width:26px;height:19px}
+#cages.finale .tir.auto{opacity:.65}
+#cages.finale #cg-txt{font-size:34px;padding:8px}
+#cages.finale .zr{font-size:30px}
+
+/* Compteurs compacts (✓ pris / ✕ recalés) pour laisser la place au tableau des coupes dans l'en-tête de l'équipe */
+body.v2 #d2-cpt>div{font-size:0;padding:6px 12px}
+body.v2 #d2-cpt>div::before{font-size:26px;margin-right:6px}
+body.v2 #d2-cpt .cpt-o::before{content:"✓"}
+body.v2 #d2-cpt .cpt-n::before{content:"✕"}
+body.v2 #d2-cpt b{font-size:28px;margin-left:0}
+#cages.finale #cg-chrono{font-size:40px;top:6px;right:20px;text-shadow:0 3px 0 #000a}
