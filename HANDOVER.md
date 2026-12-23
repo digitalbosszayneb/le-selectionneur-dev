@@ -101,4 +101,5 @@ Retour de Zayneb : « les pays servent à quoi ? sans pays, pourquoi un stade de
 - Rythme : 11 s au 1er tour, 8 s ensuite, 5,5 s quand ≤ 3 joueurs ; fin anticipée quand tout le monde a répondu ; 3 duels nuls à deux ⇒ le sort tranche.
 - Aperçu : les faux joueurs répondent au hasard (80 %), un panneau 1·2·3 en bas permet de tirer pour le dernier sélectionné ; 4 phrases de Nina enregistrées de plus.
 - L'ancien tirage au sort du buteur est remplacé par la finale ; `CONCEPT.md` réécrit.
+- **Correction (même jour, demande de Zayneb : « si tu mets pas ton pays, t\'es pas sélectionné… quel monde ? »)** : plus de « Le Monde ». Sans pays = refus automatique (`verdictModele` : `!e.pays` → phrases `sansPays`, déjà enregistrées par Dédé), refus rapide (tempo court : pas de suspense, pas de vote ni de feinte), fiche « PAYS ? ». Un pays seul (sans raison) entre toujours. Tout joueur de l'équipe a donc un pays ; coupes comptées par pays uniquement.
 

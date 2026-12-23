@@ -67,4 +67,5 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Corrigé en testant : texte de la cage caché par le tunnel (z-index), noms trop petits (21–27 px de scène), bannière du champion qui mordait sur la fiche, en-tête du tableau trop chargé (compteurs ✓/✕ compacts), duels à deux interminables (plafond à 3 nuls).
 - Aucune écoute humaine ; voix de Nina de l'aperçu = enregistrements Piper.
 - Non testé : vrais joueurs qui écrivent 1/2/3 dans un vrai chat TikTok (latence, messages mal formés), pseudos très longs, photos réelles, durée réelle acceptable pour les autres spectateurs, iPhone.
+- **Règle du pays (Chromium Linux)** : 60 verdicts sans pays → 60 refus avec une phrase « pays » ; 60 verdicts avec pays → mélange sélectionné/recalé ; vrai parcours (raison seule dans le chat) : fiche « PAYS ? », RECALÉ en 2 s, équipe inchangée ; pays seul → entre dans la file. 0 erreur de page. Non testé : iPhone, vrai chat.
 

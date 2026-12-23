@@ -555,7 +555,6 @@ html.apercu #jh{background:none !important;border:0 !important;box-shadow:none !
 /* ---- Finale : drapeaux, états des joueurs, bannière du champion, tableau des coupes ---- */
 .eq-s{position:relative}
 .eq-s .eq-fl{position:absolute;left:calc(50% + 16px);top:60px;width:34px;height:24px;border-radius:4px;border:2px solid #fff;object-fit:cover;z-index:4;background:#fff}
-.eq-s .eq-fl.monde{border:0;background:none;width:auto;height:auto;font-size:26px;line-height:1;top:58px}
 #eq-coupes{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font:900 22px/1 sans-serif;color:#ffd23f}
 #eq-coupes img{width:30px;height:22px;border-radius:3px;border:2px solid #fff;object-fit:cover}
 #eq-coupes b{color:#fff;font-size:20px}
@@ -566,7 +565,6 @@ html.apercu #jh{background:none !important;border:0 !important;box-shadow:none !
 .eq-s.champion .eq-p{box-shadow:0 0 0 6px #ffd23f,0 0 36px 12px #ffd23f;transform:scale(1.15)}
 #d2-kick .k4{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;font:900 40px/1.1 Impact,"Arial Black",sans-serif;color:#fff;-webkit-text-stroke:5px #0b3a1c;paint-order:stroke fill;text-shadow:0 6px 0 #0b3a1c}
 #d2-kick .k4 .eq-fl{position:static;width:64px;height:44px;border-radius:6px;border:4px solid #fff}
-#d2-kick .k4 .eq-fl.monde{font-size:50px;border:0}
 #cages.finale{z-index:30;top:630px;height:350px}
 #cages.finale .zn{font-size:70px}
 #cages.finale .tireurs{max-height:150px;gap:5px}

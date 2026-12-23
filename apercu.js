@@ -9,8 +9,8 @@
     { id: 'lina.bxl', nom: 'Lina', com: '🇧🇪 je ramène les frites, j’ai trop faim' },
     { id: 'mamadou_sn', nom: 'Mamadou', com: 'Sénégal, je cours plus vite que mon ombre' },
     { id: 'sam_k', nom: 'Sam', com: 'Je suis le meilleur gardien de mon quartier' },
-    { id: 'jade_b', nom: 'Jade', com: 'Je connais toutes les chansons de foot par cœur' },
-    { id: 'noe_77', nom: 'Noé', com: 'Je cours plus vite que mon ombre' },
+    { id: 'jade_b', nom: 'Jade', com: 'Pays-Bas, je connais toutes les chansons de foot par cœur' },
+    { id: 'noe_77', nom: 'Noé', com: 'Allemagne, je cours plus vite que mon ombre' },
     { id: 'ines_fr', nom: 'Inès', com: 'France, ma maman dit que je suis la meilleure' },
     { id: 'yanis_tn', nom: 'Yanis', com: 'Tunisie, je danse et je chante toute la journée' },
     { id: 'sarah_br', nom: 'Sarah', com: 'Brésil, je suis gardienne de but' },
@@ -82,9 +82,11 @@
   function equipe() {
     if (!demarre) return;
     const S = jeu();
-    for (let i = 0; S.equipeTaille() < 10 && i < CANDIDATS.length; i++) { const c = CANDIDATS[CANDIDATS.length - 1 - i]; S.equipeAjouter({ id: 'eq_' + CANDIDATS[i].id, nom: c.nom, pays: S.trouverPays ? S.trouverPays(c.com) : null }); }
-    const f = S.file;
-    if (f.length) f[0].forcerAdmis = true; else ajouter({ forcerAdmis: true });
+    for (let i = 0; S.equipeTaille() < 10 && i < CANDIDATS.length; i++) { const c = CANDIDATS[CANDIDATS.length - 1 - i]; if (!S.trouverPays(c.com)) continue; S.equipeAjouter({ id: 'eq_' + CANDIDATS[i].id, nom: c.nom, pays: S.trouverPays ? S.trouverPays(c.com) : null }); }
+    // le prochain candidat AVEC pays est sûr d'être pris (un candidat sans pays est toujours refusé)
+    const f = S.file, cible = f.find(e => e.pays);
+    if (cible) cible.forcerAdmis = true;
+    else { while (!S.trouverPays(CANDIDATS[rang % CANDIDATS.length].com)) rang++; ajouter({ forcerAdmis: true }); }
   }
   // Finale (tirs au but) : les faux joueurs répondent au bout d'un délai au hasard (certains oublient : le jeu tire alors au hasard) ;
   // un petit panneau permet de tirer soi-même pour le dernier sélectionné, comme un vrai spectateur qui écrit 1, 2 ou 3.
@@ -156,7 +158,7 @@
   }
   function depart() {
     const d = document.createElement('div'); d.id = 'ap-depart';
-    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne écrit son pays et pourquoi Dédé doit la choisir, puis attend dans la file (sans pays : elle joue pour « Le Monde »).<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel et prend un maillot dans l’<b>équipe de la soirée</b>. ✕ RECALÉ : elle repart.<br><b>5.</b> À 11 maillots : <b>tirs au but</b> entre les onze (chacun écrit 1, 2 ou 3, le gardien plonge au hasard, les arrêtés sont éliminés). Le dernier gagne la <b>coupe pour son pays</b>, puis une nouvelle équipe commence.<br><span style="color:#9ab6dc">Boutons : « ⚽ 10/11 » = remplit l’équipe pour voir les tirs au but (tu tires pour le dernier joueur avec les boutons 1 2 3 en bas), « Allô » = gag, « Merci » = cadeau reçu (aucun effet sur le jeu).</span></div>' +
+    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne écrit son pays et pourquoi Dédé doit la choisir, puis attend dans la file (sans pays : refusé, « pas de pays, pas de maillot »).<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel et prend un maillot dans l’<b>équipe de la soirée</b>. ✕ RECALÉ : elle repart.<br><b>5.</b> À 11 maillots : <b>tirs au but</b> entre les onze (chacun écrit 1, 2 ou 3, le gardien plonge au hasard, les arrêtés sont éliminés). Le dernier gagne la <b>coupe pour son pays</b>, puis une nouvelle équipe commence.<br><span style="color:#9ab6dc">Boutons : « ⚽ 10/11 » = remplit l’équipe pour voir les tirs au but (tu tires pour le dernier joueur avec les boutons 1 2 3 en bas), « Allô » = gag, « Merci » = cadeau reçu (aucun effet sur le jeu).</span></div>' +
       '<button id="ap-go" type="button">▶ Lancer la scène</button><small>Mets le volume et la sonnerie de l’iPhone (interrupteur sur le côté). Rien n’est envoyé, rien n’est publié. Faux joueurs et faux cadeaux : seulement dans cet aperçu.</small>';
     document.body.appendChild(d);
     $('ap-go').addEventListener('click', () => {

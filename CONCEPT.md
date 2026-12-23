@@ -1,10 +1,10 @@
 # Concept — LE SÉLECTIONNEUR (version « sélection nationale + tirs au but »)
 
-**En une phrase** : tu écris ton **pays** et **pourquoi Dédé doit te choisir**. Il dit SÉLECTIONNÉ ou RECALÉ. Quand 11 joueurs sont sélectionnés, ils jouent les **tirs au but** entre eux ; le dernier en jeu gagne la **coupe pour son pays**. Puis une nouvelle équipe commence.
+**En une phrase** : tu écris ton **pays** et **pourquoi Dédé doit te choisir**. **Sans pays, tu n'es jamais sélectionné** (Dédé te dit d'écrire ton pays). Avec un pays, il dit SÉLECTIONNÉ ou RECALÉ. Quand 11 joueurs sont sélectionnés, ils jouent les **tirs au but** entre eux ; le dernier en jeu gagne la **coupe pour son pays**. Puis une nouvelle équipe commence.
 
 ## La logique (pourquoi chaque élément existe)
-- **Le pays** : l'équipe pour laquelle tu joues. Il s'affiche en petit drapeau sur ton maillot. Sans pays écrit, tu joues pour « Le Monde » 🌍. Même règle pour tous les pays, sans exception.
-- **La raison** : le « pourquoi » que Dédé juge. Il répond à ce que tu as écrit (jamais à côté).
+- **Le pays** : obligatoire. C'est l'équipe pour laquelle tu joues ; il s'affiche en petit drapeau sur ton maillot. **Pas de pays, pas de maillot** : un message sans pays (même avec une belle raison) passe devant Dédé, qui refuse en 2 secondes avec une phrase « écris ton pays » ; la personne peut revenir avec son pays. Même règle pour tous les pays, sans exception.
+- **La raison** : le « pourquoi » que Dédé juge (facultatif quand le pays est écrit). Il répond à ce que tu as écrit (jamais à côté).
 - **Dédé (sélectionneur)** : dit SÉLECTIONNÉ ou RECALÉ. Parfois le chat vote, parfois il fait une feinte ou un « Allô coach ».
 - **L'équipe de la soirée** : 11 maillots (pseudo, photo, drapeau). Chaque sélectionné en prend un. « DERNIÈRE PLACE ! » à 10 sur 11.
 - **Les tirs au but (le but du jeu)** : les 11 écrivent chacun **1, 2 ou 3** (gauche, milieu, droite). Dédé, le gardien, plonge au hasard : même côté = arrêté et éliminé ; sinon le joueur reste. On recommence avec les survivants jusqu'à un seul (si personne ne marque, on rejoue ; après 3 duels à deux nuls, le sort tranche). Sans réponse à temps, le tir est tiré au hasard : le jeu ne reste jamais bloqué.

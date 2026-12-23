@@ -1311,6 +1311,8 @@ function verdictModele(e) {
   const Q = window.REPLIQUES;
   const r = (t, v, crie) => ({ verdict: v, reponse: remplir(t, e.parle, e.pays), ton: crie ? 'crie' : '' });
   if (e.grossier) return r(tirer(Q.clash), 'refoule', true);
+  // PAS DE PAYS, PAS DE MAILLOT : sans pays, jamais sélectionné. Dédé le dit (phrases « mets ton pays »), peu importe la raison.
+  if (!e.pays) return r(tirer(Q.sansPays), 'refoule');
   // ÉGALITÉ STRICTE : mêmes règles pour tous les 203 pays, sans exception (ni pays, ni longueur, ni cadeau, ni premier passage).
   let admis;
   if (typeof e.forcerAdmis === 'boolean') admis = e.forcerAdmis;
@@ -1320,7 +1322,7 @@ function verdictModele(e) {
   const nr = ' ' + norm(e.raison || '') + ' ';
   // Toutes les répliques des thèmes touchés (les plus récentes, plus jeunes, ne sont plus cachées par les anciennes), sans celles qui répondent à côté
   const pool = [];
-  for (const th of (Q.themes || [])) if (aMot(nr, th.mots)) for (const l of (admis ? th.oui : th.non) || []) if (citesOk(th, l, nr) && (e.pays || !/\{pays\}/.test(l))) pool.push(l);
+  for (const th of (Q.themes || [])) if (aMot(nr, th.mots)) for (const l of (admis ? th.oui : th.non) || []) if (citesOk(th, l, nr)) pool.push(l);
   const lt = pool.length ? avecVoix(pool) : null;
   if (lt) { const tl = tirer(lt); return r(tl, admis ? 'admis' : 'refoule', VERDICTS_CRIS_FOOT.has(tl)); }
   if (admis) {
@@ -1335,7 +1337,7 @@ function verdictModele(e) {
 let iaPause = 0;
 function verdictPour(e) {
   const secours = () => verdictModele(e);
-  if (e.grossier || typeof e.forcerAdmis === 'boolean' || (DEMO && typeof prochainVerdictDemo === 'boolean') || !R.cle || !window.IA || Date.now() < iaPause) return Promise.resolve(secours());
+  if (e.grossier || !e.pays || typeof e.forcerAdmis === 'boolean' || (DEMO && typeof prochainVerdictDemo === 'boolean') || !R.cle || !window.IA || Date.now() < iaPause) return Promise.resolve(secours());
   const demande = { pseudo: e.parle, pays: e.pays ? PAR_CODE[e.pays] : null, raison: e.raison, nom: R.nom };
   const ia = window.IA.juger(demande, R).then(x => {
     if (!x) return secours();
@@ -1827,7 +1829,7 @@ function majD2Card(e, phase, admis, prime) {
   const paysNom = e.pays ? PAR_CODE[e.pays] : '';
   if (phase === 'examen') {
     card.classList.add('etat-examen');
-    kicker.textContent = `FICHE N° ${String(e.n).padStart(4, '0')}` + (paysNom ? ` · ${paysNom}` : '');
+    kicker.textContent = `FICHE N° ${String(e.n).padStart(4, '0')} · ${paysNom || 'PAYS ?'}`;
     note.textContent = e.grossier ? 'Message censuré par l\'arbitre' : e.raison ? '« ' + e.raison.slice(0, 74) + ' »' : 'Dédé hésite…';
     idle.hidden = true; badge.hidden = false; badge.className = 'examen';
     badge.textContent = '⏳ DÉDÉ EXAMINE…';
@@ -1838,7 +1840,7 @@ function majD2Card(e, phase, admis, prime) {
     note.textContent = (e.raison && !e.grossier) ? '« ' + e.raison.slice(0, 74) + ' »'
       : admis
       ? (prime ? `+${prime} pts bonus pour ${paysNom}` : 'Bienvenue dans l\'équipe !')
-      : 'Pas cette fois · retente ta chance !';
+      : (paysNom ? 'Pas cette fois · retente ta chance !' : 'Pas de pays, pas de maillot · écris ton pays');
     tamponVerdict(admis);
     idle.hidden = true; badge.hidden = false;
     badge.className = admis ? 'oui' : 'non';
@@ -1978,9 +1980,9 @@ function photoDans(z, p) {
     im.src = p.photo; z.appendChild(im);
   } else z.innerHTML = avatarSVG(p.id);
 }
-// Petit drapeau du pays pour lequel il joue ; sans pays : « Le Monde »
-const drapeauPlace = p => p.pays ? `<img class="eq-fl" src="${drapeau(p.pays)}" alt="">` : '<span class="eq-fl monde">🌍</span>';
-const nomEquipe = p => p.pays ? PAR_CODE[p.pays] : 'Le Monde';
+// Petit drapeau du pays pour lequel il joue (tout joueur sélectionné a un pays : sans pays, pas de maillot)
+const drapeauPlace = p => p.pays ? `<img class="eq-fl" src="${drapeau(p.pays)}" alt="">` : '';
+const nomEquipe = p => p.pays ? PAR_CODE[p.pays] : '';
 function remplirPlace(i, p, neuf) {
   const c = $('d2-eq-grid')?.children[i]; if (!c) return;
   const z = c.querySelector('.eq-p');
@@ -2008,7 +2010,7 @@ function montrerButeur(p) {
 function majCoupes() {
   const el = $('eq-coupes'); if (!el) return;
   const l = Object.entries(EQ.coupes).sort((a, b) => b[1] - a[1]).slice(0, 4);
-  el.innerHTML = l.length ? '🏆' + l.map(([c, n]) => (c === 'monde' ? '<span>🌍</span>' : `<img src="${drapeau(c)}" alt="">`) + (n > 1 ? `<b>×${n}</b>` : '')).join('') : '';
+  el.innerHTML = l.length ? '🏆' + l.map(([c, n]) => `<img src="${drapeau(c)}" alt="">` + (n > 1 ? `<b>×${n}</b>` : '')).join('') : '';
 }
 function majEnteteEquipe() {
   const k = EQ.places.length, eq = $('d2-equipe'); if (!eq) return;
@@ -2146,7 +2148,7 @@ async function coupDEnvoi() {
       etatPlace(champion.id, 'champion');
       const ph = document.createElement('span'); ph.className = 'k1-p'; photoDans(ph, champion);
       montrerKick(ph, 'CHAMPION !', '🏆 ' + champion.nom, `${drapeauPlace(champion)} COUPE POUR ${esc(nomEquipe(champion).toUpperCase())}`);
-      const cle = champion.pays || 'monde'; EQ.coupes[cle] = (EQ.coupes[cle] || 0) + 1; majCoupes();
+      if (champion.pays) { EQ.coupes[champion.pays] = (EQ.coupes[champion.pays] || 0) + 1; majCoupes(); }
       son('fanfare'); son('sifflet'); confettis(140); danser(); expression('joie');
       montrerButeur(champion);
       await Promise.race([speakerineDit(texteButeur(champion, indexChampion), false).catch(() => 0), attendre(6500)]);
@@ -2217,7 +2219,7 @@ function noterVote(v, c) {
   if (c === 'oui') VOTE.o++; else VOTE.n++;
 }
 function voteVoulu(e) {
-  if (e.tempo === 'court' || finLive || tirs || quiz || e.grossier) return false;
+  if (e.tempo === 'court' || finLive || tirs || quiz || e.grossier || !e.pays) return false;
   if (e.voteForce) return true;
   if (typeof e.forcerAdmis === 'boolean' || file.length > 2) return false;
   // Pas de vote dans le vide : il faut au moins 3 autres personnes qui ont écrit récemment
@@ -2279,7 +2281,7 @@ async function traiter(e) {
   if (quiz) { toast(`${imgDrapeau(quiz.code, 48, 36)}<span>Quiz drapeau : c'était <b>${esc(PAR_CODE[quiz.code])}</b></span>`); quizFini = { code: quiz.code, t: Date.now() }; quiz = null; }
   courant = e;
   try {
-    e.tempo = tempoActif(e);
+    e.tempo = e.pays ? tempoActif(e) : 'court';
     const tm = timingTempo(e.tempo);
     const promesse = e.promesse || verdictPour(e);
     promesse.then(x => { preparerVoix(x.reponse, tonVerdict(x)); preparerClip(x.reponse, tonVerdict(x), 'verdict', e); });
@@ -2324,7 +2326,7 @@ async function traiter(e) {
     if (arrete || finLive===2) return;
     // Petite feinte (environ 1 fiche sur 6, tirée de la même façon pour tout le monde) : Dédé fait mine de dire l'inverse, puis rigole
     let feinte = false;
-    if (!crie && !e.grossier && !e.voteFaite && (e.feinteForce || (e.tempo !== 'court' && hachage('f' + e.id + ':' + (sv?.essais || 0)) % 6 === 0))) {
+    if (!crie && !e.grossier && e.pays && !e.voteFaite && (e.feinteForce || (e.tempo !== 'court' && hachage('f' + e.id + ':' + (sv?.essais || 0)) % 6 === 0))) {
       feinte = true;
       // Nina cache la bulle de Dédé quand elle parle : on attend qu'elle ait fini (4 s au plus), puis on affiche vraiment la bulle
       for (let k = 0; k < 40 && $('micro').classList.contains('on') && !arrete; k++) await attendre(100);
@@ -2485,7 +2487,7 @@ function majPasseport(e) {
   }
   $('p-drapeau').style.visibility = e.pays ? 'visible' : 'hidden';
   if (e.pays) $('p-drapeau').src = drapeau(e.pays);
-  $('p-pays').textContent = e.pays ? PAR_CODE[e.pays] : '';
+  $('p-pays').textContent = e.pays ? PAR_CODE[e.pays] : 'Pays ?';
   $('p-type').textContent = 'FICHE JOUEUR · N° ' + numero(e);
   $('p-nom').textContent = e.nom;
   $('p-raison').textContent = e.grossier ? '« Message censuré par l\'arbitre »' : e.raison ? '« ' + e.raison + ' »' : '« … »';

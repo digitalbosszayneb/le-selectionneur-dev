@@ -10,7 +10,7 @@
   const ROW = 42, NB = 5;
   const T = V2.tableau = { rangs: [], retard: {}, derBanniere: 0, derNina: 0, derDede: 0, matchN: -1, phase: 0 };
 
-  // Une seule consigne simple : ton pays + pourquoi Dédé te choisit (sans pays, on joue pour « Le Monde »).
+  // Une seule consigne simple : ton pays + pourquoi Dédé te choisit (sans pays, pas de maillot).
   const how=mk('div','',sc); how.id='v2how';
   how.innerHTML='<div>Ton pays + pourquoi Dédé te choisit</div><div id="how-x2">SÉLECTION</div>';
   const suite=how.lastElementChild, invite=how.firstElementChild;
