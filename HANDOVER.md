@@ -38,3 +38,10 @@ Demandes de la spectatrice notées dans ROADMAP.md (inspiration jeu de videur, t
 - Volontairement pas repris : l'objectif de likes, les pouvoirs liés aux cadeaux (aucun avantage pour likes/cadeaux/abonnements).
 - Reste de la vidéo non fait : fiche en haut de l'écran (ici en bas pour laisser Dédé visible), bulles de photos au-dessus de la tête des joueurs, écran « SOIRÉE N°1 — merci à tous » en fin de partie, voix de Dédé pour les phrases du vote.
 
+## Étape 1 quinquies · la logique doit se voir (23/12/2026)
+- Retour : « je comprends rien à la logique du jeu ». Dans la vidéo de référence : la personne qui demande à entrer est celle qu'on voit à côté du videur, puis elle entre ou elle repart. Chez nous la fiche était séparée de la file et personne ne passait.
+- Maintenant (`majQueue`, `passageVerdict` dans jeu.js) : la personne examinée prend la 1re place devant Dédé (étiquette dorée, même numéro de maillot que sur la fiche), les autres attendent derrière. Verdict : ✓ SÉLECTIONNÉ = elle marche et entre dans le tunnel ; ✕ RECALÉ = elle secoue la tête et repart. Le gros tampon est réduit pour ne pas cacher ce passage. La suivante avance.
+- Aperçu seulement : la liste de pastilles « FILE D'ATTENTE » est masquée (doublon avec la file visible) ; l'écran d'accueil explique les 4 étapes.
+- Retour sur le style : elle aime le langage et la voix « jeune, frais » de la vidéo → garder ce ton pour les nouvelles répliques et leurs voix.
+- Pas fait : tableau des scores par pays (Match 1) encore affiché, bande TURBO/VÉLO PLUS ; à simplifier si elle le demande.
+

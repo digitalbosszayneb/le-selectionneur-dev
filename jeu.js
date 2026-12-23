@@ -1802,7 +1802,7 @@ function majD2Card(e, phase, admis, prime) {
 }
 // ---------- File visible : ceux qui attendent, avec leur nom, devant le tunnel ----------
 const QP = new Map(); // n -> élément
-const PLACES_FILE = [[252, 112, 1], [176, 100, .93], [102, 90, .86], [30, 82, .8]];
+const PLACES_FILE = [[262, 112, 1.06], [190, 100, .9], [122, 90, .82], [56, 82, .75]]; // la 1re place est celle de la personne qui passe devant Dédé
 function figureSVG(id) {
   const h = hachage(id), peau = ['#f1c9a5', '#d9a273', '#b97a4e', '#8a5a3b', '#f5d5b8'][h % 5], cheveux = ['#2a1a12', '#5a3418', '#111', '#c9892b', '#7a2e1d'][(h >> 3) % 5];
   const maillot = ['#d62839', '#1f7a4d', '#2563eb', '#f59e0b', '#7c3aed', '#0ea5a4'][(h >> 6) % 6], short = ['#16213a', '#fff', '#111'][(h >> 9) % 3], num = 1 + (h >> 11) % 19, style = (h >> 14) % 3;
@@ -1818,12 +1818,24 @@ function figureSVG(id) {
 <rect x="49" y="44" width="12" height="12" fill="${peau}"/><circle cx="55" cy="34" r="19" fill="${peau}"/>${coiffure}
 <circle cx="48" cy="36" r="2.4" fill="#222"/><circle cx="62" cy="36" r="2.4" fill="#222"/><path d="M48 44q7 6 14 0" stroke="#7a3b2a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
 }
+// Verdict : la personne qui était devant Dédé entre dans le tunnel (sélectionnée) ou repart chez elle (recalée). On le voit.
+function passageVerdict(e, admis) {
+  const el = QP.get(e.n); if (!el || el.dataset.sorti) return;
+  el.dataset.sorti = '1';
+  el.classList.remove('devant'); el.classList.add('marche', admis ? 'passe' : 'refuse');
+  const b = document.createElement('div'); b.className = 'qv ' + (admis ? 'ok' : 'ko'); b.textContent = admis ? '✓' : '✕'; el.appendChild(b);
+  el.style.transition = 'left 2s ease-in-out, top 2s ease-in-out, transform 2s ease-in-out, opacity .6s 1.5s';
+  if (admis) { el.style.left = '-130px'; el.style.top = '120px'; el.style.transform = 'scale(.5)'; }
+  else { el.style.left = '40px'; el.style.top = '330px'; el.style.transform = 'scale(.9) rotate(-9deg)'; }
+  el.style.opacity = '0';
+}
 function majQueue() {
   const liste = $('d2-qlist'); if (!liste) return;
-  const vis = file.slice(0, PLACES_FILE.length);
+  const vis = (courant ? [courant] : []).concat(file).slice(0, PLACES_FILE.length);
   const garder = new Set(vis.map(e => e.n));
   for (const [n, el] of QP) if (!garder.has(n)) {
-    QP.delete(n); el.classList.add('entre'); el.style.transform = 'translateX(-30px) scale(.8)';
+    QP.delete(n);
+    if (el.dataset.sorti) { setTimeout(() => el.remove(), 2600); continue; } el.classList.add('entre'); el.style.transform = 'translateX(-30px) scale(.8)';
     setTimeout(() => el.remove(), 700);
   }
   vis.forEach((e, i) => {
@@ -1836,7 +1848,8 @@ function majQueue() {
       el.querySelector('.qn span').textContent = e.nom;
       liste.appendChild(el); QP.set(e.n, el); void el.offsetWidth;
     }
-    el.style.zIndex = String(10 - i); el.classList.toggle('haut', i % 2 === 1);
+    if (el.dataset.sorti) return;
+    el.style.zIndex = String(10 - i); el.classList.toggle('haut', i % 2 === 1); el.classList.toggle('devant', !!courant && i === 0);
     el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.transform = `scale(${k})`; el.style.transformOrigin = '50% 100%';
     el.classList.remove('entre');
     clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('marche'), 1200);
@@ -2064,6 +2077,7 @@ async function traiter(e) {
     e.decision=true;
     tamponner(admis);
     montrerVerdict(admis, e);
+    passageVerdict(e, admis);
     jourCourant();
     const pointsAvant=J.joueurs[e.id]?.pts||0;
     if (admis) {

@@ -25,3 +25,7 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - `node tests/selection.cjs` : 5/5. Scène complète sur le dossier d'aperçu construit : file de 4 silhouettes avec pseudo + drapeau dès le départ, 2 plaques de remerciements remplies, compteurs SÉLECTIONNÉS/RECALÉS qui montent (0/1 → 3/1), « Allô coach » : pastille puis gros titre pendant l'attente entre deux fiches, vote : bandeau « VOTE ! », OUI 5 – NON 1 (puis OUI 1 – NON 5 à un autre passage), verdict rendu après le vote ; 0 erreur de page.
 - Non testé : iPhone réel (affichage, son), vote avec de vrais spectateurs TikTok, gag avec de vrais commentaires, cohabitation vote + 100 commentaires simultanés, voix de Dédé sur les phrases du vote (texte seul pour l'instant).
 
+## Étape 1 quinquies · résultats réels (Chromium Linux, pas d'iPhone)
+- `node tests/selection.cjs` 5/5. Scène 70 s : la personne examinée prend la place dorée devant Dédé (45 relevés), puis marche vers le tunnel avec ✓ (30 relevés) ou repart avec ✕ (4 relevés) ; 0 erreur de page. Capture contrôlée : étiquette dorée + même numéro de maillot que la fiche, ✓ sur la bonne silhouette, tampon réduit.
+- Non testé : iPhone, rythme réel avec beaucoup de monde, voix.
+

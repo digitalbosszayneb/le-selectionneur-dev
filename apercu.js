@@ -91,7 +91,7 @@
   }
   function depart() {
     const d = document.createElement('div'); d.id = 'ap-depart';
-    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div>Des faux joueurs font la queue devant Dédé. Nina les annonce, la fiche apparaît, Dédé répond et le verdict tombe. « Vote » : Dédé hésite et le chat tranche. « Allô » : le gag. « Merci » : un cadeau reçu, qui ne change rien au jeu.</div>' +
+    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne attend dans la file.<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel. ✕ RECALÉ : elle repart.<br><span style="color:#9ab6dc">Boutons : « Allô » = gag, « Merci » = cadeau reçu (aucun effet sur le jeu).</span></div>' +
       '<button id="ap-go" type="button">▶ Lancer la scène</button><small>Mets le volume et la sonnerie de l’iPhone (interrupteur sur le côté). Rien n’est envoyé, rien n’est publié. Faux joueurs et faux cadeaux : seulement dans cet aperçu.</small>';
     document.body.appendChild(d);
     $('ap-go').addEventListener('click', () => {
