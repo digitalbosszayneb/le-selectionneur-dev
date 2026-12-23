@@ -1,0 +1,48 @@
+// Prépare le dossier de l'aperçu privé (une scène) à partir du jeu de la branche. Rien n'est envoyé nulle part.
+// Usage : node outils/apercu/construire.cjs <dossier-sortie> [liste-de-clips.json]
+const fs = require('fs'), path = require('path');
+const racine = path.resolve(__dirname, '../..');
+const sortie = path.resolve(process.argv[2] || '');
+if (!process.argv[2]) { console.error('dossier de sortie manquant'); process.exit(1); }
+const sup = process.argv[3] && fs.existsSync(process.argv[3]) ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : [];
+const PAYS = ['ma', 'be', 'sn', 'fr', 'tn', 'br'];
+const NOMS = ['karim', 'lina', 'mamadou', 'ines', 'yanis', 'sarah'];
+fs.rmSync(sortie, { recursive: true, force: true });
+const copier = rel => { const d = path.join(sortie, rel); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(racine, rel), d); };
+
+let html = fs.readFileSync(path.join(racine, 'index.html'), 'utf8');
+const fichiers = new Set(['apercu.js', 'icone.png']);
+for (const m of html.matchAll(/(?:src|href)="([^":?#]+\.(?:js|css|png|svg))(?:\?[^"]*)?"/g)) fichiers.add(m[1]);
+fichiers.delete('voix/voix.js');
+for (const f of fichiers) copier(f);
+// Les images du décor et des personnages sont appelées par les scripts : on prend tout le dossier v2.
+(function dossier(rel) { for (const f of fs.readdirSync(path.join(racine, rel), { withFileTypes: true })) { const r = rel + '/' + f.name; if (f.isDirectory()) dossier(r); else if (!fs.existsSync(path.join(sortie, r))) copier(r); } })('v2');
+for (const c of PAYS) copier(`drapeaux/${c}.svg`);
+
+// Voix de Dédé : seulement les clips embarqués ; les autres phrases restent affichées sans son (aucune voix robot).
+const vf = fs.readFileSync(path.join(racine, 'voix/voix.js'), 'utf8');
+const W = {}; new Function('window', vf)(W);
+const V = W.VOIX_DEDE;
+const garde = id => /^(admis|refoule)_/.test(id) || id.startsWith('mercinom_') || id.startsWith('nina-') ||
+  NOMS.some(n => id === 'n_' + n) || sup.includes(id);
+const ids = new Set(fs.readdirSync(path.join(racine, 'voix')).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).filter(garde));
+const trim = { phrases: V.phrases.filter(p => ids.has(p[2])), generiques: {}, noms: {} };
+for (const [k, l] of Object.entries(V.generiques || {})) { const r = l.filter(i => ids.has(i)); if (r.length) trim.generiques[k] = r; }
+for (const [k, i] of Object.entries(V.noms || {})) if (ids.has(i)) trim.noms[k] = i;
+fs.mkdirSync(path.join(sortie, 'voix'), { recursive: true });
+fs.writeFileSync(path.join(sortie, 'voix/voix.js'), '// Aperçu : seulement les clips embarqués.\nwindow.VOIX_DEDE = ' + JSON.stringify(trim) + ';\n');
+for (const i of ids) copier(`voix/${i}.mp3`);
+
+// Page : même jeu, réglages semés (aucune connexion, pas de démo, pas de Piper), stockage en mémoire si le cadre le refuse.
+const REGLAGES = { demo: false, source: 'tikfinity', ws: 'ws://localhost:1/', speaker: false, voix: true };
+const amorce = `<script>window.APERCU=true;(function(){function mem(){var d={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}
+var ok=true;try{window.localStorage.setItem('_t','1');window.localStorage.removeItem('_t');window.sessionStorage.getItem('_t')}catch(e){ok=false}
+if(!ok)['localStorage','sessionStorage'].forEach(function(n){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e){}});
+try{localStorage.setItem('selection.reglages',JSON.stringify(${JSON.stringify(REGLAGES)}))}catch(e){}})();</script>`;
+html = html.replace(/<link rel="manifest"[^>]*>\s*/, '').replace(/<link rel="apple-touch-icon"[^>]*>\s*/, '');
+html = html.replace(/<title>[^<]*<\/title>/, '<title>Le Sélectionneur — aperçu d’une scène</title>\n<meta name="claude:search" content="Aperçu d’une scène d’un jeu de football vertical : un faux candidat avance devant le coach Dédé, sa fiche avec pseudo, drapeau et commentaire apparaît, le coach réagit à voix haute puis un grand tampon SÉLECTIONNÉ ou RECALÉ s’affiche. Deux boutons permettent de rejouer la scène. Ressemble à un jeu de casting de stade en dessin animé.">');
+html = html.replace('<head>', '<head>\n' + amorce);
+fs.writeFileSync(path.join(sortie, 'index.html'), html);
+
+let n = 0, o = 0; (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else { n++; o += fs.statSync(p).size; } } })(sortie);
+console.log('fichiers', n, 'octets', o, 'clips', ids.size);

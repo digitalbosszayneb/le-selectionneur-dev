@@ -1697,8 +1697,15 @@ function tempoActif(e) {
   if (file.length === 0 && ((e && e.n) || 0) % 3 === 0) return 'long';
   return 'moyen';
 }
+function tamponVerdict(admis) {
+  const st = $('d2-stamp'); if (!st) return;
+  st.className = ''; void st.offsetWidth;
+  st.textContent = admis ? 'SÉLECTIONNÉ' : 'RECALÉ';
+  st.className = (admis ? 'oui' : 'non') + ' on';
+}
 function majD2Card(e, phase, admis, prime) {
   const card = $('d2-card'); if (!card) return;
+  if (phase !== 'verdict') { const st = $('d2-stamp'); if (st) st.className = ''; }
   const kicker = $('d2-card-kicker'), tempoEl = $('d2-card-tempo');
   const flag = $('d2-flag'), empty = $('d2-flag-empty');
   const pseudo = $('d2-pseudo'), note = $('d2-note');
@@ -1731,9 +1738,12 @@ function majD2Card(e, phase, admis, prime) {
   } else {
     card.classList.add(admis ? 'etat-oui' : 'etat-non');
     kicker.textContent = `VERDICT · ${paysNom || 'PAYS ?'}`;
-    note.textContent = admis
+    // La fiche garde le commentaire validé : c'est lui que le coach vient de juger.
+    note.textContent = (e.raison && !e.grossier) ? '« ' + e.raison.slice(0, 42) + ' »'
+      : admis
       ? (prime ? `+${prime} pts bonus pour ${paysNom}` : 'Bienvenue dans la sélection !')
       : (paysNom ? `Pas cette fois · ${paysNom} garde ses points` : 'Écris ton pays ou ton drapeau');
+    tamponVerdict(admis);
     idle.hidden = true; badge.hidden = false;
     badge.className = admis ? 'oui' : 'non';
     badge.textContent = admis ? '✓ SÉLECTIONNÉ' : '✕ RECALÉ';

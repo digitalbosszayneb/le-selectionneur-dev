@@ -8,3 +8,8 @@
 
 ## Nouveau moteur
 Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge contrôlée. Tous les noms et drapeaux testés avec les deux issues, doublons, 100 candidatures en ordre, avec et sans dons, pause, prolongation, podium, groupe de cadeaux, modération et arrêt. Le test de 100 ne mesure pas le son de 100 candidatures.
+
+## Étape 1 · résultats réels (Chromium Linux, horloge réelle, pas d'iPhone)
+- `node tests/selection.cjs` : 5/5 réussis. `tests/interventions.cjs` : 3/3. `tests/direct.cjs` : 6 vérifications réussies puis échec (lecture de `likeurs`/`pts`). `tests/matchs.cjs` : échec après « dix minutes virtuelles » (même cause). `affluence`, `commandes`, `portraits`, `duos` : échecs. Ces tests datent d'avant les changements d'Antigravity : non corrigés, à reprendre.
+- Scène d'aperçu (script hors dépôt, 430×932) : candidat en file, fiche « examen » puis verdict, tampon affiché, 10 clips MP3 réellement chargés dont admis/refoule/prénoms, 0 erreur de page, 0 fichier manquant, 2 tirages sélectionné puis recalé. Refait avec le stockage du navigateur bloqué : même résultat.
+- Non testé : son entendu sur iPhone (interrupteur de sonnerie), cadre sandbox réel de l'artefact, TikTok par-dessus, voix de Nina.
