@@ -57,6 +57,8 @@
   // Les mots que la voix lit mal : on les écrit comme ils se prononcent
   const PRONONCE = [[/\btchats?\b|\bchat\b/gi, 'tchatte'], [/\bsupporters\b/gi, 'supporteurs'], [/\bsupporter\b/gi, 'supporteur'], [/\bteam\b/gi, 'tim'],
     [/\blives\b/gi, 'laïves'], [/\blive\b/gi, 'laïve'], [/\bfollows?\b/gi, 'folo'], [/\bVAR\b/g, 'vé a erre'], [/\bK\.O\.?/g, 'kao'], [/\bcrush\b/gi, 'creuche'], [/\bwesh\b/gi, 'ouèche'], [/\bmdr\b/gi, 'mort de rire']];
+  // Mots anglais mal lus par Piper (vérifié par transcription : « coach » était lu « coche/code », « fit » « fie », « vibe » « vive »)
+  PRONONCE.push([/\bcoach(?:e?s)?\b/gi, 'cotche'], [/\bfits?\b/gi, 'fitte'], [/\bvibes?\b/gi, 'vaïbe'], [/\bcorners?\b/gi, 'korneur']);
   // Indications phonétiques pour Piper seulement. L'affichage conserve le pseudo.
   PRONONCE.push([/\bzayneb\b/gi, 'Zaïneb'], [/\bmaya\b/gi, 'Maïa']);
   const prononcer = t => PRONONCE.reduce((x, [re, r]) => x.replace(re, r), t);

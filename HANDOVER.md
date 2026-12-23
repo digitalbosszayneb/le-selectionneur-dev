@@ -63,3 +63,11 @@ Demandes : masquer « Match 1 », les scores par pays et la bande « TURBO / VÉ
 - **Outils** : `nina-convertir.cjs` numérotait les fichiers d'après le nombre de phrases, ce qui écrasait d'anciens fichiers ; il repart maintenant après le plus grand numéro et n'écrase rien.
 - **Écoute** : page privée « Écoute du ton — Dédé et Nina » (3 répliques de Dédé : content, fâché, vanne ; 2 de Nina : annonce, remerciement). Fabrication des 52 voix d'argot : arrêtée à 38/52 (pas relancée) en attendant son avis sur le ton.
 
+## Étape 1 octies · réponses à côté, prononciation, concept (23/12/2026)
+Retours après l'écoute : Dédé répondait « le bus a un moteur » à quelqu'un qui avait écrit « plus vite que mon ombre » (pas en adéquation) ; paroles pas assez jeunes, pas d'argot ; Nina disait « coche » pour « coach ». Questions : photo de profil ? but du jeu ? cadeaux ? « il faut un concept ».
+- **Adéquation** (jeu.js `citesOk`, `verdictModele`) : une réplique dont le début reprend un mot de la personne (« Rapide ? », « Des lucarnes ? », « Plus vite que le bus ? ») ne joue que si ce mot a été écrit. « bus » ajouté aux mots du thème vitesse. Les répliques qui supposaient un contenu (course, console, « pas de raison ») sont sorties des listes générales et rangées dans leurs thèmes. Test sur 9 commentaires types (pas de « bus » pour « mon ombre »).
+- **Thèmes** : on regroupe maintenant toutes les répliques des thèmes touchés (avant, seul le premier thème comptait : les nouvelles répliques d'argot étaient cachées par les anciennes sur flemme, crush, etc.).
+- **Argot jamais entendu** : les répliques d'argot n'avaient pas encore de clip dans `voix/` (38 fabriquées dans le dossier de travail, pas construites) ; hors du mode texte, le jeu ne joue que les phrases qui ont un clip. À construire après validation du ton. 28 nouvelles répliques plus jeunes ajoutées aux listes générales (texte seulement tant que les voix ne sont pas construites ; fabrication en cours).
+- **Nina** : `coach` → « cotche », `fit` → « fitte », `vibe` → « vaïbe », `corner` → « korneur » (speaker.js). Vérifié par transcription automatique : « coach » était compris « code », avec « cotche » il est compris « coach ». Six phrases réenregistrées.
+- **CONCEPT.md** ajouté : principe, but, cadeaux, photo, voix, en version simple.
+

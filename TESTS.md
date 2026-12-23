@@ -39,3 +39,10 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Session finale 100 s sur l'aperçu construit (240 fichiers) en cliquant Feinte, Allô, Vote, Merci, +1 : 0 erreur de page, 0 fichier 404, 0 phrase de Nina non enregistrée, Nina dit une seule phrase courte par passage (5 passages), « wesh » : 0. `#jb` en display none ; bande de pubs absente à l'écran.
 - Non testé : iPhone, son réel (je ne peux pas écouter), vrais spectateurs, feinte avec la voix de Dédé (texte seulement), vannes de Nina (coupées).
 
+## Étape 1 octies · résultats réels (Chromium Linux, pas d'iPhone)
+- `node tests/selection.cjs` 5/5.
+- Adéquation : 9 commentaires × oui/non × 120 tirages. « plus vite que mon ombre » → jamais « le bus » ; « plus vite que le bus » → ligne du bus possible ; « je suis le meilleur » → seulement les lignes « Le meilleur ? » ; aucune erreur de page. Limite : ce test est en mode texte (toutes les lignes) ; en mode voix seules les lignes qui ont un clip jouent.
+- Prononciation de Nina (transcription automatique Whisper, pas une oreille humaine) : coach → « code » avant, « coach » après (6 phrases sur 6). « fit » et « vibe » étaient mal compris, corrigés dans la liste mais pas retestés un par un.
+- Aperçu reconstruit : 241 fichiers, 0 erreur, Nina 6 passages en une phrase courte, « wesh » 0.
+- Non testé : écoute humaine des corrections, photo de profil réelle, cadeaux réels, nouvelles voix jeunes (en cours).
+

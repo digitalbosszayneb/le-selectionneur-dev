@@ -1,19 +1,13 @@
 {
  "Écris ton pays ou ton drapeau dans le tchatte : Dédé examine ta fiche tout de suite !": "n000.mp3",
- "Merci mia r, même le coach sourit !": "n005.mp3",
  "Tirs au but ! Écris 1, 2 ou 3 pour choisir où tu tires !": "n009.mp3",
- "Attends, t’as vraiment passé ton diplôme de coach ?": "n013.mp3",
  "Merci pour le cadeau, tom off !": "n015.mp3",
- "Merci luna ma, même le coach sourit !": "n020.mp3",
- "Merci ninas fan, même le coach sourit !": "n021.mp3",
  "mia r, merci ! Dédé, t’as vu ça ?": "n022.mp3",
  "Merci pour le cadeau, ww 34 k !": "n023.mp3",
  "tom off, merci ! Dédé, t’as vu ça ?": "n024.mp3",
  "Quiz drapeau ! C'est quel pays, ça ? Le premier joueur sélectionné qui trouve, c'est dix points pour son équipe !": "n025.mp3",
  "ninas fan, merci ! Dédé, t’as vu ça ?": "n026.mp3",
  "Merci pour le cadeau, mia r !": "n027.mp3",
- "Merci ww 34 k, même le coach sourit !": "n028.mp3",
- "Merci tom off, même le coach sourit !": "n029.mp3",
  "C'est surtout ta modestie qui impressionne.": "n030.mp3",
  "luna ma, merci ! Dédé, t’as vu ça ?": "n031.mp3",
  "ww 34 k, merci ! Dédé, t’as vu ça ?": "n032.mp3",
@@ -43,5 +37,11 @@
  "Au tour d'oumar ml. Mali !": "n164.mp3",
  "mamadou sn, c'est toi ! Sénégal, on te regarde !": "n167.mp3",
  "Merci pour le cadeau, luna ma !": "n175.mp3",
- "Merci pour le cadeau, ninas fan !": "n178.mp3"
+ "Merci pour le cadeau, ninas fan !": "n178.mp3",
+ "Merci mia r, même le cotche sourit !": "n179.mp3",
+ "Attends, t’as vraiment passé ton diplôme de cotche ?": "n180.mp3",
+ "Merci luna ma, même le cotche sourit !": "n181.mp3",
+ "Merci ninas fan, même le cotche sourit !": "n182.mp3",
+ "Merci ww 34 k, même le cotche sourit !": "n183.mp3",
+ "Merci tom off, même le cotche sourit !": "n184.mp3"
 }
