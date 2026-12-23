@@ -59,11 +59,11 @@
   // ---------- 1) L'ouverture ----------
   const OUVERTURE_DEDE = [
     'Je suis sévère, mais juste. Enfin… surtout sévère.',
-    'Qui veut se faire recaler en direct ? Écris ton pays !',
-    'Allez, écris ton pays ou ton drapeau. C\'est moi qui décide !'
+    'Qui veut se faire recaler en direct ? Dis pourquoi Dédé doit te prendre !',
+    'Allez, dis pourquoi Dédé doit te prendre. C\'est lui qui décide !'
   ];
   const OUVERTURE_NINA = [
-    'Écris ton pays ou ton drapeau dans le chat : Dédé examine ta fiche tout de suite !',
+    'Dis pourquoi Dédé doit te prendre, dans le chat : il examine ta fiche tout de suite !',
     'C\'est simple et gratuit : un pays ou un drapeau, un peu de suspense, et le verdict !',
     'Sélectionné ou recalé ? Même règle pour tous les pays, sans exception.',
     'Les cadeaux restent spontanés et ne changent jamais une sélection.'
@@ -88,15 +88,15 @@
 
   // ---------- 2) Le spectacle à vide ----------
   const REGLES = [
-    'Petit rappel : écris juste ton pays ou ton drapeau dans le chat, et passe devant Dédé !',
-    'C\'est gratuit et rapide : ton pays ou ton drapeau, puis verdict sélectionné ou recalé !',
+    'Petit rappel : écris juste pourquoi Dédé doit te prendre, dans le chat, et passe devant lui !',
+    'C\'est gratuit et rapide : ta raison, puis verdict sélectionné ou recalé !',
     'Tout le monde a les mêmes chances, quel que soit le pays ou le drapeau.',
     'La file d\'attente est visible à l\'écran : une place par personne à la fois.',
     'Après ton passage, laisse un petit tour aux autres avant de repasser.',
     'Aucun cadeau n\'influence Dédé. Ici, c\'est son humeur et son sifflet !',
-    'Tu regardes ? Envoie juste ton drapeau dans le chat pour tenter ta chance.',
-    'Sélectionné ? Bravo, +10 points bonus pour ton pays au tableau secondaire.',
-    'Recalé ? Pas grave, ton pays garde son point et tu pourras retenter après la file.'
+    'Tu regardes ? Envoie juste ta raison dans le chat pour tenter ta chance.',
+    'Sélectionné ? Bravo, tu prends un maillot dans l\'équipe de la soirée.',
+    'Recalé ? Pas grave, tu pourras retenter après la file.'
   ];
   const BILAN_VIDE = [
     'Le classement est vide pour l\'instant. Le premier pays qui marque prend la tête !',
@@ -199,7 +199,7 @@
     passants: async () => {
       const n = nb(); if (n < 1) return TYPES.bilan();
       const qui = n === 1 ? 'une personne regarde' : n + ' personnes regardent';
-      await X.speakerineDit('Dans le stade, ' + qui + ' la sélection. Écris juste ton pays ou ton drapeau !', true);
+      await X.speakerineDit('Dans le stade, ' + qui + ' la sélection. Dis juste pourquoi Dédé doit te prendre !', true);
       if (!interrompre()) { const l = voices((RP.passants || []).filter(x => !/raison/i.test(x))); if (l.length) { await pause(300); await X.dedeDit(sac('passants', l), Math.random() < 0.5 ? 'fache' : 'content', false); } }
     }
   };

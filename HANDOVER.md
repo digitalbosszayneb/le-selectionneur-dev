@@ -79,3 +79,10 @@ Retour : « il n'y a pas de but dans le jeu… je vais peut-être laisser tomber
 - Aperçu : bouton « ⚽ 10/11 » (remplit l'équipe avec des faux joueurs d'aperçu et rend le prochain candidat sûr d'être pris), cadre vide du haut effacé, explication de départ mise à jour (5 étapes). 5 phrases de Nina enregistrées pour le coup d'envoi (équipes 1 à 5).
 - CONCEPT.md réécrit : but, déroulé, motivation, règles cadeaux (sources dans TIKTOK_COMPLIANCE.md), photo, voix, reste à faire.
 
+## Étape 3 · raison seule + buteur (23/12/2026)
+Retour de Zayneb : des gens n'écriront que leur raison (pas de pays), et « une fois sélectionné il n'y a rien derrière ».
+- Entrée : `estRaison(texte)` (jeu.js, avant `ajouterFile`) accepte une vraie phrase (≥ 2 mots utiles de 3 lettres ou plus hors bonjour/rire/mots vides, 8 à 160 caractères). Pays seul : toujours accepté. Plus aucune règle ne refuse quelqu'un faute de pays (`Q.sansPays` n'est plus utilisée ; vote et feinte n'exigent plus de pays ; fiche sans « PAYS ? »). Répliques contenant `{pays}` exclues pour une personne sans pays.
+- Consignes à l'écran et annonces de Nina : « Dis pourquoi Dédé doit te prendre » (index.html, v2/tableau.js, jeu.js, animateur.js). Les anciennes répliques enregistrées de Dédé (repliques2.js : « Écris ton pays… ») sont inchangées car ce sont des prises audio.
+- Après la sélection : `coupDEnvoi()` enchaîne bannière, `tirageButeur()` (case allumée qui ralentit, 1 chance sur n égale pour tous), « BUUUT ! » avec photo + pseudo, Nina « Et le buteur, c'est … ! », dernier buteur gardé dans la case ballon. Durée totale ≈ 9 s, file en pause.
+- Aperçu : 3 candidats sans pays (Sam, Jade, Noé), explication de départ mise à jour, 56 phrases de Nina enregistrées (« Au tour de… », buteur pour 27 pseudos réels et 27 faux membres d'équipe).
+

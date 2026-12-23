@@ -51,3 +51,10 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Corrigé en testant : l'ancien écran géant `#magie` s'affichait mal dans la mise en page v2 (décalé hors cadre) ; remplacé par `#d2-kick`.
 - Non testé : équipes complètes par le jeu seul pendant un long live (taux 50 % ⇒ environ 22 passages par équipe), photo de profil réelle sur les maillots, lisibilité des pseudos sur iPhone (22 px de police dans une scène de 1080 px), recouvrement par l'interface TikTok en bas (le tableau est entre y 1398 et 1750).
 
+## Étape 3 · raison seule + buteur (Chromium Linux 430×932, pas d'iPhone)
+- Entrée (réel, jeu local) : « Je suis le meilleur gardien… » → file, pays vide ✔ ; « Sénégal » seul → file ✔ ; « salut tout le monde », « mdr », « ok » → refusés ✔ ; « je cours plus vite que mon ombre » → file ✔.
+- Verdicts sans pays (60 tirages) : 0 réplique « pas de pays » ni « ton pays », réponses cohérentes (gardien → réponses de gardien).
+- Buteur (aperçu reconstruit) : 10/11 → 11e sélection → bannière → tirage (case allumée) → « BUUUT ! » photo + pseudo → ballon = dernier buteur → équipe n°2 à 0/11, ≈ 9 s, 0 erreur de page, 0 fichier manquant.
+- Session de 100 s sur l'aperçu : voir `TESTS.md` ci-dessus (0 erreur, 0 phrase de Nina non enregistrée) ; `node tests/selection.cjs` 5/5.
+- Non testé : iPhone, pseudos réels TikTok (noms très longs ou en emojis dits par Nina), photo réelle sur le maillot et en grand pour le buteur, taux de faux positifs de `estRaison` sur un vrai chat (messages qui ne sont pas des candidatures mais passent le filtre).
+

@@ -8,6 +8,9 @@
     { id: 'karim_dz10', nom: 'Karim', com: 'Maroc, je dribble comme Messi' },
     { id: 'lina.bxl', nom: 'Lina', com: '🇧🇪 je ramène les frites, j’ai trop faim' },
     { id: 'mamadou_sn', nom: 'Mamadou', com: 'Sénégal, je cours plus vite que mon ombre' },
+    { id: 'sam_k', nom: 'Sam', com: 'Je suis le meilleur gardien de mon quartier' },
+    { id: 'jade_b', nom: 'Jade', com: 'Je connais toutes les chansons de foot par cœur' },
+    { id: 'noe_77', nom: 'Noé', com: 'Je cours plus vite que mon ombre' },
     { id: 'ines_fr', nom: 'Inès', com: 'France, ma maman dit que je suis la meilleure' },
     { id: 'yanis_tn', nom: 'Yanis', com: 'Tunisie, je danse et je chante toute la journée' },
     { id: 'sarah_br', nom: 'Sarah', com: 'Brésil, je suis gardienne de but' },
@@ -76,7 +79,7 @@
   function equipe() {
     if (!demarre) return;
     const S = jeu();
-    for (let i = 0; S.equipeTaille() < 10 && i < CANDIDATS.length; i++) S.equipeAjouter({ id: 'eq_' + CANDIDATS[i].id, nom: CANDIDATS[CANDIDATS.length - 1 - i].id });
+    for (let i = 0; S.equipeTaille() < 10 && i < CANDIDATS.length; i++) S.equipeAjouter({ id: 'eq_' + CANDIDATS[i].id, nom: CANDIDATS[CANDIDATS.length - 1 - i].nom });
     const f = S.file;
     if (f.length) f[0].forcerAdmis = true; else ajouter({ forcerAdmis: true });
   }
@@ -119,7 +122,7 @@
   }
   function depart() {
     const d = document.createElement('div'); d.id = 'ap-depart';
-    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne attend dans la file.<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel et prend un maillot dans l’<b>équipe de la soirée</b>. ✕ RECALÉ : elle repart.<br><b>5.</b> À 11 maillots : coup d’envoi, puis une nouvelle équipe. C’est le but du jeu.<br><span style="color:#9ab6dc">Boutons : « ⚽ 10/11 » = remplit l’équipe pour voir le coup d’envoi, « Allô » = gag, « Merci » = cadeau reçu (aucun effet sur le jeu).</span></div>' +
+    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne écrit pourquoi Dédé doit la prendre (son pays est facultatif) et attend dans la file.<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel et prend un maillot dans l’<b>équipe de la soirée</b>. ✕ RECALÉ : elle repart.<br><b>5.</b> À 11 maillots : coup d’envoi, tirage au sort du <b>buteur</b> parmi les onze, puis une nouvelle équipe.<br><span style="color:#9ab6dc">Boutons : « ⚽ 10/11 » = remplit l’équipe pour voir le coup d’envoi et le buteur, « Allô » = gag, « Merci » = cadeau reçu (aucun effet sur le jeu).</span></div>' +
       '<button id="ap-go" type="button">▶ Lancer la scène</button><small>Mets le volume et la sonnerie de l’iPhone (interrupteur sur le côté). Rien n’est envoyé, rien n’est publié. Faux joueurs et faux cadeaux : seulement dans cet aperçu.</small>';
     document.body.appendChild(d);
     $('ap-go').addEventListener('click', () => {
