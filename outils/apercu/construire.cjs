@@ -43,8 +43,37 @@ fs.mkdirSync(path.join(sortie, 'voix'), { recursive: true });
 fs.writeFileSync(path.join(sortie, 'voix/voix.js'), '// Aperçu : seulement les clips embarqués.\nwindow.VOIX_DEDE = ' + JSON.stringify(trim) + ';\n');
 for (const i of ids) copier(`voix/${i}.mp3`);
 
+// Voix de Nina : le modèle Piper (63 Mo) est trop gros pour l'aperçu. On rejoue les phrases enregistrées avec ce même Piper (outils/apercu/nina/) ;
+// une phrase absente de la liste s'affiche sans son. Le reste de speaker.js (file, lecture au micro de stade, fondus) est inchangé.
+const dn = path.join(racine, 'outils/apercu/nina');
+if (fs.existsSync(path.join(dn, 'index.json'))) {
+  const idxN = JSON.parse(fs.readFileSync(path.join(dn, 'index.json'), 'utf8'));
+  fs.mkdirSync(path.join(sortie, 'nina'), { recursive: true });
+  for (const f of Object.values(idxN)) fs.copyFileSync(path.join(dn, f), path.join(sortie, 'nina', f));
+  const cartes = {}; for (const [t, f] of Object.entries(idxN)) cartes[t] = 'nina/' + f;
+  fs.writeFileSync(path.join(sortie, 'nina/index.js'), 'window.NINA_CLIPS = ' + JSON.stringify(cartes) + ';\n');
+  let sp = fs.readFileSync(path.join(racine, 'speaker/speaker.js'), 'utf8');
+  const NEUF = `function suivant() {
+    if (courant || !file.length) return;
+    const t = courant = file.shift();
+    if (!t.texte) { charge = true; return terminer(null, new Float32Array(0)); }
+    const f = (window.NINA_CLIPS || {})[t.texte];
+    if (!f) { terminer(Error('phrase de Nina non enregistrée')); charge = true; return; }
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    fetch(f).then(r => { if (!r.ok) throw Error('clip ' + r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, ko) => { const c = new OAC(1, 1, 22050); const p = c.decodeAudioData(ab, ok, ko); if (p && p.then) p.then(ok, ko); }))
+      .then(buf => { hz = 22050; charge = true; terminer(null, new Float32Array(buf.getChannelData(0))); })
+      .catch(e => terminer(e));
+  }
+  function fabriquer`;
+  const sp2 = sp.replace(/function suivant\(\) \{[\s\S]*?\n  \}\n  function fabriquer/, () => NEUF);
+  if (sp2 === sp) throw new Error('speaker.js : fonction suivant introuvable');
+  fs.writeFileSync(path.join(sortie, 'speaker/speaker.js'), sp2);
+  fichiers.add('nina/index.js');
+}
+
 // Page : même jeu, réglages semés (aucune connexion, pas de démo, pas de Piper), stockage en mémoire si le cadre le refuse.
-const REGLAGES = { demo: false, source: 'tikfinity', ws: 'ws://localhost:1/', speaker: false, voix: true };
+const REGLAGES = { demo: false, source: 'tikfinity', ws: 'ws://localhost:1/', speaker: true, voix: true };
 const amorce = `<script>window.APERCU=true;(function(){function mem(){var d={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}
 var ok=true;try{window.localStorage.setItem('_t','1');window.localStorage.removeItem('_t');window.sessionStorage.getItem('_t')}catch(e){ok=false}
 if(!ok)['localStorage','sessionStorage'].forEach(function(n){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e){}});
@@ -52,6 +81,7 @@ try{localStorage.setItem('selection.reglages',JSON.stringify(${JSON.stringify(RE
 html = html.replace(/<link rel="manifest"[^>]*>\s*/, '').replace(/<link rel="apple-touch-icon"[^>]*>\s*/, '');
 html = html.replace(/<title>[^<]*<\/title>/, '<title>Le Sélectionneur — aperçu d’une scène</title>\n<meta name="claude:search" content="Aperçu d’une scène d’un jeu de football vertical : un faux candidat avance devant le coach Dédé, sa fiche avec pseudo, drapeau et commentaire apparaît, le coach réagit à voix haute puis un grand tampon SÉLECTIONNÉ ou RECALÉ s’affiche. Deux boutons permettent de rejouer la scène. Ressemble à un jeu de casting de stade en dessin animé.">');
 html = html.replace('<head>', '<head>\n' + amorce);
+html = html.replace(/<script src="speaker\/speaker\.js/, '<script src="nina/index.js"></script>\n<script src="speaker/speaker.js');
 fs.writeFileSync(path.join(sortie, 'index.html'), html);
 
 let n = 0, o = 0; (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else { n++; o += fs.statSync(p).size; } } })(sortie);

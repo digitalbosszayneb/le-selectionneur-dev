@@ -13,3 +13,11 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - `node tests/selection.cjs` : 5/5 réussis. `tests/interventions.cjs` : 3/3. `tests/direct.cjs` : 6 vérifications réussies puis échec (lecture de `likeurs`/`pts`). `tests/matchs.cjs` : échec après « dix minutes virtuelles » (même cause). `affluence`, `commandes`, `portraits`, `duos` : échecs. Ces tests datent d'avant les changements d'Antigravity : non corrigés, à reprendre.
 - Scène d'aperçu (script hors dépôt, 430×932) : candidat en file, fiche « examen » puis verdict, tampon affiché, 10 clips MP3 réellement chargés dont admis/refoule/prénoms, 0 erreur de page, 0 fichier manquant, 2 tirages sélectionné puis recalé. Refait avec le stockage du navigateur bloqué : même résultat.
 - Non testé : son entendu sur iPhone (interrupteur de sonnerie), cadre sandbox réel de l'artefact, TikTok par-dessus, voix de Nina.
+
+## Étape 1 ter · résultats réels (Chromium Linux, horloge réelle, pas d'iPhone)
+- `node tests/selection.cjs` : 5/5 réussis après les changements.
+- File : 5 faux joueurs ajoutés, 4 silhouettes avec pseudo + drapeau affichées, compteur « 3 dans la file », avance de la file à chaque verdict (3 puis 2) ; capture d'écran contrôlée à l'œil. Étiquettes décalées pour ne pas se chevaucher.
+- Remerciements : 2 faux cadeaux → 2 cartes (Donut, Rose) avec icône dessinée, la file et la fiche inchangées.
+- Voix de Nina : 33 phrases enregistrées avec le vrai Piper pendant des scènes complètes ; rejouées dans l'aperçu construit (3 phrases jouées sur 4 demandées dans le test court, la 4e hors liste = texte seul, moteur reste prêt). 0 erreur de page, 0 fichier manquant.
+- Non testé : son sur iPhone (volume, interrupteur de sonnerie, délai du premier son), cadre sandbox réel de l'artefact après cette mise à jour, TikTok par-dessus, vrai flux de cadeaux, mur de remerciements avec 4 cartes + file pleine en même temps.
+

@@ -1,6 +1,6 @@
-// Aperçu privé d'UNE scène : un faux candidat avance, sa fiche apparaît, Dédé parle, le verdict s'affiche.
-// Ce fichier ne change rien au jeu : il ne s'active qu'avec ?apercu (ou window.APERCU) et utilise le vrai moteur
-// (SELECTION.recevoir). Il n'invente aucun spectateur dans un vrai live : les faux candidats n'existent qu'ici.
+// Aperçu privé : le vrai jeu, avec de faux candidats et de faux cadeaux, pour voir la file, la fiche, le verdict et les remerciements.
+// Ce fichier ne s'active qu'avec ?apercu (ou window.APERCU) et passe par le vrai moteur (SELECTION.recevoir).
+// Il n'invente aucun spectateur dans un vrai live : ces faux joueurs n'existent que dans l'aperçu.
 (function () {
   'use strict';
   if (!(window.APERCU || /[?&]apercu\b/.test(location.search))) return;
@@ -10,20 +10,27 @@
     { id: 'mamadou_sn', nom: 'Mamadou', com: 'Sénégal, je cours plus vite que mon ombre' },
     { id: 'ines_fr', nom: 'Inès', com: 'France, ma maman dit que je suis la meilleure' },
     { id: 'yanis_tn', nom: 'Yanis', com: 'Tunisie, je danse et je chante toute la journée' },
-    { id: 'sarah_br', nom: 'Sarah', com: 'Brésil, je suis gardienne de but' }
+    { id: 'sarah_br', nom: 'Sarah', com: 'Brésil, je suis gardienne de but' },
+    { id: 'tom_lyon', nom: 'Tom', com: 'France, j’ai la flemme mais je suis là' },
+    { id: 'nour_dz', nom: 'Nour', com: 'Algérie, j’ai la hess mais je donne tout' },
+    { id: 'leo_it', nom: 'Léo', com: 'Italie, je suis chaud, facile' },
+    { id: 'amina_ma', nom: 'Amina', com: 'Maroc, mon crush me regarde' },
+    { id: 'diego_ar', nom: 'Diego', com: 'Argentine, je défie Dédé en 1v1' },
+    { id: 'jade_ca', nom: 'Jade', com: 'Canada, je mets l’ambiance avec mon freestyle' }
   ];
-  let rang = 0, demarre = false, compteur = 0;
+  const CADEAUX = [['mia_r', 'Mia', 'Rose'], ['ww.34k', 'ww.34k', 'Donut'], ['tom_off', 'Tom', 'Cœur avec les doigts'], ['luna_ma', 'Luna', 'Couronne'], ['ninas_fan', 'Fanny', 'Galaxie']];
+  let rang = 0, kdo = 0, demarre = false, compteur = 0;
   const $ = id => document.getElementById(id);
   document.documentElement.classList.add('apercu');
   const css = document.createElement('style');
   css.textContent = `
     html.apercu #reglages, html.apercu #arret-jeu, html.apercu #bandeau { display:none !important }
-    #ap-barre{position:fixed;left:0;right:0;top:0;z-index:99998;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;
-      background:#050b1a;color:#cfe4ff;font:700 13px/1.2 -apple-system,Arial,sans-serif}
-    #ap-barre b{flex:1;min-width:0}
-    #ap-barre button{border:0;border-radius:12px;padding:12px 12px;font:900 14px/1 -apple-system,Arial,sans-serif;color:#fff;touch-action:manipulation}
+    #ap-barre{position:fixed;left:0;right:0;top:0;z-index:99998;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;
+      background:#050b1a;color:#cfe4ff;font:700 12px/1.2 -apple-system,Arial,sans-serif}
+    #ap-barre b{flex:1;min-width:0;font-size:12px}
+    #ap-barre button{border:0;border-radius:11px;padding:11px 9px;font:900 13px/1 -apple-system,Arial,sans-serif;color:#fff;touch-action:manipulation;background:#2b3a5c}
     #ap-barre button:disabled{opacity:.4}
-    #ap-oui{background:#15803d}#ap-non{background:#b91c1c}
+    #ap-oui{background:#15803d !important}#ap-non{background:#b91c1c !important}#ap-kdo{background:#a21caf !important}
     #ap-depart{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;
       background:linear-gradient(180deg,#0b1d3a,#050b1a);color:#fff;font:600 17px/1.4 -apple-system,Arial,sans-serif}
     #ap-depart h2{margin:0;font:900 28px/1.1 -apple-system,Arial,sans-serif}
@@ -31,45 +38,58 @@
     #ap-depart small{color:#9ab6dc;max-width:320px}`;
   document.head.appendChild(css);
 
-  // Seul le vrai moteur compte les points : on coupe uniquement les animations d'ambiance pour que la scène reste nette.
-  function calmer() { try { if (window.INTERDITS) window.INTERDITS.has = () => true; } catch (e) { /* rien */ } }
+  // Seul le vrai moteur compte les points : on coupe les animations d'ambiance (sauf la tribune qui dit merci) pour garder la scène nette.
+  function calmer() { try { if (window.INTERDITS) window.INTERDITS.has = k => k !== 'cadeau:merci'; } catch (e) { /* rien */ } }
 
+  const jeu = () => window.SELECTION;
   function occupe() {
     const c = $('d2-card'), st = $('d2-stamp');
-    return !!(c && c.classList.contains('etat-examen')) || !!(st && st.classList.contains('on')) || (window.SELECTION && SELECTION.file && SELECTION.file.length > 0);
+    return !!(c && c.classList.contains('etat-examen')) || !!(st && st.classList.contains('on')) || (jeu() && jeu().file && jeu().file.length > 0);
+  }
+  function envoyer(c, admis) {
+    const n = ++compteur;
+    jeu().recevoir('chat', { uniqueId: c.id + (rang > CANDIDATS.length ? '_' + Math.floor(rang / CANDIDATS.length) : ''), nickname: c.nom, comment: c.com, msgId: 'apercu_' + n + '_' + Date.now() }, { forcerAdmis: admis });
   }
   function jouer(admis) {
     if (!demarre || occupe()) return false;
-    const c = CANDIDATS[rang++ % CANDIDATS.length];
-    compteur++;
-    SELECTION.recevoir('chat', { uniqueId: c.id, nickname: c.nom, comment: c.com, msgId: 'apercu_' + compteur + '_' + Date.now() }, { forcerAdmis: admis });
-    maj();
-    return true;
+    envoyer(CANDIDATS[rang++ % CANDIDATS.length], admis); maj(); return true;
+  }
+  function file() {
+    if (!demarre || occupe()) return false;
+    for (let i = 0; i < 5; i++) envoyer(CANDIDATS[rang++ % CANDIDATS.length], i % 2 === 0);
+    maj(); return true;
+  }
+  function merci() {
+    if (!demarre) return;
+    const [id, nom, cadeau] = CADEAUX[kdo++ % CADEAUX.length];
+    jeu().recevoirBrut({ type: 'gift', data: { msgId: 'kdo_' + kdo + '_' + Date.now(), user: { uniqueId: id, nickname: nom }, giftName: cadeau, diamondCount: 1 } });
   }
   function maj() {
-    const o = $('ap-oui'), n = $('ap-non'); if (!o) return;
-    const b = !demarre || occupe(); o.disabled = b; n.disabled = b;
+    const o = $('ap-oui'); if (!o) return;
+    const b = !demarre || occupe(); o.disabled = b; $('ap-non').disabled = b; $('ap-file').disabled = b;
   }
-
   function barre() {
     const d = document.createElement('div'); d.id = 'ap-barre';
-    d.innerHTML = '<b>Aperçu privé · 1 scène</b><button id="ap-oui" type="button" disabled>▶ Sélectionné</button><button id="ap-non" type="button" disabled>▶ Recalé</button>';
+    d.innerHTML = '<b>Aperçu privé</b><button id="ap-oui" type="button" disabled>▶ Oui</button><button id="ap-non" type="button" disabled>▶ Non</button><button id="ap-file" type="button" disabled>👥 File</button><button id="ap-kdo" type="button">🎁 Merci</button>';
     document.body.appendChild(d);
     $('ap-oui').addEventListener('click', () => jouer(true));
     $('ap-non').addEventListener('click', () => jouer(false));
+    $('ap-file').addEventListener('click', file);
+    $('ap-kdo').addEventListener('click', merci);
     setInterval(maj, 300);
   }
   function depart() {
     const d = document.createElement('div'); d.id = 'ap-depart';
-    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu d’une scène</h2><div>Un faux candidat avance, sa fiche apparaît, Dédé te répond et le verdict s’affiche.</div>' +
-      '<button id="ap-go" type="button">▶ Lancer la scène</button><small>Mets le volume et la sonnerie de l’iPhone (interrupteur sur le côté). Rien n’est envoyé, rien n’est publié.</small>';
+    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div>Un faux candidat avance, sa fiche apparaît, Nina l’annonce, Dédé répond et le verdict s’affiche. « File » ajoute cinq faux joueurs qui attendent. « Merci » montre un cadeau reçu : il ne change rien au jeu.</div>' +
+      '<button id="ap-go" type="button">▶ Lancer la scène</button><small>Mets le volume et la sonnerie de l’iPhone (interrupteur sur le côté). Rien n’est envoyé, rien n’est publié. Faux joueurs : seulement ici.</small>';
     document.body.appendChild(d);
     $('ap-go').addEventListener('click', () => {
       d.remove(); calmer();
       const g = $('demarrer'); if (g) g.click();
       barre(); demarre = true;
-      setTimeout(() => jouer(true), 2200);
+      setTimeout(() => jouer(true), 2400);
     });
   }
+  window.APERCU_API = { jouer, file, merci, candidats: CANDIDATS.length };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', depart); else depart();
 })();

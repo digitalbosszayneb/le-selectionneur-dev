@@ -1068,7 +1068,7 @@ function surCadeauSimple(u, nomCadeau, diamants) {
     popCadeau(nomCadeau, diamants, v);
     son('cadeau');
   }
-  if (!window.INTERDITS?.has('cadeau:merci')) window.V2?.merciTribune?.(v.nom);
+  if (!window.INTERDITS?.has('cadeau:merci')) { window.V2?.merciTribune?.(v.nom); ajouterMerci(v.nom, nomCadeau); }
   if (!window.V2?.actif) toast(`<span>🎁 <b>${esc(v.nom)}</b> offre ${esc(nomCadeau)} · merci !</span>`);
   // « prénom, merci ! » + sa phrase sur le cadeau (les très gros cadeaux ont leur propre réaction)
   if (diamants < 199) remercier(v,nomCadeau);
@@ -1793,7 +1793,81 @@ function majD2Card(e, phase, admis, prime) {
     badge.textContent = admis ? '✓ SÉLECTIONNÉ' : '✕ RECALÉ';
   }
 }
+// ---------- File visible : ceux qui attendent, avec leur nom, devant le tunnel ----------
+const QP = new Map(); // n -> élément
+const PLACES_FILE = [[240, 150, 1], [168, 134, .93], [96, 120, .86], [26, 108, .8], [-40, 96, .74]];
+function figureSVG(id) {
+  const h = hachage(id), peau = ['#f1c9a5', '#d9a273', '#b97a4e', '#8a5a3b', '#f5d5b8'][h % 5], cheveux = ['#2a1a12', '#5a3418', '#111', '#c9892b', '#7a2e1d'][(h >> 3) % 5];
+  const maillot = ['#d62839', '#1f7a4d', '#2563eb', '#f59e0b', '#7c3aed', '#0ea5a4'][(h >> 6) % 6], short = ['#16213a', '#fff', '#111'][(h >> 9) % 3], num = 1 + (h >> 11) % 19, style = (h >> 14) % 3;
+  const coiffure = style === 0 ? `<path d="M37 34c0-12 7-19 18-19s18 7 18 19c-4-5-10-7-18-7s-14 2-18 7z" fill="${cheveux}"/>`
+    : style === 1 ? `<circle cx="55" cy="14" r="8" fill="${cheveux}"/><path d="M37 34c0-12 7-17 18-17s18 5 18 17c-5-4-11-5-18-5s-13 1-18 5z" fill="${cheveux}"/>`
+    : `<path d="M36 36c-2-17 7-23 19-23s21 6 19 23c-3-8-8-11-19-11s-16 3-19 11z" fill="${cheveux}"/>`;
+  return `<svg viewBox="0 0 110 170"><ellipse cx="55" cy="164" rx="30" ry="5" fill="#000" opacity=".35"/>
+<rect x="38" y="112" width="13" height="46" rx="6" fill="${peau}"/><rect x="59" y="112" width="13" height="46" rx="6" fill="${peau}"/>
+<rect x="34" y="152" width="19" height="9" rx="4" fill="#fff"/><rect x="57" y="152" width="19" height="9" rx="4" fill="#fff"/>
+<rect x="33" y="96" width="44" height="26" rx="8" fill="${short}"/>
+<rect x="30" y="52" width="50" height="52" rx="14" fill="${maillot}"/><text x="55" y="88" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="Arial">${num}</text>
+<rect x="16" y="56" width="14" height="40" rx="7" fill="${peau}" transform="rotate(8 23 56)"/><rect x="80" y="56" width="14" height="40" rx="7" fill="${peau}" transform="rotate(-8 87 56)"/>
+<rect x="49" y="44" width="12" height="12" fill="${peau}"/><circle cx="55" cy="34" r="19" fill="${peau}"/>${coiffure}
+<circle cx="48" cy="36" r="2.4" fill="#222"/><circle cx="62" cy="36" r="2.4" fill="#222"/><path d="M48 44q7 6 14 0" stroke="#7a3b2a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+}
+function majQueue() {
+  const liste = $('d2-qlist'); if (!liste) return;
+  const vis = file.slice(0, PLACES_FILE.length);
+  const garder = new Set(vis.map(e => e.n));
+  for (const [n, el] of QP) if (!garder.has(n)) {
+    QP.delete(n); el.classList.add('entre'); el.style.transform = 'translateX(-30px) scale(.8)';
+    setTimeout(() => el.remove(), 700);
+  }
+  vis.forEach((e, i) => {
+    const [x, y, k] = PLACES_FILE[i];
+    let el = QP.get(e.n);
+    if (!el) {
+      el = document.createElement('div'); el.className = 'qp entre marche';
+      el.style.left = '-120px'; el.style.top = '90px'; el.style.transform = 'scale(.7)';
+      el.innerHTML = figureSVG(e.id) + `<div class="qn">${e.pays ? `<img src="${drapeau(e.pays)}" alt="">` : ''}<span></span></div>`;
+      el.querySelector('.qn span').textContent = e.nom;
+      liste.appendChild(el); QP.set(e.n, el); void el.offsetWidth;
+    }
+    el.style.zIndex = String(10 - i); el.classList.toggle('haut', i % 2 === 1);
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.transform = `scale(${k})`; el.style.transformOrigin = '50% 100%';
+    el.classList.remove('entre');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('marche'), 1200);
+    el.classList.add('marche');
+  });
+  const c = $('d2-qcount');
+  if (c) { c.innerHTML = file.length ? `<b>${file.length}</b> dans la file` : ''; c.classList.toggle('on', file.length > 0); }
+}
+// ---------- Mur de remerciements : seulement des cadeaux reçus spontanément, jamais d'effet sur la file ni sur les résultats ----------
+const ICONES_CADEAU = {
+  rose: '<svg viewBox="0 0 64 64"><path d="M32 60V30" stroke="#2f9e44" stroke-width="5" stroke-linecap="round"/><path d="M32 46c-8-2-12-6-12-10 6 0 11 3 12 10z" fill="#2f9e44"/><circle cx="32" cy="20" r="14" fill="#e8344f"/><path d="M32 8c-8 2-10 14 0 16 10-2 8-14 0-16z" fill="#ff6b81"/><circle cx="32" cy="21" r="5" fill="#b3122e"/></svg>',
+  coeur: '<svg viewBox="0 0 64 64"><path d="M32 56C10 40 6 26 14 17c7-7 16-3 18 4 2-7 11-11 18-4 8 9 4 23-18 39z" fill="#ff4d7a" stroke="#fff" stroke-width="3"/></svg>',
+  donut: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#d98b4a"/><circle cx="32" cy="30" r="24" fill="#ff8fb3"/><circle cx="32" cy="30" r="9" fill="#2a1d5a"/><g stroke-linecap="round" stroke-width="4"><path d="M16 22l5-3" stroke="#fff"/><path d="M42 14l5 3" stroke="#ffd23f"/><path d="M48 34l5 1" stroke="#6ff0b8"/><path d="M20 42l4 3" stroke="#6cb4ff"/></g></svg>',
+  couronne: '<svg viewBox="0 0 64 64"><path d="M8 48L6 20l14 12 12-18 12 18 14-12-2 28z" fill="#ffd23f" stroke="#b8860b" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="48" width="48" height="8" rx="3" fill="#f0b400"/></svg>',
+  etoile: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2a1d5a"/><path d="M32 10l6 16 17 1-13 11 5 17-15-10-15 10 5-17L9 27l17-1z" fill="#ffd23f"/></svg>',
+  boite: '<svg viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="32" rx="4" fill="#6cb4ff"/><rect x="5" y="18" width="54" height="12" rx="3" fill="#3b82f6"/><rect x="28" y="18" width="8" height="40" fill="#ffd23f"/><path d="M32 18c-10-12-18-2-8 0zM32 18c10-12 18-2 8 0z" fill="none" stroke="#ffd23f" stroke-width="4"/></svg>'
+};
+function iconeCadeau(nom) {
+  const n = norm(nom);
+  if (/rose|fleur/.test(n)) return ICONES_CADEAU.rose;
+  if (/coeur|heart|doigts/.test(n)) return ICONES_CADEAU.coeur;
+  if (/donut|beignet/.test(n)) return ICONES_CADEAU.donut;
+  if (/couronne|crown|chapeau|moustache/.test(n)) return ICONES_CADEAU.couronne;
+  if (/galaxie|univers|lion|etoile|star/.test(n)) return ICONES_CADEAU.etoile;
+  return ICONES_CADEAU.boite;
+}
+function ajouterMerci(nom, cadeau) {
+  const l = $('d2-merci-l'); if (!l) return;
+  const el = document.createElement('div'); el.className = 'mr';
+  el.innerHTML = iconeCadeau(cadeau) + '<div><span></span><i></i></div>';
+  el.querySelector('span').textContent = nom; el.querySelector('i').textContent = 'a envoyé ' + String(cadeau).slice(0, 22);
+  l.prepend(el);
+  while (l.children.length > 4) l.lastChild.remove();
+  $('d2-merci').classList.add('on');
+  setTimeout(() => { el.classList.add('sort'); setTimeout(() => { el.remove(); if (!l.children.length) $('d2-merci').classList.remove('on'); }, 700); }, 20000);
+}
 function majD2File() {
+  majQueue();
   const count = $('d2-file-count'), list = $('d2-file-list'), ry = $('d2-file-rythme'), dd = $('dd-diag');
   if (count) count.textContent = `${file.length} / 100`;
   if (ry) ry.textContent = 'Rythme : ' + libelleRythme(rythmeMode) + (rythmeMode === 'auto' && file.length >= 3 ? ' (rapide)' : '');
