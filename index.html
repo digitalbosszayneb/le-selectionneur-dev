@@ -455,7 +455,7 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
 #retour-jeu{min-height:48px;padding:12px 18px;font:700 16px Rubik,Arial,sans-serif;color:#132139;background:#ffd25a;border:0;border-radius:14px}
 #arret-jeu[hidden],#jeu-eteint[hidden]{display:none!important}
 </style>
-<link rel="stylesheet" href="v2/v2.css?v=2026122301">
+<link rel="stylesheet" href="v2/v2.css?v=2026122302">
 </head>
 <body>
 <div id="scene" aria-label="Écran du jeu Le Sélectionneur">
@@ -624,12 +624,16 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
       </div>
       <div id="d2-v-badge" hidden></div>
     </div>
+    <div id="d2-vote"><div id="vote-q">Dédé hésite…</div><div id="vote-b"><div class="vo">OUI <b id="vote-o">0</b></div><div class="vn">NON <b id="vote-n">0</b></div></div><div id="vote-bar"><i id="vote-prog"></i></div><div id="vote-s"></div></div>
   </section>
   <div id="d2-stamp" aria-hidden="true"></div>
   <!-- File d'attente visible : les personnes qui attendent, avec leur nom, devant le tunnel -->
   <section id="d2-queue" aria-label="File d'attente"><div id="d2-tunnel"><span>TUNNEL</span></div><div id="d2-qcount"></div><div id="d2-qlist"></div></section>
-  <!-- Mur de remerciements : montre seulement les cadeaux reçus spontanément. Aucun effet sur la file ni sur les résultats. -->
-  <section id="d2-merci" aria-label="Remerciements"><div id="d2-merci-t">MERCI ❤</div><div id="d2-merci-l"></div></section>
+  <!-- Cadeaux reçus ce soir : on remercie, on compte. Aucun effet sur la file ni sur les résultats. -->
+  <section id="d2-merci" aria-label="Cadeaux reçus"><div id="d2-merci-t">REÇUS CE SOIR ❤</div><div id="d2-plaques"></div></section>
+  <div id="d2-cpt"><div class="cpt-o">SÉLECTIONNÉS <b id="cpt-o">0</b></div><div class="cpt-n">RECALÉS <b id="cpt-n">0</b></div></div>
+  <div id="d2-allo-pill"></div>
+  <div id="d2-allo" aria-hidden="true"><div>ALLÔ COACH !</div><em></em></div>
 
   <!-- File d'attente visible, intelligente et équitable (0..100) -->
   <section id="d2-file" aria-label="File d'attente">
@@ -815,31 +819,31 @@ body.partage,body.partage *{-webkit-touch-callout:none;user-select:none;-webkit-
   <button id="son-demo" type="button">▶ Activer le son & tester la démo</button>
 </div>
 
-<script src="pays.js?v=2026122301"></script>
-<script src="repliques.js?v=2026122301"></script>
-<script src="repliques2.js?v=2026122301"></script>
+<script src="pays.js?v=2026122302"></script>
+<script src="repliques.js?v=2026122302"></script>
+<script src="repliques2.js?v=2026122302"></script>
 <script src="ia.js"></script>
-<script src="voix/voix.js?v=2026122301" onerror="void 0"></script>
-<script src="speaker/speaker.js?v=2026122301" onerror="void 0"></script>
-<script src="interventions.js?v=2026122301"></script>
-<script src="selection/moteur.js?v=2026122301"></script>
-<script src="jeu.js?v=2026122301"></script>
-<script src="spectacle.js?v=2026122301"></script>
-<script src="evenements.js?v=2026122301"></script>
-<script src="regie.js?v=2026122301"></script>
-<script src="canal.js?v=2026122301"></script>
-<script src="telecommande.js?v=2026122301"></script>
-<script src="fidelite.js?v=2026122301"></script>
-<script src="v2/graph.js?v=2026122301"></script>
-<script src="v2/scene.js?v=2026122301"></script>
-<script src="v2/vie.js?v=2026122301"></script>
-<script src="v2/nina.js?v=2026122301"></script>
-<script src="v2/secrets.js?v=2026122301"></script>
-<script src="v2/gags.js?v=2026122301"></script>
-<script src="v2/tableau.js?v=2026122301"></script>
-<script src="v2/coupe.js?v=2026122301"></script>
-<script src="v2/son.js?v=2026122301"></script>
-<script src="animateur.js?v=2026122301"></script>
-<script src="apercu.js?v=2026122301"></script>
+<script src="voix/voix.js?v=2026122302" onerror="void 0"></script>
+<script src="speaker/speaker.js?v=2026122302" onerror="void 0"></script>
+<script src="interventions.js?v=2026122302"></script>
+<script src="selection/moteur.js?v=2026122302"></script>
+<script src="jeu.js?v=2026122302"></script>
+<script src="spectacle.js?v=2026122302"></script>
+<script src="evenements.js?v=2026122302"></script>
+<script src="regie.js?v=2026122302"></script>
+<script src="canal.js?v=2026122302"></script>
+<script src="telecommande.js?v=2026122302"></script>
+<script src="fidelite.js?v=2026122302"></script>
+<script src="v2/graph.js?v=2026122302"></script>
+<script src="v2/scene.js?v=2026122302"></script>
+<script src="v2/vie.js?v=2026122302"></script>
+<script src="v2/nina.js?v=2026122302"></script>
+<script src="v2/secrets.js?v=2026122302"></script>
+<script src="v2/gags.js?v=2026122302"></script>
+<script src="v2/tableau.js?v=2026122302"></script>
+<script src="v2/coupe.js?v=2026122302"></script>
+<script src="v2/son.js?v=2026122302"></script>
+<script src="animateur.js?v=2026122302"></script>
+<script src="apercu.js?v=2026122302"></script>
 </body>
 </html>

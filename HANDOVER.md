@@ -27,3 +27,14 @@ Demandes de la spectatrice notées dans ROADMAP.md (inspiration jeu de videur, t
 - Aperçu : boutons « Oui », « Non », « 👥 File » (5 faux joueurs), « 🎁 Merci » (faux cadeau, aperçu seulement, jamais dans un vrai live). Aperçu mis à jour en privé (aucune publication).
 - Voix des 52 répliques d'argot : génération `gen2.py` relancée (8/52 faites au moment de la sauvegarde) ; à construire avec `construire.js` quand elle est finie.
 - Reste : voix des 52 phrases, test sur iPhone réel (son + interrupteur de sonnerie), Nina « cagole » (texte, puis autre voix gratuite à tester), « Allô coach ! », photo avec un vrai flux TikFinity/Euler, mur de remerciements avec un vrai flux de cadeaux.
+
+## Étape 1 quater · éléments de la vidéo de référence (23/12/2026)
+- Retour : « je vois aucune file, pas de cadeaux, c'est pas comme sur la vidéo ». Causes : la file n'apparaissait qu'avec des gens en attente (l'aperçu ne jouait qu'un seul candidat) et les cadeaux seulement après un cadeau. L'aperçu démarre maintenant avec 5 faux joueurs, garde la file remplie et affiche deux cadeaux déjà remerciés. Numéro de version des fichiers passé à `2026122302` (cache iPhone).
+- **Colonne « REÇUS CE SOIR ❤ »** (remplace la liste) : 4 plaques ROSE, DONUT, CŒUR, AUTRES avec icône dessinée, compteur ×N et « merci <pseudo> ! ». Ni prix, ni pouvoir (le menu cadeau→pouvoir de la vidéo est volontairement refusé, voir TIKTOK_COMPLIANCE).
+- **Compteurs SÉLECTIONNÉS / RECALÉS** (vrais compteurs `J.admis` / `J.refoules`).
+- **Vote du chat** (`voteVoulu`, `voter`, `choixVote` dans jeu.js) : Dédé « hésite », le bandeau devient « VOTE ! Écris OUI ou NON », la fiche affiche OUI/NON et un décompte de 12 s. Une voix par personne, gratuit, le candidat ne vote pas pour lui, aucun cadeau n'intervient. Majorité = verdict (la réplique est recalculée avec `verdictModele`), égalité ou aucun vote = Dédé tranche. Déclenchement : environ 1 fiche sur 5, tirée par le même calcul pour tout le monde, seulement si ≥ 3 autres personnes ont écrit dans la dernière minute, file ≤ 2, tempo pas « court ».
+- **« Allô coach ! »** (`noterAllo`, `gagAllo`) : un commentaire « Allô coach / Allô Dédé » met une pastille verte avec décompte de 9 s, puis, entre deux fiches (jamais pendant un verdict), gros titre ALLÔ COACH ! + pseudo (+ N autres) et Dédé danse. Gratuit, sans effet sur le jeu, une fois par personne toutes les 30 s.
+- Aperçu : boutons « +1 », « Vote » (de faux votants écrivent oui/non par le vrai chemin du jeu), « Allô », « Merci ».
+- Volontairement pas repris : l'objectif de likes, les pouvoirs liés aux cadeaux (aucun avantage pour likes/cadeaux/abonnements).
+- Reste de la vidéo non fait : fiche en haut de l'écran (ici en bas pour laisser Dédé visible), bulles de photos au-dessus de la tête des joueurs, écran « SOIRÉE N°1 — merci à tous » en fin de partie, voix de Dédé pour les phrases du vote.
+

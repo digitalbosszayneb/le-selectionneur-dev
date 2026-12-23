@@ -21,3 +21,7 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Voix de Nina : 33 phrases enregistrées avec le vrai Piper pendant des scènes complètes ; rejouées dans l'aperçu construit (3 phrases jouées sur 4 demandées dans le test court, la 4e hors liste = texte seul, moteur reste prêt). 0 erreur de page, 0 fichier manquant.
 - Non testé : son sur iPhone (volume, interrupteur de sonnerie, délai du premier son), cadre sandbox réel de l'artefact après cette mise à jour, TikTok par-dessus, vrai flux de cadeaux, mur de remerciements avec 4 cartes + file pleine en même temps.
 
+## Étape 1 quater · résultats réels (Chromium Linux, horloge réelle, pas d'iPhone)
+- `node tests/selection.cjs` : 5/5. Scène complète sur le dossier d'aperçu construit : file de 4 silhouettes avec pseudo + drapeau dès le départ, 2 plaques de remerciements remplies, compteurs SÉLECTIONNÉS/RECALÉS qui montent (0/1 → 3/1), « Allô coach » : pastille puis gros titre pendant l'attente entre deux fiches, vote : bandeau « VOTE ! », OUI 5 – NON 1 (puis OUI 1 – NON 5 à un autre passage), verdict rendu après le vote ; 0 erreur de page.
+- Non testé : iPhone réel (affichage, son), vote avec de vrais spectateurs TikTok, gag avec de vrais commentaires, cohabitation vote + 100 commentaires simultanés, voix de Dédé sur les phrases du vote (texte seul pour l'instant).
+

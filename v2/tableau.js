@@ -17,9 +17,9 @@
   const exemple=document.querySelector('#jt .tt');
   function consigne(m) {
     const rush=m.rush && m.phase!=='podium';
-    const texte = m.phase==='podium' ? 'Prochain match bientôt' : m.phase==='dernier' ? 'Dédé rend son verdict' : 'Écris ton pays ou ton drapeau';
+    const texte = window.VOTE_EN_COURS ? 'VOTE ! Écris OUI ou NON' : m.phase==='podium' ? 'Prochain match bientôt' : m.phase==='dernier' ? 'Dédé rend son verdict' : 'Écris ton pays ou ton drapeau';
     if(invite.textContent!==texte)invite.textContent=texte;
-    suite.hidden=m.phase==='podium'||m.phase==='dernier';
+    suite.hidden=m.phase==='podium'||m.phase==='dernier'||!!window.VOTE_EN_COURS;
     const gain=rush?'×2':'GRATUITE';
     if(suite.textContent!==gain)suite.textContent=gain;
     suite.classList.toggle('on',rush);
