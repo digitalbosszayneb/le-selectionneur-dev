@@ -715,6 +715,13 @@ function estRaison(texte) {
   const utiles = norm(t).split(/[^a-z0-9]+/).filter(m => m.length >= 3 && !MOTS_VIDES.has(m));
   return utiles.length >= 2;
 }
+// Candidature complète = un pays ET une raison. La raison (le texte sans le pays) doit avoir au moins 2 mots dont un vrai mot (« foot », « je dribble »…), pas « salut », « mdr » ou le pays seul.
+function aUneRaison(raison) {
+  const t = String(raison || '').replace(/https?:\/\/\S+/g, ' ').replace(/@\S+/g, ' ').replace(/[\u{1F1E6}-\u{1F1FF}]/gu, ' ');
+  const mots = norm(t).split(/[^a-z0-9]+/).filter(m => m && !variantes(m).some(x => INDEX.has(x)));
+  return mots.length >= 2 && mots.some(m => m.length >= 3 && !MOTS_VIDES.has(m));
+}
+const incomplet = e => !e.pays || !aUneRaison(e.raison);
 function ajouterFile(v, raison, _vip, pays, meta) {
   if (finLive === 2 || file.length >= 100) return null;
   if (file.some(x => x.id === v.id) || (courant && courant.id === v.id)) return null;
@@ -1313,6 +1320,11 @@ function verdictModele(e) {
   if (e.grossier) return r(tirer(Q.clash), 'refoule', true);
   // PAS DE PAYS, PAS DE MAILLOT : sans pays, jamais sélectionné. Dédé le dit (phrases « mets ton pays »), peu importe la raison.
   if (!e.pays) return r(tirer(Q.sansPays), 'refoule');
+  // PAS DE RAISON, PAS DE MAILLOT : le pays seul ne suffit pas. Dédé demande pourquoi (jamais de sélection sans raison).
+  if (!aUneRaison(e.raison)) {
+    const L = (Q.sansRaison || []).filter(x => x.v === 'refoule'), V = avecVoix(L) || L, x = tirer(V);
+    return r(x.t, 'refoule', !!x.crie);
+  }
   // ÉGALITÉ STRICTE : mêmes règles pour tous les 203 pays, sans exception (ni pays, ni longueur, ni cadeau, ni premier passage).
   let admis;
   if (typeof e.forcerAdmis === 'boolean') admis = e.forcerAdmis;
@@ -1337,7 +1349,7 @@ function verdictModele(e) {
 let iaPause = 0;
 function verdictPour(e) {
   const secours = () => verdictModele(e);
-  if (e.grossier || !e.pays || typeof e.forcerAdmis === 'boolean' || (DEMO && typeof prochainVerdictDemo === 'boolean') || !R.cle || !window.IA || Date.now() < iaPause) return Promise.resolve(secours());
+  if (e.grossier || incomplet(e) || typeof e.forcerAdmis === 'boolean' || (DEMO && typeof prochainVerdictDemo === 'boolean') || !R.cle || !window.IA || Date.now() < iaPause) return Promise.resolve(secours());
   const demande = { pseudo: e.parle, pays: e.pays ? PAR_CODE[e.pays] : null, raison: e.raison, nom: R.nom };
   const ia = window.IA.juger(demande, R).then(x => {
     if (!x) return secours();
@@ -1840,7 +1852,9 @@ function majD2Card(e, phase, admis, prime) {
     note.textContent = (e.raison && !e.grossier) ? '« ' + e.raison.slice(0, 74) + ' »'
       : admis
       ? (prime ? `+${prime} pts bonus pour ${paysNom}` : 'Bienvenue dans l\'équipe !')
-      : (paysNom ? 'Pas cette fois · retente ta chance !' : 'Pas de pays, pas de maillot · écris ton pays');
+      : !paysNom ? 'Pas de pays, pas de maillot · écris ton pays'
+      : !aUneRaison(e.raison) ? 'Pas de raison, pas de maillot · dis pourquoi Dédé te choisit'
+      : 'Pas cette fois · retente ta chance !';
     tamponVerdict(admis);
     idle.hidden = true; badge.hidden = false;
     badge.className = admis ? 'oui' : 'non';
@@ -2219,7 +2233,7 @@ function noterVote(v, c) {
   if (c === 'oui') VOTE.o++; else VOTE.n++;
 }
 function voteVoulu(e) {
-  if (e.tempo === 'court' || finLive || tirs || quiz || e.grossier || !e.pays) return false;
+  if (e.tempo === 'court' || finLive || tirs || quiz || e.grossier || incomplet(e)) return false;
   if (e.voteForce) return true;
   if (typeof e.forcerAdmis === 'boolean' || file.length > 2) return false;
   // Pas de vote dans le vide : il faut au moins 3 autres personnes qui ont écrit récemment
@@ -2281,7 +2295,7 @@ async function traiter(e) {
   if (quiz) { toast(`${imgDrapeau(quiz.code, 48, 36)}<span>Quiz drapeau : c'était <b>${esc(PAR_CODE[quiz.code])}</b></span>`); quizFini = { code: quiz.code, t: Date.now() }; quiz = null; }
   courant = e;
   try {
-    e.tempo = e.pays ? tempoActif(e) : 'court';
+    e.tempo = incomplet(e) ? 'court' : tempoActif(e);
     const tm = timingTempo(e.tempo);
     const promesse = e.promesse || verdictPour(e);
     promesse.then(x => { preparerVoix(x.reponse, tonVerdict(x)); preparerClip(x.reponse, tonVerdict(x), 'verdict', e); });
@@ -2326,7 +2340,7 @@ async function traiter(e) {
     if (arrete || finLive===2) return;
     // Petite feinte (environ 1 fiche sur 6, tirée de la même façon pour tout le monde) : Dédé fait mine de dire l'inverse, puis rigole
     let feinte = false;
-    if (!crie && !e.grossier && e.pays && !e.voteFaite && (e.feinteForce || (e.tempo !== 'court' && hachage('f' + e.id + ':' + (sv?.essais || 0)) % 6 === 0))) {
+    if (!crie && !e.grossier && !incomplet(e) && !e.voteFaite && (e.feinteForce || (e.tempo !== 'court' && hachage('f' + e.id + ':' + (sv?.essais || 0)) % 6 === 0))) {
       feinte = true;
       // Nina cache la bulle de Dédé quand elle parle : on attend qu'elle ait fini (4 s au plus), puis on affiche vraiment la bulle
       for (let k = 0; k < 40 && $('micro').classList.contains('on') && !arrete; k++) await attendre(100);
@@ -4123,7 +4137,7 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests et la régie privée
-window.SELECTION = { verdictTest: e => verdictModele(e), finale: () => ({ actif: TF.actif, tour: TF.tour, vivants: [...TF.vivants.values()].map(p => ({ id: p.id, nom: p.nom })), repondu: [...TF.choix.keys()] }), texteButeur: e => texteButeur({ dit: nomMicro(e) }, 0), equipeAjouter: e => ajouterEquipe(e), equipeTaille: () => EQ.places.length, equipeNumero: () => EQ.n, interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, rythme: () => rythmeMode, setRythme, moteurResume: () => MOTEUR ? { ...MOTEUR.resume(), taille: file.length, rythme: rythmeMode } : { taille: file.length, capacite: 100, rythme: rythmeMode, stats: { doublons: 0, oui: J.admis, non: J.refoules, cadeaux: 0 } }, simuler100, simulerCandidat, simulerNinaDede, simulerCadeauSpontane, bloquer: id => { MOTEUR?.bloquer(id); const i = file.findIndex(x => x.id === id); if (i >= 0) { const x = file.splice(i, 1)[0]; const s = SPECT.get(x.id); if (s?.entree === x) s.entree = null; majFile(); majD2File(); } }, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, lignesNina: e => ({ appel: appelNina(e), oui: vannePour(e, true), non: vannePour(e, false), feinte: vannePour(e, true, true) }), merciVisuel: (n, c) => ajouterMerci(n, c), verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { verdictTest: e => verdictModele(e), aRaison: aUneRaison, finale: () => ({ actif: TF.actif, tour: TF.tour, vivants: [...TF.vivants.values()].map(p => ({ id: p.id, nom: p.nom })), repondu: [...TF.choix.keys()] }), texteButeur: e => texteButeur({ dit: nomMicro(e) }, 0), equipeAjouter: e => ajouterEquipe(e), equipeTaille: () => EQ.places.length, equipeNumero: () => EQ.n, interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, rythme: () => rythmeMode, setRythme, moteurResume: () => MOTEUR ? { ...MOTEUR.resume(), taille: file.length, rythme: rythmeMode } : { taille: file.length, capacite: 100, rythme: rythmeMode, stats: { doublons: 0, oui: J.admis, non: J.refoules, cadeaux: 0 } }, simuler100, simulerCandidat, simulerNinaDede, simulerCadeauSpontane, bloquer: id => { MOTEUR?.bloquer(id); const i = file.findIndex(x => x.id === id); if (i >= 0) { const x = file.splice(i, 1)[0]; const s = SPECT.get(x.id); if (s?.entree === x) s.entree = null; majFile(); majD2File(); } }, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, lignesNina: e => ({ appel: appelNina(e), oui: vannePour(e, true), non: vannePour(e, false), feinte: vannePour(e, true, true) }), merciVisuel: (n, c) => ajouterMerci(n, c), verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
   reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), reste:resteActuel, prolonger: ms => { if (manche.phase!=='attente') manche.fin += ms; }, finirManche: () => { if (manche.phase==='jeu' || manche.phase==='prolongation') {manche.force=true; manche.fin=Date.now();} }, suspension: () => bloque };
