@@ -714,7 +714,7 @@ function ajouterFile(v, raison, _vip, pays, meta) {
   const e = {
     n: ++compteurId, id: v.id, nom: v.nom, photo: v.photo || '', parle: pseudoParle(v.nom, v.id),
     pays: pays === undefined ? v.pays : pays, raison: note, vip: false,
-    voteForce: !!(meta && meta.vote), t: Date.now(), premier: !(v.essais > 0), forcerAdmis: meta && typeof meta.forcerAdmis === 'boolean' ? meta.forcerAdmis : null
+    voteForce: !!(meta && meta.vote), feinteForce: !!(meta && meta.feinte), t: Date.now(), premier: !(v.essais > 0), forcerAdmis: meta && typeof meta.forcerAdmis === 'boolean' ? meta.forcerAdmis : null
   };
   v.essais = (v.essais || 0) + 1;
   jouerMaintenant();
@@ -1053,7 +1053,7 @@ function merciPour(v, nomCadeau, sinon) {
   const merci = tirer(REPLIQUES.merciNom || ['Merci !']);
   const parle = pseudoParle(v.nom, v.id);
   const nm = nomMicro(v);
-  const micro = nm ? tirer([`Merci pour le cadeau, ${nm} !`, `${nm}, merci ! Dédé, t’as vu ça ?`, `Merci ${nm}, même le coach sourit !`, `Wesh ${nm}, trop gentil, merci !`, `${nm} nous gâte ! Merci, wesh !`]) : 'Merci pour ton cadeau !';
+  const micro = nm ? tirer([`Merci pour le cadeau, ${nm} !`, `${nm}, merci ! Dédé, t’as vu ça ?`, `Merci ${nm}, même le coach sourit !`]) : 'Merci pour ton cadeau !';
   if (!kdo && !sinon) return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)}`, morceaux: [merci], qui: v, micro, expr: 'content' };
   return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)} ${phrase}`, morceaux: [merci, phrase], qui: v, micro, expr: 'content' };
 }
@@ -2068,12 +2068,14 @@ async function traiter(e) {
     if (arrete || finLive===2) return;
     // Petite feinte (environ 1 fiche sur 6, tirée de la même façon pour tout le monde) : Dédé fait mine de dire l'inverse, puis rigole
     let feinte = false;
-    if (!crie && e.tempo !== 'court' && !e.grossier && e.pays && !e.voteFaite && hachage('f' + e.id + ':' + (sv?.essais || 0)) % 6 === 0) {
+    if (!crie && !e.grossier && e.pays && !e.voteFaite && (e.feinteForce || (e.tempo !== 'court' && hachage('f' + e.id + ':' + (sv?.essais || 0)) % 6 === 0))) {
       feinte = true;
-      $('b-texte').textContent = admis ? 'Alors toi… recalé ! Non, attends…' : 'Alors toi… sélectionné ! Non, attends…';
-      expression(admis ? 'fache' : 'joie'); await attendre(1500);
+      // Nina cache la bulle de Dédé quand elle parle : on attend qu'elle ait fini (4 s au plus), puis on affiche vraiment la bulle
+      for (let k = 0; k < 40 && $('micro').classList.contains('on') && !arrete; k++) await attendre(100);
+      bulle(admis ? 'Alors toi… recalé ! Non, attends…' : 'Alors toi… sélectionné ! Non, attends…', false);
+      expression(admis ? 'fache' : 'joie'); await attendre(1700);
       if (arrete || finLive===2) return;
-      $('b-texte').textContent = 'Je rigole ! 😏'; expression('lit'); await attendre(800);
+      bulle('Je rigole ! 😏', false); expression('lit'); await attendre(1000);
       if (arrete || finLive===2) return;
     }
     if (appele) delete optV.qui;
@@ -2908,16 +2910,9 @@ function decouper(t) {
   return out;
 }
 // ---------- Nina : la seule voix qui sait dire n'importe quel prénom ou pseudo (Dédé n'a que des phrases enregistrées).
-// Ton jeune, vannes et petites feintes ; jamais d'insulte, ni de moquerie sur l'origine, la religion, le physique, ni sur un mineur. ----------
-const APPELS_NINA = [
-  (n, p) => `Au tour de ${n} ! ${p}, wesh !`,
-  (n, p) => `${n}, c'est toi ! ${p}, on te regarde !`,
-  (n, p) => `Allez ${n} ! ${p} ! Montre-nous ce que t'as dans le ventre !`,
-  (n, p) => `Wesh ${n} ! ${p} ! Dédé t'attend, sois pas timide !`,
-  (n, p) => `Ouh, ${n} ! ${p} ! Ça sent le talent, ou pas !`
-];
+// Elle annonce chaque personne en une phrase courte. Les vannes après verdict existent mais sont coupées par défaut. Jamais d'insulte, ni de moquerie sur l'origine, la religion, le physique, ni sur un mineur. ----------
 const VANNES_OUI = [
-  n => `${n} dans la place ! Franchement, wesh, je m'y attendais pas !`,
+  n => `${n} dans la place ! Franchement, je m'y attendais pas !`,
   n => `Bravo ${n} ! Dédé a dû avoir un coup de chaud, hein !`,
   n => `${n}, t'as fait fondre le coach, respect !`,
   n => `Sélectionné, ${n} ! Mets tes crampons, on rigole plus !`,
@@ -2925,27 +2920,29 @@ const VANNES_OUI = [
 ];
 const VANNES_NON = [
   n => `Aïe ${n}, c'est pas passé ! Mais reviens, on t'en veut pas !`,
-  n => `Oh ${n}, recalé ! Dédé a pas pitié, wesh !`,
+  n => `Oh ${n}, recalé ! Dédé a pas pitié !`,
   n => `${n}, c'est la loose ! La prochaine fois, un peu plus d'effort !`,
   n => `Pas cette fois, ${n} ! Un tour de vestiaire et on recommence !`,
   n => `Dédé a dit non, ${n} ! Moi je t'aurais pris, hein, mais bon !`
 ];
 const VANNES_FEINTE = [
-  n => `${n}, il t'a bien eu avec sa feinte, wesh !`,
+  n => `${n}, il t'a bien eu avec sa feinte !`,
   n => `Hahaha ${n}, une feinte ! Respire, c'est pour rire !`
 ];
 const choisirNina = (liste, cle) => liste[hachage(cle) % liste.length];
 function appelNina(e) {
+  // Une phrase courte : « Au tour de <pseudo>. <Pays> ! »
   const nm = nomMicro(e), p = e.pays ? PAR_CODE[e.pays] : '';
   if (!nm) return 'Joueur suivant' + (p ? `. ${p}` : '') + ' !';
-  if (!p) return `Au tour de ${nm}, wesh !`;
-  return choisirNina(APPELS_NINA, 'a' + e.id)(nm, p);
+  const de = /^[aàâäeéèêëiîïoôöuùûü]/i.test(nm) ? "d'" : 'de ';
+  return `Au tour ${de}${nm}` + (p ? `. ${p} !` : ' !');
 }
 function vannePour(e, admis, feinte) {
   const nm = nomMicro(e); if (!nm) return '';
   return choisirNina(feinte ? VANNES_FEINTE : admis ? VANNES_OUI : VANNES_NON, (feinte ? 'f' : admis ? 'o' : 'n') + e.id)(nm);
 }
 function lancerVanne(e, admis, feinte) {
+  if (!R.vannesNina) return; // les vannes de Nina après le verdict sont coupées par défaut (réglage vannesNina)
   if (arrete || finLive || !speakerActif() || e.tempo === 'court' || verrouillee() || manche.fin - Date.now() < 4000) return;
   const t = vannePour(e, admis, feinte); if (!t) return;
   direMicro(t, false, null, null, null, 'ambiance', { validite: 900, max: 5500 });

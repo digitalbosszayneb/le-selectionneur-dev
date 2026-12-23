@@ -42,7 +42,7 @@
     #ap-barre b{flex:1;min-width:0;font-size:12px}
     #ap-barre button{border:0;border-radius:11px;padding:11px 9px;font:900 13px/1 -apple-system,Arial,sans-serif;color:#fff;touch-action:manipulation;background:#2b3a5c}
     #ap-barre button:disabled{opacity:.4}
-    #ap-vote{background:#7c3aed !important}#ap-allo{background:#15803d !important}#ap-kdo{background:#a21caf !important}
+    #ap-vote{background:#7c3aed !important}#ap-allo{background:#15803d !important}#ap-kdo{background:#a21caf !important}#ap-feinte{background:#b45309 !important}
     #ap-depart{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;
       background:linear-gradient(180deg,#0b1d3a,#050b1a);color:#fff;font:600 17px/1.4 -apple-system,Arial,sans-serif}
     #ap-depart h2{margin:0;font:900 28px/1.1 -apple-system,Arial,sans-serif}
@@ -65,6 +65,12 @@
     if (!demarre) return;
     const f = jeu().file;
     if (f.length) f[0].voteForce = true; else ajouter({ vote: true });
+  }
+  // Demande une feinte pour la prochaine fiche (la vraie règle en tire une environ une fois sur six quand la file est courte)
+  function feinte() {
+    if (!demarre) return;
+    const f = jeu().file;
+    if (f.length) f[0].feinteForce = true; else ajouter({ feinte: true });
   }
   function allo() {
     if (!demarre) return;
@@ -91,11 +97,12 @@
   }
   function barre() {
     const d = document.createElement('div'); d.id = 'ap-barre';
-    d.innerHTML = '<b>Aperçu privé</b><button id="ap-plus" type="button">👥 +1</button><button id="ap-vote" type="button">🗳 Vote</button><button id="ap-allo" type="button">📣 Allô</button><button id="ap-kdo" type="button">🎁 Merci</button>';
+    d.innerHTML = '<b>Aperçu privé</b><button id="ap-plus" type="button">👥 +1</button><button id="ap-vote" type="button">🗳 Vote</button><button id="ap-allo" type="button">📣 Allô</button><button id="ap-feinte" type="button">🎭 Feinte</button><button id="ap-kdo" type="button">🎁 Merci</button>';
     document.body.appendChild(d);
     $('ap-plus').addEventListener('click', plus);
     $('ap-vote').addEventListener('click', vote);
     $('ap-allo').addEventListener('click', allo);
+    $('ap-feinte').addEventListener('click', feinte);
     $('ap-kdo').addEventListener('click', merci);
     // La file reste toujours un peu remplie, comme dans un vrai live chargé
     setInterval(() => { if (demarre && rang < CANDIDATS.length && jeu().file.length < 3) ajouter(); }, 3500);
@@ -115,6 +122,6 @@
       setTimeout(() => { try { jeu().merciVisuel('Mia', 'Rose'); jeu().merciVisuel('ww.34k', 'Donut'); } catch (e) { /* rien */ } }, 2600);
     });
   }
-  window.APERCU_API = { plus, vote, allo, merci, candidats: CANDIDATS.length, liste: CANDIDATS };
+  window.APERCU_API = { plus, vote, allo, feinte, merci, candidats: CANDIDATS.length, liste: CANDIDATS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', depart); else depart();
 })();

@@ -506,3 +506,6 @@ body.v2 #v2ntag{height:17px;font-size:9px;padding:0 7px}
 body.v2 #v2ntag i{font-size:7px}
 body.v2 #bulle,body.v2 #micro{left:330px;width:712px;max-width:712px}
 #d2-tunnel span{top:14px;left:70px}
+
+/* Aperçu de développement : écran épuré (le code du tableau et de la bande reste dans le jeu) */
+html.apercu #jb{display:none !important}

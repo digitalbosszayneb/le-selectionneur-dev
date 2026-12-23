@@ -33,3 +33,9 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - `node tests/selection.cjs` 5/5. Session de 200 s sur l'aperçu construit : avant correction, 404 sur les drapeaux (dz, it…), 23 phrases de Nina non enregistrées, pseudo « …_1 » prononcé ; après : 80 phrases de Nina jouées, 0 manquante (hors un cas corrigé ensuite), 0 erreur de page, 0 fichier manquant, 0 blocage de plus de 30 s, 0 doublon dans la file ; contrôle final 70 s : 28 phrases, 0 manquante.
 - Non testé : iPhone (taille réelle, son), vannes et feintes avec de vrais spectateurs, prononciation de « ouèche » à l'oreille (je ne peux pas écouter), timbre de Nina.
 
+## Étape 1 septies · résultats réels (Chromium Linux 430×932, pas d'iPhone)
+- `node tests/selection.cjs` : 5/5.
+- Feinte forcée : 23 relevés pendant « Non, attends… / Je rigole ! » : aucun tampon, aucune carte verdict, aucun ✓/✕ ; ensuite tampon « oui on » et carte « etat-oui ». Bulle de Dédé visible pendant la feinte (opacité 1, visible) après correction (avant : cachée).
+- Session finale 100 s sur l'aperçu construit (240 fichiers) en cliquant Feinte, Allô, Vote, Merci, +1 : 0 erreur de page, 0 fichier 404, 0 phrase de Nina non enregistrée, Nina dit une seule phrase courte par passage (5 passages), « wesh » : 0. `#jb` en display none ; bande de pubs absente à l'écran.
+- Non testé : iPhone, son réel (je ne peux pas écouter), vrais spectateurs, feinte avec la voix de Dédé (texte seulement), vannes de Nina (coupées).
+

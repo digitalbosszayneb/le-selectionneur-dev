@@ -72,6 +72,9 @@ if (fs.existsSync(path.join(dn, 'index.json'))) {
   fichiers.add('nina/index.js');
 }
 
+// Aperçu seulement : la bande de publicités peinte dans l'image du stade est remplacée par une barrière unie (copie de l'aperçu, pas l'image du jeu)
+try { require('child_process').execFileSync('python3', [path.join(__dirname, 'effacer-pub.py'), path.join(racine, 'v2/stade.webp'), path.join(sortie, 'v2/stade.webp')]); } catch (e) { console.warn('bande de publicités non effacée :', e.message.slice(0, 80)); }
+
 // Page : même jeu, réglages semés (aucune connexion, pas de démo, pas de Piper), stockage en mémoire si le cadre le refuse.
 const REGLAGES = { demo: false, source: 'tikfinity', ws: 'ws://localhost:1/', speaker: true, voix: true };
 const amorce = `<script>window.APERCU=true;(function(){function mem(){var d={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}
