@@ -46,3 +46,8 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Aperçu reconstruit : 241 fichiers, 0 erreur, Nina 6 passages en une phrase courte, « wesh » 0.
 - Non testé : écoute humaine des corrections, photo de profil réelle, cadeaux réels, nouvelles voix jeunes (en cours).
 
+## Étape 2 · équipe de la soirée (Chromium Linux 430×932, pas d'iPhone)
+- Aperçu reconstruit (246 fichiers) : départ 1 place, bouton ⚽ 10/11 → 11/11, bannière « ÉQUIPE N°1 COMPLÈTE ! COUP D'ENVOI » affichée, puis équipe n°2 à 0/11 ; 0 doublon de pseudo, 0 erreur de page, 0 fichier manquant.
+- Corrigé en testant : l'ancien écran géant `#magie` s'affichait mal dans la mise en page v2 (décalé hors cadre) ; remplacé par `#d2-kick`.
+- Non testé : équipes complètes par le jeu seul pendant un long live (taux 50 % ⇒ environ 22 passages par équipe), photo de profil réelle sur les maillots, lisibilité des pseudos sur iPhone (22 px de police dans une scène de 1080 px), recouvrement par l'interface TikTok en bas (le tableau est entre y 1398 et 1750).
+

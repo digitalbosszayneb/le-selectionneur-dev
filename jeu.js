@@ -1475,6 +1475,7 @@ async function boucle() {
     // Hors événement jouable en cours, une fiche passe avant tout le reste.
     actualiserTerrain();
     if (ALLO.en.length && Date.now() >= ALLO.t0 && finLive!==2) { await gagAllo(); continue; } // « Allô coach ! » : seulement entre deux fiches
+    if (EQ.places.length >= EQ_TAILLE && !EQ.coup && finLive!==2) { await coupDEnvoi(); continue; } // l'équipe est complète : coup d'envoi, puis nouvelle équipe
     if (file.length && finLive!==2 && !annonces[0]?.demoForce) {
       calme=0;
       const e=file.shift();
@@ -1944,6 +1945,73 @@ function majCompteurs() {
   if (n.textContent !== r) n.textContent = r;
 }
 setInterval(majCompteurs, 600);
+// ---------- ÉQUIPE DE LA SOIRÉE : le but du jeu. Chaque SÉLECTIONNÉ prend un maillot (pseudo + photo) ; à 11, coup d'envoi, puis nouvelle équipe.
+// Pays, cadeaux, likes : aucun effet ici. On entre dans l'équipe seulement parce que Dédé a dit SÉLECTIONNÉ.
+const EQ_TAILLE = 11;
+const EQ = { n: 1, places: [], coup: false };
+function initEquipe() {
+  const g = $('d2-eq-grid'); if (!g || g.dataset.pret) return;
+  g.dataset.pret = '1';
+  for (let i = 0; i < EQ_TAILLE; i++) {
+    const c = document.createElement('div'); c.className = 'eq-s';
+    c.innerHTML = '<div class="eq-p"><span>' + (i + 1) + '</span></div><div class="eq-nm"></div>';
+    g.appendChild(c);
+  }
+  const b = document.createElement('div'); b.className = 'eq-s eq-ball';
+  b.innerHTML = '<div class="eq-p">⚽</div><div class="eq-nm"></div>';
+  g.appendChild(b);
+}
+function remplirPlace(i, p, neuf) {
+  const c = $('d2-eq-grid')?.children[i]; if (!c) return;
+  const z = c.querySelector('.eq-p'); z.innerHTML = '';
+  const h = hachage(p.id);
+  c.style.setProperty('--mc', ['#d62839', '#1f7a4d', '#2563eb', '#f59e0b', '#7c3aed', '#0ea5a4'][(h >> 6) % 6]);
+  c.classList.add('plein'); c.classList.toggle('neuf', !!neuf);
+  if (p.photo) {
+    const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.decoding = 'async';
+    im.onerror = () => { z.querySelector('img')?.remove(); z.insertAdjacentHTML('afterbegin', avatarSVG(p.id)); };
+    im.src = p.photo; z.appendChild(im);
+  } else z.innerHTML = avatarSVG(p.id);
+  z.insertAdjacentHTML('beforeend', '<i>' + (i + 1) + '</i>');
+  c.querySelector('.eq-nm').textContent = p.nom;
+}
+function majEnteteEquipe() {
+  const k = EQ.places.length, eq = $('d2-equipe'); if (!eq) return;
+  $('eq-k').textContent = k;
+  $('d2-eq-t').textContent = k === EQ_TAILLE - 1 ? 'DERNIÈRE PLACE !' : 'ÉQUIPE N°' + EQ.n;
+  eq.classList.toggle('derniere', k === EQ_TAILLE - 1);
+}
+function ajouterEquipe(e) {
+  initEquipe();
+  if (!e || EQ.coup || EQ.places.length >= EQ_TAILLE || EQ.places.some(p => p.id === e.id)) return false;
+  const p = { id: e.id, nom: String(e.nom || e.id).replace(/^@/, '').slice(0, 14), photo: e.photo || '' };
+  EQ.places.push(p);
+  remplirPlace(EQ.places.length - 1, p, true);
+  majEnteteEquipe();
+  return true;
+}
+async function coupDEnvoi() {
+  EQ.coup = true;
+  const n = EQ.n;
+  try {
+    $('d2-equipe')?.classList.add('complete'); $('d2-eq-t').textContent = 'ÉQUIPE N°' + n + ' COMPLÈTE !';
+    const k = $('d2-kick');
+    if (k) { k.querySelector('.k2').textContent = 'ÉQUIPE N°' + n + ' COMPLÈTE !'; k.classList.remove('on'); void k.offsetWidth; k.classList.add('on'); setTimeout(() => k.classList.remove('on'), 5600); }
+    son('sifflet'); son('fanfare'); confettis(90); danser(); expression('joie');
+    // Nina félicite (on n'attend jamais plus de 7 s : la file repart même si la voix traîne)
+    await Promise.race([speakerineDit('L\'équipe numéro ' + n + ' est complète. Bravo aux onze !', false).catch(() => 0), attendre(7000)]);
+    await attendre(1200);
+  } finally {
+    EQ.n++; EQ.places = [];
+    const g = $('d2-eq-grid');
+    if (g) { delete g.dataset.pret; g.innerHTML = ''; }
+    initEquipe();
+    $('d2-equipe')?.classList.remove('complete');
+    majEnteteEquipe();
+    EQ.coup = false;
+  }
+}
+document.addEventListener('DOMContentLoaded', initEquipe);
 // ---------- « Allô coach ! » : un petit gag gratuit entre deux candidats, jamais pendant un verdict ----------
 const ALLO = { en: [], t0: 0, actif: false, dernier: new Map() };
 const REG_ALLO = /\ba+l+o+h*\s*(le\s+)?(coach|dede|selectionneur)\b/;
@@ -2130,6 +2198,7 @@ async function traiter(e) {
     const pointsAvant=J.joueurs[e.id]?.pts||0;
     if (admis) {
       J.admis++;
+      setTimeout(() => { if (!arrete) ajouterEquipe(e); }, 900); // le maillot apparaît quand la personne entre dans le tunnel
       if (e.pays) ajouterPoints(e.pays, 10, undefined, e, 'selection');
       ouvrirBarriere(2200);
       son('admis');
@@ -3900,7 +3969,7 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests et la régie privée
-window.SELECTION = { verdictTest: e => verdictModele(e), interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, rythme: () => rythmeMode, setRythme, moteurResume: () => MOTEUR ? { ...MOTEUR.resume(), taille: file.length, rythme: rythmeMode } : { taille: file.length, capacite: 100, rythme: rythmeMode, stats: { doublons: 0, oui: J.admis, non: J.refoules, cadeaux: 0 } }, simuler100, simulerCandidat, simulerNinaDede, simulerCadeauSpontane, bloquer: id => { MOTEUR?.bloquer(id); const i = file.findIndex(x => x.id === id); if (i >= 0) { const x = file.splice(i, 1)[0]; const s = SPECT.get(x.id); if (s?.entree === x) s.entree = null; majFile(); majD2File(); } }, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, lignesNina: e => ({ appel: appelNina(e), oui: vannePour(e, true), non: vannePour(e, false), feinte: vannePour(e, true, true) }), merciVisuel: (n, c) => ajouterMerci(n, c), verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { verdictTest: e => verdictModele(e), equipeAjouter: e => ajouterEquipe(e), equipeTaille: () => EQ.places.length, equipeNumero: () => EQ.n, interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, rythme: () => rythmeMode, setRythme, moteurResume: () => MOTEUR ? { ...MOTEUR.resume(), taille: file.length, rythme: rythmeMode } : { taille: file.length, capacite: 100, rythme: rythmeMode, stats: { doublons: 0, oui: J.admis, non: J.refoules, cadeaux: 0 } }, simuler100, simulerCandidat, simulerNinaDede, simulerCadeauSpontane, bloquer: id => { MOTEUR?.bloquer(id); const i = file.findIndex(x => x.id === id); if (i >= 0) { const x = file.splice(i, 1)[0]; const s = SPECT.get(x.id); if (s?.entree === x) s.entree = null; majFile(); majD2File(); } }, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, lignesNina: e => ({ appel: appelNina(e), oui: vannePour(e, true), non: vannePour(e, false), feinte: vannePour(e, true, true) }), merciVisuel: (n, c) => ajouterMerci(n, c), verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
   reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), reste:resteActuel, prolonger: ms => { if (manche.phase!=='attente') manche.fin += ms; }, finirManche: () => { if (manche.phase==='jeu' || manche.phase==='prolongation') {manche.force=true; manche.fin=Date.now();} }, suspension: () => bloque };

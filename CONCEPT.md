@@ -1,31 +1,39 @@
 # Concept — LE SÉLECTIONNEUR (version simple)
 
-**En une phrase** : tu écris ton pays et ta raison dans le chat du live, tu passes devant le coach Dédé, il te dit SÉLECTIONNÉ ou RECALÉ, et ton pays marque des points si tu es pris.
+**En une phrase** : tu écris ton pays et ta raison dans le chat du live, tu passes devant le coach Dédé, il te dit SÉLECTIONNÉ ou RECALÉ. Si tu es pris, tu gagnes un maillot dans l'**équipe de la soirée**. Quand les 11 maillots sont pris : coup d'envoi, puis une nouvelle équipe commence.
 
-## Ce que fait un spectateur
-1. Il écrit son pays (ou son drapeau) et une raison courte : « Sénégal, je cours plus vite que mon ombre ».
-2. Il entre dans la file : on voit son petit joueur, son pseudo et son drapeau.
-3. Quand c'est son tour, sa **fiche** s'affiche (photo de profil, pseudo, pays, sa phrase). Nina l'annonce en une phrase. Dédé répond **à ce qu'il a écrit**.
-4. Verdict avec gros tampon. Pris : il entre dans le tunnel. Recalé : il repart.
+## Le but (choisi le 23/12/2026)
+- **Pour le spectateur** : être sélectionné et voir son pseudo + sa photo sur un maillot de l'équipe. L'équipe n'est jamais finie : dès qu'elle est complète, une nouvelle équipe démarre.
+- **Pour l'animatrice** : un live qui avance tout seul, avec une progression visible (7/11, « dernière place ! », coup d'envoi) et des moments forts à commenter.
+- Le pays sert d'identité (drapeau sur la fiche), **pas de points par pays** : le tableau « Match 1 » est masqué dans l'aperçu et ne compte plus pour le but.
 
-## Le but
-- **Pour le spectateur** : être sélectionné, et faire gagner son pays. Chaque personne sélectionnée rapporte 10 points à son pays ; à la fin de la manche, le pays en tête gagne (c'est le tableau « Match 1 » du jeu complet).
-- Dans l'aperçu de développement, ce tableau est **masqué sur demande** : le but n'y est donc plus visible. Une version légère (3 pays seulement) est proposée mais pas encore faite.
-- **Pour toi (animatrice)** : un live où il se passe toujours quelque chose, sans rien gérer à la main (Dédé et Nina parlent seuls).
+## Déroulé pour une personne
+1. Elle écrit son pays (ou son drapeau) et une raison courte : « Sénégal, je cours plus vite que mon ombre ».
+2. Elle entre dans la file : petit joueur, pseudo, drapeau.
+3. À son tour : fiche (photo, pseudo, pays, sa phrase). Nina l'annonce en une phrase. Dédé répond à ce qu'elle a écrit (jamais à côté).
+4. Verdict + gros tampon. Pris : elle entre dans le tunnel et son maillot apparaît dans l'équipe. Recalé : elle repart.
+5. Petits événements : vote du chat (OUI / NON), « Allô coach ! », feinte de Dédé (gros tampon seulement pour le vrai verdict).
 
-## Règles qui ne bougent pas
-- Mêmes règles pour tous les pays, aucune exception.
-- Les cadeaux, likes et abonnements ne donnent **aucun avantage** : ni file, ni verdict, ni victoire.
-- On ne demande jamais de cadeau et on ne promet rien en échange.
+## Pourquoi les gens restent et écrivent
+Être vu (pseudo, photo, prénom dit par Nina), être pris ou recalé avec humour, voir l'équipe se remplir (progression + dernière place + coup d'envoi), pouvoir voter, et des gags qui changent. Rien de tout ça ne dépend d'un cadeau.
 
-## Cadeaux
-- Quand TikTok signale un cadeau, une plaque « REÇUS CE SOIR » apparaît (nom du cadeau, nombre reçu, « merci pseudo ! ») et Nina remercie en citant le pseudo. C'est tout.
-- Aucune plaque pour un cadeau qui n'est pas arrivé.
+## Cadeaux (règles du projet)
+- Un cadeau ne change **rien** : ni la file, ni le verdict, ni l'entrée dans l'équipe, ni la victoire. Pas de points, pas de priorité, pas de promesse en échange.
+- On ne demande jamais de cadeau (pas de catalogue, pas de pression, pas de classement des dépenses). Les plaques « REÇUS CE SOIR » montrent seulement ce qui est arrivé, dans l'ordre d'arrivée.
+- Quand un cadeau arrive : une plaque (nom du cadeau, nombre, « merci pseudo ! ») et un merci de Nina avec le pseudo. Un merci ponctuel après réception est autorisé.
+- Ce qui peut faire venir des cadeaux **sans les demander** : un live agréable où les gens se sentent vus, la présence de l'animatrice qui répond au chat, la régularité, les moments forts (équipe complète). Le jeu ne peut pas « provoquer » les cadeaux : ce serait de la sollicitation mécanique.
+- TikTok signale un risque de démonétisation pour les émissions presque entièrement automatiques, en boucle ou qui sollicitent mécaniquement. L'animatrice doit être présente et réagir ; les voix de synthèse sont à étiqueter ; on ne lit pas les messages bruts. Voir TIKTOK_COMPLIANCE.md.
 
 ## Photo de profil
-- Prise dans les données TikTok du commentaire (`profilePictureUrl`) et affichée dans la fiche. Si TikTok ne la donne pas ou si elle ne charge pas : avatar dessiné.
-- Dans l'aperçu privé, les spectateurs sont fictifs : avatars dessinés. Le test avec une vraie photo reste à faire en vrai live.
+- Prise dans les données TikTok du commentaire et affichée dans la fiche et sur le maillot de l'équipe. Si TikTok ne la donne pas ou si elle ne charge pas : avatar dessiné.
+- Dans l'aperçu privé les spectateurs sont fictifs : avatars dessinés. À tester en vrai live.
 
 ## Les voix
-- **Dédé** : phrases enregistrées (voix fabriquée en local, gratuite). Il ne peut pas dire un pseudo. Chaque réplique ne reprend que ce que la personne a écrit (sinon il répond à côté et la réplique est écartée).
-- **Nina** : voix Piper, la seule voix française gratuite disponible. Elle peut dire n'importe quel pseudo. Prononciations corrigées : coach, live, crush, fit, vibe…
+- **Dédé** : phrases enregistrées (voix fabriquée en local, gratuite), il ne peut pas dire un pseudo. Chaque réplique ne reprend que ce que la personne a écrit.
+- **Nina** : voix Piper, seule voix française gratuite disponible ; elle peut dire n'importe quel pseudo. Une phrase courte par passage.
+
+## Pas encore fait / à décider
+- Test sur iPhone et en vrai live TikTok (photo, cadeaux, vote, gestion de la file).
+- Taux de sélectionnés (réglé à 50 % par défaut) : à ajuster pour que l'équipe se remplisse à un bon rythme.
+- Écran de fin de soirée (récapitulatif des équipes), maillots d'équipe sur un vrai terrain dessiné.
+- Voix plus jeunes de Dédé (fabrication en cours, validation du ton demandée).

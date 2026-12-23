@@ -71,3 +71,11 @@ Retours après l'écoute : Dédé répondait « le bus a un moteur » à quelqu'
 - **Nina** : `coach` → « cotche », `fit` → « fitte », `vibe` → « vaïbe », `corner` → « korneur » (speaker.js). Vérifié par transcription automatique : « coach » était compris « code », avec « cotche » il est compris « coach ». Six phrases réenregistrées.
 - **CONCEPT.md** ajouté : principe, but, cadeaux, photo, voix, en version simple.
 
+## Étape 2 · le but du jeu : l'équipe de la soirée (23/12/2026)
+Retour : « il n'y a pas de but dans le jeu… je vais peut-être laisser tomber le foot et les pays ». Choix de Zayneb parmi 3 propositions : **L'équipe de la soirée (foot gardé)**.
+- Tableau `#d2-equipe` (index.html, v2/v2.css) : « ÉQUIPE N°n · k / 11 », 11 places (photo ou avatar, pseudo, numéro), un ballon qui s'allume à 11. Compteurs Sélectionnés / Recalés déplacés dans l'en-tête du tableau.
+- jeu.js : `EQ`, `ajouterEquipe(e)` (appelé 0,9 s après chaque SÉLECTIONNÉ, jamais deux fois la même personne), `coupDEnvoi()` (bannière `#d2-kick`, sifflet, fanfare, confettis, Dédé danse, Nina félicite, puis nouvelle équipe), pause de la file à 11 (porte dans `boucle`). « DERNIÈRE PLACE ! » à 10/11. Aucun effet de pays, cadeau, like.
+- `#d2-file` (file équitable détaillée du jeu complet) descendue sous le tableau (top 1772). Les points par pays existent toujours dans le code mais ne sont plus le but.
+- Aperçu : bouton « ⚽ 10/11 » (remplit l'équipe avec des faux joueurs d'aperçu et rend le prochain candidat sûr d'être pris), cadre vide du haut effacé, explication de départ mise à jour (5 étapes). 5 phrases de Nina enregistrées pour le coup d'envoi (équipes 1 à 5).
+- CONCEPT.md réécrit : but, déroulé, motivation, règles cadeaux (sources dans TIKTOK_COMPLIANCE.md), photo, voix, reste à faire.
+

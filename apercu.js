@@ -37,12 +37,12 @@
   const css = document.createElement('style');
   css.textContent = `
     html.apercu #reglages, html.apercu #arret-jeu, html.apercu #bandeau { display:none !important }
-    #ap-barre{position:fixed;left:0;right:0;top:0;z-index:99998;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;
+    #ap-barre{position:fixed;left:0;right:0;top:0;z-index:99998;display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;
       background:#050b1a;color:#cfe4ff;font:700 12px/1.2 -apple-system,Arial,sans-serif}
     #ap-barre b{flex:1;min-width:0;font-size:12px}
-    #ap-barre button{border:0;border-radius:11px;padding:11px 9px;font:900 13px/1 -apple-system,Arial,sans-serif;color:#fff;touch-action:manipulation;background:#2b3a5c}
+    #ap-barre button{border:0;border-radius:11px;padding:10px 6px;font:900 12px/1 -apple-system,Arial,sans-serif;color:#fff;touch-action:manipulation;background:#2b3a5c}
     #ap-barre button:disabled{opacity:.4}
-    #ap-vote{background:#7c3aed !important}#ap-allo{background:#15803d !important}#ap-kdo{background:#a21caf !important}#ap-feinte{background:#b45309 !important}
+    #ap-vote{background:#7c3aed !important}#ap-allo{background:#15803d !important}#ap-kdo{background:#a21caf !important}#ap-feinte{background:#b45309 !important}#ap-eq{background:#0e7490 !important}
     #ap-depart{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;
       background:linear-gradient(180deg,#0b1d3a,#050b1a);color:#fff;font:600 17px/1.4 -apple-system,Arial,sans-serif}
     #ap-depart h2{margin:0;font:900 28px/1.1 -apple-system,Arial,sans-serif}
@@ -72,6 +72,14 @@
     const f = jeu().file;
     if (f.length) f[0].feinteForce = true; else ajouter({ feinte: true });
   }
+  // Raccourci d'aperçu : remplit l'équipe jusqu'à 10 places (avec des faux joueurs d'aperçu) et rend le prochain candidat sûr d'être pris, pour voir le coup d'envoi tout de suite
+  function equipe() {
+    if (!demarre) return;
+    const S = jeu();
+    for (let i = 0; S.equipeTaille() < 10 && i < CANDIDATS.length; i++) S.equipeAjouter({ id: 'eq_' + CANDIDATS[i].id, nom: CANDIDATS[CANDIDATS.length - 1 - i].id });
+    const f = S.file;
+    if (f.length) f[0].forcerAdmis = true; else ajouter({ forcerAdmis: true });
+  }
   function allo() {
     if (!demarre) return;
     const noms = [['coach_fan', 'Maëlys'], ['dedefan', 'Ryad'], ['anais_92', 'Anaïs']], q = noms[compteur++ % noms.length];
@@ -97,12 +105,13 @@
   }
   function barre() {
     const d = document.createElement('div'); d.id = 'ap-barre';
-    d.innerHTML = '<b>Aperçu privé</b><button id="ap-plus" type="button">👥 +1</button><button id="ap-vote" type="button">🗳 Vote</button><button id="ap-allo" type="button">📣 Allô</button><button id="ap-feinte" type="button">🎭 Feinte</button><button id="ap-kdo" type="button">🎁 Merci</button>';
+    d.innerHTML = '<b>Aperçu</b><button id="ap-plus" type="button">👥 +1</button><button id="ap-vote" type="button">🗳 Vote</button><button id="ap-allo" type="button">📣 Allô</button><button id="ap-feinte" type="button">🎭 Feinte</button><button id="ap-eq" type="button">⚽ 10/11</button><button id="ap-kdo" type="button">🎁 Merci</button>';
     document.body.appendChild(d);
     $('ap-plus').addEventListener('click', plus);
     $('ap-vote').addEventListener('click', vote);
     $('ap-allo').addEventListener('click', allo);
     $('ap-feinte').addEventListener('click', feinte);
+    $('ap-eq').addEventListener('click', equipe);
     $('ap-kdo').addEventListener('click', merci);
     // La file reste toujours un peu remplie, comme dans un vrai live chargé
     setInterval(() => { if (demarre && rang < CANDIDATS.length && jeu().file.length < 3) ajouter(); }, 3500);
@@ -110,7 +119,7 @@
   }
   function depart() {
     const d = document.createElement('div'); d.id = 'ap-depart';
-    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne attend dans la file.<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel. ✕ RECALÉ : elle repart.<br><span style="color:#9ab6dc">Boutons : « Allô » = gag, « Merci » = cadeau reçu (aucun effet sur le jeu).</span></div>' +
+    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne attend dans la file.<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel et prend un maillot dans l’<b>équipe de la soirée</b>. ✕ RECALÉ : elle repart.<br><b>5.</b> À 11 maillots : coup d’envoi, puis une nouvelle équipe. C’est le but du jeu.<br><span style="color:#9ab6dc">Boutons : « ⚽ 10/11 » = remplit l’équipe pour voir le coup d’envoi, « Allô » = gag, « Merci » = cadeau reçu (aucun effet sur le jeu).</span></div>' +
       '<button id="ap-go" type="button">▶ Lancer la scène</button><small>Mets le volume et la sonnerie de l’iPhone (interrupteur sur le côté). Rien n’est envoyé, rien n’est publié. Faux joueurs et faux cadeaux : seulement dans cet aperçu.</small>';
     document.body.appendChild(d);
     $('ap-go').addEventListener('click', () => {
@@ -122,6 +131,6 @@
       setTimeout(() => { try { jeu().merciVisuel('Mia', 'Rose'); jeu().merciVisuel('ww.34k', 'Donut'); } catch (e) { /* rien */ } }, 2600);
     });
   }
-  window.APERCU_API = { plus, vote, allo, feinte, merci, candidats: CANDIDATS.length, liste: CANDIDATS };
+  window.APERCU_API = { plus, vote, allo, feinte, equipe, merci, candidats: CANDIDATS.length, liste: CANDIDATS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', depart); else depart();
 })();
