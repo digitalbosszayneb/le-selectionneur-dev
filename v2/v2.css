@@ -449,13 +449,15 @@ body.v2 #d2-queue{display:block;position:absolute;left:0;top:560px;width:430px;h
 .qn{position:absolute;left:50%;top:228px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;font:800 28px/1 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#fff;background:#0b1224e6;border:2px solid #ffffff44;border-radius:12px;padding:5px 11px;max-width:260px;box-shadow:0 4px 12px #0009}
 .qn img{width:40px;height:28px;object-fit:cover;border-radius:3px;flex:none}
 .qn span{overflow:hidden;text-overflow:ellipsis}
-body.v2 #d2-merci{display:block;position:absolute;right:24px;top:560px;width:226px;z-index:21;pointer-events:none}
+body.v2 #d2-merci{display:block;position:absolute;right:20px;top:560px;width:262px;z-index:21;pointer-events:none}
 #d2-merci-t{font:900 22px/1 -apple-system,Arial,sans-serif;letter-spacing:2px;color:#ff9fb0;text-align:center;margin:0 0 8px;text-shadow:0 2px 6px #000}
+#d2-merci:not(.on){visibility:hidden}
 .pl{position:relative;display:flex;align-items:center;gap:8px;height:78px;margin-bottom:7px;padding:6px 10px 6px 8px;border-radius:16px;background:linear-gradient(180deg,#4b1a78,#2a0f4e);border:3px solid #ffc83a;box-shadow:0 6px 14px #000a}
 .pl-i{width:54px;height:54px;flex:none}.pl-i svg{width:100%;height:100%}
-.pl-t{flex:1;min-width:0;font:900 24px/1.05 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#fff;text-transform:uppercase}
+.pl-t{flex:1;min-width:0;font:900 22px/1.05 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#fff;text-transform:uppercase}
+.pl-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-t i{display:block;font:700 17px/1.1 -apple-system,Arial,sans-serif;color:#ffc7d2;text-transform:none;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:19px}
-.pl-n{font:900 30px/1 -apple-system,Arial,sans-serif;color:#ffd84a}
+.pl-n{font:900 28px/1 -apple-system,Arial,sans-serif;color:#ffd84a}
 .pl.flash{animation:plflash 1.1s ease-out 2;border-color:#fff}
 @keyframes plflash{0%{transform:scale(1)}30%{transform:scale(1.1);box-shadow:0 0 30px #ffd84a}100%{transform:scale(1)}}
 #d2-cpt,#d2-allo-pill,#d2-allo{display:none}

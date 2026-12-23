@@ -1863,32 +1863,30 @@ function iconeCadeau(nom) {
   if (/galaxie|univers|lion|etoile|star/.test(n)) return ICONES_CADEAU.etoile;
   return ICONES_CADEAU.boite;
 }
-// Plaques « reçus ce soir » : on compte seulement ce qui est arrivé. Ni prix, ni pouvoir, ni « envoie X pour obtenir Y ».
-const PLAQUES = [['rose', 'ROSE'], ['donut', 'DONUT'], ['coeur', 'CŒUR'], ['autres', 'AUTRES']];
-const KDO = { rose: 0, donut: 0, coeur: 0, autres: 0 };
-function typeCadeau(nom) {
-  const n = norm(nom);
-  if (/rose|fleur/.test(n)) return 'rose';
-  if (/donut|beignet/.test(n)) return 'donut';
-  if (/coeur|heart|doigts/.test(n)) return 'coeur';
-  return 'autres';
-}
-function bâtirPlaques() {
-  const l = $('d2-plaques'); if (!l || l.children.length) return;
-  for (const [k, nom] of PLAQUES) {
-    const p = document.createElement('div'); p.className = 'pl'; p.dataset.k = k;
-    p.innerHTML = '<div class="pl-i">' + ICONES_CADEAU[k === 'autres' ? 'boite' : k] + '</div><div class="pl-t"><b>' + nom + '</b><i></i></div><div class="pl-n">×0</div>';
-    l.appendChild(p);
-  }
-}
+// Cadeaux reçus ce soir : une plaque seulement pour ce qui est VRAIMENT arrivé (nom du cadeau, nombre reçu, dernier merci).
+// Pas de case vide, pas de menu, ni prix, ni pouvoir, ni « envoie X pour obtenir Y ». Les 4 plus récents restent affichés.
+const KDO = new Map();
 function ajouterMerci(nom, cadeau) {
-  bâtirPlaques();
-  const k = typeCadeau(cadeau); KDO[k]++;
-  const p = document.querySelector('#d2-plaques .pl[data-k="' + k + '"]'); if (!p) return;
-  p.querySelector('.pl-n').textContent = '×' + KDO[k];
-  const i = p.querySelector('i'); i.textContent = 'merci ' + String(nom).replace(/^@/, '').slice(0, 14) + ' !';
-  p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
-  clearTimeout(p._t); p._t = setTimeout(() => { i.textContent = ''; p.classList.remove('flash'); }, 9000);
+  const l = $('d2-plaques'); if (!l) return;
+  const cle = norm(cadeau).replace(/[^a-z0-9]/g, '').slice(0, 20) || 'cadeau';
+  const qui = String(nom).replace(/^@/, '').slice(0, 14);
+  let k = KDO.get(cle);
+  if (!k) {
+    const el = document.createElement('div'); el.className = 'pl';
+    el.innerHTML = '<div class="pl-i">' + iconeCadeau(cadeau) + '</div><div class="pl-t"><b></b><i></i></div><div class="pl-n"></div>';
+    el.querySelector('b').textContent = String(cadeau).slice(0, 14);
+    k = { n: 0, el }; KDO.set(cle, k);
+  }
+  k.n++;
+  k.el.querySelector('.pl-n').textContent = '×' + k.n;
+  k.el.querySelector('i').textContent = 'merci ' + qui + ' !';
+  l.prepend(k.el);
+  while (l.children.length > 4) {
+    const vieux = l.lastElementChild; vieux.remove();
+    for (const [c, v] of KDO) if (v.el === vieux) KDO.delete(c);
+  }
+  $('d2-merci').classList.add('on');
+  k.el.classList.remove('flash'); void k.el.offsetWidth; k.el.classList.add('flash');
 }
 function majCompteurs() {
   const o = $('cpt-o'), n = $('cpt-n'); if (!o || !n) return;
