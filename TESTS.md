@@ -58,3 +58,7 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Session de 100 s sur l'aperçu : voir `TESTS.md` ci-dessus (0 erreur, 0 phrase de Nina non enregistrée) ; `node tests/selection.cjs` 5/5.
 - Non testé : iPhone, pseudos réels TikTok (noms très longs ou en emojis dits par Nina), photo réelle sur le maillot et en grand pour le buteur, taux de faux positifs de `estRaison` sur un vrai chat (messages qui ne sont pas des candidatures mais passent le filtre).
 
+## Étape 4 · bruits de fin des voix (analyse numérique, pas d'écoute humaine)
+- Mesure sur les 106 clips de l'aperçu : voir HANDOVER « Étape 4 ». 26 coupés ; après coupe, spectrogramme et niveau des 4 clips d'essai : fin propre (−39 à −74 dB au dernier instant), phrase entière toujours transcrite.
+- Limite : je ne peux pas écouter ; un « heu » au milieu d'une phrase n'est pas détecté. Validation à l'oreille par Zayneb nécessaire.
+

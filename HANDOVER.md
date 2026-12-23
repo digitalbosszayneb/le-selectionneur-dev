@@ -86,3 +86,10 @@ Retour de Zayneb : des gens n'écriront que leur raison (pas de pays), et « une
 - Après la sélection : `coupDEnvoi()` enchaîne bannière, `tirageButeur()` (case allumée qui ralentit, 1 chance sur n égale pour tous), « BUUUT ! » avec photo + pseudo, Nina « Et le buteur, c'est … ! », dernier buteur gardé dans la case ballon. Durée totale ≈ 9 s, file en pause.
 - Aperçu : 3 candidats sans pays (Sam, Jade, Noé), explication de départ mise à jour, 56 phrases de Nina enregistrées (« Au tour de… », buteur pour 27 pseudos réels et 27 faux membres d'équipe).
 
+## Étape 4 · bruits de fin des voix de Dédé (23/12/2026)
+Retour de Zayneb : « il y a encore des je heu ho bizarres, des bruits bizarres ».
+- Cause mesurée : Chatterbox ajoute souvent un souffle ou un « ho » APRÈS la phrase, parfois aussi fort que la voix (jusqu'à 2 s). Whisper ne le transcrit pas, donc le contrôle automatique ne le voyait pas, et la normalisation du volume l'amplifiait. Sur les 106 clips de l'aperçu : 26 avaient plus de 0,6 s de bruit de fin, 5 entre 0,25 et 0,6 s.
+- Correction : coupe à la fin réelle de la voix (dernier mot de Whisper + fin de l'énergie vocale, avec descente naturelle) + fondu de 0,1 s. 26 clips remplacés dans `voix/`, version du script `voix/voix.js?v=2026122304` pour vider le cache du téléphone. Contrôle après coupe : dernier mot attendu toujours transcrit (pour les clips listés dans `voix.js`).
+- Les 4 nouvelles voix jeunes de la page d'écoute sont coupées par la même méthode (`outils/voix/nettoyer.py`, qui coupe puis applique le traitement habituel). Outils : `scan2.py` (mesure la queue de bruit), `couper2.py` (coupe + vérifie).
+- Pas corrigé : un « heu » AU MILIEU d'une phrase ou un mot mal prononcé par la voix (ex. `th9n_01` « recalé » dit « eucalé ») ; seule une nouvelle fabrication peut le régler. Clips de `voix/` hors aperçu (≈ 1 200 fichiers) non contrôlés.
+
