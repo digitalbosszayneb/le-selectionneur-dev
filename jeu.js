@@ -704,6 +704,7 @@ function spect(u) {
   }
   if (!v) { v = { id: u.id, nom: u.nom, pays: null, entree: null, dernier: 0, chant: 0, merci: 0 }; SPECT.set(u.id, v); }
   v.nom = u.nom || v.nom;
+  if (u.photo) v.photo = u.photo;
   return v;
 }
 function ajouterFile(v, raison, _vip, pays, meta) {
@@ -711,7 +712,7 @@ function ajouterFile(v, raison, _vip, pays, meta) {
   if (file.some(x => x.id === v.id) || (courant && courant.id === v.id)) return null;
   const note = (raison || '').trim().slice(0, 120);
   const e = {
-    n: ++compteurId, id: v.id, nom: v.nom, parle: pseudoParle(v.nom, v.id),
+    n: ++compteurId, id: v.id, nom: v.nom, photo: v.photo || '', parle: pseudoParle(v.nom, v.id),
     pays: pays === undefined ? v.pays : pays, raison: note, vip: false,
     t: Date.now(), premier: !(v.essais > 0), forcerAdmis: meta && typeof meta.forcerAdmis === 'boolean' ? meta.forcerAdmis : null
   };
@@ -741,13 +742,23 @@ const VUS_TRANSPORT = new Set();
 function lireUser(d) {
   if (window.SelectionFoot?.auteur) {
     const a = SelectionFoot.auteur(d);
-    if (a) return { id: a.id, nom: a.nom };
+    if (a) return { id: a.id, nom: a.nom, photo: photoDe(d) };
   }
   const u = d.user || d;
   const id = String(u.uniqueId || u.unique_id || d.uniqueId || u.userId || u.idStr || u.id || d.userId || 'anonyme');
   let nom = String(u.nickname || d.nickname || id);
   if (!propre(nom) || grossier(nom)) nom = 'Candidat';
-  return { id, nom: nom.slice(0, 30) };
+  return { id, nom: nom.slice(0, 30), photo: photoDe(d) };
+}
+// Photo de profil : seulement si l'intégration autorisée (TikFinity / Euler) la fournit, et seulement depuis les serveurs d'images de TikTok.
+const HOTES_PHOTO = /^https:\/\/[a-z0-9.-]+\.(tiktokcdn[a-z-]*\.com|tiktokv\.com|byteoversea\.com|ibyteimg\.com|ttwstatic\.com)\//i;
+function photoDe(d) {
+  if (R.photos === false) return '';
+  const u = (d && d.user) || d || {};
+  const c = [u.profilePictureUrl, u.profile_picture_url, u.avatarThumb && u.avatarThumb.urlList && u.avatarThumb.urlList[0],
+    u.profilePicture && u.profilePicture.urls && u.profilePicture.urls[0], d && d.profilePictureUrl];
+  const url = c.find(x => typeof x === 'string' && HOTES_PHOTO.test(x));
+  return url || '';
 }
 function recevoir(ev, d, meta) {
   if (arrete) return;
@@ -1257,6 +1268,11 @@ function verdictModele(e) {
   if (typeof e.forcerAdmis === 'boolean') admis = e.forcerAdmis;
   else if (DEMO && typeof prochainVerdictDemo === 'boolean') { admis = prochainVerdictDemo; prochainVerdictDemo = null; }
   else admis = Math.random() < (Math.max(5, Math.min(95, Number(R.taux) || 50)) / 100);
+  // Répartie : Dédé répond à ce que la personne a écrit (foot, famille, bouffe, danse…). Mêmes règles pour tous, le thème ne change que la phrase.
+  const nr = ' ' + norm(e.raison || '') + ' ';
+  const th = (Q.themes || []).find(x => aMot(nr, x.mots));
+  const lt = th ? avecVoix(admis ? th.oui : th.non) : null;
+  if (lt) return r(tirer(lt), admis ? 'admis' : 'refoule');
   if (admis) {
     const okVoix = avecVoix(VERDICTS_OUI_FOOT);
     const t = tirer(okVoix || VERDICTS_OUI_FOOT);
@@ -1697,6 +1713,32 @@ function tempoActif(e) {
   if (file.length === 0 && ((e && e.n) || 0) % 3 === 0) return 'long';
   return 'moyen';
 }
+const SIGNES = ['Connaît un seul pas de danse', 'Fait la vaisselle en rythme', 'Jongle avec ses clés', 'Court après le bus comme un attaquant',
+  'Crie « but » devant les pubs', 'Se prend pour Zidane dans la cuisine', 'Arbitre la télécommande à la maison', 'Tire les penaltys avec ses chaussons',
+  'Ne perd jamais au babyfoot… tout seul', 'Fait des passes à son chat', 'Commente sa vie comme un match', 'A un maillot « porte-bonheur » jamais lavé',
+  'Dribble les flaques en rentrant', 'Siffle faux mais siffle fort', 'Connaît toutes les chansons de stade', 'Mange ses frites en mi-temps',
+  'Échauffe ses pouces avant de jouer', 'Fait la Ola tout seul dans le salon', 'Annonce toujours la victoire avant le match', 'Range ses crampons par ordre de gloire'];
+const hachage = t => { let h = 7; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const signePour = id => SIGNES[hachage(id) % SIGNES.length];
+function avatarSVG(id) {
+  const h = hachage(id), peau = ['#f1c9a5', '#d9a273', '#b97a4e', '#8a5a3b', '#f5d5b8'][h % 5], cheveux = ['#2a1a12', '#5a3418', '#111', '#c9892b', '#7a2e1d'][(h >> 3) % 5];
+  const maillot = ['#d62839', '#1f7a4d', '#2563eb', '#f59e0b', '#7c3aed', '#0ea5a4'][(h >> 6) % 6], style = (h >> 9) % 3, num = 1 + (h >> 11) % 19;
+  const coiffure = style === 0 ? `<path d="M24 32c0-14 7-20 16-20s16 6 16 20c-4-6-9-8-16-8s-12 2-16 8z" fill="${cheveux}"/>`
+    : style === 1 ? `<circle cx="40" cy="14" r="9" fill="${cheveux}"/><path d="M24 32c0-14 7-18 16-18s16 4 16 18c-5-5-10-6-16-6s-11 1-16 6z" fill="${cheveux}"/>`
+    : `<path d="M23 34c-2-18 7-24 17-24s19 6 17 24c-3-9-7-12-17-12s-14 3-17 12z" fill="${cheveux}"/><rect x="22" y="28" width="6" height="14" rx="3" fill="${cheveux}"/><rect x="52" y="28" width="6" height="14" rx="3" fill="${cheveux}"/>`;
+  return `<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#2b4a63"/><path d="M6 80c2-16 14-22 34-22s32 6 34 22z" fill="${maillot}"/><text x="40" y="76" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Arial">${num}</text><rect x="34" y="46" width="12" height="12" fill="${peau}"/><circle cx="40" cy="35" r="16" fill="${peau}"/>${coiffure}<circle cx="34" cy="36" r="2" fill="#222"/><circle cx="46" cy="36" r="2" fill="#222"/><path d="M34 43q6 5 12 0" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+}
+function majAvatar(e) {
+  const av = $('d2-avatar'); if (!av) return;
+  const cle = e ? e.id + '|' + (e.photo || '') : '';
+  if (av.dataset.qui === cle) return; av.dataset.qui = cle;
+  av.innerHTML = '';
+  if (e && e.photo) {
+    const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.decoding = 'async';
+    im.onerror = () => { if (av.dataset.qui === cle) av.innerHTML = avatarSVG(e.id); };
+    im.src = e.photo; av.appendChild(im);
+  } else av.innerHTML = avatarSVG(e ? e.id : 'x');
+}
 function tamponVerdict(admis) {
   const st = $('d2-stamp'); if (!st) return;
   st.className = ''; void st.offsetWidth;
@@ -1711,6 +1753,8 @@ function majD2Card(e, phase, admis, prime) {
   const pseudo = $('d2-pseudo'), note = $('d2-note');
   const idle = $('d2-v-idle'), badge = $('d2-v-badge');
   card.classList.remove('etat-attente', 'etat-examen', 'etat-oui', 'etat-non');
+  majAvatar(e);
+  const signe = $('d2-signe'); if (signe) { if (e) { signe.innerHTML = '<b>SIGNE PARTICULIER</b>' + esc(signePour(e.id)); signe.hidden = false; } else signe.hidden = true; }
   if (!e) {
     card.classList.add('etat-attente');
     kicker.textContent = finLive === 2 ? 'VESTIAIRE FERMÉ' : 'CANDIDAT À LA SÉLECTION';
@@ -1731,15 +1775,15 @@ function majD2Card(e, phase, admis, prime) {
   const paysNom = e.pays ? PAR_CODE[e.pays] : '';
   if (phase === 'examen') {
     card.classList.add('etat-examen');
-    kicker.textContent = `CANDIDAT N° ${e.n} · ${paysNom || 'PAYS ?'}`;
-    note.textContent = e.grossier ? 'Message censuré par l\'arbitre' : e.raison ? '« ' + e.raison.slice(0, 42) + ' »' : 'Dédé hésite…';
+    kicker.textContent = `FICHE N° ${String(e.n).padStart(4, '0')} · ${paysNom || 'PAYS ?'}`;
+    note.textContent = e.grossier ? 'Message censuré par l\'arbitre' : e.raison ? '« ' + e.raison.slice(0, 74) + ' »' : 'Dédé hésite…';
     idle.hidden = true; badge.hidden = false; badge.className = 'examen';
     badge.textContent = '⏳ DÉDÉ EXAMINE…';
   } else {
     card.classList.add(admis ? 'etat-oui' : 'etat-non');
     kicker.textContent = `VERDICT · ${paysNom || 'PAYS ?'}`;
     // La fiche garde le commentaire validé : c'est lui que le coach vient de juger.
-    note.textContent = (e.raison && !e.grossier) ? '« ' + e.raison.slice(0, 42) + ' »'
+    note.textContent = (e.raison && !e.grossier) ? '« ' + e.raison.slice(0, 74) + ' »'
       : admis
       ? (prime ? `+${prime} pts bonus pour ${paysNom}` : 'Bienvenue dans la sélection !')
       : (paysNom ? `Pas cette fois · ${paysNom} garde ses points` : 'Écris ton pays ou ton drapeau');

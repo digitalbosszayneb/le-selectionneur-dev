@@ -23,7 +23,17 @@ for (const c of PAYS) copier(`drapeaux/${c}.svg`);
 const vf = fs.readFileSync(path.join(racine, 'voix/voix.js'), 'utf8');
 const W = {}; new Function('window', vf)(W);
 const V = W.VOIX_DEDE;
-const garde = id => /^(admis|refoule)_/.test(id) || id.startsWith('mercinom_') || id.startsWith('nina-') ||
+// Clips des phrases de répartie qui correspondent aux commentaires de l'aperçu (lus dans apercu.js)
+const normT = t => String(t).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const RP = {}; new Function('window', fs.readFileSync(path.join(racine, 'repliques.js'), 'utf8'))(RP);
+const par_texte = new Map(V.phrases.map(p => [p[0], p[2]]));
+const themeIds = new Set();
+for (const m of fs.readFileSync(path.join(racine, 'apercu.js'), 'utf8').matchAll(/com: '([^']+)'/g)) {
+  const n = ' ' + normT(m[1]) + ' ';
+  const th = (RP.REPLIQUES.themes || []).find(t => t.mots.split('|').some(k => n.includes(' ' + normT(k) + ' ')));
+  if (th) for (const l of [...th.oui, ...th.non]) if (par_texte.has(l)) themeIds.add(par_texte.get(l));
+}
+const garde = id => themeIds.has(id) || /^(admis|refoule)_/.test(id) || id.startsWith('mercinom_') || id.startsWith('nina-') ||
   NOMS.some(n => id === 'n_' + n) || sup.includes(id);
 const ids = new Set(fs.readdirSync(path.join(racine, 'voix')).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).filter(garde));
 const trim = { phrases: V.phrases.filter(p => ids.has(p[2])), generiques: {}, noms: {} };

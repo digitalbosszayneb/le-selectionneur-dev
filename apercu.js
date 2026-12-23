@@ -5,12 +5,12 @@
   'use strict';
   if (!(window.APERCU || /[?&]apercu\b/.test(location.search))) return;
   const CANDIDATS = [
-    { id: 'karim_dz10', nom: 'Karim', com: 'Maroc, je dribble même les cônes' },
-    { id: 'lina.bxl', nom: 'Lina', com: '🇧🇪 je ramène les frites' },
+    { id: 'karim_dz10', nom: 'Karim', com: 'Maroc, je dribble comme Messi' },
+    { id: 'lina.bxl', nom: 'Lina', com: '🇧🇪 je ramène les frites, j’ai trop faim' },
     { id: 'mamadou_sn', nom: 'Mamadou', com: 'Sénégal, je cours plus vite que mon ombre' },
-    { id: 'ines_fr', nom: 'Inès', com: 'France, je connais toutes les chansons' },
-    { id: 'yanis_tn', nom: 'Yanis', com: 'Tunisie, je fais le thé pendant la mi-temps' },
-    { id: 'sarah_br', nom: 'Sarah', com: 'Brésil, je jongle avec mon petit déjeuner' }
+    { id: 'ines_fr', nom: 'Inès', com: 'France, ma maman dit que je suis la meilleure' },
+    { id: 'yanis_tn', nom: 'Yanis', com: 'Tunisie, je danse et je chante toute la journée' },
+    { id: 'sarah_br', nom: 'Sarah', com: 'Brésil, je suis gardienne de but' }
   ];
   let rang = 0, demarre = false, compteur = 0;
   const $ = id => document.getElementById(id);

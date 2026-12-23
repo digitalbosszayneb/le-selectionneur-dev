@@ -327,7 +327,7 @@ body.v2 .merci-tribune{top:418px;left:18px;width:324px;padding:6px 10px;font-siz
    Carte centrale Candidat & Verdict (style douane interactif, 9:16)
    ===================================================================== */
 #d2-card{display:none}
-body.v2 #d2-card{display:flex;flex-direction:column;gap:14px;position:absolute;left:40px;right:40px;top:1232px;min-height:248px;padding:20px 26px 22px;z-index:26;
+body.v2 #d2-card{display:flex;flex-direction:column;gap:10px;position:absolute;left:40px;right:40px;top:975px;min-height:290px;padding:16px 26px 18px;z-index:26;
   border-radius:30px;background:linear-gradient(160deg,#0f2a22f5,#07161cf7);border:3px solid #48c78e66;box-shadow:0 18px 46px #000b,inset 0 1px 0 #ffffff1a;
   transition:border-color .25s,box-shadow .25s,transform .2s}
 body.v2 #d2-card.etat-examen{border-color:#ffd23fcc;box-shadow:0 18px 46px #000b,0 0 34px #ffd23f44}
@@ -342,14 +342,15 @@ body.v2 #d2-card.etat-non{border-color:#ef4444;box-shadow:0 18px 46px #000b,0 0 
 .tempo-pill.court{background:#123d2d;color:#7dffb8;border-color:#22c55e88}
 .tempo-pill.long{background:#462e10;color:#ffd970;border-color:#f59e0b88}
 
-#d2-card-who{display:flex;align-items:center;gap:20px;min-height:66px}
+#d2-card-who{display:flex;align-items:center;gap:22px;min-height:140px}
+#d2-line1{display:flex;align-items:center;gap:16px;min-width:0}
 #d2-flag{width:84px;height:60px;object-fit:cover;border-radius:10px;box-shadow:0 0 0 3px #ffffffcc,0 6px 18px #0009;flex:none}
 #d2-avatar{display:none}
-body.v2 #d2-avatar{display:block;width:76px;height:76px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #ffffff66,0 6px 18px #0009}
-#d2-avatar svg{width:100%;height:100%;display:block}
+body.v2 #d2-avatar{display:block;width:140px;height:140px;flex:none;border-radius:20px;overflow:hidden;box-shadow:0 0 0 4px #ffffffcc,0 8px 22px #000a;background:#2b4a63}
+#d2-avatar svg,#d2-avatar img{width:100%;height:100%;display:block;object-fit:cover}
 /* Gros tampon du verdict, posé juste au-dessus de la fiche (sous le visage de Dédé) */
 #d2-stamp{display:none}
-body.v2 #d2-stamp{display:block;position:absolute;left:50%;top:1070px;z-index:30;pointer-events:none;opacity:0;white-space:nowrap;padding:8px 44px 12px;border:12px solid;border-radius:24px;
+body.v2 #d2-stamp{display:block;position:absolute;left:50%;top:790px;z-index:30;pointer-events:none;opacity:0;white-space:nowrap;padding:8px 44px 12px;border:12px solid;border-radius:24px;
   font:900 104px/1.05 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;letter-spacing:3px;text-shadow:0 5px 0 #0007;transform:translate(-50%,0) rotate(-6deg)}
 body.v2 #d2-stamp.oui{color:#2df083;border-color:#2df083;background:#03170dd9;box-shadow:0 0 60px #22c55e99}
 body.v2 #d2-stamp.non{color:#ff5566;border-color:#ff5566;background:#1c050bd9;box-shadow:0 0 60px #ef444499}
@@ -357,8 +358,11 @@ body.v2 #d2-stamp.on{animation:d2stamp 2.6s ease-out forwards}
 @keyframes d2stamp{0%{opacity:0;transform:translate(-50%,0) rotate(-6deg) scale(2.4)}10%{opacity:1;transform:translate(-50%,0) rotate(-6deg) scale(.94)}16%{transform:translate(-50%,0) rotate(-6deg) scale(1.04)}22%{transform:translate(-50%,0) rotate(-6deg) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,0) rotate(-6deg) scale(1)}}
 #d2-flag-empty{font-size:54px;line-height:1;width:72px;text-align:center;flex:none}
 #d2-who-txt{min-width:0;flex:1}
-#d2-pseudo{font:900 44px/1.05 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px #0008}
-#d2-note{font:700 31px/1.2 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#c9e8da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+#d2-pseudo{font:900 50px/1.05 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px #0008}
+#d2-note{font:700 36px/1.22 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#eaf7f0;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#d2-signe{font:800 25px/1.2 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;color:#ffd23f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:2px}
+#d2-signe b{color:#fff;letter-spacing:1.2px;margin-right:8px;font-size:22px}
+#d2-v-idle[hidden],#d2-v-badge[hidden],#d2-signe[hidden]{display:none}
 
 #d2-verdict{margin-top:2px}
 #d2-v-idle{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -366,7 +370,7 @@ body.v2 #d2-stamp.on{animation:d2stamp 2.6s ease-out forwards}
 .d2-btn-prev.oui{background:linear-gradient(180deg,#1f9d55,#13723d)}
 .d2-btn-prev.non{background:linear-gradient(180deg,#c9303e,#8f1d28)}
 
-#d2-v-badge{display:flex;align-items:center;justify-content:center;gap:14px;height:86px;border-radius:22px;font:900 42px/1 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;letter-spacing:1.4px;color:#fff;text-shadow:0 3px 0 #0005}
+#d2-v-badge{display:flex;align-items:center;justify-content:center;gap:14px;height:70px;border-radius:22px;font:900 42px/1 -apple-system,"Segoe UI",Rubik,Arial,sans-serif;letter-spacing:1.4px;color:#fff;text-shadow:0 3px 0 #0005}
 #d2-v-badge.examen{background:linear-gradient(180deg,#d98a0b,#9f5d00);font-size:34px;animation:v2blk 1s infinite}
 #d2-v-badge.oui{background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 8px 26px #22c55e66}
 #d2-v-badge.non{background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 8px 26px #ef444466}
@@ -375,7 +379,7 @@ body.v2 #d2-stamp.on{animation:d2stamp 2.6s ease-out forwards}
    File d'attente visible, intelligente et équitable (0 / 100)
    ===================================================================== */
 #d2-file{display:none}
-body.v2 #d2-file{display:flex;flex-direction:column;gap:10px;position:absolute;left:40px;right:40px;top:1498px;min-height:134px;padding:14px 20px 16px;z-index:25;
+body.v2 #d2-file{display:flex;flex-direction:column;gap:10px;position:absolute;left:40px;right:40px;top:1345px;min-height:134px;padding:14px 20px 16px;z-index:25;
   border-radius:24px;background:linear-gradient(180deg,#091936f2,#050e20f5);border:2px solid #5994df66;box-shadow:0 12px 30px #0008}
 #d2-file-h{display:flex;align-items:center;gap:14px;font-family:-apple-system,"Segoe UI",Rubik,Arial,sans-serif}
 .d2-fh-titre{font:900 20px/1 -apple-system,Arial,sans-serif;letter-spacing:2px;color:#8fc7ff}
