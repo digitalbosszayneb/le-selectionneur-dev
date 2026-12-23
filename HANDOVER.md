@@ -45,3 +45,13 @@ Demandes de la spectatrice notées dans ROADMAP.md (inspiration jeu de videur, t
 - Retour sur le style : elle aime le langage et la voix « jeune, frais » de la vidéo → garder ce ton pour les nouvelles répliques et leurs voix.
 - Pas fait : tableau des scores par pays (Match 1) encore affiché, bande TURBO/VÉLO PLUS ; à simplifier si elle le demande.
 
+## Étape 1 sexies · Nina visible et jeune, vannes, feintes, recherche de bugs (23/12/2026)
+- Retour : « ça bug, la voix n'est pas celle de la vidéo, appelle-les par leur prénom/pseudo, fais des vannes et des feintes, la speaker sert à quoi ? on voit pas sa tête, elle parle pas comme wesh ».
+- **Rôle de Nina** : c'est la seule voix qui peut dire n'importe quel prénom ou pseudo en direct (Dédé n'a que des phrases enregistrées). Elle annonce chaque personne, fait une petite vanne après le verdict, remercie les cadeaux.
+- jeu.js : `APPELS_NINA` (5 façons d'annoncer, prénom/pseudo + pays, ton jeune « wesh »), `VANNES_OUI/NON/FEINTE` avec le prénom, choisies par un calcul sur l'identifiant (même personne = même variante, donc enregistrable pour l'aperçu), `lancerVanne` (déclenchée quand Dédé a fini son verdict, seulement si tempo ≠ court). Feinte : environ 1 fiche sur 6, Dédé dit d'abord l'inverse en texte (« Alors toi… recalé ! Non, attends… Je rigole ! ») puis le vrai verdict ; Nina commente. Remerciements de cadeaux : 2 variantes jeunes ajoutées. Règle de style : pas d'insulte, rien sur l'origine, la religion, le physique, jamais sur un mineur.
+- speaker.js : prononciation « wesh » → « ouèche », « mdr » → « mort de rire ».
+- Avatar de Nina agrandi (88×91 au lieu de 64×66), badge réduit, bulle décalée ; tunnel : étiquette dans le tunnel.
+- Aperçu : 24 faux joueurs distincts (plus de pseudos répétés), 18 drapeaux, toutes les phrases de Nina enregistrées avec le vrai Piper (`outils/apercu/nina/`, ~120 fichiers). Anciens retours « ça bug » trouvés par une session de 200 s : drapeaux manquants (404) pour les nouveaux pays, phrases de Nina absentes de la liste (voix muette), pseudo avec suffixe « _1 » prononcé « un ». Corrigés ; session finale : 0 erreur, 0 fichier manquant, 0 blocage, 0 doublon, Nina muette 0 fois.
+- **Voix de Dédé / de la vidéo** : non reproductible. Les voix de Dédé sont des clips Chatterbox générés en local (gratuit) ; je ne copie pas la voix d'un autre jeu. Nina reste la voix Piper « siwis » (seule voix française gratuite utilisable ici), donc calme ; le ton « cagole » ne passe que par les mots.
+- Reste : voix des 52 phrases d'argot (génération en cours), voix de Dédé pour vannes/feintes (texte seulement), simplifier le tableau des scores (en attente de sa réponse), vraie voix jeune pour Nina (autre modèle gratuit à trouver, pas accessible depuis ce réseau).
+

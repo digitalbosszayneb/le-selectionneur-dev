@@ -56,7 +56,7 @@
   }
   // Les mots que la voix lit mal : on les écrit comme ils se prononcent
   const PRONONCE = [[/\btchats?\b|\bchat\b/gi, 'tchatte'], [/\bsupporters\b/gi, 'supporteurs'], [/\bsupporter\b/gi, 'supporteur'], [/\bteam\b/gi, 'tim'],
-    [/\blives\b/gi, 'laïves'], [/\blive\b/gi, 'laïve'], [/\bfollows?\b/gi, 'folo'], [/\bVAR\b/g, 'vé a erre'], [/\bK\.O\.?/g, 'kao'], [/\bcrush\b/gi, 'creuche']];
+    [/\blives\b/gi, 'laïves'], [/\blive\b/gi, 'laïve'], [/\bfollows?\b/gi, 'folo'], [/\bVAR\b/g, 'vé a erre'], [/\bK\.O\.?/g, 'kao'], [/\bcrush\b/gi, 'creuche'], [/\bwesh\b/gi, 'ouèche'], [/\bmdr\b/gi, 'mort de rire']];
   // Indications phonétiques pour Piper seulement. L'affichage conserve le pseudo.
   PRONONCE.push([/\bzayneb\b/gi, 'Zaïneb'], [/\bmaya\b/gi, 'Maïa']);
   const prononcer = t => PRONONCE.reduce((x, [re, r]) => x.replace(re, r), t);

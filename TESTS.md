@@ -29,3 +29,7 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - `node tests/selection.cjs` 5/5. Scène 70 s : la personne examinée prend la place dorée devant Dédé (45 relevés), puis marche vers le tunnel avec ✓ (30 relevés) ou repart avec ✕ (4 relevés) ; 0 erreur de page. Capture contrôlée : étiquette dorée + même numéro de maillot que la fiche, ✓ sur la bonne silhouette, tampon réduit.
 - Non testé : iPhone, rythme réel avec beaucoup de monde, voix.
 
+## Étape 1 sexies · résultats réels (Chromium Linux, pas d'iPhone)
+- `node tests/selection.cjs` 5/5. Session de 200 s sur l'aperçu construit : avant correction, 404 sur les drapeaux (dz, it…), 23 phrases de Nina non enregistrées, pseudo « …_1 » prononcé ; après : 80 phrases de Nina jouées, 0 manquante (hors un cas corrigé ensuite), 0 erreur de page, 0 fichier manquant, 0 blocage de plus de 30 s, 0 doublon dans la file ; contrôle final 70 s : 28 phrases, 0 manquante.
+- Non testé : iPhone (taille réelle, son), vannes et feintes avec de vrais spectateurs, prononciation de « ouèche » à l'oreille (je ne peux pas écouter), timbre de Nina.
+

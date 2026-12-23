@@ -5,7 +5,7 @@ const racine = path.resolve(__dirname, '../..');
 const sortie = path.resolve(process.argv[2] || '');
 if (!process.argv[2]) { console.error('dossier de sortie manquant'); process.exit(1); }
 const sup = process.argv[3] && fs.existsSync(process.argv[3]) ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : [];
-const PAYS = ['ma', 'be', 'sn', 'fr', 'tn', 'br'];
+const PAYS = ['ma','be','sn','fr','tn','br','dz','it','ar','ca','ch','ml','es','ci','pt','de','nl','gb'];
 const NOMS = ['karim', 'lina', 'mamadou', 'ines', 'yanis', 'sarah'];
 fs.rmSync(sortie, { recursive: true, force: true });
 const copier = rel => { const d = path.join(sortie, rel); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(racine, rel), d); };
@@ -57,7 +57,7 @@ if (fs.existsSync(path.join(dn, 'index.json'))) {
     if (courant || !file.length) return;
     const t = courant = file.shift();
     if (!t.texte) { charge = true; return terminer(null, new Float32Array(0)); }
-    const f = (window.NINA_CLIPS || {})[t.texte];
+    const f = (window.NINA_CLIPS || {})[prononcer(t.texte)] || (window.NINA_CLIPS || {})[t.texte];
     if (!f) { terminer(Error('phrase de Nina non enregistrée')); charge = true; return; }
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     fetch(f).then(r => { if (!r.ok) throw Error('clip ' + r.status); return r.arrayBuffer(); })

@@ -1053,7 +1053,7 @@ function merciPour(v, nomCadeau, sinon) {
   const merci = tirer(REPLIQUES.merciNom || ['Merci !']);
   const parle = pseudoParle(v.nom, v.id);
   const nm = nomMicro(v);
-  const micro = nm ? tirer([`Merci pour le cadeau, ${nm} !`, `${nm}, merci ! Dédé, t’as vu ça ?`, `Merci ${nm}, même le coach sourit !`]) : 'Merci pour ton cadeau !';
+  const micro = nm ? tirer([`Merci pour le cadeau, ${nm} !`, `${nm}, merci ! Dédé, t’as vu ça ?`, `Merci ${nm}, même le coach sourit !`, `Wesh ${nm}, trop gentil, merci !`, `${nm} nous gâte ! Merci, wesh !`]) : 'Merci pour ton cadeau !';
   if (!kdo && !sinon) return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)}`, morceaux: [merci], qui: v, micro, expr: 'content' };
   return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)} ${phrase}`, morceaux: [merci, phrase], qui: v, micro, expr: 'content' };
 }
@@ -2050,7 +2050,7 @@ async function traiter(e) {
     if (arrete || finLive===2) return;
     let x = await promesse;
     if (arrete || finLive===2) return;
-    if (voteVoulu(e)) { x = await voter(e, x); if (arrete || finLive===2) return; }
+    if (voteVoulu(e)) { e.voteFaite = true; x = await voter(e, x); if (arrete || finLive===2) return; }
     const admis = x.verdict === 'admis';
     const sv = SPECT.get(e.id);
     if (sv) sv.juge = { verdict: x.verdict, t: Date.now() };
@@ -2066,12 +2066,22 @@ async function traiter(e) {
       await attendre(tm.suspense);
     }
     if (arrete || finLive===2) return;
+    // Petite feinte (environ 1 fiche sur 6, tirée de la même façon pour tout le monde) : Dédé fait mine de dire l'inverse, puis rigole
+    let feinte = false;
+    if (!crie && e.tempo !== 'court' && !e.grossier && e.pays && !e.voteFaite && hachage('f' + e.id + ':' + (sv?.essais || 0)) % 6 === 0) {
+      feinte = true;
+      $('b-texte').textContent = admis ? 'Alors toi… recalé ! Non, attends…' : 'Alors toi… sélectionné ! Non, attends…';
+      expression(admis ? 'fache' : 'joie'); await attendre(1500);
+      if (arrete || finLive===2) return;
+      $('b-texte').textContent = 'Je rigole ! 😏'; expression('lit'); await attendre(800);
+      if (arrete || finLive===2) return;
+    }
     if (appele) delete optV.qui;
     expression(crie ? 'crie' : admis ? 'joie' : 'fache');
     optV.admis = admis;
     if (!voixDedePrete()) bulle(x.reponse, crie);
     let verdictLu=false;
-    parler(x.reponse,false,tonV,'verdict',optV).then(ok=>{ verdictLu=ok; });
+    parler(x.reponse,false,tonV,'verdict',optV).then(ok=>{ verdictLu=ok; if (ok && estActif(sv)) lancerVanne(e, admis, feinte); });
     await attendre(320);
     if (arrete || finLive===2) return;
     e.decision=true;
@@ -2098,12 +2108,6 @@ async function traiter(e) {
     window.V2?.verdict?.(e,admis,prime);
     sauverJour(); majStats();
     await attendre(tm.verdict);
-    if (!arrete && !file.length && !finLive && !verrouillee() && manche.fin-Date.now()>5000 && e.tempo === 'long') {
-      if (admis && verdictLu && estActif(sv) && !window.V2?.parole?.() && !annonces.length) {
-        const qui = nomMicro(e);
-        direMicro(tirer([`${qui || 'Bravo'}, tu rejoins l’équipe !`, `C’est validé, ${qui || 'champion'} !`]),false,null,null,null,'ambiance',{validite:500,max:5000});
-      }
-    }
     const v = SPECT.get(e.id);
     if (v) {
       v.dernier = Date.now();
@@ -2903,10 +2907,51 @@ function decouper(t) {
   }
   return out;
 }
+// ---------- Nina : la seule voix qui sait dire n'importe quel prénom ou pseudo (Dédé n'a que des phrases enregistrées).
+// Ton jeune, vannes et petites feintes ; jamais d'insulte, ni de moquerie sur l'origine, la religion, le physique, ni sur un mineur. ----------
+const APPELS_NINA = [
+  (n, p) => `Au tour de ${n} ! ${p}, wesh !`,
+  (n, p) => `${n}, c'est toi ! ${p}, on te regarde !`,
+  (n, p) => `Allez ${n} ! ${p} ! Montre-nous ce que t'as dans le ventre !`,
+  (n, p) => `Wesh ${n} ! ${p} ! Dédé t'attend, sois pas timide !`,
+  (n, p) => `Ouh, ${n} ! ${p} ! Ça sent le talent, ou pas !`
+];
+const VANNES_OUI = [
+  n => `${n} dans la place ! Franchement, wesh, je m'y attendais pas !`,
+  n => `Bravo ${n} ! Dédé a dû avoir un coup de chaud, hein !`,
+  n => `${n}, t'as fait fondre le coach, respect !`,
+  n => `Sélectionné, ${n} ! Mets tes crampons, on rigole plus !`,
+  n => `Ça passe pour ${n} ! Qui l'aurait cru ?`
+];
+const VANNES_NON = [
+  n => `Aïe ${n}, c'est pas passé ! Mais reviens, on t'en veut pas !`,
+  n => `Oh ${n}, recalé ! Dédé a pas pitié, wesh !`,
+  n => `${n}, c'est la loose ! La prochaine fois, un peu plus d'effort !`,
+  n => `Pas cette fois, ${n} ! Un tour de vestiaire et on recommence !`,
+  n => `Dédé a dit non, ${n} ! Moi je t'aurais pris, hein, mais bon !`
+];
+const VANNES_FEINTE = [
+  n => `${n}, il t'a bien eu avec sa feinte, wesh !`,
+  n => `Hahaha ${n}, une feinte ! Respire, c'est pour rire !`
+];
+const choisirNina = (liste, cle) => liste[hachage(cle) % liste.length];
+function appelNina(e) {
+  const nm = nomMicro(e), p = e.pays ? PAR_CODE[e.pays] : '';
+  if (!nm) return 'Joueur suivant' + (p ? `. ${p}` : '') + ' !';
+  if (!p) return `Au tour de ${nm}, wesh !`;
+  return choisirNina(APPELS_NINA, 'a' + e.id)(nm, p);
+}
+function vannePour(e, admis, feinte) {
+  const nm = nomMicro(e); if (!nm) return '';
+  return choisirNina(feinte ? VANNES_FEINTE : admis ? VANNES_OUI : VANNES_NON, (feinte ? 'f' : admis ? 'o' : 'n') + e.id)(nm);
+}
+function lancerVanne(e, admis, feinte) {
+  if (arrete || finLive || !speakerActif() || e.tempo === 'court' || verrouillee() || manche.fin - Date.now() < 4000) return;
+  const t = vannePour(e, admis, feinte); if (!t) return;
+  direMicro(t, false, null, null, null, 'ambiance', { validite: 900, max: 5500 });
+}
 function morceauxAppel(e) {
-  const nm = nomMicro(e);
-  const de = /^[aàâäeéèêëiîïoôöuùûü]/i.test(nm) ? "d'" : 'de ';
-  const appel = (nm ? 'Au tour ' + de + nm : 'Joueur suivant') + (e.pays ? `. ${PAR_CODE[e.pays]} !` : ' !');
+  const appel = appelNina(e);
   const r = R.lire && e.raison && !e.grossier ? raisonDite(oterPays(e.raison, e.pays)) : '';
   // Il n'a écrit que son pays : pas besoin de le relire
   const lecture = r && motsHorsPays(r) > 0 ? decouper('Sa candidature : ' + r) : [];
@@ -3822,7 +3867,7 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests et la régie privée
-window.SELECTION = { interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, rythme: () => rythmeMode, setRythme, moteurResume: () => MOTEUR ? { ...MOTEUR.resume(), taille: file.length, rythme: rythmeMode } : { taille: file.length, capacite: 100, rythme: rythmeMode, stats: { doublons: 0, oui: J.admis, non: J.refoules, cadeaux: 0 } }, simuler100, simulerCandidat, simulerNinaDede, simulerCadeauSpontane, bloquer: id => { MOTEUR?.bloquer(id); const i = file.findIndex(x => x.id === id); if (i >= 0) { const x = file.splice(i, 1)[0]; const s = SPECT.get(x.id); if (s?.entree === x) s.entree = null; majFile(); majD2File(); } }, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, merciVisuel: (n, c) => ajouterMerci(n, c), verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, rythme: () => rythmeMode, setRythme, moteurResume: () => MOTEUR ? { ...MOTEUR.resume(), taille: file.length, rythme: rythmeMode } : { taille: file.length, capacite: 100, rythme: rythmeMode, stats: { doublons: 0, oui: J.admis, non: J.refoules, cadeaux: 0 } }, simuler100, simulerCandidat, simulerNinaDede, simulerCadeauSpontane, bloquer: id => { MOTEUR?.bloquer(id); const i = file.findIndex(x => x.id === id); if (i >= 0) { const x = file.splice(i, 1)[0]; const s = SPECT.get(x.id); if (s?.entree === x) s.entree = null; majFile(); majD2File(); } }, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, lignesNina: e => ({ appel: appelNina(e), oui: vannePour(e, true), non: vannePour(e, false), feinte: vannePour(e, true, true) }), merciVisuel: (n, c) => ajouterMerci(n, c), verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
   reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), reste:resteActuel, prolonger: ms => { if (manche.phase!=='attente') manche.fin += ms; }, finirManche: () => { if (manche.phase==='jeu' || manche.phase==='prolongation') {manche.force=true; manche.fin=Date.now();} }, suspension: () => bloque };

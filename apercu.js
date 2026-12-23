@@ -16,7 +16,19 @@
     { id: 'leo_it', nom: 'Léo', com: 'Italie, je suis chaud, facile' },
     { id: 'amina_ma', nom: 'Amina', com: 'Maroc, mon crush me regarde' },
     { id: 'diego_ar', nom: 'Diego', com: 'Argentine, je défie Dédé en 1v1' },
-    { id: 'jade_ca', nom: 'Jade', com: 'Canada, je mets l’ambiance avec mon freestyle' }
+    { id: 'jade_ca', nom: 'Jade', com: 'Canada, je mets l’ambiance avec mon freestyle' },
+    { id: 'ryan_be', nom: 'Ryan', com: 'Belgique, je tire les penaltys les yeux fermés' },
+    { id: 'maelle_ch', nom: 'Maëlle', com: 'Suisse, je serai capitaine un jour' },
+    { id: 'oumar_ml', nom: 'Oumar', com: 'Mali, je joue milieu de terrain, je cours partout' },
+    { id: 'clara_es', nom: 'Clara', com: 'Espagne, bonjour tout le monde, c’est moi !' },
+    { id: 'ibra_ci', nom: 'Ibra', com: 'Côte d’Ivoire, je viens du quartier, on joue sur le béton' },
+    { id: 'lucas_pt', nom: 'Lucas', com: 'Portugal, je suis nul mais je m’entraîne' },
+    { id: 'sofia_it', nom: 'Sofia', com: 'Italie, ma tenue est trop belle, regarde mon fit' },
+    { id: 'adam_dz', nom: 'Adam', com: 'Algérie, l’arbitre est vendu, il faut la VAR' },
+    { id: 'emma_de', nom: 'Emma', com: 'Allemagne, je mets l’ambiance, mdr' },
+    { id: 'bilal_tn', nom: 'Bilal', com: 'Tunisie, je suis sur le banc depuis toujours' },
+    { id: 'noa_nl', nom: 'Noa', com: 'Pays-Bas, je rappe comme un fou, écoute mon flow' },
+    { id: 'lea_gb', nom: 'Léa', com: 'Angleterre, je suis chaud pour la finale' }
   ];
   const CADEAUX = [['mia_r', 'Mia', 'Rose'], ['ww.34k', 'ww.34k', 'Donut'], ['tom_off', 'Tom', 'Cœur avec les doigts'], ['luna_ma', 'Luna', 'Couronne'], ['ninas_fan', 'Fanny', 'Galaxie']];
   let rang = 0, kdo = 0, demarre = false, compteur = 0, votants = 0;
@@ -42,11 +54,11 @@
   function calmer() { try { if (window.INTERDITS) window.INTERDITS.has = k => k !== 'cadeau:merci'; } catch (e) { /* rien */ } }
 
   const jeu = () => window.SELECTION;
-  function envoyer(c, meta) {
-    const n = ++compteur, tour = Math.floor(rang / CANDIDATS.length);
+  function envoyer(c, meta, tour) {
+    const n = ++compteur;
     jeu().recevoir('chat', { uniqueId: c.id + (tour ? '_' + tour : ''), nickname: c.nom, comment: c.com, msgId: 'apercu_' + n + '_' + Date.now() }, meta);
   }
-  function ajouter(meta) { envoyer(CANDIDATS[rang++ % CANDIDATS.length], meta); }
+  function ajouter(meta) { const i = rang++; envoyer(CANDIDATS[i % CANDIDATS.length], meta, Math.floor(i / CANDIDATS.length)); }
   // Le jeu choisit lui-même le verdict (pas de verdict forcé) : c'est la vraie mécanique.
   function plus() { if (demarre && jeu().file.length < 8) ajouter(); }
   function vote() {
@@ -86,7 +98,7 @@
     $('ap-allo').addEventListener('click', allo);
     $('ap-kdo').addEventListener('click', merci);
     // La file reste toujours un peu remplie, comme dans un vrai live chargé
-    setInterval(() => { if (demarre && jeu().file.length < 3) ajouter(); }, 3500);
+    setInterval(() => { if (demarre && rang < CANDIDATS.length && jeu().file.length < 3) ajouter(); }, 3500);
     setInterval(faussesVoix, 400);
   }
   function depart() {
@@ -103,6 +115,6 @@
       setTimeout(() => { try { jeu().merciVisuel('Mia', 'Rose'); jeu().merciVisuel('ww.34k', 'Donut'); } catch (e) { /* rien */ } }, 2600);
     });
   }
-  window.APERCU_API = { plus, vote, allo, merci, candidats: CANDIDATS.length };
+  window.APERCU_API = { plus, vote, allo, merci, candidats: CANDIDATS.length, liste: CANDIDATS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', depart); else depart();
 })();

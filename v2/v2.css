@@ -498,3 +498,11 @@ body.v2 #d2-allo{display:block;position:absolute;left:0;right:0;top:560px;z-inde
 .qp.refuse svg{animation:qrefus .25s ease-in-out infinite alternate}
 @keyframes qrefus{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
 html.apercu #d2-file{display:none !important}
+
+/* Nina : plus grande, visible, sans badge sur le visage */
+body.v2 #v2nina{width:88px;height:91px;border-width:2.5px;border-radius:14px}
+body.v2 #v2ninab{left:-14px;top:3px;transform:scale(.4)}
+body.v2 #v2ntag{height:17px;font-size:9px;padding:0 7px}
+body.v2 #v2ntag i{font-size:7px}
+body.v2 #bulle,body.v2 #micro{left:330px;width:712px;max-width:712px}
+#d2-tunnel span{top:14px;left:70px}
