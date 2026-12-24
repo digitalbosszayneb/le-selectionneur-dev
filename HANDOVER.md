@@ -164,3 +164,14 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - **Live réel sans aucun spectateur, 8 minutes** (Chromium 430×932, `?live`, WebSocket factice) : voix présente 60 % du temps, plus long silence **13,1 s** (objectif < 20 s), **0 chevauchement** Dédé/Nina, 56 répliques différentes, 0 erreur de page. Aucune équipe n'avance sans candidat (normal).
 - Les 20 mini-scènes Dédé/Nina (`chamailleries`) ont toutes leurs clips : elles sont toutes jouables.
 
+## Étape 15 · fin de soirée : « la photo de la soirée » (24/12/2026)
+- **Constat** : dans le jeu en équipes, le bouton de fin lançait encore l'ancien « dernier match » (MATCH NUL, écran « FIN DU LIVE » caché derrière la fiche, « Abonne-toi pour le prochain live » dit par Dédé).
+- **Nouveau** (jeu.js : `dernierEquipe`, `cloturerSoiree`, `montrerFinSoiree`, `SOIREE`; v2/v2.css `#d2-soiree`) :
+  1. Bouton régie / télécommande / appui long sur le chrono → **dernière équipe** (bannière + Dédé + Nina). Après 40 s de dernière chance (tout de suite au 2e appui), tirs au but avec les sélectionnés (≥ 2) ; moins de 2 → fin directe. Limite de sécurité : 120 s (20 s au 2e appui).
+  2. À la fin des tirs : **la photo de la soirée** (portraits + drapeaux + prénoms de tous les sélectionnés, champions couronnés, coupes par pays, « MERCI LA TEAM ! », confettis et feux d'artifice répétés) ; la file est vidée ; Dédé (clips `fin_*`) dit merci, Nina cite les champions et remercie les supporters, Dédé commente la photo puis dit au revoir.
+  3. « Reprendre le jeu » retire la photo.
+- 9 nouveaux clips de Dédé `voix/fin_*.mp3` (dernière équipe ×2, merci ×2, photo ×2, au revoir ×2, soirée vide ×1 — ce dernier est dit quand personne n'a été sélectionné de la soirée) ; 3 phrases de Nina enregistrées pour l'aperçu (`Dernière équipe…`, `…la photo de la soirée…`, `…Merci à tous d'avoir joué !`). Les phrases avec noms (champions, supporters) ne sont dites qu'avec la vraie voix de Nina (Piper), pas dans l'aperçu.
+- Aperçu : bouton **🏁 Fin** dans la barre (fait la dernière équipe tout de suite). Barre sur deux lignes.
+- Libellés mis à jour (régie, régie à distance). Versions des scripts `?v=2026122310`.
+- Rien n'est demandé aux spectateurs : plus de « abonne-toi », aucun cadeau/like/abonnement ne change la photo.
+

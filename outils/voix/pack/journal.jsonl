@@ -891,3 +891,12 @@
 {"id": "tirs_champion_01", "ton": "content", "texte": "Voilà le patron ! Applaudissements pour le champion !", "entendu": "Voilà le patron. Applaudissement pour le champion.", "score": 0.99}
 {"id": "tirs_champion_02", "ton": "content", "texte": "Tu m'as battu, j'avoue ! Bien joué !", "entendu": "Tu m'as battu, j'avoue, bien joué.", "score": 1.0}
 {"id": "tirs_duel_02", "ton": "content", "texte": "Dernier duel ! Ça va être serré !", "entendu": "Dernier duel, ça va être serré.", "score": 1.0}
+{"id": "fin_dernier_00", "ton": "content", "texte": "Dernière équipe de la soirée ! Écris ton pays et pourquoi, c'est ta dernière chance !", "entendu": "Dernier équipe de la soirée. Écris ton pays et pourquoi, c'est ta dernière chance.", "score": 0.99}
+{"id": "fin_dernier_01", "ton": "content", "texte": "Dernier tour de piste, les amis ! On boucle la soirée, tentez votre chance !", "entendu": "Dernier tour de piste, les amis, on boucle la soirée, tentez votre chance.", "score": 1.0}
+{"id": "fin_merci_00", "ton": "content", "texte": "Coup de sifflet final ! Merci la team, c'était énorme !", "entendu": "Coup de sifflet final. Merci la team, c'était énorme.", "score": 1.0}
+{"id": "fin_merci_01", "ton": "content", "texte": "C'est fini pour ce soir ! Un grand merci à tous, c'était top !", "entendu": "C'est fini pour ce soir, un grand merci à tous, c'était top!", "score": 1.0}
+{"id": "fin_photo_00", "ton": "content", "texte": "Regardez-moi cette équipe ! Quelle belle photo de famille !", "entendu": "Regardez-moi cette équipe. Quelle belle photo de famille.", "score": 1.0}
+{"id": "fin_photo_01", "ton": "content", "texte": "La photo de la soirée ! Bravo à tous les sélectionnés !", "entendu": "La photo de la soirée, bravo à tous les sélectionnés.", "score": 1.0}
+{"id": "fin_revoir_00", "ton": "content", "texte": "Merci d'être venus, la team ! À très vite, prenez soin de vous !", "entendu": "Merci d'être venu la team, à très vite, prenez soin de vous.", "score": 0.99}
+{"id": "fin_revoir_01", "ton": "content", "texte": "Bonne soirée les amis, et à très vite pour le prochain live !", "entendu": "Bonne soirée, les amis, et à très vite pour le prochain live.", "score": 1.0}
+{"id": "fin_vide_00", "ton": "content", "texte": "Personne n'a été sélectionné ce soir, mais on se rattrape au prochain live !", "entendu": "Personne n'a été sélectionné ce soir, mais on se rattrape au prochain live.", "score": 1.0}

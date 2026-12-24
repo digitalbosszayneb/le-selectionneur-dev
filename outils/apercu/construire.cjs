@@ -33,7 +33,7 @@ for (const m of fs.readFileSync(path.join(racine, 'apercu.js'), 'utf8').matchAll
   const th = (RP.REPLIQUES.themes || []).find(t => t.mots.split('|').some(k => n.includes(' ' + normT(k) + ' ')));
   if (th) for (const l of [...th.oui, ...th.non]) if (par_texte.has(l)) themeIds.add(par_texte.get(l));
 }
-const garde = id => themeIds.has(id) || /^(admis|refoule)_/.test(id) || id.startsWith('mercinom_') || id.startsWith('tirs_') || id.startsWith('nina-') ||
+const garde = id => themeIds.has(id) || /^(admis|refoule)_/.test(id) || id.startsWith('mercinom_') || id.startsWith('tirs_') || id.startsWith('fin_') || id.startsWith('nina-') ||
   NOMS.some(n => id === 'n_' + n) || sup.includes(id);
 const ids = new Set(fs.readdirSync(path.join(racine, 'voix')).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).filter(garde));
 const trim = { phrases: V.phrases.filter(p => ids.has(p[2])), generiques: {}, noms: {} };

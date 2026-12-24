@@ -510,3 +510,30 @@
   ]
 };
 })();
+// Fin de soirée (jeu en équipes) : paroles de Dédé, uniquement des phrases dont le clip existe (voix/fin_*.mp3). Aucune ne demande d'abonnement, de cadeau ni de like.
+(function () {
+  const R = window.REPLIQUES;
+  if (!R) return;
+  R.finLive = R.finLive || {};
+  Object.assign(R.finLive, {
+  "dernierEquipe": [
+    "Dernière équipe de la soirée ! Écris ton pays et pourquoi, c'est ta dernière chance !",
+    "Dernier tour de piste, les amis ! On boucle la soirée, tentez votre chance !"
+  ],
+  "merciSoiree": [
+    "Coup de sifflet final ! Merci la team, c'était énorme !",
+    "C'est fini pour ce soir ! Un grand merci à tous, c'était top !"
+  ],
+  "photo": [
+    "Regardez-moi cette équipe ! Quelle belle photo de famille !",
+    "La photo de la soirée ! Bravo à tous les sélectionnés !"
+  ],
+  "revoirSoiree": [
+    "Merci d'être venus, la team ! À très vite, prenez soin de vous !",
+    "Bonne soirée les amis, et à très vite pour le prochain live !"
+  ],
+  "vide": [
+    "Personne n'a été sélectionné ce soir, mais on se rattrape au prochain live !"
+  ]
+});
+})();

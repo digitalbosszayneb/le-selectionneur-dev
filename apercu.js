@@ -40,7 +40,7 @@
   const css = document.createElement('style');
   css.textContent = `
     html.apercu #reglages, html.apercu #arret-jeu, html.apercu #bandeau { display:none !important }
-    #ap-barre{position:fixed;left:0;right:0;top:0;z-index:99998;display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;
+    #ap-barre{position:fixed;left:0;right:0;top:0;z-index:99998;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;
       background:#050b1a;color:#cfe4ff;font:700 12px/1.2 -apple-system,Arial,sans-serif}
     #ap-barre b{flex:0 0 30px;min-width:0;font-size:20px;text-align:center;cursor:pointer}
     html.ap-cache #ap-barre{display:none}
@@ -158,7 +158,7 @@
   }
   function barre() {
     const d = document.createElement('div'); d.id = 'ap-barre';
-    d.innerHTML = '<b id="ap-cache" title="Cacher la barre (pour partager l’écran)">🙈</b><button id="ap-plus" type="button">👥 +1</button><button id="ap-vote" type="button">🗳 Vote</button><button id="ap-allo" type="button">📣 Allô</button><button id="ap-feinte" type="button">🎭 Feinte</button><button id="ap-eq" type="button">⚽ 10/11</button><button id="ap-petit" type="button">👤 Petit public</button><button id="ap-kdo" type="button">🎁 Merci</button>';
+    d.innerHTML = '<b id="ap-cache" title="Cacher la barre (pour partager l’écran)">🙈</b><button id="ap-plus" type="button">👥 +1</button><button id="ap-vote" type="button">🗳 Vote</button><button id="ap-allo" type="button">📣 Allô</button><button id="ap-feinte" type="button">🎭 Feinte</button><button id="ap-eq" type="button">⚽ 10/11</button><button id="ap-petit" type="button">👤 Petit public</button><button id="ap-kdo" type="button">🎁 Merci</button><button id="ap-fin" type="button">🏁 Fin</button>';
     document.body.appendChild(d);
     // Pour partager l'écran sans montrer les boutons de test : 🙈 cache la barre, un double toucher dans le coin en haut à gauche la ramène
     const reveil = document.createElement('div'); reveil.id = 'ap-reveil'; document.body.appendChild(reveil);
@@ -173,6 +173,8 @@
     $('ap-petit').addEventListener('click', petit);
     panneauTir();
     $('ap-kdo').addEventListener('click', merci);
+    // Fin de soirée : dernière équipe (ceux qui sont là tirent au but), puis la photo de la soirée
+    $('ap-fin').addEventListener('click', () => { window.APERCU_CALME = true; jeu().dernierMatch(true); });
     // La file reste toujours un peu remplie, comme dans un vrai live chargé
     setInterval(() => { if (demarre && !window.APERCU_CALME && rang < CANDIDATS.length && jeu().file.length < 3) ajouter(); }, 3500);
     setInterval(faussesVoix, 400);

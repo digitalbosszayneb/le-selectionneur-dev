@@ -36,3 +36,9 @@ Prise dans les données TikTok du commentaire (fiche, maillot, champion). Sinon 
 - **Bienvenue** aux personnes qui viennent d'arriver (par leur nom si une seule, sinon « Bienvenue dans le stade »).
 - Les merci passent **entre deux fiches même quand la file est pleine** (au plus un toutes les 20 s) ; avant, ils étaient perdus quand la file ne se vidait pas.
 
+## La fin de soirée : « la photo de la soirée »
+- Le bouton de la régie (ou l'appui long sur le chrono) lance la **dernière équipe** : Dédé et Nina l'annoncent (« écris ton pays et pourquoi, dernière chance ! »). Au bout de 40 s (ou tout de suite au 2e appui), les tirs au but partent avec ceux qui sont sélectionnés (au moins deux), sinon la soirée se termine directement.
+- Ensuite arrive **la photo de la soirée** : tous les sélectionnés de la soirée sur une grande photo d'équipe (photo de profil, drapeau, prénom), les champions avec leur coupe, les coupes gagnées par pays, confettis et feux d'artifice. Dédé remercie, Nina cite les champions, puis au revoir.
+- Pourquoi : c'est une vraie raison de rester jusqu'au bout (« je vais être sur la photo »), sans rien demander à personne. Ni cadeau, ni like, ni abonnement ne change qui est sur la photo : tous les sélectionnés y sont, dans l'ordre d'arrivée (au-delà de 52, « +N »).
+- Aucun appel à s'abonner ni à offrir quoi que ce soit dans les paroles ni à l'écran (l'ancien écran « Abonne-toi » n'est plus utilisé dans le jeu en équipes).
+

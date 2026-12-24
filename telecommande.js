@@ -127,7 +127,7 @@
       const s = S();
       if (a.k === 'fin') { s.finirManche(); return 'match terminé'; }
       if (a.k === 'plus') { s.prolonger(60000); return '+1 minute'; }
-      if (a.k === 'dernier') { s.dernierMatch(false); return 'dernier match lancé : Dédé conclura le live'; }
+      if (a.k === 'dernier') { s.dernierMatch(false); return 'dernière équipe lancée : tirs au but, puis photo de la soirée et adieux de Dédé'; }
       if (a.k === 'stop') { s.arretImmediat(); return 'Jeu et son arrêtés. Termine le LIVE dans TikTok.'; }
       if (a.k === 'reprendre') { s.reprendre(); return 'le jeu reprend'; }
       throw new Error('ordre inconnu');

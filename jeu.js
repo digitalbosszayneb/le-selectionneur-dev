@@ -567,10 +567,12 @@ function majBoutonsFin() {
   $('r-dernier').hidden = finLive !== 0;
   $('r-finir').hidden = finLive === 2;
   $('r-reprendre').hidden = finLive === 0;
-  $('r-fin-etat').textContent = ['', 'Dernier match en cours : Dédé sifflera la fin tout seul.', 'Live terminé : tu peux couper ton live quand Dédé a dit au revoir.'][finLive];
+  const equipes = !!(window.V2 && V2.actif);
+  $('r-fin-etat').textContent = ['', equipes ? 'Dernière équipe en cours : Dédé lance les tirs au but puis ferme la soirée.' : 'Dernier match en cours : Dédé sifflera la fin tout seul.', 'Live terminé : tu peux couper ton live quand Dédé a dit au revoir.'][finLive];
   $('guerre').classList.toggle('dernier', finLive === 1);
 }
 function dernierMatch(toutDeSuite) {
+  if (window.V2 && V2.actif) return dernierEquipe(toutDeSuite);
   microUnique.annulerAccueil();
   if (finLive === 2) return;
   const deja = finLive === 1;
@@ -587,9 +589,25 @@ function dernierMatch(toutDeSuite) {
   }
   majBoutonsFin(); majChrono(manche.fin - Date.now());
 }
+// Jeu en équipes : « dernière équipe ». Les tirs au but partent avec ceux qui sont là (après 40 s de dernière chance, tout de suite au 2e appui), puis la soirée se termine sur la photo finale.
+const FINAL = { depart: 0, limite: 0, fetes: 0 };
+function dernierEquipe(toutDeSuite) {
+  microUnique.annulerAccueil();
+  if (finLive === 2) return;
+  const deja = finLive === 1;
+  finLive = 1;
+  $('reglages').classList.remove('on');
+  FINAL.depart = Date.now() + (toutDeSuite ? 0 : 40000);
+  FINAL.limite = FINAL.depart + (toutDeSuite ? 20000 : 120000);
+  if (!deja && !toutDeSuite) {
+    annonce('', null, 'DERNIÈRE ÉQUIPE !', 'Écris ton pays et pourquoi : dernière chance d\'être sélectionné !', 4500);
+    annonces.unshift({ t: tirer(FIN().dernierEquipe || ['Dernière équipe !']), expr: 'content', faire: () => son('sifflet'), micro: 'Dernière équipe de la soirée ! Écris ton pays et pourquoi, tente ta chance !' });
+  }
+  majBoutonsFin();
+}
 function viderFile() {
   for (const e of file.splice(0)) { const s = SPECT.get(e.id); if (s && s.entree === e) s.entree = null; }
-  majFile(); majStats();
+  majFile(); majStats(); if (typeof majD2File === 'function') majD2File();
 }
 const topSupporters = () => Object.entries(J.rois).map(([id, r]) => ({ id, ...r })).filter(r => r.d > 0).sort((a, b) => b.d - a.d).slice(0, 3);
 function montrerFin() {
@@ -611,6 +629,7 @@ function montrerFin() {
   $('g-chrono').textContent = 'FIN';
 }
 function cloturer() {
+  if (window.V2 && V2.actif) return cloturerSoiree();
   finLive = 2; majBoutonsFin();
   J.fini = true; sauverJour(); // le prochain live repartira de zéro
   const attendaient = file.length;
@@ -625,6 +644,80 @@ function cloturer() {
   if (attendaient && FIN().attente) annonces.push({ t: tirer(FIN().attente), expr: 'content' });
   annonces.push({ t: tirer(FIN().revoir || ['À très vite !']), expr: 'content' });
 }
+// ---------- Fin de soirée : la photo de la soirée ----------
+// Tous les sélectionnés de la soirée sur une grande photo d'équipe, les champions avec leur coupe, les coupes par pays, feu d'artifice, Dédé et Nina disent au revoir.
+// Rien n'est promis ni demandé : ni cadeau, ni like, ni abonnement ne change qui apparaît sur la photo (tous les sélectionnés, dans l'ordre d'arrivée).
+function soireeEquipes() {
+  const l = SOIREE.equipes.slice();
+  if (EQ.places.length && !EQ.coup) l.push({ n: EQ.n, joueurs: EQ.places.slice(), champion: null });
+  return l;
+}
+function cloturerSoiree() {
+  finLive = 2; majBoutonsFin();
+  J.fini = true; sauverJour(); // le prochain live repartira de zéro
+  const equipes = soireeEquipes();
+  const total = equipes.reduce((s, e) => s + e.joueurs.length, 0);
+  const champs = equipes.map(e => e.champion).filter(Boolean);
+  const noms = listeNoms(champs.map(p => p.dit).filter(Boolean).slice(-4));
+  const supporters = listeNoms(topSupporters().map(r => nomMicro(r)).filter(Boolean));
+  if (!total) {
+    annonces.push({ t: tirer(FIN().vide || ['À très vite !']), expr: 'content', faire: montrerFinSoiree, micro: 'C\'est terminé pour ce live, la team ! Merci à tous d\'avoir joué !' });
+    return;
+  }
+  annonces.push({ t: tirer(FIN().merciSoiree || ['Merci à tous !']), expr: 'content', special: 'joie', faire: montrerFinSoiree,
+    micro: 'Et c\'est terminé pour ce live, la team ! Voici la photo de la soirée : tous les sélectionnés !' });
+  if (noms) annonces.push({ microSeul: (champs.length > 1 ? 'Champions de la soirée : ' : 'Champion de la soirée : ') + noms + ' !', expire: Date.now() + 90000 });
+  annonces.push({ t: tirer(FIN().photo || ['Quelle belle photo !']), expr: 'content' });
+  if (supporters) annonces.push({ microSeul: 'Merci à nos supporters : ' + supporters + ' !', expire: Date.now() + 90000 });
+  annonces.push({ t: tirer(FIN().revoirSoiree || ['À très vite !']), expr: 'content' });
+}
+function feuxDArtifice() {
+  const sc = $('scene'); if (!sc) return;
+  for (let i = 0; i < 3; i++) setTimeout(() => {
+    const f = document.createElement('div'); f.className = 'ds-fw';
+    f.textContent = tirer(['🎆', '🎇', '✨', '🎆']);
+    f.style.left = (60 + Math.random() * 880) + 'px'; f.style.top = (120 + Math.random() * 480) + 'px';
+    sc.appendChild(f); setTimeout(() => f.remove(), 2200);
+  }, i * 450);
+}
+function portraitSoiree(p, champ, avecNom, i) {
+  const d = document.createElement('div'); d.className = 'ds-p' + (champ ? ' champ' : '');
+  d.style.setProperty('--mc', ['#d62839', '#1f7a4d', '#2563eb', '#f59e0b', '#7c3aed', '#0ea5a4'][(hachage(p.id) >> 6) % 6]);
+  d.style.setProperty('--d', Math.min(3.2, i * 0.07) + 's');
+  d.innerHTML = '<div class="ds-ph"></div>' + (champ ? '<span class="ds-cup">🏆</span>' : '') + (p.pays ? `<img class="ds-fl" src="${drapeau(p.pays)}" alt="">` : '') + (avecNom ? '<div class="ds-nm"></div>' : '');
+  photoDans(d.querySelector('.ds-ph'), p);
+  if (avecNom) d.querySelector('.ds-nm').textContent = p.nom;
+  return d;
+}
+function montrerFinSoiree() {
+  const sc = $('scene'); if (!sc) return;
+  $('d2-soiree')?.remove();
+  const equipes = soireeEquipes();
+  const champs = equipes.map(e => e.champion).filter(Boolean);
+  const idsChamp = new Set(champs.map(p => p.id));
+  const autres = equipes.flatMap(e => e.joueurs).filter(p => !idsChamp.has(p.id));
+  const total = autres.length + champs.length;
+  const el = document.createElement('div'); el.id = 'd2-soiree';
+  el.innerHTML = '<div class="ds-t">LA SOIRÉE</div><div class="ds-s"></div><div class="ds-ch"></div><div class="ds-mo"></div><div class="ds-co"></div><div class="ds-m">MERCI LA TEAM !</div>';
+  $('d2-soiree')?.remove(); sc.appendChild(el);
+  const pl = (n, m) => n.toLocaleString('fr-FR') + ' ' + m + (n > 1 ? 's' : '');
+  el.querySelector('.ds-s').textContent = total ? [pl(equipes.length, 'équipe'), pl(total, 'sélectionné')].join(' · ') : 'Merci d\'avoir joué !';
+  if (!total) el.querySelector('.ds-t').textContent = 'MERCI !';
+  let k = 0;
+  champs.slice(-5).forEach(p => el.querySelector('.ds-ch').appendChild(portraitSoiree(p, true, true, k++)));
+  if (champs.length > 5) { const m = document.createElement('div'); m.className = 'ds-plus'; m.textContent = '+' + (champs.length - 5) + ' 🏆'; el.querySelector('.ds-ch').prepend(m); }
+  const CAP = 52, montres = autres.slice(0, CAP), mo = el.querySelector('.ds-mo'), nb = montres.length;
+  mo.style.setProperty('--c', nb <= 6 ? 6 : nb <= 16 ? 8 : nb <= 30 ? 11 : 13);
+  montres.forEach(p => mo.appendChild(portraitSoiree(p, false, montres.length <= 16, k++)));
+  if (autres.length > CAP) { const m = document.createElement('div'); m.className = 'ds-plus'; m.textContent = '+' + (autres.length - CAP); mo.appendChild(m); }
+  const coupes = Object.entries(EQ.coupes).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  el.querySelector('.ds-co').innerHTML = coupes.length ? '🏆 ' + coupes.map(([c, n]) => `<img src="${drapeau(c)}" alt="">` + (n > 1 ? `<b>×${n}</b>` : '')).join('') : '';
+  viderFile(); majPasseport(null); // plus de fiche : tout le monde est sur la photo ou attend le prochain live
+  el.classList.add('on');
+  son('fanfare'); son('sifflet'); confettis(160); ola(); danser(); expression('joie'); feuxDArtifice();
+  clearInterval(FINAL.fetes);
+  FINAL.fetes = setInterval(() => { if (finLive !== 2 || !$('d2-soiree')) { clearInterval(FINAL.fetes); return; } confettis(60); feuxDArtifice(); }, 4500);
+}
 let fermeA = 0;
 function vestiaireFerme(v) {
   if (Date.now() - fermeA < 45000 || annonces.length || !FIN().ferme) return;
@@ -638,6 +731,7 @@ function reprendre() {
   J.fini = false; sauverJour();
   $('reglages').classList.remove('on');
   document.body.classList.remove('live-fini');
+  clearInterval(FINAL.fetes); $('d2-soiree')?.remove();
   majPasseport(null);
   if (etaitFini) { microUnique.changerManche(); manche = nouvelleManche(J.matchs + 1); annonces.purger(); }
   else if (manche.fin - Date.now() < 60000) manche.fin = Date.now() + dureeManche();
@@ -1533,6 +1627,12 @@ async function boucle() {
     actualiserTerrain();
     if (ALLO.en.length && Date.now() >= ALLO.t0 && finLive!==2) { await gagAllo(); continue; } // « Allô coach ! » : seulement entre deux fiches
     if (EQ.places.length >= EQ_TAILLE && !EQ.coup && finLive!==2) { await coupDEnvoi(); continue; } // l'équipe est complète : coup d'envoi, puis nouvelle équipe
+    // Dernière équipe demandée : tirs au but avec ceux qui sont là (ou fin directe s'ils sont moins de deux), puis photo de la soirée
+    if (finLive === 1 && window.V2 && V2.actif && !EQ.coup && !TF.actif) {
+      const t = Date.now(), pret = t >= FINAL.limite || (t >= FINAL.depart && !file.length && !courant);
+      if (pret && EQ.places.length >= 2) { await coupDEnvoi(true); continue; }
+      if (pret) { cloturer(); continue; }
+    }
     // Petit public : on n'attend pas onze personnes qui ne viendront pas. « Dernier appel », puis tirs au but avec ceux qui sont là.
     if (finLive!==2) {
       const pm = peuDeMonde();
@@ -2064,6 +2164,8 @@ setInterval(majCompteurs, 600);
 // Pays, cadeaux, likes : aucun effet ici. On entre dans l'équipe seulement parce que Dédé a dit SÉLECTIONNÉ.
 const EQ_TAILLE = 11;
 const EQ = { n: 1, places: [], coup: false, coupes: {}, activite: Date.now(), appel: false };
+// Mémoire de la soirée : chaque équipe terminée (ses sélectionnés et son champion), pour la photo finale
+const SOIREE = { equipes: [] };
 function initEquipe() {
   const g = $('d2-eq-grid'); if (!g || g.dataset.pret) return;
   g.dataset.pret = '1';
@@ -2290,6 +2392,7 @@ async function coupDEnvoi(anticipe = false) {
       await attendre(2200);
     }
   } finally {
+    if (places.length) SOIREE.equipes.push({ n, joueurs: places, champion });
     EQ.n++; EQ.places = []; EQ.activite = Date.now(); EQ.appel = false;
     const g = $('d2-eq-grid');
     if (g) { delete g.dataset.pret; g.innerHTML = ''; }
@@ -2298,6 +2401,7 @@ async function coupDEnvoi(anticipe = false) {
     $('d2-equipe')?.classList.remove('complete');
     majEnteteEquipe();
     EQ.coup = false;
+    if (finLive === 1 && window.V2 && V2.actif) cloturer(); // c'était la dernière équipe : la soirée se termine
   }
 }
 document.addEventListener('DOMContentLoaded', initEquipe);

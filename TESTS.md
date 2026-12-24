@@ -111,3 +111,9 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Mesuré : 484 s en mode réel sans spectateur → parole 60 %, silences max 13,1 / 9,3 / 8,1 s, chevauchement 0 s, 0 erreur ; barre de l'aperçu : visible → 🙈 cachée → 1 toucher dans le coin ne la ramène pas → double toucher la ramène.
 - NON vérifié : iPhone réel, partage d'écran réel (ce que TikTok capte exactement), écoute humaine.
 
+## Étape 16 · fin de soirée
+- Mesuré (aperçu local, Chromium 430×932) : bouton 🏁 Fin avec une équipe de 11 → tirs au but (≈ 80 s) → photo de la soirée affichée (11 sélectionnés, champion couronné, drapeau, coupe) → Dédé « Coup de sifflet final… », Nina (clip), Dédé « Regardez-moi cette équipe… », Dédé « Merci d'être venus… » dans cet ordre, file vidée, 0 erreur de page.
+- Mesuré (mode réel `?live`, WebSocket factice) : personne de sélectionné → écran « MERCI ! / Merci d'avoir joué ! » ; un seul sélectionné → « 1 équipe · 1 sélectionné » ; « Reprendre le jeu » retire la photo. `tests/selection.cjs` 5/5, `tests/interventions.cjs` 4/4.
+- Constaté : la fin n'est prise en compte qu'entre deux phrases (jusqu'à ≈ 10 s après l'appui si Nina parle).
+- NON vérifié : écoute humaine des 9 clips (ASR : mots justes, « merci_01 » régénéré car « qu'en soirée ») ; vrais portraits de profil TikTok sur la photo ; plus de 4 équipes ; iPhone ; rendu dans TikTok.
+
