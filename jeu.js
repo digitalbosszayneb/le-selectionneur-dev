@@ -1682,7 +1682,9 @@ async function boucle() {
     }
     if (finLive === 2) { await attendre(500); continue; } // live terminé : plus d'appels
     // Lancer de nouveaux événements uniquement après les candidatures en attente.
-    if (!quiz && finLive === 0 && Date.now() - dernierTirs > 150000 && actifs() > 0 && placePour('tirs')) { await lancerTirs(); calme = 0; continue; }
+    // Les anciens mini-jeux à points par pays (tirs 1-2-3, quiz) sont coupés en jeu par équipes : seule la finale de la soirée tire au but (window.ANCIENS_EVENEMENTS = true les remet)
+    const anciens = !(window.V2 && V2.actif) || window.ANCIENS_EVENEMENTS === true;
+    if (anciens && !quiz && finLive === 0 && Date.now() - dernierTirs > 150000 && actifs() > 0 && placePour('tirs')) { await lancerTirs(); calme = 0; continue; }
     // Conférence de presse / VAR de la honte : seulement quand personne n'attend Dédé, et loin des tirs au but
     if (!quiz && finLive === 0 && !file.length && !annonces.length && window.SPECTACLE && window.SPECTACLE.planifier) {
       const sc = window.SPECTACLE.planifier(actifs(), Date.now() - dernierTirs);
@@ -1698,7 +1700,7 @@ async function boucle() {
         await jouerSketch(tirer(REPLIQUES.quizPendant), () => !quiz || file.length > 0 || annonces.length > 0);
         continue;
       }
-      else if (!quiz && calme >= 15 && finLive === 0 && Date.now() - dernierQuiz > 50000 && Date.now() - dernierTirs > 40000 && joueursQuiz() > 0 && placePour('quiz')) { lancerQuiz(); continue; }
+      else if (anciens && !quiz && calme >= 15 && finLive === 0 && Date.now() - dernierQuiz > 50000 && Date.now() - dernierTirs > 40000 && joueursQuiz() > 0 && placePour('quiz')) { lancerQuiz(); continue; }
       // Même pendant un accueil, les échéances des événements restent prioritaires.
       if (!accueilEnCours) accueillirSiLibre();
       // l'animateur (animateur.js) regarde toutes les 3 s s'il est temps de parler ; sans lui, l'ancien rythme : toutes les 10 s

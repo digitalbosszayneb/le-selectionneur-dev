@@ -508,7 +508,8 @@ body.v2 #bulle,body.v2 #micro{left:330px;width:712px;max-width:712px}
 #d2-tunnel span{top:14px;left:70px}
 
 /* Aperçu de développement : écran épuré (le code du tableau et de la bande reste dans le jeu) */
-html.apercu #jb{display:none !important}
+/* « Match 1 » et les scores par pays : cachés dans tout le jeu en équipes (aperçu et vrai live), le code reste en place */
+body.v2 #jb, html.apercu #jb{display:none !important}
 
 /* ÉQUIPE DE LA SOIRÉE : le but du jeu. 11 places, chaque SÉLECTIONNÉ en prend une ; à 11, coup d'envoi puis nouvelle équipe */
 #d2-equipe{display:none}
