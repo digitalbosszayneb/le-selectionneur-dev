@@ -122,3 +122,9 @@ Problème (Zayneb) : avec 3-4 personnes dans le live, Dédé recalait et l'équi
 - Aperçu : bouton **👤 Petit public** (3 sélectionnés, plus personne, « dernier appel » à 10 s, tirs au but à 25 s) ; 35 nouvelles phrases de Nina enregistrées (nina/n268–n302).
 - Limites : les seuils (60 s / 110 s, 90 %, etc.) sont des estimations à régler après un vrai live. Le risque : si la file est vide 110 s dans une salle moyenne, les tirs partent avec 3 personnes (voulu).
 
+## Étape 8 · « Signe particulier » de la fiche tiré du commentaire (24/12/2026)
+Problème (Zayneb) : les signes particuliers étaient toujours les mêmes (20 phrases tirées par un hachage de l'identifiant) et sans rapport avec ce que la personne écrit.
+- `signePourEntree(e)` (jeu.js) : cherche le sujet du commentaire (gardien, vitesse, but, dribble, défense, famille, équipe/amis, pays/drapeau, victoire, ambiance, passion, autres sports, supplication, nom d'une star → « Se prend pour Messi dans sa cuisine »). 3 à 4 tournures par sujet, et les 10 derniers signes affichés sont évités.
+- Rien de reconnu : on cite ses propres mots (« Jure que : « jouer avec vous ce soir… » », 26 caractères max). Sans commentaire : « Un silence de légende », etc. ; sans pays : « Cherche encore son pays ».
+- Mémorisé par fiche (`e.signe`) : il ne change pas si la fiche est redessinée. Rien sur l'âge, l'origine, la religion ou le physique.
+

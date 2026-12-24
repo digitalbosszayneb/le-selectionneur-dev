@@ -81,3 +81,7 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - `node tests/selection.cjs` 5/5, `node tests/interventions.cjs` 3/3.
 - NON vérifié : les vrais délais (60 s / 110 s) en live, iPhone, vraies arrivées/départs de spectateurs TikTok, écoute des nouvelles phrases de Nina (enregistrées par Piper, pas écoutées par une personne).
 
+## Étape 8 · signe particulier
+- Mesuré (aperçu local) : 14 commentaires types → 14 signes différents et cohérents (gardien, vitesse, famille, pays, star, basket…) ; le même message écrit par 12 personnes donne 11 phrases différentes ; 400 signes générés : 27 phrases distinctes, aucune ne dépasse la largeur de la fiche ; flux réel : la fiche d'un gardien affiche « Arrête tout, sauf de parler » ; 0 erreur de page. `node tests/selection.cjs` 5/5, `node tests/interventions.cjs` 3/3.
+- NON vérifié : vrais commentaires TikTok (fautes d'orthographe, langues mixtes, SMS) ; iPhone.
+

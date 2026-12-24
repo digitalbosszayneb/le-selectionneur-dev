@@ -1824,13 +1824,59 @@ function tempoActif(e) {
   if (file.length === 0 && ((e && e.n) || 0) % 3 === 0) return 'long';
   return 'moyen';
 }
-const SIGNES = ['Connaît un seul pas de danse', 'Fait la vaisselle en rythme', 'Jongle avec ses clés', 'Court après le bus comme un attaquant',
-  'Crie « but » devant les pubs', 'Se prend pour Zidane dans la cuisine', 'Arbitre la télécommande à la maison', 'Tire les penaltys avec ses chaussons',
-  'Ne perd jamais au babyfoot… tout seul', 'Fait des passes à son chat', 'Commente sa vie comme un match', 'A un maillot « porte-bonheur » jamais lavé',
-  'Dribble les flaques en rentrant', 'Siffle faux mais siffle fort', 'Connaît toutes les chansons de stade', 'Mange ses frites en mi-temps',
-  'Échauffe ses pouces avant de jouer', 'Fait la Ola tout seul dans le salon', 'Annonce toujours la victoire avant le match', 'Range ses crampons par ordre de gloire'];
 const hachage = t => { let h = 7; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-const signePour = id => SIGNES[hachage(id) % SIGNES.length];
+// SIGNE PARTICULIER : tiré de ce que la personne a écrit (son sujet : vitesse, gardien, famille, pays…), jamais au hasard pur.
+// Si rien ne correspond, on cite ses propres mots ; si elle n'a rien dit, la fiche le dit. Plusieurs tournures par sujet, et on évite de répéter les dernières.
+const STARS = { messi: 'Messi', ronaldo: 'Ronaldo', cristiano: 'Ronaldo', mbappe: 'Mbappé', zidane: 'Zidane', neymar: 'Neymar', benzema: 'Benzema', pele: 'Pelé', maradona: 'Maradona', ronaldinho: 'Ronaldinho', haaland: 'Haaland', salah: 'Salah', griezmann: 'Griezmann', yamal: 'Yamal', modric: 'Modrić', hakimi: 'Hakimi', mahrez: 'Mahrez', drogba: 'Drogba' };
+const SIGNES_SUJETS = [
+  [/(?:^| )(gardien|goal|cage|arret|gant)/, ['Garde la cage… et le frigo', 'Gants de gardien même pour la vaisselle', 'Arrête tout, sauf de parler', 'Plonge dans le canapé comme dans la cage']],
+  [/(?:^| )(dede|coach|selectionneur|entraineur)/, ['Appelle déjà Dédé « mon coach »', 'Flatte le coach avant le coup d\'envoi', 'Connaît Dédé mieux que Dédé', 'Parle au coach comme à un ami d\'enfance']],
+  [/(?:^| )(rapid|vite|vitesse|sprint|cour|endurance|souffle)/, ['Court plus vite que son ombre', 'Sprinte même pour attraper le bus', 'Rapide… surtout pour écrire au chat', 'Ne s\'essouffle jamais, il le jure']],
+  [/(?:^| )(dribbl|technique|passeur|passe |controle|jongl|geste|pied gauche|pied droit)/, ['Dribble les meubles du salon', 'Jongle avec tout ce qui roule', 'Des passes précises, enfin presque', 'Un pied gauche qui parle tout seul']],
+  [/(?:^| )(but|buts|buteur|marqu|attaqu|frappe|tir|finition|pichen)/, ['Voit le but même les yeux fermés', 'Marque… surtout dans sa tête', 'Frappe fort, vise parfois bien', 'Un vrai tueur devant la porte du frigo']],
+  [/(?:^| )(defens|tacl|mur|solide|costaud|muscl|dur )/, ['Solide comme un poteau', 'Ne passe pas : lui non plus', 'Tacle même les ombres', 'Un mur… avec des chaussettes']],
+  [/(?:^| )(famille|maman|mere|papa|pere|frere|soeur|cousin|mamie|papy|grand mere|grand pere|parents)/, ['Toute la famille est derrière lui', 'Un clan de supporters à la maison', 'Sa famille a déjà réservé les places', 'Maillot de famille, cuisine de famille']],
+  [/(?:^| )(equipe|groupe|ami|pote|copain|ensemble|collectif|solidaire|team|bande)/, ['Joue collectif, même seul au babyfoot', 'Amène toute sa bande dans l\'équipe', 'Un esprit d\'équipe de vestiaire', 'Partage tout, sauf le ballon']],
+  [/(?:^| )(fier|fierte|drapeau|representer|nation|patrie|couleur|hymne|pays natal|mon pays|mes racines|racine)/, ['Dort avec le drapeau sur le dos', 'Chante l\'hymne sous la douche', 'Porte son pays dans le cœur', 'Un drapeau dans chaque poche']],
+  [/(?:^| )(gagn|victoire|champion|coupe|titre|trophee|meilleur|plus fort|numero un|numero 1|invincible)/, ['Dort avec un trophée en carton', 'Se voit déjà soulever la coupe', 'Champion… dans sa tête', 'N\'a jamais perdu : il n\'a jamais joué']],
+  [/(?:^| )(ambiance|drole|rire|humour|fete|danse|chant|blague|joie|sourire|bonne humeur)/, ['Met l\'ambiance même dans un vestiaire vide', 'Danse plus vite qu\'il ne court', 'Fait rire tout le banc de touche', 'Un sourire qui marque avant lui']],
+  [/(?:^| )(basket|rugby|tennis|handball|hand |boxe|natation|velo|judo|karate|volley|golf|danseur|danseuse)/, ['Vient d\'un autre sport, mais il apprend', 'Sportif complet, foot en option', 'Sait tout faire, sauf rester assis']],
+  [/(?:^| )(passion|passionne|fan|supporter|adore|aime|amour|vie|reve|fou|folle|foot|football|ballon|stade)/, ['Né avec un ballon dans les bras', 'Respire football, mange football', 'Le foot, c\'est sa première langue', 'Un ballon pour doudou, depuis toujours']],
+  [/(?:^| )(merite|chance|prends|prenez|choisi|svp|stp|pitie|besoin|envie|veux|voudrais|supplie|s il vous plait)/, ['Supplie… avec politesse', 'Y croit plus que Dédé lui-même', 'Une envie à soulever des montagnes', 'Demande gentiment, c\'est déjà bien']]
+];
+const SIGNES_CITATION = [t => `Jure que : « ${t} »`, t => `Sa devise : « ${t} »`, t => `Son argument : « ${t} »`, t => `Dit tout haut : « ${t} »`];
+const SIGNES_MUET = ['Mystérieux : il n\'a rien dit', 'Un silence de légende', 'Très discret… trop discret', 'Pas un mot, pas un maillot'];
+const SIGNES_SANS_PAYS = ['Cherche encore son pays', 'Pays inconnu, maillot inconnu', 'Son pays ? Mystère et ballon rond'];
+const SIGNES_VUS = [];
+function extraitSigne(t) {
+  const s = String(t || '').replace(/https?:\S+|[@#]\S+|[\u{1F1E6}-\u{1F1FF}]/gu, ' ').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (s.length <= 26) return s;
+  const c = s.slice(0, 26), i = c.lastIndexOf(' ');
+  return (i > 12 ? c.slice(0, i) : c).replace(/[,;:.\s]+$/, '') + '…';
+}
+function signePourEntree(e) {
+  if (!e) return '';
+  if (e.signe) return e.signe;
+  const h = hachage(e.id), n = ' ' + norm(e.raison || '') + ' ';
+  const choisir = (liste, grain = 0) => {
+    for (let k = 0; k < liste.length; k++) { const s = liste[(h + grain + k) % liste.length]; if (!SIGNES_VUS.includes(s)) return s; }
+    return null;
+  };
+  let s = null;
+  const brut = norm(e.raison || '');
+  const star = Object.keys(STARS).find(k => new RegExp('(?:^| )' + k).test(brut));
+  if (star) s = choisir([`Se prend pour ${STARS[star]} dans sa cuisine`, `Dribble comme ${STARS[star]}… dans sa tête`, `Dit qu'il fait mieux que ${STARS[star]}`, `${STARS[star]} ? Il lui donne des conseils`]);
+  if (!s && !e.pays) s = choisir(SIGNES_SANS_PAYS);
+  if (!s && !brut.trim()) s = choisir(SIGNES_MUET);
+  if (!s) for (const [re, vars] of SIGNES_SUJETS) { if (re.test(n.trim() ? n : '')) { s = choisir(vars); if (s) break; } }
+  const cit = extraitSigne(e.raison);
+  if (!s && cit.length >= 4) s = choisir(SIGNES_CITATION.map(f => f(cit)));
+  if (!s) s = choisir(SIGNES_MUET) || SIGNES_MUET[h % SIGNES_MUET.length];
+  SIGNES_VUS.push(s); if (SIGNES_VUS.length > 10) SIGNES_VUS.shift();
+  e.signe = s;
+  return s;
+}
+
 function avatarSVG(id) {
   const h = hachage(id), peau = ['#f1c9a5', '#d9a273', '#b97a4e', '#8a5a3b', '#f5d5b8'][h % 5], cheveux = ['#2a1a12', '#5a3418', '#111', '#c9892b', '#7a2e1d'][(h >> 3) % 5];
   const maillot = ['#d62839', '#1f7a4d', '#2563eb', '#f59e0b', '#7c3aed', '#0ea5a4'][(h >> 6) % 6], style = (h >> 9) % 3, num = 1 + (h >> 11) % 19;
@@ -1865,7 +1911,7 @@ function majD2Card(e, phase, admis, prime) {
   const idle = $('d2-v-idle'), badge = $('d2-v-badge');
   card.classList.remove('etat-attente', 'etat-examen', 'etat-oui', 'etat-non');
   majAvatar(e);
-  const signe = $('d2-signe'); if (signe) { if (e) { signe.innerHTML = '<b>SIGNE PARTICULIER</b>' + esc(signePour(e.id)); signe.hidden = false; } else signe.hidden = true; }
+  const signe = $('d2-signe'); if (signe) { if (e) { signe.innerHTML = '<b>SIGNE PARTICULIER</b>' + esc(signePourEntree(e)); signe.hidden = false; } else signe.hidden = true; }
   if (!e) {
     card.classList.add('etat-attente');
     kicker.textContent = finLive === 2 ? 'VESTIAIRE FERMÉ' : 'CANDIDAT À LA SÉLECTION';
@@ -4201,7 +4247,7 @@ etat(DEMO ? 'mode démo' : 'en attente', DEMO);
 if (DEMO) lancer();
 
 // Pour les tests et la régie privée
-window.SELECTION = { verdictTest: e => verdictModele(e), aRaison: aUneRaison, taux: tauxEffectif, journalChat: JOURNAL, delaisPetit: DELAIS_PETIT, equipeActivite: ms => { EQ.activite = Date.now() - ms; }, finale: () => ({ actif: TF.actif, tour: TF.tour, vivants: [...TF.vivants.values()].map(p => ({ id: p.id, nom: p.nom })), repondu: [...TF.choix.keys()] }), texteButeur: e => texteButeur({ dit: nomMicro(e) }, 0), equipeAjouter: e => ajouterEquipe(e), equipeTaille: () => EQ.places.length, equipeNumero: () => EQ.n, interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, rythme: () => rythmeMode, setRythme, moteurResume: () => MOTEUR ? { ...MOTEUR.resume(), taille: file.length, rythme: rythmeMode } : { taille: file.length, capacite: 100, rythme: rythmeMode, stats: { doublons: 0, oui: J.admis, non: J.refoules, cadeaux: 0 } }, simuler100, simulerCandidat, simulerNinaDede, simulerCadeauSpontane, bloquer: id => { MOTEUR?.bloquer(id); const i = file.findIndex(x => x.id === id); if (i >= 0) { const x = file.splice(i, 1)[0]; const s = SPECT.get(x.id); if (s?.entree === x) s.entree = null; majFile(); majD2File(); } }, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, lignesNina: e => ({ appel: appelNina(e), oui: vannePour(e, true), non: vannePour(e, false), feinte: vannePour(e, true, true) }), merciVisuel: (n, c) => ajouterMerci(n, c), verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
+window.SELECTION = { verdictTest: e => verdictModele(e), aRaison: aUneRaison, signe: signePourEntree, taux: tauxEffectif, journalChat: JOURNAL, delaisPetit: DELAIS_PETIT, equipeActivite: ms => { EQ.activite = Date.now() - ms; }, finale: () => ({ actif: TF.actif, tour: TF.tour, vivants: [...TF.vivants.values()].map(p => ({ id: p.id, nom: p.nom })), repondu: [...TF.choix.keys()] }), texteButeur: e => texteButeur({ dit: nomMicro(e) }, 0), equipeAjouter: e => ajouterEquipe(e), equipeTaille: () => EQ.places.length, equipeNumero: () => EQ.n, interventions: () => ({...microUnique.etat(), ...suivi, match:manche.id, phase:manche.phase, annonces:annonces.length, reportes:reportes.length, profils:SPECT.size, clips:AUDIO_PRET.size,  ...statsAccueils, arrivees:ARRIVEES.length, enSelection:!!courant}), niveauVoix: piste => MIX?.levres?.[piste]?.(), arretImmediat, arrete: () => arrete, rythme: () => rythmeMode, setRythme, moteurResume: () => MOTEUR ? { ...MOTEUR.resume(), taille: file.length, rythme: rythmeMode } : { taille: file.length, capacite: 100, rythme: rythmeMode, stats: { doublons: 0, oui: J.admis, non: J.refoules, cadeaux: 0 } }, simuler100, simulerCandidat, simulerNinaDede, simulerCadeauSpontane, bloquer: id => { MOTEUR?.bloquer(id); const i = file.findIndex(x => x.id === id); if (i >= 0) { const x = file.splice(i, 1)[0]; const s = SPECT.get(x.id); if (s?.entree === x) s.entree = null; majFile(); majD2File(); } }, ctx: { interviewPossible: e => !verrouillee() && manche.fin-Date.now()>15500 && !file.length && (!courant || courant.id === e.id), gardeLecture, santeAudio, presence, estActif, joueursQuiz, joueursActifs, revision:()=>revision, arrivees:()=>ARRIVEES.length, accueilDisponible:()=>!!peutAccueillir(),  $, son, confettis, ola, danser, grandEcran, expression, annonces, tirer, avecVoix, grossier, reglages: () => R, sauverReglages, demo: DEMO, pseudoParle, nomPays: c => PAR_CODE[c], lancerTirs: () => lancerTirs(), lancerQuiz: () => lancerQuiz(), actifs: () => actifs(), occupe, placePour, esc, imgDrapeau, sketchOk: sk => sk.every(e => !e.d || avecVoix([e.d])), jouerSketch, speakerineDit, dedeDit, toast, ninaVoix, ninaPrepare }, morceauxAppel, oterPays, quizTest: c => { quiz = { code: c, t: Date.now() }; }, finLive: () => finLive, dernierMatch, reprendre, voixPrete: () => voixDedePrete(), clipNom: q => clipNom(q), classementCoupe, montrerCoupe, trouverPays, propre, grossier, recevoir, recevoirBrut, lignesNina: e => ({ appel: appelNina(e), oui: vannePour(e, true), non: vannePour(e, false), feinte: vannePour(e, true, true) }), merciVisuel: (n, c) => ajouterMerci(n, c), verdictModele, file, spect: id => SPECT.get(id), annonces, J: () => J, manche: () => manche, etat: () => ({ bloque, olaReste, likes, objectif, recus }), adresseLive, jouerSketch, momentCalme, tirer, lancerQuiz, quizCode: () => quiz && quiz.code, porter, audio: () => AC, bus: () => (AC ? sortie() : null), mix: () => mixeur(), volume: (k, v) => { if (!VOLS.includes(k)) return; R['vol_' + k] = Math.max(0, Math.min(2, Number(v) || 0)); sauverReglages(); reglerMix(); }, volumes: () => Object.fromEntries(VOLS.map(k => [k, Number(R['vol_' + k] ?? 1)])), muetTout: b => { R.muetTout = !!b; sauverReglages(); reglerMix(); }, verifierSon, lancerTirs, lancerMagie, choixTir, motMagique, nbSpect: () => NB_SPECT, silence: t => { dernierCommentaire = t; },
   // Pour la régie à distance (telecommande.js) : jamais de clé, seulement l'état de la connexion
   connexion: () => ({ source: DEMO ? 'demo' : (R.source || 'tikfinity'), nom: DEMO ? 'Démo' : nomSource(), enLigne: enLigne(), pseudo: !!String(R.pseudo || '').trim(), cle: !!String(R.cleLive || '').trim(), socket: ws ? ws.readyState : -1, etat: dernierEtat, recus, dernierRecu, essais, demo: !!DEMO }),
   reconnecter: () => reconnecter(), journal: () => JOURNAL, typesRecus: () => TYPES_RECUS, classement: () => classement(), reste:resteActuel, prolonger: ms => { if (manche.phase!=='attente') manche.fin += ms; }, finirManche: () => { if (manche.phase==='jeu' || manche.phase==='prolongation') {manche.force=true; manche.fin=Date.now();} }, suspension: () => bloque };
