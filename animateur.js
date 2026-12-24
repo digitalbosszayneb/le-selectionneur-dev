@@ -137,7 +137,7 @@
 
   // Nina et Dédé se parlent comme deux complices de longue date autour du football.
   // Les réponses de Dédé correspondent mot pour mot aux MP3 existants de voix/.
-  const banc = [
+  const banc = (window.BANC_JEUNE || [
     [{m:"Dédé, t’as mis le gardien à l’avant et l’attaquant dans les buts.",nina:'doute'},
      {d:"C'est une tactique à l'envers. Personne s'y attend.",pose:'open'},
      {m:"Ah si. Le tableau est à l’envers aussi. Tiens, je te le tourne."}],
@@ -171,10 +171,10 @@
     [{m:"Le public dit que tu es un peu trop dur aujourd'hui."},
      {d:"Et tu reviens toujours ! C'est ça qui m'énerve !",pose:'angry'},
      {m:"Parce que quelqu'un doit bien te surveiller, Dédé."}]
-  ].filter(X.sketchOk);
+  ]).filter(X.sketchOk);
   A.banc=banc;
   const TYPES = {
-    vestiaire:async()=>{if(banc.length) await X.jouerSketch(sac('vestiaire',banc),interrompre);},
+    vestiaire:async()=>{const b=banc.filter(X.sketchOk); if(b.length) await X.jouerSketch(sac('vestiaire',b),interrompre);},
     regle: async () => {
       await X.speakerineDit(invitationLibre() ? prendreInvitation() : sac('regle', REGLES));
       if (!interrompre() && Math.random() < 0.55) { await pause(350); const l = lignesDede(); if (l.length) await X.dedeDit(dedeLigne(l), 'content'); }

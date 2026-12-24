@@ -902,3 +902,86 @@
 {"id": "fin_vide_00", "ton": "content", "texte": "Personne n'a été sélectionné ce soir, mais on se rattrape au prochain live !", "entendu": "Personne n'a été sélectionné ce soir, mais on se rattrape au prochain live.", "score": 1.0}
 {"id": "follow3_00", "ton": "content", "texte": "Merci pour le follow ! Si tu veux jouer, mets ton pays et pourquoi dans le chat !", "entendu": "Merci pour le follow, si tu veux jouer, mets ton pays et pourquoi dans le chat.", "score": 1.0}
 {"id": "follow3_01", "ton": "content", "texte": "Merci de nous suivre ! Écris ton pays et pourquoi, et viens tenter ta chance !", "entendu": "Merci de nous suivre. Écris ton pays et pourquoi, et viens tenter ta chance.", "score": 1.0}
+{"id": "j3_sk_000", "ton": "content", "texte": "Fantôme ? Non, ils sont en mode espion. Ils lisent sans écrire. Sortez de l'ombre !", "entendu": "Fantôme, non, ils sont en mode espion, ils lisent sans écrire, sortez de l'ombre.", "score": 1.0}
+{"id": "j3_sk_001", "ton": "content", "texte": "Normal, c'est vingt ans d'entretien. Respect pour la moustache !", "entendu": "Normal, c'est vingt ans d'emprotien, respect pour l'amoustache.", "score": 0.93}
+{"id": "j3_sk_002", "ton": "normal", "texte": "Nina, y a combien de candidats ?", "entendu": "Nina, y'a combien de candidats?", "score": 1.0}
+{"id": "j3_sk_003", "ton": "content", "texte": "Zéro ? Là c'est gênant, grave gênant !", "entendu": "0, là c'est gênant, grave gênant.", "score": 0.92}
+{"id": "j3_sk_004", "ton": "content", "texte": "Exactement ! Même un robot peut le faire, c'est pas compliqué !", "entendu": "Exactement, même un robot peut le faire, c'est pas compliqué.", "score": 1.0}
+{"id": "j3_sk_005", "ton": "content", "texte": "Un robot motivé, Nina. Les meilleurs !", "entendu": "un robot motivé, Nina, les meilleurs.", "score": 1.0}
+{"id": "j3_sk_006", "ton": "content", "texte": "J'ai jamais dit ça ! Bon si. Mais j'avais raison !", "entendu": "J'ai jamais dit ça, bon, si, mais j'avais raison.", "score": 1.0}
+{"id": "j3_sk_007", "ton": "content", "texte": "Je suis en mode patience. Le niveau est ouf, tu peux pas comprendre.", "entendu": "Je suis en mode patience. Le niveau est ouf, tu peux pas comprendre.", "score": 1.0}
+{"id": "j3_sk_008", "ton": "content", "texte": "Nina, mets-nous un son qui tape !", "entendu": "Nina, mets-nous un son qui tape.", "score": 1.0}
+{"id": "j3_sk_009", "ton": "content", "texte": "Alors fais-nous un rap !", "entendu": "Alors fais -nous un rap,  [coupé]", "score": 1.0}
+{"id": "j3_sk_010", "ton": "content", "texte": "Gênant. Mais respect pour la franchise.", "entendu": "J'ai non, mais respect pour la franchise.", "score": 0.87}
+{"id": "j3_sk_011", "ton": "content", "texte": "C'est faux ! J'en ai mangé six. Bon, sept. Le septième, c'était pour la team.", "entendu": "C'est faux, j'en ai mangé six! Bon, c'est le septième, c'était pour la team.", "score": 0.96}
+{"id": "j3_sk_012", "ton": "content", "texte": "J'ai gagné le trophée de la plus belle moustache du quartier !", "entendu": "J'ai gagné le trophée de la plus belle moustache du quartier.", "score": 1.0}
+{"id": "j3_sk_013", "ton": "content", "texte": "Et il a voté à l'unanimité, Nina !", "entendu": "et il a voté à l'unanimité Nina.", "score": 1.0}
+{"id": "j3_sk_014", "ton": "content", "texte": "Dur ? Je suis exigeant ! Il faut que le niveau monte !", "entendu": "Dure. Je suis exigeant. Il faut que le niveau monte.", "score": 0.99}
+{"id": "j3_sk_015", "ton": "normal", "texte": "Nina, t'as le score du match d'hier ?", "entendu": "Nina, t'as le score du match d'hier?", "score": 1.0}
+{"id": "j3_sk_016", "ton": "content", "texte": "Ah ouais. Trop de stress, j'ai buggé !", "entendu": "Ah ouais, trop de stress, j'ai budget.", "score": 0.96}
+{"id": "j3_sk_017", "ton": "content", "texte": "Je les vois, ils font les timides ! Un petit mot, ça mord pas !", "entendu": "Je les vois, ils font les timides, un petit mot, ça ne mord pas.", "score": 0.97}
+{"id": "j3_sk_018", "ton": "content", "texte": "Tout est prêt : je crie, je siffle, et je fais confiance à la vibe !", "entendu": "Tout est prêt, je crie, je siffle, et je fais confiance à la vibe.", "score": 1.0}
+{"id": "j3_sk_019", "ton": "content", "texte": "Exact ! J'ai regardé trois vidéos. Je suis un expert maintenant !", "entendu": "Exact. J'ai regardé trois vidéos. Je suis un expert maintenant.", "score": 1.0}
+{"id": "j3_sk_020", "ton": "content", "texte": "Les chats ont de la stratégie, Nina !", "entendu": "Les chats ont de la stratégie Nina.", "score": 1.0}
+{"id": "j3_sk_021", "ton": "content", "texte": "Nina, dis-leur que je suis cool.", "entendu": "Nina, dit l'heure que je suis cool.", "score": 0.92}
+{"id": "j3_sk_022", "ton": "content", "texte": "Elle dit ça sans conviction, mais je prends !", "entendu": "Elle dit ça sans conviction, mais je prends.", "score": 1.0}
+{"id": "j3_sk_023", "ton": "content", "texte": "Je suis le sélectionneur le plus sélectionneur de tous les temps !", "entendu": "Je suis le sélectionneur, le plus sélectionneur de tous les temps.", "score": 1.0}
+{"id": "j3_sk_024", "ton": "content", "texte": "Ça sonne bien, c'est l'essentiel !", "entendu": "Ça sonne bien, c'est l'essentiel.", "score": 1.0}
+{"id": "j3_sk_025", "ton": "content", "texte": "C'est le style ! Les grands coachs la portent comme ça.", "entendu": "C'est le style des grands-coaches, la porte comme ça.", "score": 0.95}
+{"id": "j3_sk_026", "ton": "content", "texte": "Je suis chaud comme jamais, Nina !", "entendu": "Je suis chaud comme jamais Nina.", "score": 1.0}
+{"id": "j3_sk_027", "ton": "content", "texte": "Et ça fait toujours autant de bien !", "entendu": "Et ça fait toujours autant de bien.", "score": 1.0}
+{"id": "j3_sk_028", "ton": "content", "texte": "Zéro minute. J'ai passé la nuit à répéter mon sifflet.", "entendu": "Zéro minutes. J'ai passé la nuit à répéter mon sifflet.", "score": 0.99}
+{"id": "j3_sk_029", "ton": "content", "texte": "Je ne bois que du jus de victoire !", "entendu": "Je ne bois que du jus de victoire.", "score": 1.0}
+{"id": "j3_sk_030", "ton": "content", "texte": "Alors je suis en manque, c'est pour ça que je suis speed !", "entendu": "Alors je suis en manque, c'est pour ça que je suis speed.", "score": 1.0}
+{"id": "j3_sk_031", "ton": "normal", "texte": "Gérard ? C'est qui, Gérard ?", "entendu": "Gérard, c'est qui Gérard?", "score": 1.0}
+{"id": "j3_sk_032", "ton": "content", "texte": "Il bouge pas, il parle pas. Le meilleur joueur de l'équipe !", "entendu": "Il ne bouge pas, il parle pas, le meilleur joueur de l'équipe.", "score": 0.97}
+{"id": "j3_sk_033", "ton": "content", "texte": "Nina, apprends-moi un mot de jeune.", "entendu": "Nina, apprends-moi un mot de jeûne.", "score": 1.0}
+{"id": "j3_sk_034", "ton": "normal", "texte": "Ouf ! Ça veut dire quoi, ouf ?", "entendu": "Ouf! Ça veut dire quoi? Ouf!", "score": 1.0}
+{"id": "j3_sk_035", "ton": "content", "texte": "C'est ouf, ça !", "entendu": "C'est ouf, ça!", "score": 1.0}
+{"id": "j3_sk_036", "ton": "content", "texte": "Moi ? Old school ? Je suis la nouvelle génération du coaching !", "entendu": "Moi, old school, je suis la nouvelle génération du coaching.", "score": 1.0}
+{"id": "j3_sk_037", "ton": "content", "texte": "Qui marche très bien, Nina !", "entendu": "qui marche très bien Nina.", "score": 1.0}
+{"id": "j3_sk_038", "ton": "normal", "texte": "Il a envoyé son dossier ?", "entendu": "Il a envoyé son dossier.", "score": 1.0}
+{"id": "j3_sk_039", "ton": "content", "texte": "Alors dehors ! Sans pays et sans raison, c'est non !", "entendu": "Alors dehors, sans pays et sans raison, c'est non, c'est non.", "score": 0.75}
+{"id": "j3_sk_040", "ton": "content", "texte": "Je prépare mes entrées, c'est du travail !", "entendu": "Je prépare mes entrées, c'est du travail.", "score": 1.0}
+{"id": "j3_sk_041", "ton": "content", "texte": "Il y a toujours une caméra, Nina. Toujours.", "entendu": "Il y a toujours une caméra, Nina, toujours.", "score": 1.0}
+{"id": "j3_sk_042", "ton": "content", "texte": "Oui ! Écrivez ! Un pays, une raison, et on se régale !", "entendu": "Oui, écrivez un pays une raison et on se régale.", "score": 1.0}
+{"id": "j3_sk_043", "ton": "normal", "texte": "Nina, c'est quoi ton signe astro ?", "entendu": "Nina, c'est quoi ton cinéastro?", "score": 0.93}
+{"id": "j3_sk_044", "ton": "content", "texte": "Ça existe pas !", "entendu": "Ça n'existe pas.", "score": 0.93}
+{"id": "j3_sk_045", "ton": "content", "texte": "Soyez vous-mêmes ! Mais en mieux, avec un bon pays et une bonne raison !", "entendu": "Soyez vous-mêmes, mais en mieux, avec un bon pays et une bonne raison.", "score": 1.0}
+{"id": "j3_sk_046", "ton": "content", "texte": "Je sais, j'ai fait une année de philo !", "entendu": "Je sais, j'ai fait une année de philo.", "score": 1.0}
+{"id": "j3_sk_047", "ton": "content", "texte": "Je sens que ça va être une soirée de ouf !", "entendu": "Je sens que ça va être une soirée de ouf.", "score": 1.0}
+{"id": "j3_sk_048", "ton": "content", "texte": "Justement, l'ambiance, elle se crée !", "entendu": "Justement, l'ambiance est secret.", "score": 0.88}
+{"id": "j3_sk_049", "ton": "content", "texte": "Ça n'a pas marché. J'ai un problème de doigts.", "entendu": "Ça n'a pas marché. J'ai un problème de doigt.", "score": 0.99}
+{"id": "j3_sk_050", "ton": "content", "texte": "Oui, mais celui-là, c'est pour les grands moments !", "entendu": "Oui, mais celui-là, c'est pour les grands moments.", "score": 1.0}
+{"id": "j3_sk_051", "ton": "content", "texte": "Pour le style, et pour cacher que j'ai oublié ma tactique !", "entendu": "pour le style et pour cacher que j'ai oublié ma tactique.", "score": 1.0}
+{"id": "j3_sk_052", "ton": "normal", "texte": "Oui ! Euh... non. Tu disais quoi ?", "entendu": "Oui, non. Tu disais quoi?", "score": 0.92}
+{"id": "j3_sk_053", "ton": "content", "texte": "Test réussi, j'ai zéro attention !", "entendu": "T'est-ce réussi? J'ai zéro attention.", "score": 0.94}
+{"id": "j3_sk_054", "ton": "normal", "texte": "Nina, on fait un concours ?", "entendu": "Nina, on fait un concours?", "score": 1.0}
+{"id": "j3_sk_055", "ton": "content", "texte": "Celui qui dit  c'est chaud  le plus de fois !", "entendu": "celui qui dit « c'est chaud » le plus deux fois, deux fois?", "score": 0.87}
+{"id": "j3_sk_056", "ton": "content", "texte": "Ah non, tu m'as copié !", "entendu": "Ah non, tu m'as copié!", "score": 1.0}
+{"id": "j3_sk_057", "ton": "content", "texte": "Que mon sifflet tombe en panne en plein direct !", "entendu": "que mon sifflet tombe en panne en plein direct.", "score": 1.0}
+{"id": "j3_sk_058", "ton": "content", "texte": "T'es une vraie pro, Nina.", "entendu": "T'es une vraie pronina.", "score": 0.98}
+{"id": "j3_sk_059", "ton": "content", "texte": "Je suis sélectionneur de tchat, c'est un vrai métier !", "entendu": "Je suis sélectionneur de chat, c'est un vrai métier.", "score": 0.99}
+{"id": "j3_sk_060", "ton": "content", "texte": "En moustache, Nina. En pure moustache !", "entendu": "en moustache, Nina, en pure moustache.", "score": 1.0}
+{"id": "j3_sk_061", "ton": "content", "texte": "Nina, fais-moi un compliment.", "entendu": "Nina, fais-moi un compliment.", "score": 1.0}
+{"id": "j3_sk_062", "ton": "content", "texte": "Merci ! Elle est de travers, mais elle est belle !", "entendu": "Merci, elle est de travers, mais elle est belle.", "score": 1.0}
+{"id": "j3_solo_00", "ton": "content", "texte": "Allô le tchat ? Y a quelqu'un ? J'entends que dalle !", "entendu": "Allô le chat? Y'a quelqu'un? J'entends que dalle?", "score": 0.99}
+{"id": "j3_solo_01", "ton": "content", "texte": "Je vous vois lire, hein ! Allez, un petit message, pas de stress !", "entendu": "Je vous vois lire, hein? Allez, un petit message, pas de stress.", "score": 1.0}
+{"id": "j3_solo_02", "ton": "content", "texte": "La sélection est ouverte ! Un pays, une raison, et on avance !", "entendu": "La sélection est ouverte, un pays, une raison et on avance.", "score": 1.0}
+{"id": "j3_solo_03", "ton": "content", "texte": "Le coach est chaud ! Écrivez votre pays et pourquoi vous méritez votre place !", "entendu": "Le coach est chaud. Écrivez votre pays et pourquoi vous méritez votre place.", "score": 1.0}
+{"id": "j3_solo_04", "ton": "content", "texte": "Pas de pression, mais faut s'activer ! Un pays, une raison, bim !", "entendu": "Pas de pression, mais faut s'activer. Un pays, une raison, BIM!", "score": 1.0}
+{"id": "j3_solo_05", "ton": "content", "texte": "Je sens la vibe qui arrive. Je sens des candidats dans l'air !", "entendu": "Je sens l'Ajib qui arrive. Je sens des candidats dans l'air.", "score": 0.96}
+{"id": "j3_solo_06", "ton": "content", "texte": "Écrivez vite, avant que je m'ennuie et que je me mette à chanter !", "entendu": "écrivez vite avant que je m'ennuie et que je me mette à chanter.", "score": 1.0}
+{"id": "j3_solo_07", "ton": "content", "texte": "Même un petit mot, ça fait plaisir. Mais avec un pays et une raison, c'est mieux !", "entendu": "Même un petit mot, ça fait plaisir, mais avec un pays et une raison, c'est mieux.", "score": 1.0}
+{"id": "j3_solo_08", "ton": "content", "texte": "J'ai la dalle de sélectionner, moi ! Montrez-moi ce que vous avez !", "entendu": "J'ai la dalle de sélectionner moi, montrez-moi ce que vous avez.", "score": 1.0}
+{"id": "j3_solo_09", "ton": "content", "texte": "On a tout le temps, mais moi, j'ai pas de patience !", "entendu": "On a tout le temps, mais moi, j'ai pas de patience.", "score": 1.0}
+{"id": "j3_solo_10", "ton": "content", "texte": "Vous êtes timides ? Pas de souci, je suis gentil. Enfin, presque !", "entendu": "Vous êtes timide, pas de souci, je suis gentil. Enfin, presque.", "score": 0.99}
+{"id": "j3_solo_11", "ton": "content", "texte": "Un pays, une raison, c'est tout ce que je demande ! C'est pas la mer à boire !", "entendu": "À pays, une raison, c'est tout ce que je demande, c'est pas la mer à boire.", "score": 0.98}
+{"id": "j3_solo_12", "ton": "content", "texte": "Qui veut jouer pour son pays ce soir ? Écrivez-le dans le tchat !", "entendu": "qui veut jouer pour son pays ce soir, écrivez-le dans le tchat.", "score": 1.0}
+{"id": "j3_solo_13", "ton": "content", "texte": "Allez la team, réveillez-vous ! Le stade est vide, il faut le remplir !", "entendu": "Allez la team, réveillez-vous, le stade est vide, il faut le remplir.", "score": 1.0}
+{"id": "j3_pas_00", "ton": "content", "texte": "Je te vois, toi ! Allez, un petit message, ça mord pas !", "entendu": "Je te vois, toi. Allez, un petit message, ça ne me mort pas.", "score": 0.92}
+{"id": "j3_pas_01", "ton": "content", "texte": "Ah, quelqu'un vient d'arriver ! Bienvenue au stade, installe-toi !", "entendu": "Ah, quelqu'un vient d'arriver, bienvenue au stade, installe-toi.", "score": 1.0}
+{"id": "j3_pas_02", "ton": "content", "texte": "Tu regardes ? Super ! Maintenant, écris, et on voit ce que ça donne !", "entendu": "Tu regardes, super, maintenant écris et on voit ce que ça donne.", "score": 1.0}
+{"id": "j3_pas_03", "ton": "content", "texte": "T'es là en mode discret ? Je respecte, mais un message, ce serait ouf !", "entendu": "T'es là en mode discret, je respecte, mais un message ce serait ouf.", "score": 1.0}
+{"id": "j3_pas_04", "ton": "content", "texte": "Un nouveau dans le stade ! Pas timide, la team t'attend !", "entendu": "A nouveau dans le stade, pas timide, la tine t'attend.", "score": 0.93}
+{"id": "j3_pas_05", "ton": "content", "texte": "Ça passe, ça regarde, ça repart. Reste un peu, la sélection commence !", "entendu": "Ça passe, ça regarde, ça repart, reste un peu, la sélection commence.", "score": 1.0}
