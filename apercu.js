@@ -45,7 +45,7 @@
     #ap-barre b{flex:1;min-width:0;font-size:12px}
     #ap-barre button{border:0;border-radius:11px;padding:10px 6px;font:900 12px/1 -apple-system,Arial,sans-serif;color:#fff;touch-action:manipulation;background:#2b3a5c}
     #ap-barre button:disabled{opacity:.4}
-    #ap-vote{background:#7c3aed !important}#ap-allo{background:#15803d !important}#ap-kdo{background:#a21caf !important}#ap-feinte{background:#b45309 !important}#ap-eq{background:#0e7490 !important}
+    #ap-vote{background:#7c3aed !important}#ap-allo{background:#15803d !important}#ap-kdo{background:#a21caf !important}#ap-feinte{background:#b45309 !important}#ap-eq{background:#0e7490 !important}#ap-petit{background:#4d7c0f !important}
     #ap-tir{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99997;display:none;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:#050b1ae6;border:2px solid #ffd23f;color:#fff;font:800 14px/1 -apple-system,Arial,sans-serif}
     #ap-tir button{border:0;border-radius:12px;padding:12px 14px;font:900 18px/1 -apple-system,Arial,sans-serif;background:#16a34a;color:#fff;touch-action:manipulation}
     #ap-tir.fait button{opacity:.45}
@@ -87,6 +87,14 @@
     const f = S.file, cible = f.find(e => e.pays && S.aRaison(e.raison));
     if (cible) cible.forcerAdmis = true;
     else { while (CANDIDATS[rang % CANDIDATS.length].refus) rang++; ajouter({ forcerAdmis: true }); }
+  }
+  // Petit public : 3 déjà sélectionnés et plus personne dans la file. « Dernier appel » après 10 s, tirs au but à trois après 25 s (en vrai : 60 s et 110 s de calme).
+  function petit() {
+    if (!demarre) return;
+    const S = jeu(); window.APERCU_CALME = true; S.file.length = 0;
+    Object.assign(S.delaisPetit, { appel: 10000, depart: 25000 });
+    const cs = CANDIDATS.filter(c => !c.refus);
+    for (let i = 0; S.equipeTaille() < 3 && i < cs.length; i++) S.equipeAjouter({ id: 'pt_' + cs[i].id, nom: cs[i].nom, pays: S.trouverPays ? S.trouverPays(cs[i].com) : null });
   }
   // Finale (tirs au but) : les faux joueurs répondent au bout d'un délai au hasard (certains oublient : le jeu tire alors au hasard) ;
   // un petit panneau permet de tirer soi-même pour le dernier sélectionné, comme un vrai spectateur qui écrit 1, 2 ou 3.
@@ -147,17 +155,18 @@
   }
   function barre() {
     const d = document.createElement('div'); d.id = 'ap-barre';
-    d.innerHTML = '<b>Aperçu</b><button id="ap-plus" type="button">👥 +1</button><button id="ap-vote" type="button">🗳 Vote</button><button id="ap-allo" type="button">📣 Allô</button><button id="ap-feinte" type="button">🎭 Feinte</button><button id="ap-eq" type="button">⚽ 10/11</button><button id="ap-kdo" type="button">🎁 Merci</button>';
+    d.innerHTML = '<b>Aperçu</b><button id="ap-plus" type="button">👥 +1</button><button id="ap-vote" type="button">🗳 Vote</button><button id="ap-allo" type="button">📣 Allô</button><button id="ap-feinte" type="button">🎭 Feinte</button><button id="ap-eq" type="button">⚽ 10/11</button><button id="ap-petit" type="button">👤 Petit public</button><button id="ap-kdo" type="button">🎁 Merci</button>';
     document.body.appendChild(d);
     $('ap-plus').addEventListener('click', plus);
     $('ap-vote').addEventListener('click', vote);
     $('ap-allo').addEventListener('click', allo);
     $('ap-feinte').addEventListener('click', feinte);
     $('ap-eq').addEventListener('click', equipe);
+    $('ap-petit').addEventListener('click', petit);
     panneauTir();
     $('ap-kdo').addEventListener('click', merci);
     // La file reste toujours un peu remplie, comme dans un vrai live chargé
-    setInterval(() => { if (demarre && rang < CANDIDATS.length && jeu().file.length < 3) ajouter(); }, 3500);
+    setInterval(() => { if (demarre && !window.APERCU_CALME && rang < CANDIDATS.length && jeu().file.length < 3) ajouter(); }, 3500);
     setInterval(faussesVoix, 400);
   }
   function depart() {

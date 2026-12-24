@@ -76,3 +76,8 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - `node tests/selection.cjs` : 5/5 après remplacement des fichiers.
 - NON vérifié : aucune écoute humaine (je ne peux pas écouter) ; rien sur iPhone. Si un clip te paraît coupé trop tôt, dis-moi lequel : les originaux sont dans l'historique git.
 
+## Étape 7 · petit public
+- Mesuré (aperçu local, Chromium 430×932) : taux = 0,74 avec 0 spectateur actif (échantillon de 400 verdicts : 0,76) et 0,50 avec 24 personnes actives ; après un refus « pas de raison », le message complet de la même personne passe en tête de file (journal : « dans la file ✔ Maroc ») ; avec 3-4 sélectionnés et personne d'autre : « Dernier appel … il reste sept places ! » puis « Pas assez de monde pour onze, alors c'est tirs au but à quatre ! », finale jouée, buteur annoncé, nouvelle équipe n°2 à 0, 0 erreur de page (délais raccourcis à 10 s / 25 s pour le test).
+- `node tests/selection.cjs` 5/5, `node tests/interventions.cjs` 3/3.
+- NON vérifié : les vrais délais (60 s / 110 s) en live, iPhone, vraies arrivées/départs de spectateurs TikTok, écoute des nouvelles phrases de Nina (enregistrées par Piper, pas écoutées par une personne).
+

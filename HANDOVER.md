@@ -112,3 +112,13 @@ Retour de Zayneb : « les pays servent à quoi ? sans pays, pourquoi un stade de
 - `voix/voix.js?v=2026122305` (cache de l'iPhone renouvelé). Aucun des 108 clips de l'aperçu n'est concerné (déjà nettoyés avant) : l'aperçu n'a pas changé.
 - Outils : `outils/voix/` (scan2.py, couper2.py, nettoyer.py) ; le conteneur redémarre souvent et tue les calculs en arrière-plan : les scripts reprennent là où ils se sont arrêtés (scan3.jsonl, couper3.jsonl).
 
+## Étape 7 · petit public : on garde les gens, l'équipe se remplit (24/12/2026)
+Problème (Zayneb) : avec 3-4 personnes dans le live, Dédé recalait et l'équipe de 11 ne se remplissait jamais, donc jamais de tirs au but. Les gens entrent et sortent vite : il faut les garder.
+- **Taux de sélection adaptatif** (`tauxEffectif()` dans jeu.js) : le réglage « taux » reste la base (50 %) mais monte vers 90 % quand il y a peu de monde (≤ 3 actifs ou < 15 spectateurs → ~90 % ; 4-8 actifs ou < 40 spectateurs → ~74 % ; foule → le réglage). Même règle pour tous. Un candidat sans pays ou sans raison est toujours refusé (règle inchangée).
+- **Coup d'envoi anticipé** (`peuDeMonde()`, `DELAIS_PETIT`) : à partir de 3 sélectionnés, si plus personne n'écrit (file vide, aucune sélection) pendant 60 s, Nina dit « Dernier appel avant les tirs au but : il reste N places ! », puis à 110 s les tirs au but partent avec ceux qui sont là (« Pas assez de monde pour onze, alors c'est tirs au but à quatre ! »). À 2 sélectionnés : 150 s puis 300 s. Aucun faux joueur n'est inventé. Ni cadeau, ni like, ni abonnement n'y change quoi que ce soit.
+- **Une raison de rester** : Nina annonce « Plus que sept / cinq / trois places avant les tirs au but ! » et « Dernière place ! » (jalons 4, 6, 8, 10), et le message de bienvenue annonce le nombre de places restantes.
+- **Repassage direct** : après un refus pour pays ou raison manquant, le message complet corrigé (pays + raison) passe devant et ignore le délai d'attente (1 fois / 10 min par personne, dans les 2 min qui suivent le refus).
+- **Déjà dans l'équipe** : une personne sélectionnée ne repasse pas devant Dédé tant que l'équipe n'est pas partie (message ignoré, elle attend les tirs au but).
+- Aperçu : bouton **👤 Petit public** (3 sélectionnés, plus personne, « dernier appel » à 10 s, tirs au but à 25 s) ; 35 nouvelles phrases de Nina enregistrées (nina/n268–n302).
+- Limites : les seuils (60 s / 110 s, 90 %, etc.) sont des estimations à régler après un vrai live. Le risque : si la file est vide 110 s dans une salle moyenne, les tirs partent avec 3 personnes (voulu).
+
