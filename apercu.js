@@ -42,7 +42,10 @@
     html.apercu #reglages, html.apercu #arret-jeu, html.apercu #bandeau { display:none !important }
     #ap-barre{position:fixed;left:0;right:0;top:0;z-index:99998;display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;
       background:#050b1a;color:#cfe4ff;font:700 12px/1.2 -apple-system,Arial,sans-serif}
-    #ap-barre b{flex:1;min-width:0;font-size:12px}
+    #ap-barre b{flex:0 0 30px;min-width:0;font-size:20px;text-align:center;cursor:pointer}
+    html.ap-cache #ap-barre{display:none}
+    #ap-reveil{position:fixed;left:0;top:0;width:64px;height:64px;z-index:99999;display:none;touch-action:manipulation}
+    html.ap-cache #ap-reveil{display:block}
     #ap-barre button{border:0;border-radius:11px;padding:10px 6px;font:900 12px/1 -apple-system,Arial,sans-serif;color:#fff;touch-action:manipulation;background:#2b3a5c}
     #ap-barre button:disabled{opacity:.4}
     #ap-vote{background:#7c3aed !important}#ap-allo{background:#15803d !important}#ap-kdo{background:#a21caf !important}#ap-feinte{background:#b45309 !important}#ap-eq{background:#0e7490 !important}#ap-petit{background:#4d7c0f !important}
@@ -155,8 +158,13 @@
   }
   function barre() {
     const d = document.createElement('div'); d.id = 'ap-barre';
-    d.innerHTML = '<b>Aperçu</b><button id="ap-plus" type="button">👥 +1</button><button id="ap-vote" type="button">🗳 Vote</button><button id="ap-allo" type="button">📣 Allô</button><button id="ap-feinte" type="button">🎭 Feinte</button><button id="ap-eq" type="button">⚽ 10/11</button><button id="ap-petit" type="button">👤 Petit public</button><button id="ap-kdo" type="button">🎁 Merci</button>';
+    d.innerHTML = '<b id="ap-cache" title="Cacher la barre (pour partager l’écran)">🙈</b><button id="ap-plus" type="button">👥 +1</button><button id="ap-vote" type="button">🗳 Vote</button><button id="ap-allo" type="button">📣 Allô</button><button id="ap-feinte" type="button">🎭 Feinte</button><button id="ap-eq" type="button">⚽ 10/11</button><button id="ap-petit" type="button">👤 Petit public</button><button id="ap-kdo" type="button">🎁 Merci</button>';
     document.body.appendChild(d);
+    // Pour partager l'écran sans montrer les boutons de test : 🙈 cache la barre, un double toucher dans le coin en haut à gauche la ramène
+    const reveil = document.createElement('div'); reveil.id = 'ap-reveil'; document.body.appendChild(reveil);
+    $('ap-cache').addEventListener('click', () => document.documentElement.classList.add('ap-cache'));
+    let dernier = 0;
+    reveil.addEventListener('click', () => { const t = Date.now(); if (t - dernier < 500) document.documentElement.classList.remove('ap-cache'); dernier = t; });
     $('ap-plus').addEventListener('click', plus);
     $('ap-vote').addEventListener('click', vote);
     $('ap-allo').addEventListener('click', allo);

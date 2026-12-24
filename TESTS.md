@@ -107,3 +107,7 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Mesuré (Chromium 430×932, `?live`) : sans choix, mode diffusion → échelle de la scène 0,286 (30 % libérés) ; choix « Non » → 0,398 plein écran ; choix 20 % → 0,335 ; 0 erreur de page. Captures des zones TikTok : tableau d'équipe caché à 0 %, presque dégagé à 28 %.
 - NON vérifié : rendu sur le vrai iPhone dans TikTok (les zones dessinées sont une estimation, pas la mesure réelle de l'appli TikTok).
 
+## Étape 15 · live à vide et barre masquable
+- Mesuré : 484 s en mode réel sans spectateur → parole 60 %, silences max 13,1 / 9,3 / 8,1 s, chevauchement 0 s, 0 erreur ; barre de l'aperçu : visible → 🙈 cachée → 1 toucher dans le coin ne la ramène pas → double toucher la ramène.
+- NON vérifié : iPhone réel, partage d'écran réel (ce que TikTok capte exactement), écoute humaine.
+

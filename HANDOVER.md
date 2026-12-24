@@ -159,3 +159,8 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - **À régler par Zayneb avec ses yeux** : Régie → « Voir les zones TikTok (1 minute) » sur son iPhone, puis choisir 20 ou 30 % selon ce qui reste lisible.
 - Scripts `?v=2026122308`.
 
+## Étape 14 · barre de l'aperçu masquable, test à vide de 8 minutes (24/12/2026)
+- **Barre de l'aperçu** (+1, Vote, Allô, Feinte, 10/11, Petit public, Merci) : elle n'existe QUE dans l'aperçu (`?apercu`), jamais dans le vrai jeu. Elle crée de faux spectateurs : à ne jamais montrer dans un vrai live. Nouveau : le bouton 🙈 (coin gauche de la barre) la cache pour partager l'écran ; un **double toucher dans le coin haut-gauche** la ramène (testé au toucher, 0 erreur). `apercu.js?v=2026122309`.
+- **Live réel sans aucun spectateur, 8 minutes** (Chromium 430×932, `?live`, WebSocket factice) : voix présente 60 % du temps, plus long silence **13,1 s** (objectif < 20 s), **0 chevauchement** Dédé/Nina, 56 répliques différentes, 0 erreur de page. Aucune équipe n'avance sans candidat (normal).
+- Les 20 mini-scènes Dédé/Nina (`chamailleries`) ont toutes leurs clips : elles sont toutes jouables.
+
