@@ -10,7 +10,7 @@
     function finir(t, ok, raison) {
       if (t.fini) return;
       t.fini = true;
-      clearTimeout(t.timer);
+      clearTimeout(t.timer); clearTimeout(t.coupeDoux);
       bilan[raison]++;
       if (raison !== 'terminees') t.ctrl.abort();
       if (enCours === t) {
@@ -36,18 +36,27 @@
           finir(t,false,'delais');
           incident();
         }, t.max);
-        Promise.resolve().then(() => !t.fini && t.lire(t.ctrl.signal)).then(
+        Promise.resolve().then(() => !t.fini && t.lire(t.ctrl.signal, t)).then(
           ok => finir(t,ok,'terminees'),
           () => { if (!t.fini) { incident(); finir(t,false,'interrompues'); } }
         );
         break;
       }
     }
-    function couperSous(seuil) {
+    // Quand un joueur arrive, Nina (ou Dédé) ne doit pas être coupée au milieu d'un mot : une phrase DÉJÀ audible va jusqu'au bout
+    // (on ne dit pas la suivante, et au plus 9 s de grâce) ; ce qui n'a pas encore commencé à parler est retiré tout de suite.
+    const DOUX = new Set(['accueil','ambiance','annonce']), GRACE_DOUX = 9000;
+    function couperSous(seuil, epargner = false) {
       // Ne pas réveiller une autre annonce pendant la purge.
       suspendu = true;
       for (const t of attente.slice()) if (t.priorite < seuil) finir(t,false,'interrompues');
-      if (enCours && enCours.priorite < seuil) finir(enCours,false,'interrompues');
+      const t = enCours;
+      if (t && t.priorite < seuil) {
+        if (epargner && t.parle && DOUX.has(t.type)) {
+          t.doux = true;
+          if (!t.coupeDoux) t.coupeDoux = setTimeout(() => finir(t,false,'interrompues'), GRACE_DOUX);
+        } else finir(t,false,'interrompues');
+      }
       suspendu = false;
     }
     function confier(type, lire, {validite=5000, max=18000}={}) {
@@ -65,13 +74,12 @@
         if (attente.length > capacite) finir(attente.pop(),false,'refusees');
         if (t.fini) return;
         if (priorite >= niveau.appel) couperSous(priorite);
-        else if (enCours?.type === 'accueil' && priorite > niveau.accueil) couperSous(niveau.ambiance);
         queueMicrotask(suivant);
       });
     }
     return {
       confier,
-      prioriteJoueur: () => couperSous(niveau.appel),
+      prioriteJoueur: () => couperSous(niveau.appel, true),
       changerManche: () => couperSous(Infinity),
       annulerAccueil: () => couperSous(niveau.ambiance),
       fermer() { ferme=true; couperSous(Infinity); },

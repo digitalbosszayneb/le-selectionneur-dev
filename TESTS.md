@@ -89,3 +89,7 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Mesuré : 28 clips contrôlés par reconnaissance vocale (dernier mot retrouvé, bruit de fin 0 s après recoupe) ; sur 300 verdicts tirés dans le jeu, 27 des 28 nouvelles phrases sont choisies avec leur voix (la 28e n'est pas sortie dans cet échantillon) ; 0 erreur de page ; `node tests/selection.cjs` 5/5, `node tests/interventions.cjs` 3/3 ; aperçu mis à jour (387 fichiers).
 - NON vérifié par une oreille humaine : seuls 4 de ces 28 clips (admis_25, admis_29, refoule_31, refoule_36) ont été écoutés par Zayneb ; `refoule_30` (« vibe ») est mal compris par la machine (« zibes »), à écouter en priorité.
 
+## Étape 10 · phrases de Nina coupées
+- Mesuré (aperçu local, Chromium) : avant correction, la bienvenue de 6,68 s était interrompue à 1,41 s par l'arrivée d'un commentaire (`prioriteJoueur`) ; après correction elle va au bout (6,68 s). Session de 100 s (`final.cjs`) : 0 erreur, 0 « wesh ». `node tests/interventions.cjs` 4/4, `node tests/selection.cjs` 5/5.
+- NON vérifié : iPhone (la lecture réelle peut être aussi coupée par le système si l'écran se verrouille ou le son est coupé), vrai TikTok.
+

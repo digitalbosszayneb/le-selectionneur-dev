@@ -135,3 +135,10 @@ Zayneb a validé le ton de la voix jeune (page d'écoute). 28 nouvelles phrases 
 - Fabrication : voix Chatterbox (scores de contrôle 0,83 à 1,0), puis coupe du bruit de fin et volume normalisé (`outils/voix/nettoyer.py`) ; 2 clips recoupés à la main (`refoule_33`, `refoule_38`) ; `refoule_30` converti avec un filtre simplifié (la chaîne habituelle de ffmpeg se bloquait sur ce fichier).
 - Restent pour l'ancien lot d'argot : 14 phrases non refaites (pas demandé).
 
+## Étape 10 · Nina n'est plus coupée au milieu de sa phrase (24/12/2026)
+Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Cause trouvée par trace : dès qu'un commentaire arrivait (`ajouterFile` → `prioriteJoueur`), `interventions.js` coupait tout de suite toute phrase de Nina de priorité basse, même déjà en train d'être dite (le message de bienvenue de 6,7 s était coupé après 1,4 s).
+- `interventions.js` : une phrase DÉJÀ audible (accueil, ambiance, annonce) va jusqu'au bout quand un joueur arrive (on ne dit pas la phrase suivante, 9 s de grâce maximum) ; une phrase pas encore audible est retirée tout de suite ; un verdict ou un merci coupent toujours.
+- `jeu.js` : `auMicro` transmet la tâche ; `direMicro` (Nina) et la voix de Dédé la marquent « parle » au moment où le son démarre.
+- Test automatisé (`tests/interventions.cjs`, 4 tests) et trace dans l'aperçu : avant, « jouer ERREUR … après 1,44 s » ; après, « jouer OK après 6,68 s ».
+- Effet : le premier candidat qui arrive pendant la bienvenue attend la fin de la phrase (jusqu'à ~7 s) avant le « Au tour de… » de Nina.
+

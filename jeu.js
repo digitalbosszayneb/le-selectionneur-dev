@@ -3044,7 +3044,7 @@ function auMicro(fn, type = 'ambiance', options) {
   const permis = () => !arrete && id===manche.id && (!options?.annonce || valide(options.annonce)) &&
     (Interventions.niveau[type]>=Interventions.niveau.appel || finLive===2 || (!verrouillee() && (!file.length || !!courant)));
   if (!permis()) return Promise.resolve(false);
-  return microUnique.confier(type, signal=>permis() && fn(signal), options);
+  return microUnique.confier(type, (signal, tache) => permis() && fn(signal, tache), options);
 }
 function borne(p, ms, annuler) {
   return new Promise(resolve => {
@@ -3146,7 +3146,7 @@ async function jouerClips(ids, texte, ton, genre, opt) {
   // Les phrases dynamiques de la coupe et du chronomètre sont lues en entier par Nina.
   if (genre !== 'verdict' && ton !== 'lit' && (!ids.length || ids.some(id => /^g_/.test(id))) && speakerActif())
     return direMicro(texte);
-  return auMicro(async signal => {
+  return auMicro(async (signal, tache) => {
     const coach = $('coach');
     const voix = async id => (id && await chargerClip(id).pret);
     const composants = ids.filter(id => !id.startsWith('n_'));
@@ -3170,7 +3170,8 @@ async function jouerClips(ids, texte, ton, genre, opt) {
       for (let i=0; i<fichiers.length; i++) {
         const affiche = () => {
           if (!i && ton !== 'lit') bulle(phrase, ton === 'crie' || opt?.gros);
-          coach.classList.add('parle');
+          coach.classList.add('parle'); if (tache) tache.parle = true; // déjà audible : un joueur qui arrive ne le coupe plus en plein mot
+
         };
         if (!await lireTampon(fichiers[i],'voix',affiche,signal)) {
           if (signal.aborted) return false;
@@ -3345,7 +3346,7 @@ function prechargerMicro(e) {
 function direMicro(texte, gong, suite, ecrit, terrain, type='annonce', options) {
   if (!texte || !speakerActif()) return Promise.resolve(false);
   if (options?.annonce) options={...options,avant:options.annonce.expire};
-  return auMicro(async signal => {
+  return auMicro(async (signal, tache) => {
     const m = $('micro');
     const effacer = () => m.classList.remove('on');
     signal.addEventListener('abort', effacer, {once:true});
@@ -3366,10 +3367,10 @@ function direMicro(texte, gong, suite, ecrit, terrain, type='annonce', options) 
         if (options?.avant && Date.now() >= options.avant) { statsAccueils.obsoletes++; return false; }
         if (pcm && await moteurPret()) {
           if (signal.aborted || (options?.annonce && !valide(options.annonce)) || (options?.avant && Date.now()>=options.avant)) return false;
-          const debut = () => afficher(t === texte && ecrit || t);
+          const debut = () => { if (tache) tache.parle = true; afficher(t === texte && ecrit || t); };
           const ok = await SPEAKER.jouer(pcm,AC,debut,signal).catch(()=>false);
           if (signal.aborted) return false;
-          if (ok) { m.classList.remove('on'); continue; }
+          if (ok) { m.classList.remove('on'); if (tache?.doux) return true; continue; } // un joueur est arrivé pendant la phrase : on la finit, sans enchaîner
         }
         if (signal.aborted) return false;
         santeAudio.incidents++;

@@ -36,3 +36,25 @@ test('expiration, panne, délai et arrêt ne laissent aucun lecteur suspendu',as
  assert.equal(await c,false);assert.equal(q.etat().actif,null);
  assert.equal(await q.confier('verdict',()=>true),false);
 });
+test('une phrase déjà audible est finie quand un joueur arrive (sans enchaîner la suivante) ; une phrase pas encore audible est retirée ; un verdict coupe tout',async()=>{
+ const q=Interventions.creer(), ordre=[];
+ const phrase=(nom,ms)=>(signal,tache)=>new Promise(r=>{tache.parle=true;signal.addEventListener('abort',()=>{ordre.push(nom+' coupé');r(false);});setTimeout(()=>{ordre.push(nom+' fini');r(true);},ms);});
+ const a=q.confier('annonce',phrase('annonce',40),{max:18000});
+ await pause(5);
+ q.prioriteJoueur();                                   // un candidat arrive : la phrase audible n'est pas coupée
+ const n=q.confier('annonce',()=>{ordre.push('au tour de');return true;});
+ assert.deepEqual(await Promise.all([a,n]),[true,true]);
+ assert.deepEqual(ordre,['annonce fini','au tour de']);
+ ordre.length=0;
+ const b=q.confier('ambiance',(signal)=>new Promise(r=>signal.addEventListener('abort',()=>{ordre.push('pas encore audible : retiré');r(false);})));
+ await pause(5);
+ q.prioriteJoueur();
+ assert.equal(await b,false);
+ assert.deepEqual(ordre,['pas encore audible : retiré']);
+ ordre.length=0;
+ const c=q.confier('accueil',phrase('accueil',200),{max:8000});
+ await pause(5);
+ const v=q.confier('verdict',()=>{ordre.push('verdict');return true;});   // un verdict passe avant tout
+ assert.deepEqual(await Promise.all([c,v]),[false,true]);
+ assert.deepEqual(ordre,['accueil coupé','verdict']);
+});
