@@ -117,3 +117,8 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Constaté : la fin n'est prise en compte qu'entre deux phrases (jusqu'à ≈ 10 s après l'appui si Nina parle).
 - NON vérifié : écoute humaine des 9 clips (ASR : mots justes, « merci_01 » régénéré car « qu'en soirée ») ; vrais portraits de profil TikTok sur la photo ; plus de 4 équipes ; iPhone ; rendu dans TikTok.
 
+
+## Étape 17 · fluidité de la photo de la soirée
+- Mesuré (Chromium 430×932, photo de 4 équipes = 44 sélectionnés + 4 champions, confettis et feux d'artifice) : processeur normal → médiane 16,7 ms par image (60 images/s), jamais plus de 33 ms ; processeur ralenti 4 fois (simule un vieux PC) → environ 30 images/s pendant l'arrivée de la photo, retour à 60 après quelques secondes ; 0 erreur. La photo tient dans le cadre avec 44 sélectionnés (au-delà de 52 : « +N »).
+- Pour les essais : `SELECTION.soiree` (mémoire des équipes) et `SELECTION.montrerFinSoiree()` sont exposés.
+- NON vérifié : un vrai vieux PC, un iPhone, de vraies photos de profil (images distantes plus lentes que l'avatar dessiné).
