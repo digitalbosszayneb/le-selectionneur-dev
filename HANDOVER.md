@@ -106,3 +106,9 @@ Retour de Zayneb : « les pays servent à quoi ? sans pays, pourquoi un stade de
 - **Troisième correction (Nina)** : l'invitation de Nina demande maintenant le pays ET la raison, en 3 formulations, avec un compteur partagé (`window.INVITATION`, 4 min) pour ne pas se répéter (animateur.js). Les lignes de Dédé qui disaient « Écris ton pays ! » seules sont filtrées. Merci : cadeau (existait), nouvel abonné (`follow` et `subscribe` → « Merci pour ton abonnement, X »), likes (`merciLikes`, ≥ 30 likes, 3 min), bienvenue (existait, formulation mise à jour). Les merci ont un niveau de priorité propre (`merci`, dans `interventions.js`) et `boucle()` les dit entre deux fiches même file pleine (un toutes les 20 s) ; avant, tout merci était perdu tant que la file n'était pas vide.
 - Aperçu : le bouton « 🎁 Merci » enchaîne cadeau → nouvel abonné → likes. 17 phrases de Nina enregistrées de plus (invitations, merci likes, merci abonnement pour les 5 faux spectateurs, nouvelle phrase d'ouverture).
 
+## Étape 6 · bruits de fin des voix de Dédé, 2e passage (24/12/2026)
+- Scan complet des 773 clips de `voix/` (bruit après la fin de la voix, mesuré en énergie + reconnaissance vocale) : 185 clips avaient 0,6 s ou plus de bruit de fin (en plus des 26 déjà nettoyés avant).
+- 179 clips coupés (bruit moyen enlevé 1,3 s, jusqu'à 6,2 s), avec fondu de 0,1 s ; 6 laissés tels quels car le dernier mot attendu n'était pas retrouvé après la coupe (jn4_04, d2_ae78d94e, d2_059e4b40, d2_49eaab8d, d2_eb61726a, d2_fdd3e795) — à écouter à la main.
+- `voix/voix.js?v=2026122305` (cache de l'iPhone renouvelé). Aucun des 108 clips de l'aperçu n'est concerné (déjà nettoyés avant) : l'aperçu n'a pas changé.
+- Outils : `outils/voix/` (scan2.py, couper2.py, nettoyer.py) ; le conteneur redémarre souvent et tue les calculs en arrière-plan : les scripts reprennent là où ils se sont arrêtés (scan3.jsonl, couper3.jsonl).
+
