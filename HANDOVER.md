@@ -175,3 +175,10 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - Libellés mis à jour (régie, régie à distance). Versions des scripts `?v=2026122310`.
 - Rien n'est demandé aux spectateurs : plus de « abonne-toi », aucun cadeau/like/abonnement ne change la photo.
 
+
+## Étape 16 · contrôle TikTok des paroles et des textes (24/12/2026)
+- Balayage des 1 512 répliques et des textes affichés (voir TIKTOK_COMPLIANCE.md) : retirés tous les « Abonne-toi… » (adieux de Dédé de l'ancien mode, passeport de fin, bandeau de fin, ancien panneau « Fin du live ») et « t'es dans le groupe élargi » (un follow ne donne rien). Mesure : plus aucun « abonne » dans le texte de la page à la fin du live.
+- « File vide — envoie un pays ou un drapeau ! » devient « écris ton pays et pourquoi ! » ; bandeau de fin « Dernière équipe : écris ton pays + pourquoi ! ».
+- GUIDE.html : section « Finir ton live proprement » réécrite pour la dernière équipe et la photo de la soirée.
+- Restent : `merciFollowSansPays` (2 phrases voixées) ne demande que le pays, pas la raison (à refaire si on veut un clip de plus) ; les remerciements spontanés (follow, abonnement, cadeau) sont conservés.
+- Scripts `?v=2026122311`.

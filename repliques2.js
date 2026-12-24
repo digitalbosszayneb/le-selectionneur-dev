@@ -537,3 +537,15 @@
   ]
 });
 })();
+// Conformité TikTok : aucune parole ne demande de s'abonner, et un follow ne donne aucune place (pas de « groupe élargi »).
+(function () {
+  const R = window.REPLIQUES;
+  if (!R) return;
+  const sollicite = x => /abonne-toi|abonnez|groupe élargi/i.test(String(x));
+  if (R.finLive) {
+    for (const k of Object.keys(R.finLive)) if (Array.isArray(R.finLive[k])) R.finLive[k] = R.finLive[k].filter(x => !sollicite(x));
+    if (!R.finLive.revoir || !R.finLive.revoir.length) R.finLive.revoir = (R.finLive.revoirSoiree || []).slice();
+  }
+  if (Array.isArray(R.merciFollow)) R.merciFollow = R.merciFollow.filter(x => !sollicite(x));
+})();
+

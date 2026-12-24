@@ -6,3 +6,9 @@ Lecture des pages officielles en français le 22 décembre 2026. Revoir les text
 - [Cadeaux](https://support.tiktok.com/fr/live-gifts-wallet/tiktok-live/live-gifts-on-tiktok). Vérifier âge, zone, accès et état du compte. Par choix du projet, aucune priorité, aucun point ni promesse en échange d’un don. Pas de catalogue, de pression, de classement des dépenses ni de sollicitation. Un merci ponctuel est possible après réception.
 - [Règles LIVE](https://www.tiktok.com/community-guidelines/fr/accounts-features) et [IA](https://support.tiktok.com/fr/using-tiktok/creating-videos/ai-generated-content). La créatrice répond des contenus et des outils tiers, y compris la synthèse. Modérer les pseudos, ne pas lire les messages bruts. Identifier les personnages et voix de synthèse, activer l’étiquetage TikTok approprié pour les contenus réalistes générés par IA.
 - [Modération](https://support.tiktok.com/fr/live-gifts-wallet/tiktok-live/moderating-on-tiktok-live). Présence effective de l’hôte, arbitrage, réactions à la conversation, modération en direct, pause en cas d’absence. Un clic symbolique ne garantit aucune immunité. Le jeu ne termine pas le LIVE TikTok.
+
+## Paroles et textes du jeu (contrôle du 24/12/2026)
+- Balayage des 1 512 répliques et des textes affichés : plus aucune parole ni aucun texte ne demande de s'abonner, de partager, de liker ou d'offrir un cadeau. Retirés : « Abonne-toi pour… » (adieux de Dédé, passeport, bandeau de fin, panneau de fin) et « t'es dans le groupe élargi » (un follow ne donne aucune place).
+- Restent volontairement : les remerciements spontanés (cadeau, follow, abonnement, likes) sans promesse ni contrepartie, et les blagues sur les donuts/roses (réactions, pas des demandes).
+- La photo de la soirée contient tous les sélectionnés, dans l'ordre d'arrivée : aucun cadeau, like ou abonnement n'y change rien.
+

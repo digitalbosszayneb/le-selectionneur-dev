@@ -2506,7 +2506,7 @@ function majD2File() {
   if (dd) dd.textContent = `${file.length}/100 · ${libelleRythme(rythmeMode)}`;
   if (!list) return;
   if (!file.length) {
-    list.innerHTML = '<span class="d2-file-vide">File vide — envoie un pays ou un drapeau !</span>';
+    list.innerHTML = '<span class="d2-file-vide">File vide — écris ton pays et pourquoi !</span>';
     return;
   }
   const max = 4;
@@ -2724,7 +2724,7 @@ function majPasseport(e) {
     $('p-pays').textContent = '';
     $('p-type').textContent = finLive === 2 ? 'VESTIAIRE FERMÉ' : 'DÉTECTION OUVERTE';
     $('p-nom').textContent = finLive === 2 ? 'Merci à tous !' : 'À qui le tour ?';
-    $('p-raison').textContent = finLive === 2 ? 'On se retrouve au prochain live. Abonne-toi pour ne pas le rater !' : 'Ton pays + pourquoi Dédé te choisit 👇';
+    $('p-raison').textContent = finLive === 2 ? 'On se retrouve au prochain live. Merci d\'être venus !' : 'Ton pays + pourquoi Dédé te choisit 👇';
     return;
   }
   $('p-drapeau').style.visibility = e.pays ? 'visible' : 'hidden';
@@ -2981,7 +2981,7 @@ function tournerConsigne() {
   setTimeout(() => {
     // Une fois sur trois, la Coupe du jour (dès qu'un pays a gagné un match)
     const coupe = ++consigneTour % 3 === 0 ? ligneCoupe() : null;
-    if (finLive) c.textContent = finLive === 2 ? 'Merci à tous ! Abonne-toi pour le prochain live' : 'Dernier match : fais gagner ton pays !';
+    if (finLive) c.textContent = finLive === 2 ? 'Merci à tous ! À très vite pour le prochain live' : (window.V2 && V2.actif ? 'Dernière équipe : écris ton pays + pourquoi !' : 'Dernier match : fais gagner ton pays !');
     else if (coupe) c.innerHTML = coupe;
     else { consigneI = (consigneI + 1) % CONSIGNES.length; c.textContent = CONSIGNES[consigneI]; }
     c.classList.remove('change');
