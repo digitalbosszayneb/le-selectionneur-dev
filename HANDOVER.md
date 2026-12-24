@@ -188,3 +188,9 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - `surSuivi` : un nouveau follower qui n'a pas encore de pays reçoit l'une de ces deux phrases ou « {p} nous suit, respect ! » ; celui qui a déjà un pays reçoit seulement « {p} nous suit, respect ! ». Aucun point, aucune place, aucun avantage pour un follow (inchangé).
 - Mesuré (mode réel, 6 follows simulés) : les deux nouvelles phrases sont dites avec le prénom, 0 erreur. Non écouté par une personne. L'aperçu privé n'a pas été mis à jour pour cette étape (il n'a pas d'événement « follow »).
 - Scripts `?v=2026122312`.
+
+## Étape 18 · la nouvelle version est en ligne sur la page de TEST (24/12/2026)
+- Sur demande explicite de Zayneb (« l'ancien jeu, je n'en veux plus, je veux la nouvelle version »), `main` du dépôt **dev** (le-selectionneur-dev) a été avancé jusqu'à la branche `codex/dede-selection` (avance rapide, rien n'est perdu). L'ancienne version est gardée dans la branche `sauvegarde-ancienne-version` (= 0688bbb). Pour revenir en arrière : remettre `main` sur cette branche.
+- La page de test `https://digitalbosszayneb.github.io/le-selectionneur-dev/` (jeu : `?live`, régie : `regie.html`) montre maintenant la nouvelle version (`jeu.js?v=2026122312`), vérifiée en ligne : fichiers en 200, bouton Démarrer présent, jeu en équipes actif, 0 erreur de page.
+- Le dépôt d'ORIGINE (le-selectionneur) n'a pas été touché. Le réglage GitHub Pages n'a pas pu être changé par l'API (refusé par le proxy) : on a donc fait avancer `main` du dépôt dev.
+- Nouvelle règle de travail : `main` du dépôt dev suit désormais `codex/dede-selection` quand Zayneb le demande ; toujours garder la sauvegarde, ne jamais toucher au dépôt d'origine sans son accord.
