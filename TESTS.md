@@ -85,3 +85,7 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Mesuré (aperçu local) : 14 commentaires types → 14 signes différents et cohérents (gardien, vitesse, famille, pays, star, basket…) ; le même message écrit par 12 personnes donne 11 phrases différentes ; 400 signes générés : 27 phrases distinctes, aucune ne dépasse la largeur de la fiche ; flux réel : la fiche d'un gardien affiche « Arrête tout, sauf de parler » ; 0 erreur de page. `node tests/selection.cjs` 5/5, `node tests/interventions.cjs` 3/3.
 - NON vérifié : vrais commentaires TikTok (fautes d'orthographe, langues mixtes, SMS) ; iPhone.
 
+## Étape 9 · voix jeune de Dédé
+- Mesuré : 28 clips contrôlés par reconnaissance vocale (dernier mot retrouvé, bruit de fin 0 s après recoupe) ; sur 300 verdicts tirés dans le jeu, 27 des 28 nouvelles phrases sont choisies avec leur voix (la 28e n'est pas sortie dans cet échantillon) ; 0 erreur de page ; `node tests/selection.cjs` 5/5, `node tests/interventions.cjs` 3/3 ; aperçu mis à jour (387 fichiers).
+- NON vérifié par une oreille humaine : seuls 4 de ces 28 clips (admis_25, admis_29, refoule_31, refoule_36) ont été écoutés par Zayneb ; `refoule_30` (« vibe ») est mal compris par la machine (« zibes »), à écouter en priorité.
+

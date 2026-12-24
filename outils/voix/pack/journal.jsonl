@@ -848,3 +848,31 @@
 {"id": "jo1_15", "ton": "content", "texte": "Un mur en défense ? C'est carré. Sélectionné, mais tacle pas le coach !", "entendu": "Un nul en défense, c'est carré, sélectionné, mais t'attre pas le coach.", "score": 0.92}
 {"id": "jo1_16", "ton": "content", "texte": "Des lucarnes ? Wesh, montre-moi ça. Sélectionné !", "entendu": "Dévucarne. Wesh, montre-moi ça, sélectionnez.", "score": 0.93}
 {"id": "jo1_17", "ton": "fache", "texte": "Tout le monde dit ça, frérot. Recalé, prouve-le sur le terrain !", "entendu": "Tout le monde dit ça, frérot, recalé, prouve-le sur le terrain.", "score": 1.0}
+{"id": "admis_25", "ton": "content", "texte": "Ah ouais, là t'es chaud ! Allez, sélectionné !", "entendu": "Ah ouais, là t'es chaud, allez sélectionner.", "score": 0.99}
+{"id": "admis_26", "ton": "content", "texte": "Ça claque, ton truc ! Sélectionné, on y va !", "entendu": "S'acclac ton truc, sélectionnez, on y va!", "score": 0.87}
+{"id": "admis_27", "ton": "content", "texte": "T'as le truc en plus, toi. Sélectionné !", "entendu": "T'as le truc en plus toi, sélectionnez.", "score": 0.99}
+{"id": "admis_28", "ton": "content", "texte": "Bien joué, t'as géré ! Sélectionné !", "entendu": "Bien joué, t'as géré, sélectionné.", "score": 1.0}
+{"id": "admis_29", "ton": "content", "texte": "Là, c'est du lourd ! Sélectionné, mets le maillot !", "entendu": "Là, c'est du lourd, sélectionné, mais le maillot.", "score": 0.96}
+{"id": "admis_30", "ton": "content", "texte": "T'as la dalle, j'aime ça. Sélectionné !", "entendu": "Dalada, elle j'aime ça, sélectionner.", "score": 0.87}
+{"id": "admis_31", "ton": "content", "texte": "Aucune hésitation, c'est un oui. Sélectionné, t'assures !", "entendu": "Aucune hésitation, c'est un oui, sélectionnez, t'assures.", "score": 0.99}
+{"id": "admis_32", "ton": "content", "texte": "Allez, viens, on se régale ! Sélectionné !", "entendu": "Allez, viens, on se régale. Sélectionnez.", "score": 0.99}
+{"id": "admis_33", "ton": "content", "texte": "Pas mal du tout, pas mal du tout ! Sélectionné !", "entendu": "Pas mal du tout, pas mal du tout, sélectionnez.", "score": 0.99}
+{"id": "admis_34", "ton": "content", "texte": "Ça, c'est de la bonne énergie ! Sélectionné !", "entendu": "Ça c'est de la bonne énergie sélectionnée.", "score": 0.99}
+{"id": "admis_35", "ton": "content", "texte": "Là, on parle ! Sélectionné, et tu me régales !", "entendu": "Là, on parle, sélectionnez et tu me régales.", "score": 0.99}
+{"id": "admis_36", "ton": "content", "texte": "Franchement, trop bien ! Sélectionné, c'est carré !", "entendu": "Franchement, trop bien, sélectionnés, sécarés.", "score": 0.9}
+{"id": "admis_37", "ton": "content", "texte": "Respect, t'as assuré ! Sélectionné !", "entendu": "Respect, t'as assuré, sélectionnez.", "score": 0.98}
+{"id": "admis_38", "ton": "content", "texte": "Ça passe crème, ça ! Sélectionné !", "entendu": "Ça passe crème, c'est sélectionné.", "score": 0.92}
+{"id": "refoule_26", "ton": "fache", "texte": "Sérieux ? C'est mort pour toi. Recalé !", "entendu": "Sérieux, c'est mort pour toi, requalée.", "score": 0.94}
+{"id": "refoule_27", "ton": "fache", "texte": "Ça sent la défaite, ton truc. Recalé !", "entendu": "Ça sent la défaite, ton truc, re-re-quelé.", "score": 0.88}
+{"id": "refoule_28", "ton": "fache", "texte": "T'as zéro aura, désolé. Recalé !", "entendu": "À zéro aura, désolé, recalé, recalé.", "score": 0.83}
+{"id": "refoule_29", "ton": "fache", "texte": "Nan, nan, nan ! Pas ce soir. Recalé !", "entendu": "Non, non, non, pas ce soir. Récalé.", "score": 0.9}
+{"id": "refoule_30", "ton": "fache", "texte": "Même mon cône d'entraînement a plus de vibe. Recalé !", "entendu": "Même mon cône d'entraînement à plus de zibes. Requel est?", "score": 0.9}
+{"id": "refoule_31", "ton": "fache", "texte": "T'as cru quoi, que c'était open bar ? Recalé !", "entendu": "T'as cru quoi, que c'était open bar, recalé.", "score": 1.0}
+{"id": "refoule_32", "ton": "fache", "texte": "Ça fait pas rêver, ça. Recalé, on se refait !", "entendu": "Ça fait pas rêver ça. Récaler, on se refait.", "score": 0.99}
+{"id": "refoule_33", "ton": "fache", "texte": "Tu peux retenter un autre soir, mais là, c'est non. Recalé !", "entendu": "Tu peux retenter un autre soir, mais là, c'est non, recalé.", "score": 1.0}
+{"id": "refoule_34", "ton": "fache", "texte": "T'as raté ton entrée, et ça se voit. Recalé !", "entendu": "T'as raté ton entrée et ça se voit. Regalez!", "score": 0.96}
+{"id": "refoule_35", "ton": "fache", "texte": "Ça tape pas du tout. Recalé !", "entendu": "Ça t'a pas du tout recalé.", "score": 0.94}
+{"id": "refoule_36", "ton": "fache", "texte": "J'ai vu mieux au city du quartier. Recalé !", "entendu": "J'ai vu mieux au city du quartier, recalé.", "score": 1.0}
+{"id": "refoule_37", "ton": "fache", "texte": "Lâche pas, mais là, c'est non. Recalé !", "entendu": "Lâche pas, mais là, c'est nous, au reculé.", "score": 0.89}
+{"id": "refoule_38", "ton": "fache", "texte": "Zéro pression, mais c'est recalé !", "entendu": "Zéro pression, mais c'est recalé.", "score": 1.0}
+{"id": "refoule_39", "ton": "fache", "texte": "Tu m'as perdu au début. Recalé !", "entendu": "Tu m'as perdu au début, recalez, recalez.", "score": 0.87}

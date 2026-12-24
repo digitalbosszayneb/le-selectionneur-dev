@@ -128,3 +128,10 @@ Problème (Zayneb) : les signes particuliers étaient toujours les mêmes (20 ph
 - Rien de reconnu : on cite ses propres mots (« Jure que : « jouer avec vous ce soir… » », 26 caractères max). Sans commentaire : « Un silence de légende », etc. ; sans pays : « Cherche encore son pays ».
 - Mémorisé par fiche (`e.signe`) : il ne change pas si la fiche est redessinée. Rien sur l'âge, l'origine, la religion ou le physique.
 
+## Étape 9 · voix jeune de Dédé mise dans le jeu (24/12/2026)
+Zayneb a validé le ton de la voix jeune (page d'écoute). 28 nouvelles phrases de Dédé (langage jeune) sont maintenant enregistrées dans le jeu :
+- 14 « sélectionné » (`admis_25` à `admis_38`) et 14 « recalé » (`refoule_26` à `refoule_39`), par exemple « Ah ouais, là t'es chaud ! Allez, sélectionné ! » et « J'ai vu mieux au city du quartier. Recalé ! ».
+- Leur texte existait déjà dans les listes de verdicts de `jeu.js` (sans voix, donc jamais dites tant que les voix sont prêtes) ; elles ont maintenant leur clip (`voix/*.mp3`) et leur entrée dans `voix/voix.js` (873 phrases au total, `?v=2026122306`).
+- Fabrication : voix Chatterbox (scores de contrôle 0,83 à 1,0), puis coupe du bruit de fin et volume normalisé (`outils/voix/nettoyer.py`) ; 2 clips recoupés à la main (`refoule_33`, `refoule_38`) ; `refoule_30` converti avec un filtre simplifié (la chaîne habituelle de ffmpeg se bloquait sur ce fichier).
+- Restent pour l'ancien lot d'argot : 14 phrases non refaites (pas demandé).
+
