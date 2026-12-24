@@ -97,3 +97,8 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Mesuré (aperçu local, Chromium, file de 4 spectateurs pendant la finale) : avant, aucune phrase de Nina dite pendant la finale ; après, « Tirs au but ! », « Dernier duel ! », « Et le buteur, c'est … » sont dites, et Dédé réagit (arrêt, duel, tout le monde passe, champion…). 15 clips contrôlés par reconnaissance vocale (0 s de bruit de fin). `node tests/selection.cjs` 5/5, `node tests/interventions.cjs` 4/4, 0 erreur de page.
 - NON vérifié : aucune écoute humaine des 15 nouvelles phrases ; la phrase de début de Dédé est dite mais son ordre exact avec celle de Nina varie ; iPhone ; vrais commentaires 1/2/3 d'un live.
 
+
+## Étape 13 · endurance de l'aperçu (24/12/2026)
+- Mesuré (aperçu local, Chromium, 9 minutes, un bouton de l'aperçu toutes les 20 s : +1, vote, allô, feinte, merci, équipe, petit public) : 3 finales complètes enchaînées (équipes n°1, 2, 3), **0 erreur de page**, mémoire stable (11 → 13 Mo), nombre d'éléments de page stable (≈ 1 400–1 570). Les seuls messages console sont des tentatives de connexion WebSocket factices de l'aperçu (sans effet).
+- Anciens tests (`matchs`, `direct`, `affluence`, `commandes`, `portraits`, `duos`) : relancés avec le serveur local, toujours en échec ; ils vérifient d'anciennes règles (avant « équipe de la soirée », pays + raison, un seul micro) et doivent être réécrits, pas « réparés ». Le jeu actuel n'est pas concerné. Non fait (coût).
+- NON vérifié : endurance sur iPhone, vrai TikTok, plus de 9 minutes.
