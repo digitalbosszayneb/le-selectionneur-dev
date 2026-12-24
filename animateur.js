@@ -230,7 +230,8 @@
     ajoute('vestiaire',vide?12:6,!!banc.length && m-(dernier.vestiaire||0)>35000);
     ajoute('chamaille', vide ? 9 : 5, ((RP.chamailleries && RP.chamailleries.sk) || []).some(X.sketchOk));
     ajoute('sketch', vide ? 5 : 3, (RP.sketchs || []).some(X.sketchOk));
-    ajoute('gag', vide ? 4 : 2, !!(V && V.actif && V.gags && V.gags.libre && V.gags.libre() && m - dernier.gag > 110000));
+    // Nina reste dans son studio : les petites scènes où elle entre sur le terrain (interview de Dédé, sifflet, entraînement) sont coupées sauf si window.NINA_TERRAIN = true
+    ajoute('gag', vide ? 4 : 2, window.NINA_TERRAIN === true && !!(V && V.actif && V.gags && V.gags.libre && V.gags.libre() && m - dernier.gag > 110000));
     ajoute('bilan', 1.6, !vide && m - dernier.bilan > 80000 && m - A.debut > 90000);
     ajoute('passants', 2.0, vide && nb() > 0 && m - dernier.passants > 75000);
     if (m - dernier.regle > 100000 && A.dernierType !== 'regle' && !INTERDITS.has('type:regle')) return 'regle';

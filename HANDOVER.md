@@ -194,3 +194,10 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - La page de test `https://digitalbosszayneb.github.io/le-selectionneur-dev/` (jeu : `?live`, régie : `regie.html`) montre maintenant la nouvelle version (`jeu.js?v=2026122312`), vérifiée en ligne : fichiers en 200, bouton Démarrer présent, jeu en équipes actif, 0 erreur de page.
 - Le dépôt d'ORIGINE (le-selectionneur) n'a pas été touché. Le réglage GitHub Pages n'a pas pu être changé par l'API (refusé par le proxy) : on a donc fait avancer `main` du dépôt dev.
 - Nouvelle règle de travail : `main` du dépôt dev suit désormais `codex/dede-selection` quand Zayneb le demande ; toujours garder la sauvegarde, ne jamais toucher au dépôt d'origine sans son accord.
+
+## Étape 19 · Nina reste dans son studio, la régie n'est plus mise en avant (24/12/2026)
+- Retour de Zayneb sur la page de test : « Nina va sur le terrain interviewer le coach, ce n'est pas obligé, et elle est toute petite à côté de lui. » + « la régie, je vois pas à quoi elle sert, moi je n'avais pas de régie ».
+- Nina n'entre donc plus sur le terrain par défaut : petites scènes (interview de Dédé, sifflet, entraînement) coupées (`v2/gags.js` : `actif` seulement si `window.NINA_TERRAIN === true` ; `animateur.js` : type « gag » coupé), et plus d'interview d'un joueur sélectionné sur le terrain (`v2/nina.js` : `F.proba = 0`). Tout le code reste en place : `window.NINA_TERRAIN = true` (avant le chargement des scripts) remet tout comme avant. Nina parle depuis son studio (voix, bulles, annonces) : rien d'autre ne change.
+- Vérifié : 0 entrée de Nina sur le terrain pendant 200 s de live à vide et pendant 200 s d'aperçu ; scène forcée à la main = encore possible avec le drapeau ; tests unitaires 5/5 et 4/4 ; 0 erreur.
+- Écran d'accueil : le texte « ou utilise la régie » est retiré ; il ne reste que « maintiens un doigt 2 secondes au centre de l'écran ». La page `regie.html` (télécommande) reste dans le dépôt mais **n'est pas nécessaire** : le jeu se lance seul avec `?live`. On ne la cite plus à Zayneb.
+- Versions des scripts passées à `?v=2026122401` (cache iPhone).

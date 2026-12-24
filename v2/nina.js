@@ -5,7 +5,7 @@
   const V2 = window.V2; if (!V2 || !V2.vie) return;
   const { mk, im, act, depth } = V2, D = V2.dede, { sleep, rnd, pick } = V2.vie;
   const BASEN = .138;
-  const F = V2.nina; F.actif = false; F.dernier = 0; F.proba = .3;
+  const F = V2.nina; F.actif = false; F.dernier = 0; F.proba = window.NINA_TERRAIN === true ? .3 : 0; // 0 : Nina n'entre plus sur le terrain pour interviewer un joueur (elle parle depuis son studio)
 
   // ---- la marionnette (pieds = origine ; coordonnées du buste de la maquette décalées de (-140,-746)) ----
   const el = mk('div', 'act', act); el.style.visibility = 'hidden'; el.style.zIndex = 400;

@@ -4,7 +4,8 @@
   'use strict';
   const V2 = window.V2; if (!V2 || !V2.nina || !V2.nina.api || !V2.secrets) return;
   const D = V2.dede, S = V2.secrets, F = V2.nina, A = F.api, N = A.N, { sleep, pick } = V2.vie, snd = V2.snd;
-  const G = V2.gags = { dernier: Date.now() - 60000, dernierId: '', enCours: false, actif: true };
+  // Les petites scènes où Nina entre sur le terrain sont coupées par défaut (Nina parle depuis son studio) ; window.NINA_TERRAIN = true les remet
+  const G = V2.gags = { dernier: Date.now() - 60000, dernierId: '', enCours: false, actif: window.NINA_TERRAIN === true };
   const pas = S.pas, STOP = S.STOP;
   const ninaDit = t => A.dire(t);
   async function dedeDit(t, pose) {
