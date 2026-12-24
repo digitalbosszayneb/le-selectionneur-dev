@@ -39,6 +39,7 @@ html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:no
   function diffusion(on, memoriser) {
     const b = document.body; on = on === undefined ? !b.classList.contains('diffusion') : on;
     b.classList.toggle('diffusion', on);
+    window.dispatchEvent(new Event('resize'));
     if (on) {
       document.getElementById('reglages')?.classList.remove('on');
       b.classList.remove('panneau-ouvert');
@@ -185,7 +186,7 @@ html:has(body.diffusion),body.diffusion{touch-action:none;overscroll-behavior:no
       '<button id="dif-zones" class="fin doux" type="button">Voir les zones TikTok (1 minute)</button><button id="dif-go" class="fin" type="button">Passer en mode diffusion</button>';
     const cible = Array.from(reg.querySelectorAll('h3')).find(h => /Messages reçus/i.test(h.textContent));
     if (cible) cible.parentNode.insertBefore(bloc, cible); else reg.appendChild(bloc);
-    const sel = document.getElementById('dif-marge'); sel.value = String((X() && X().reglages().margeTikTok) || 0);
+    const sel = document.getElementById('dif-marge'); { const m = X() && X().reglages().margeTikTok; sel.value = String(m === undefined ? 30 : (m || 0)); }
     sel.onchange = () => { marge(Number(sel.value)); const x = X(); if (x && x.sauverReglages) x.sauverReglages(); };
     document.getElementById('dif-zones').onclick = () => zones(true, 60000);
     document.getElementById('dif-go').onclick = () => { const r = document.getElementById('reglages'); if (r) r.classList.remove('on'); diffusion(true, true); };

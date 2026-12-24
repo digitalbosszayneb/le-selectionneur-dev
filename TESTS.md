@@ -102,3 +102,8 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Mesuré (aperçu local, Chromium, 9 minutes, un bouton de l'aperçu toutes les 20 s : +1, vote, allô, feinte, merci, équipe, petit public) : 3 finales complètes enchaînées (équipes n°1, 2, 3), **0 erreur de page**, mémoire stable (11 → 13 Mo), nombre d'éléments de page stable (≈ 1 400–1 570). Les seuls messages console sont des tentatives de connexion WebSocket factices de l'aperçu (sans effet).
 - Anciens tests (`matchs`, `direct`, `affluence`, `commandes`, `portraits`, `duos`) : relancés avec le serveur local, toujours en échec ; ils vérifient d'anciennes règles (avant « équipe de la soirée », pays + raison, un seul micro) et doivent être réécrits, pas « réparés ». Le jeu actuel n'est pas concerné. Non fait (coût).
 - NON vérifié : endurance sur iPhone, vrai TikTok, plus de 9 minutes.
+
+## Étape 14 · marge TikTok par défaut
+- Mesuré (Chromium 430×932, `?live`) : sans choix, mode diffusion → échelle de la scène 0,286 (30 % libérés) ; choix « Non » → 0,398 plein écran ; choix 20 % → 0,335 ; 0 erreur de page. Captures des zones TikTok : tableau d'équipe caché à 0 %, presque dégagé à 28 %.
+- NON vérifié : rendu sur le vrai iPhone dans TikTok (les zones dessinées sont une estimation, pas la mesure réelle de l'appli TikTok).
+

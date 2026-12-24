@@ -153,3 +153,9 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - Texte de Nina adapté quand l'équipe est partie à moins de onze : « Tirs au but ! Écrivez un, deux ou trois ! » (1 clip Nina de plus dans l'aperçu).
 - Versions des scripts mises à `?v=2026122307` dans index.html (cache de l'iPhone).
 
+## Étape 13 · zone libre pour les commentaires TikTok (24/12/2026)
+- **Constat** (capture de l'aperçu avec les zones TikTok superposées, écran 430×932) : à 0 % de marge, le tableau « ÉQUIPE N°… » et la fiche du candidat sont entièrement sous la zone « commentaires TikTok » / « champ de saisie » : les spectateurs ne voient pas leur équipe se remplir. À 28–30 %, la scène rétrécit (≈ 70 % de la taille) mais le tableau passe presque entièrement au-dessus des commentaires.
+- **Changement** : en mode diffusion, si la régie n'a jamais choisi de marge, le jeu libère **30 %** du bas (`jeu.js`, `ajuster`). Le choix explicite « Non (jeu en plein écran) » = 0 reste respecté. Le menu de la régie affiche 30 % par défaut. Passer en mode diffusion redimensionne la scène tout de suite. Aperçu et test sur ordinateur : inchangés (plein écran).
+- **À régler par Zayneb avec ses yeux** : Régie → « Voir les zones TikTok (1 minute) » sur son iPhone, puis choisir 20 ou 30 % selon ce qui reste lisible.
+- Scripts `?v=2026122308`.
+

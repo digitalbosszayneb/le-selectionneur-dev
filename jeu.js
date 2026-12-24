@@ -2543,7 +2543,9 @@ function ajuster() {
   if (!pays) {
     const dock = $('demo-dock');
     const dockH = (DEMO && dock && getComputedStyle(dock).display !== 'none') ? dock.getBoundingClientRect().height : 0;
-    const libre = Math.max(0, Math.min(35, Number(R.margeTikTok) || 0)) / 100;
+    // En mode diffusion, tant que la régie n'a pas choisi, on libère 30 % du bas : sinon les commentaires TikTok cachent le tableau de l'équipe
+    const choisie = (R.margeTikTok === undefined && !DEMO && document.body.classList.contains('diffusion')) ? 30 : R.margeTikTok;
+    const libre = Math.max(0, Math.min(35, Number(choisie) || 0)) / 100;
     if (dockH > 0) {
       const zone = Math.max(260, innerHeight - dockH - 4);
       const k = Math.min(innerWidth / 1080, zone / 1920);
