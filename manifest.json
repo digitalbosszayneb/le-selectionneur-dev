@@ -2,7 +2,7 @@
   "name": "Le Sélectionneur",
   "short_name": "Sélectionneur",
   "id": "./",
-  "start_url": "./",
+  "start_url": "./?live",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

@@ -208,3 +208,7 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - Contrepartie assumée : le tableau « Équipe n°1 » est plus bas (≈ 64–78 % de la hauteur sur iPhone Pro) et peut être en partie couvert par les commentaires TikTok pour les spectateurs. À vérifier au premier vrai live ; si c'est le cas, la bonne correction est de remonter le tableau dans la mise en page, pas de rétrécir le jeu. Une marge choisie à la main dans la régie (⚙) reste respectée comme avant.
 - Vérifié (captures 390×664, 390×844, 430×932) : 100 % de la largeur, aucun bord visible, 0 erreur. Pour le plein écran réel sur iPhone : ouvrir depuis l'icône « Sur l'écran d'accueil » (le manifeste est en `standalone`), pas depuis Safari avec ses barres.
 - Versions des scripts : `?v=2026122402`.
+
+## Étape 21 · l'icône de l'écran d'accueil ouvre toujours le VRAI live (24/12/2026)
+- `manifest.json` : `start_url` passe de `./` à `./?live`. Sans cela, l'icône « Sur l'écran d'accueil » pouvait ouvrir le jeu sans `?live`, donc en **démo** (faux spectateurs) sur Internet — jamais voulu dans un vrai live. Rappel : sur iPhone, l'application de l'écran d'accueil a son propre stockage, séparé de Safari : le réglage « live retenu » de Safari ne s'y transmet pas, d'où ce changement.
+- Si Zayneb a déjà une ancienne icône du jeu : la supprimer puis la rajouter, pour que le nouveau manifeste soit pris.
