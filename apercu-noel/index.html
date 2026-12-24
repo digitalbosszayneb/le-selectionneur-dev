@@ -59,7 +59,7 @@
   <div id="courant" class="vide"><span class="av" style="background:#555">🎄</span><div><div class="qui">Personne devant le Père Noël</div><div class="raison">La file se remplit…</div></div></div>
   <div id="file"></div>
   <form id="saisie" autocomplete="off"><input id="champ" maxlength="120" placeholder="Pourquoi tu as été sage ?" enterkeyhint="send"><button type="submit">Envoyer</button></form>
-  <div id="pied"><span id="score">🎁 Sages : 0 · 🪨 Pas sages : 0</span><span class="b"><input id="hauteur" type="range" min=".88" max="1.12" step=".02" value="1" style="display:none;width:74px" title="Voix plus ou moins grave"><button id="b-voix" type="button">🔊 Voix</button><button id="b-dos" type="button">🔄 De dos</button></span></div>
+  <div id="pied"><span id="score">🎁 Sages : 0 · 🪨 Pas sages : 0</span><span class="b"><button id="b-var" type="button" style="display:none" title="Essayer une autre version de la voix">🎙 Voix 1/3</button><button id="b-voix" type="button">🔊 Voix</button><button id="b-dos" type="button">🔄 De dos</button></span></div>
   <div id="note">Cadeaux imaginaires du jeu · aucun lien avec les cadeaux TikTok · même règle pour tout le monde</div>
 </div>
 <script src="three.min.js"></script>
@@ -321,7 +321,7 @@
 
 
   // Voix enregistrée du Père Noël : tous les clips sont chargés et décodés d'avance (lecture instantanée) ; la bouche suit le volume réel du son.
-  let voixOn = false, hauteur = 1, ctx = null, analyseur = null, donnees = null, parleAudio = false; const tampons = {};
+  let voixOn = false, hauteur = 1, variante = 1, ctx = null, analyseur = null, donnees = null, parleAudio = false; const tampons = {};
   const clipDe = txt => (window.NOEL_VOIX || {})[txt];
   async function chargerVoix() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -329,19 +329,19 @@
     try { if (ctx.state === 'suspended') await ctx.resume(); } catch (e) {}
     const fichiers = [...new Set(Object.values(window.NOEL_VOIX || {}))]; let n = 0;
     await Promise.all(fichiers.map(async f => {
-      if (!tampons[f]) { try { const r = await fetch('voix/' + f); const ab = await r.arrayBuffer(); tampons[f] = await new Promise((ok, ko) => { const p = ctx.decodeAudioData(ab, ok, ko); if (p && p.catch) p.catch(ko); }); } catch (e) {} }
+      if (!tampons[variante + f]) { try { const r = await fetch('v' + variante + '/' + f); const ab = await r.arrayBuffer(); tampons[variante + f] = await new Promise((ok, ko) => { const p = ctx.decodeAudioData(ab, ok, ko); if (p && p.catch) p.catch(ko); }); } catch (e) {} }
       n++; $('b-voix').textContent = '⏳ ' + n + '/' + fichiers.length;
     }));
     return true;
   }
   $('b-voix').onclick = async () => {
-    if (voixOn) { voixOn = false; parleAudio = false; $('b-voix').textContent = '🔊 Voix'; $('hauteur').style.display = 'none'; return; }
+    if (voixOn) { voixOn = false; parleAudio = false; $('b-voix').textContent = '🔊 Voix'; $('b-var').style.display = 'none'; return; }
     $('b-voix').disabled = true; $('b-voix').textContent = '⏳ …'; await chargerVoix(); $('b-voix').disabled = false;
-    voixOn = true; $('b-voix').textContent = '🔇 Couper'; $('hauteur').style.display = '';
+    voixOn = true; $('b-voix').textContent = '🔇 Couper'; $('b-var').style.display = '';
   };
-  $('hauteur').oninput = e => { hauteur = +e.target.value; };
+  $('b-var').onclick = async () => { variante = variante % 3 + 1; $('b-var').disabled = true; $('b-var').textContent = '⏳ …'; parleAudio = false; await chargerVoix(); $('b-var').disabled = false; $('b-var').textContent = '🎙 Voix ' + variante + '/3'; };
   function jouer(txt) {
-    const f = voixOn && clipDe(txt), buf = f && tampons[f]; if (!buf) return Promise.resolve(0);
+    const f = voixOn && clipDe(txt), buf = f && tampons[variante + f]; if (!buf) return Promise.resolve(0);
     return new Promise(res => {
       const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = hauteur; s.connect(analyseur);
       const d = buf.duration / hauteur; let fini = false; const fin = () => { if (fini) return; fini = true; parleAudio = false; res(d); };
@@ -350,7 +350,7 @@
   }
 
   const bulle = $('bulle'), verdict = $('verdict'), cadeau = $('cadeau');
-  async function dire(txt, ms) { bulle.textContent = txt; bulle.classList.remove('cache'); const d = ms || Math.max(1500, 700 + txt.length * 48); if (voixOn && tampons[clipDe(txt)]) { await jouer(txt); await attente(350); } else { parle = voixOn ? 0 : d / 1000; await attente(d); } }
+  async function dire(txt, ms) { bulle.textContent = txt; bulle.classList.remove('cache'); const d = ms || Math.max(1500, 700 + txt.length * 48); if (voixOn && tampons[variante + clipDe(txt)]) { await jouer(txt); await attente(350); } else { parle = voixOn ? 0 : d / 1000; await attente(d); } }
 
   const file = []; let sages = 0, pas = 0, poisons = 0, enCours = false;
   const avHtml = v => '<span class="av" style="background:' + v.coulCss + '">' + v.emo + '</span>';
@@ -420,7 +420,7 @@
   });
   majFile(); majScore(); boucle();
   setTimeout(() => { pose = 'salue'; dire(TX.ACCUEIL[0], 4200).then(() => { pose = 'repos'; bulle.classList.add('cache'); }); ajouter(fauxViewer()); setTimeout(jeu, 4300); }, 600);
-  window.__noel = { bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
+  window.__noel = { bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
 })();
 </script>
 </body>
