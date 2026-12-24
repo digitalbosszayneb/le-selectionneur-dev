@@ -57,10 +57,12 @@
   <div id="courant" class="vide"><span class="av" style="background:#555">🎄</span><div><div class="qui">Personne devant le Père Noël</div><div class="raison">La file se remplit…</div></div></div>
   <div id="file"></div>
   <form id="saisie" autocomplete="off"><input id="champ" maxlength="120" placeholder="Pourquoi tu as été sage ?" enterkeyhint="send"><button type="submit">Envoyer</button></form>
-  <div id="pied"><span id="score">🎁 Sages : 0 · 🪨 Pas sages : 0</span><span class="b"><button id="b-voix" type="button">🔊 Voix</button><button id="b-dos" type="button">🔄 De dos</button></span></div>
+  <div id="pied"><span id="score">🎁 Sages : 0 · 🪨 Pas sages : 0</span><span class="b"><input id="hauteur" type="range" min=".74" max="1" step=".02" value=".86" style="display:none;width:74px" title="Voix plus ou moins grave"><button id="b-voix" type="button">🔊 Voix</button><button id="b-dos" type="button">🔄 De dos</button></span></div>
   <div id="note">Cadeaux imaginaires du jeu · aucun lien avec les cadeaux TikTok · même règle pour tout le monde</div>
 </div>
 <script src="three.min.js"></script>
+<script src="noel-textes.js"></script>
+<script src="noel-voix.js"></script>
 <script>
 (function () {
   'use strict';
@@ -294,15 +296,11 @@
   const FAUX = [['nuage_de_sucre', '🍭', '#e85aa0'], ['zozo_goal', '⚽', '#2f6fd0'], ['miss_crêpe', '🥞', '#d9822b'], ['kiki_la_flamme', '🔥', '#c4242c'], ['le_chat_de_léo', '🐱', '#8a5a2b'], ['tonton_dribble', '🧢', '#1f8a4c'], ['mimi.sourire', '😄', '#a14fd6'], ['dylan_turbo', '🚀', '#2aa7b8'], ['la_team_pizza', '🍕', '#c9731f'], ['pépito_la_pépite', '🦖', '#4a9d4e'], ['lulu_étoile', '⭐', '#c9a000'], ['zak_et_son_chien', '🐶', '#5d7fa6']];
   const RAISONS_OK = ['j\'ai aidé ma mamie à porter ses courses jusqu\'au 4e étage', 'j\'ai rangé ma chambre sans qu\'on me le demande, un miracle', 'j\'ai donné la moitié de mon goûter à mon chien', 'j\'ai fini mes devoirs avant le dîner, même les maths', 'j\'ai appris à faire des crêpes à mon petit frère', 'j\'ai pas mangé le dernier carré de chocolat, j\'ai souffert', 'j\'ai fait la vaisselle tout seul pendant une semaine', 'j\'ai consolé mon copain qui avait perdu son match', 'j\'ai ramassé les déchets dans mon quartier avec mon père'];
   const RAISONS_KO = ['ouais', 'mdr', 'cadeau', 'parce que', 'j\'sais pas trop', 'donne moi un cadeau stp', 'je veux une console', 'j\'ai été sage voilà', 'xd', 'jsp lol', 'je suis nul au foot et alors'];
-  const SUSPENSE = ['Alors, alors… voyons ça…', 'Hmm hmm hmm… je regarde ma liste…', 'Les lutins, silence, j\'analyse le dossier.', 'Attends, je mets mes lunettes de juge…', 'Ho ho… intéressant. Très intéressant.'];
-  const SAGE = ['Ho ho ho ! Là, c\'est du lourd ! Sage !', 'Même mes rennes applaudissent avec leurs sabots. Sage !', 'Raison validée par les lutins, la hotte et la bouilloire. Sage !', 'Ho ho ho ! J\'ai failli pleurer dans ma barbe. Sage !', 'T\'as plus de cœur que moi après trois dindes. Sage !', 'Ça, c\'est du niveau gentil professionnel. Sage !'];
-  const EXTRA = [[/famille|maman|papa|mamie|papi|frère|soeur|sœur|mère|père/i, 'Aider sa famille ? Ça, c\'est le vrai esprit de Noël !'], [/devoir|école|maths|classe/i, 'Des devoirs faits sans pleurer ? Ça existe encore, ça ?!'], [/chien|chat|animal|poisson|lapin/i, 'Les animaux, c\'est mes meilleurs fans. Respect !'], [/rang|vaisselle|ménage|chambre/i, 'Ranger sans qu\'on te le demande ? Nom d\'un renne, un miracle !'], [/donn|partag|aid|consol/i, 'Partager, c\'est ouf. Même moi je donne tout, c\'est mon métier !']];
-  const ROAST = ['Ta raison, c\'est du vent. Même mes rennes ont plus d\'arguments, et ils savent pas parler.', 'C\'est tout ? J\'ai vu des chaussettes avec plus de contenu. Pas sage !', 'T\'as fait l\'effort d\'un lutin en grève. Direct dans le sac des coquins !', 'Nom d\'un renne ! T\'as écrit ça en deux secondes en pensant à ton goûter. Pas sage !', 'Ta raison est plus vide que ma hotte en janvier. Et en janvier, elle est TRÈS vide.', 'Mon sapin a plus de profondeur que ta raison. Et lui, il perd ses aiguilles. Pas sage !', 'Ça, c\'est pas une raison, c\'est un bug. Redémarre et reviens !', 'Même le charbon veut pas de ça. Il dit que ça manque de style.', 'Ça sent la raison écrite sous la douche, à moitié endormi. Pas sage !', 'Mes lutins ont lu ça en pleurant de rire. Pas sage !', 'T\'as rédigé ça comme un mauvais PowerPoint. Zéro idée, zéro cadeau !'];
-  const DEMANDE = ['Tu demandes un cadeau comme on commande une pizza ? Ici, faut mériter, mon pote. Pas sage !', 'Un cadeau sans raison ? T\'es chaud toi ! C\'est pas un distributeur, ici. Pas sage !'];
-  const INSULTE = ['Oh là, tu insultes le Père Noël ? Ho ho ho… Direct dans le sac des coquins, avec double ration de charbon !'];
-  const DESTIN = ['Direction la Laponie, sans escale et sans bagage !', 'Expédition express au fond de la cheminée de la voisine !', 'Catapulté direction le rayon surgelés du Pôle Nord !', 'Envoi au pays des chaussettes perdues !', 'Direction le rayon charbon, c\'est en promo !', 'Dans la hotte, avec les cadeaux ratés !'];
-  const CADEAUX = [['🦛', 'Un hippopotame en trottinette'], ['🧦', 'Une paire de chaussettes dépareillées, collector'], ['🌵', 'Un cactus qui adore les câlins'], ['🐦', 'Un pigeon dressé (il salue)'], ['🧀', 'Un camembert tiède rien que pour toi'], ['🥔', 'Une patate de compétition'], ['🎺', 'Une trompette sans mode d\'emploi'], ['🪣', 'Un seau avec un trou, très tendance'], ['🦆', 'Un canard de bain de 2 mètres'], ['🥖', 'Une baguette dédicacée'], ['🐟', 'Un poisson rouge en CDI'], ['🦄', 'Une licorne en pot de yaourt'], ['🐹', 'Un hamster qui fait du yoga'], ['🛋️', 'Un tabouret qui chante faux'], ['🐢', 'Une tortue sprinteuse (elle perd tout le temps)'], ['🧲', 'Un aimant à belles-mères… à bonnes surprises !']];
-  const IDLE = ['Ho ho ho ! La file est vide, venez, je mords pas ! Enfin… juste les mauvaises excuses.', 'Écrivez pourquoi vous avez été sages, et faites-moi rire !', 'Il caille ici, hein ? Un chocolat chaud, quelqu\'un ?', 'Mes lutins m\'ont demandé une augmentation. J\'ai dit : un cookie, et c\'est mon dernier mot.', 'J\'ai des cadeaux délirants, même moi je sais pas ce que c\'est. Venez tenter !', 'Le tchat, vous êtes timides ou vous attendez un cadeau gratuit ? Faut mériter !'];
+  const TX = window.NOEL_TEXTES;
+  // On ne garde que les phrases qui ont leur voix enregistrée (si aucune voix n'est disponible, on garde tout)
+  const VX = window.NOEL_VOIX || {}, avecVoix = l => { const f = l.filter(t => VX[t]); return f.length ? f : l; };
+  const SUSPENSE = avecVoix(TX.SUSPENSE), SAGE = avecVoix(TX.SAGE), ROAST = avecVoix(TX.ROAST), DEMANDE = avecVoix(TX.DEMANDE), INSULTE = avecVoix(TX.INSULTE), DESTIN = avecVoix(TX.DESTIN), IDLE = avecVoix(TX.IDLE), ANNONCE = avecVoix(TX.ANNONCE), CADEAUX = TX.CADEAUX;
+  const EXTRA = TX.EXTRA.filter(e => !Object.keys(VX).length || VX[e[0]]).map(([t, re]) => [new RegExp(re, 'i'), t]);
   const NOM_QUI = 'Toi';
 
   function juge(r) {
@@ -313,15 +311,21 @@
     return 'ok';
   }
 
-  let voixOn = false;
-  function parler(txt) {
-    if (!voixOn || !window.speechSynthesis) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/[^\p{L}\p{N}\s.,!?'’-]/gu, ' ')); u.lang = 'fr-FR'; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; u.pitch = .35; u.rate = .95; speechSynthesis.speak(u); } catch (e) {}
+  // Voix enregistrée du Père Noël : une phrase = un fichier voix/xxx.mp3, rendu plus grave en ralentissant la lecture (curseur).
+  let voixOn = false, hauteur = .86; const audio = new Audio();
+  const clipDe = txt => (window.NOEL_VOIX || {})[txt];
+  $('b-voix').onclick = () => { voixOn = !voixOn; $('b-voix').textContent = voixOn ? '🔇 Couper' : '🔊 Voix'; $('hauteur').style.display = voixOn ? '' : 'none'; if (voixOn) { audio.src = 'voix/' + clipDe(TX.RIRE[0]); audio.play().catch(() => {}); } else audio.pause(); };
+  $('hauteur').oninput = e => { hauteur = +e.target.value; };
+  function jouer(txt) {
+    const f = voixOn && clipDe(txt); if (!f) return Promise.resolve(0);
+    return new Promise(res => {
+      audio.src = 'voix/' + f; audio.preservesPitch = false; audio.webkitPreservesPitch = false; audio.mozPreservesPitch = false; audio.playbackRate = hauteur;
+      const fin = () => { audio.onended = audio.onerror = null; res(audio.duration || 0); };
+      audio.onended = fin; audio.onerror = fin; audio.play().catch(fin); setTimeout(fin, 15000);
+    });
   }
-  $('b-voix').onclick = () => { voixOn = !voixOn; $('b-voix').textContent = voixOn ? '🔇 Couper' : '🔊 Voix'; if (voixOn) parler('Ho ho ho ! Joyeux Noël !'); else try { speechSynthesis.cancel(); } catch (e) {} };
-
   const bulle = $('bulle'), verdict = $('verdict'), cadeau = $('cadeau');
-  async function dire(txt, ms) { bulle.textContent = txt; bulle.classList.remove('cache'); const d = ms || Math.max(1500, 700 + txt.length * 48); parle = d / 1000; parler(txt); await attente(d); }
+  async function dire(txt, ms) { bulle.textContent = txt; bulle.classList.remove('cache'); const d = ms || Math.max(1500, 700 + txt.length * 48); if (voixOn && clipDe(txt)) { parle = 30; await jouer(txt); parle = 0; await attente(450); } else { parle = d / 1000; await attente(d); } }
 
   const file = []; let sages = 0, pas = 0, enCours = false;
   const avHtml = v => '<span class="av" style="background:' + v.coulCss + '">' + v.emo + '</span>';
@@ -353,7 +357,7 @@
       await dire(l, Math.max(2200, 700 + l.length * 46));
       const gft = pick(CADEAUX); boite = creerBoite(-2.2, 9.6); await attente(650); boite.ouvert = true; boite.tOuv = performance.now(); burst(-2.2, 2.2, 9.6);
       cadeau.querySelector('i').textContent = gft[0]; cadeau.querySelector('span').textContent = gft[1]; cadeau.classList.add('on');
-      pose = 'rit'; await dire('Et ton cadeau : ' + gft[1].toLowerCase() + ' ! Ho ho ho !', 3300);
+      pose = 'rit'; await dire(pick(ANNONCE), 2600); await dire(TX.RIRE[0], 1500);
     } else {
       pas++; pose = 'pointe'; verdict.className = 'on pas'; verdict.textContent = '🪨 PAS SAGE'; majScore();
       const l = k === 'insulte' ? pick(INSULTE) : k === 'demande' ? pick(DEMANDE) : pick(ROAST);
@@ -381,7 +385,7 @@
     ajouter({ pseudo: NOM_QUI.toLowerCase(), emo: '😎', coulCss: '#1f9d55', raison: t }, true);
   });
   majFile(); majScore(); boucle();
-  setTimeout(() => { pose = 'salue'; dire('Ho ho ho ! Bienvenue ! Écrivez pourquoi vous avez été sages, et on voit si vous méritez un cadeau !', 4200).then(() => { pose = 'repos'; bulle.classList.add('cache'); }); ajouter(fauxViewer()); setTimeout(jeu, 4300); }, 600);
+  setTimeout(() => { pose = 'salue'; dire(TX.ACCUEIL[0], 4200).then(() => { pose = 'repos'; bulle.classList.add('cache'); }); ajouter(fauxViewer()); setTimeout(jeu, 4300); }, 600);
   window.__noel = { ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
 })();
 </script>
