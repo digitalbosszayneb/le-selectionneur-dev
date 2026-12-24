@@ -467,3 +467,13 @@
     }
   };
 })();
+// RÈGLE DU JEU : le pays seul ne suffit plus, il faut le pays ET la raison. Dédé (et Nina) ne demandent donc plus « écris ton pays » tout seul :
+// on retire des réserves d'attente, de passants, de colères, de solos et de sketchs les phrases qui parlent du pays sans parler de la raison.
+(function () {
+  const R = window.REPLIQUES;
+  if (!R) return;
+  const paysSeul = x => /\bpays\b|drapeau/i.test(String(x)) && !/raison|pourquoi/i.test(String(x));
+  for (const k of ['attente', 'passants', 'coleres', 'solo', 'passantsMicro']) if (Array.isArray(R[k])) R[k] = R[k].filter(x => !paysSeul(x));
+  if (Array.isArray(R.sketchs)) R.sketchs = R.sketchs.filter(sk => !sk.some(e => paysSeul(e.d || e.m || e.t || '')));
+})();
+

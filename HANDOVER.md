@@ -142,3 +142,7 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - Test automatisé (`tests/interventions.cjs`, 4 tests) et trace dans l'aperçu : avant, « jouer ERREUR … après 1,44 s » ; après, « jouer OK après 6,68 s ».
 - Effet : le premier candidat qui arrive pendant la bienvenue attend la fin de la phrase (jusqu'à ~7 s) avant le « Au tour de… » de Nina.
 
+## Étape 11 · cohérence « pays + raison » dans les répliques (24/12/2026)
+- `repliques2.js` (fin du fichier) : on retire des réserves de Dédé et de Nina (attente 34→8, passants 15→10, colères 22→16, sketchs 66→63) les phrases qui parlent du pays sans parler de la raison (« Écris ton pays ! » tout seul). L'animateur les filtrait déjà ; les chemins de secours de `momentCalme` (jeu.js) ne les disent plus non plus. Les phrases de refus (`sansPays`, `sansRaison`) ne sont pas touchées.
+- `jeu.js` : consignes affichées à l'écran alignées (« Écris ton pays + pourquoi : Dédé décide ! », « Pays + raison obligatoires pour être sélectionné (+10) », dernière minute : « …ton pays et pourquoi… »).
+

@@ -449,7 +449,7 @@ function tic() {
   if (reste <= 60000 && !manche.alerte && manche.duree > 90000) {
     manche.alerte = true;
     const top=classement(), ecart=top.length>1 ? top[0][1]-top[1][1] : 0;
-    const texte=top.length>1 ? (ecart ? 'Il reste une minute ! '+ecart+' point'+(ecart===1?'':'s')+' entre les deux premiers !' : 'Dernière minute, égalité en tête ! À toi de jouer !') : 'Dernière minute ! Écris ton pays et tente la sélection !';
+    const texte=top.length>1 ? (ecart ? 'Il reste une minute ! '+ecart+' point'+(ecart===1?'':'s')+' entre les deux premiers !' : 'Dernière minute, égalité en tête ! À toi de jouer !') : 'Dernière minute ! Écris ton pays et pourquoi : tente la sélection !';
     if (reste>50000) annonces.unshift({microSeul:texte, expire:Date.now()+4300, score:signatureScore()});
   }
   if (reste <= 30000 && !manche.rush && manche.phase==='jeu') {
@@ -2848,10 +2848,10 @@ function confettis(n) {
   }
 }
 const CONSIGNES = [
-  'Écris ton pays : il avance ! ⚽',
+  'Écris ton pays + pourquoi : Dédé décide ! ⚽',
   'Chaque commentaire = +1 pour ton pays',
   '20 points = BUT ! ⚽',
-  '+ pourquoi : Dédé peut te sélectionner (+10)',
+  'Pays + raison obligatoires pour être sélectionné (+10)',
   'Le pays en tête à la fin du match gagne 🏆',
   'Un joueur = un seul pays pour tout le live',
   'Dédé est sévère : sois drôle pour le convaincre 😤'
