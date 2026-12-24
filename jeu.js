@@ -2647,8 +2647,16 @@ function ajuster() {
   if (!pays) {
     const dock = $('demo-dock');
     const dockH = (DEMO && dock && getComputedStyle(dock).display !== 'none') ? dock.getBoundingClientRect().height : 0;
-    // En mode diffusion, tant que la régie n'a pas choisi, on libère 30 % du bas : sinon les commentaires TikTok cachent le tableau de l'équipe
-    const choisie = (R.margeTikTok === undefined && !DEMO && document.body.classList.contains('diffusion')) ? 30 : R.margeTikTok;
+    // Par défaut (rien choisi dans la régie, hors aperçu) : le jeu REMPLIT la largeur de l'écran, sans bandes sur les côtés.
+    // Sur un téléphone plus haut que 9:16 le reste est comblé par la pelouse en bas ; sur un écran plus court on rogne un peu haut et bas.
+    if (R.margeTikTok === undefined && !DEMO) {
+      const k = Math.min(innerWidth / 1080, 1.12 * innerHeight / 1920);
+      const libreH = innerHeight - 1920 * k;
+      st.setProperty('--k', k); st.setProperty('--dy', (libreH > 0 ? -0.3 * libreH : 0) + 'px');
+      return;
+    }
+    // Marge choisie à la main dans la régie : on libère ce pourcentage du bas (commentaires TikTok)
+    const choisie = R.margeTikTok;
     const libre = Math.max(0, Math.min(35, Number(choisie) || 0)) / 100;
     if (dockH > 0) {
       const zone = Math.max(260, innerHeight - dockH - 4);

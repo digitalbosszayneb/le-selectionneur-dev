@@ -201,3 +201,10 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - Vérifié : 0 entrée de Nina sur le terrain pendant 200 s de live à vide et pendant 200 s d'aperçu ; scène forcée à la main = encore possible avec le drapeau ; tests unitaires 5/5 et 4/4 ; 0 erreur.
 - Écran d'accueil : le texte « ou utilise la régie » est retiré ; il ne reste que « maintiens un doigt 2 secondes au centre de l'écran ». La page `regie.html` (télécommande) reste dans le dépôt mais **n'est pas nécessaire** : le jeu se lance seul avec `?live`. On ne la cite plus à Zayneb.
 - Versions des scripts passées à `?v=2026122401` (cache iPhone).
+
+## Étape 20 · le jeu remplit tout l'écran du téléphone (24/12/2026)
+- Retour de Zayneb : le jeu paraissait petit (bandes sur les côtés, « on voit les contours »). Cause : ma marge par défaut de 30 % en bas (pour les commentaires TikTok) réduisait la scène à ~70 % de la largeur.
+- Nouveau comportement par défaut (`ajuster()` dans jeu.js, hors aperçu et tant que rien n'est choisi dans la régie) : la scène occupe 100 % de la largeur (`k = min(largeur/1080, 1,12·hauteur/1920)`) ; sur un téléphone plus haut que 9:16 elle est collée vers le haut (20 % de l'espace libre en haut) et le bas est comblé par la pelouse, dont la couleur a été alignée sur le bas de la scène (`body.haut` → `#1a5324`) pour ne laisser aucun bord visible ; sur un écran plus court (Safari avec barres) on rogne ~2 % haut et bas.
+- Contrepartie assumée : le tableau « Équipe n°1 » est plus bas (≈ 64–78 % de la hauteur sur iPhone Pro) et peut être en partie couvert par les commentaires TikTok pour les spectateurs. À vérifier au premier vrai live ; si c'est le cas, la bonne correction est de remonter le tableau dans la mise en page, pas de rétrécir le jeu. Une marge choisie à la main dans la régie (⚙) reste respectée comme avant.
+- Vérifié (captures 390×664, 390×844, 430×932) : 100 % de la largeur, aucun bord visible, 0 erreur. Pour le plein écran réel sur iPhone : ouvrir depuis l'icône « Sur l'écran d'accueil » (le manifeste est en `standalone`), pas depuis Safari avec ses barres.
+- Versions des scripts : `?v=2026122402`.
