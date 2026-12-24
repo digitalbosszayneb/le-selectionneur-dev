@@ -118,7 +118,7 @@ Attribution des commits : « Co-Authored-By: Claude Sonnet 5.5 » + lien de sess
 2. Laisser le générateur de voix finir (≈ 400 phrases) puis vérifier que les 12 autres chamailleries deviennent jouables.
 3. Essai sur les vrais appareils : installation iPhone, liaison tablette (bouton « Tester la liaison Internet »), audio avec appel/notification, zones TikTok réelles, vraie clé Euler Stream.
 4. Quand tout est validé : reporter le dépôt dev vers le dépôt d'origine (uniquement sur ton accord).
-5. Retirer de l'environnement cloud les 3 hôtes ajoutés pour l'essai (broker.hivemq.com, broker.emqx.io, test.mosquitto.org) : inutiles, le proxy bloque les WebSocket.
+5. Retirer de l'environnement cloud les 3 hôtes ajoutés pour l'essai (broker.hivemq.com, broker.emqx.io, test.mosquitto.org) : inutiles, le proxy bloque les WebSocket. **Fait le 24/12/2026** (accord de Zayneb) : il ne reste que digitalbosszayneb.github.io et www.eulerstream.com. La télécommande à distance (MQTT) se teste donc sur ses appareils uniquement.
 
 ## 20 décembre 2026 · Stabilisation locale
 
