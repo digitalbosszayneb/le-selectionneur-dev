@@ -233,4 +233,4 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - Lecteur : tous les clips sont préchargés/décodés (Web Audio), lecture immédiate ; la bouche suit le volume réel de la voix et ne bouge plus quand il se tait.
 - Clashs : détection insulte physique / famille / générique ; il renvoie la balle (jamais sur le physique ou la famille de la personne : il se moque de l'insulte et de lui-même). Une fois sur deux : « ah ok, d'accord » + CADEAU EMPOISONNÉ (cadeau imaginaire du jeu, aucun lien avec les cadeaux TikTok).
 - Non vérifié : écoute humaine des clips, test sur iPhone réel, branchement dans le vrai jeu (`?noel`) — à faire après validation du rendu.
-
+- Retour « trop de O » : le « Ho ho ho » a été retiré de 7 phrases (réenregistrées) ; le rire seul ne se joue plus qu'une fois sur quatre après un cadeau.

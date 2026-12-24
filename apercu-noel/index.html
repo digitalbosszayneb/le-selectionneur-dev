@@ -382,7 +382,7 @@
       await dire(l, Math.max(2200, 700 + l.length * 46));
       const gft = pick(CADEAUX); boite = creerBoite(-2.2, 9.6); await attente(650); boite.ouvert = true; boite.tOuv = performance.now(); burst(-2.2, 2.2, 9.6);
       cadeau.querySelector('i').textContent = gft[0]; cadeau.querySelector('span').textContent = gft[1]; cadeau.classList.add('on');
-      pose = 'rit'; await dire(pick(ANNONCE), 2600); await dire(TX.RIRE[0], 1500);
+      pose = 'rit'; await dire(pick(ANNONCE), 2600); if (Math.random() < .25) await dire(TX.RIRE[0], 1500);
     } else if (k.startsWith('insulte') && Math.random() < .5) {
       // il renvoie un clash, dit « ah ok, d'accord », puis offre un cadeau empoisonné (cadeau imaginaire du jeu)
       poisons++; pose = 'pointe'; verdict.className = 'on poison'; verdict.textContent = '☠️ EMPOISONNÉ'; majScore();
@@ -391,7 +391,7 @@
       pose = 'rit'; const ac = pick(ACCEPTE); await dire(ac, Math.max(2400, 700 + ac.length * 48));
       const gft = pick(SALES); boite = creerBoite(-2.2, 9.6); await attente(650); boite.ouvert = true; boite.tOuv = performance.now();
       cadeau.className = 'poison'; cadeau.querySelector('i').textContent = gft[0]; cadeau.querySelector('span').textContent = gft[1]; cadeau.classList.add('on');
-      await dire(TX.RIRE[0], 1500); await attente(1800); kid.poison = true;
+      if (Math.random() < .25) await dire(TX.RIRE[0], 1500); await attente(1800); kid.poison = true;
     } else {
       pas++; pose = 'pointe'; verdict.className = 'on pas'; verdict.textContent = '🪨 PAS SAGE'; majScore();
       const l = k === 'insulte_physique' ? pick(INS_PHYSIQUE) : k === 'insulte_mere' ? pick(INS_MERE) : k === 'insulte' ? pick(INS_GENERIQUE.concat(INSULTE)) : k === 'demande' ? pick(DEMANDE) : pick(ROAST);
