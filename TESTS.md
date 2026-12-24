@@ -93,3 +93,7 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Mesuré (aperçu local, Chromium) : avant correction, la bienvenue de 6,68 s était interrompue à 1,41 s par l'arrivée d'un commentaire (`prioriteJoueur`) ; après correction elle va au bout (6,68 s). Session de 100 s (`final.cjs`) : 0 erreur, 0 « wesh ». `node tests/interventions.cjs` 4/4, `node tests/selection.cjs` 5/5.
 - NON vérifié : iPhone (la lecture réelle peut être aussi coupée par le système si l'écran se verrouille ou le son est coupé), vrai TikTok.
 
+## Étape 12 · tirs au but, voix
+- Mesuré (aperçu local, Chromium, file de 4 spectateurs pendant la finale) : avant, aucune phrase de Nina dite pendant la finale ; après, « Tirs au but ! », « Dernier duel ! », « Et le buteur, c'est … » sont dites, et Dédé réagit (arrêt, duel, tout le monde passe, champion…). 15 clips contrôlés par reconnaissance vocale (0 s de bruit de fin). `node tests/selection.cjs` 5/5, `node tests/interventions.cjs` 4/4, 0 erreur de page.
+- NON vérifié : aucune écoute humaine des 15 nouvelles phrases ; la phrase de début de Dédé est dite mais son ordre exact avec celle de Nina varie ; iPhone ; vrais commentaires 1/2/3 d'un live.
+

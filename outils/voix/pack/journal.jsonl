@@ -876,3 +876,18 @@
 {"id": "refoule_37", "ton": "fache", "texte": "Lâche pas, mais là, c'est non. Recalé !", "entendu": "Lâche pas, mais là, c'est nous, au reculé.", "score": 0.89}
 {"id": "refoule_38", "ton": "fache", "texte": "Zéro pression, mais c'est recalé !", "entendu": "Zéro pression, mais c'est recalé.", "score": 1.0}
 {"id": "refoule_39", "ton": "fache", "texte": "Tu m'as perdu au début. Recalé !", "entendu": "Tu m'as perdu au début, recalez, recalez.", "score": 0.87}
+{"id": "tirs_debut_00", "ton": "content", "texte": "Allez la team, tirez ! Je vous attends dans mes buts !", "entendu": "Allez la team, tirez, je vous attend dans mes buts.  [coupé]", "score": 0.99}
+{"id": "tirs_debut_01", "ton": "content", "texte": "Un, deux ou trois ! Vous me battez pas, j'ai des gants !", "entendu": "Un, deux ou trois, vous ne me battez pas, j'ai des gants.", "score": 0.97}
+{"id": "tirs_arret_00", "ton": "fache", "texte": "Arrêté ! Pas ce soir, les amis !", "entendu": "Arrêtez, passe au soir les amis.", "score": 0.88}
+{"id": "tirs_arret_01", "ton": "fache", "texte": "Dans ma poche ! Les autres, ça passe !", "entendu": "dans ma poche. Les autres, ça passe!", "score": 1.0}
+{"id": "tirs_arret_03", "ton": "fache", "texte": "Même pas peur ! Sortis, les amis !", "entendu": "Même pas peur, sorti les amis.", "score": 0.98}
+{"id": "tirs_rien_00", "ton": "crie", "texte": "Je les ai tous arrêtés ! Je suis un mur !", "entendu": "Je les ai tous arrêtés, je suis un mur.", "score": 1.0}
+{"id": "tirs_rien_01", "ton": "crie", "texte": "Personne ne passe ! Vous recommencez !", "entendu": "Personne ne passe. Vous recommencez.", "score": 1.0}
+{"id": "tirs_rien_02", "ton": "fache", "texte": "Zéro but ! On refait ça, et vite !", "entendu": "Zéro but, on fait ça et vite.", "score": 0.96}
+{"id": "tirs_tous_00", "ton": "content", "texte": "Bien tiré, tout le monde ! J'ai rien vu venir !", "entendu": "Bien tirer tout le monde, j'ai rien vu venir.", "score": 0.99}
+{"id": "tirs_tous_01", "ton": "content", "texte": "Vous me faites mal, là ! Bien joué !", "entendu": "Vous me faites mal, là, bien joué.", "score": 1.0}
+{"id": "tirs_duel_01", "ton": "content", "texte": "Il n'en reste que deux ! Allez, montrez-moi ça !", "entendu": "Il n'en reste que deux. Allez, montrez-moi ça.", "score": 1.0}
+{"id": "tirs_champion_00", "ton": "content", "texte": "Champion ! Bravo, t'as la classe !", "entendu": "champion, bravo, t'as la classe.", "score": 1.0}
+{"id": "tirs_champion_01", "ton": "content", "texte": "Voilà le patron ! Applaudissements pour le champion !", "entendu": "Voilà le patron. Applaudissement pour le champion.", "score": 0.99}
+{"id": "tirs_champion_02", "ton": "content", "texte": "Tu m'as battu, j'avoue ! Bien joué !", "entendu": "Tu m'as battu, j'avoue, bien joué.", "score": 1.0}
+{"id": "tirs_duel_02", "ton": "content", "texte": "Dernier duel ! Ça va être serré !", "entendu": "Dernier duel, ça va être serré.", "score": 1.0}

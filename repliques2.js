@@ -476,4 +476,37 @@
   for (const k of ['attente', 'passants', 'coleres', 'solo', 'passantsMicro']) if (Array.isArray(R[k])) R[k] = R[k].filter(x => !paysSeul(x));
   if (Array.isArray(R.sketchs)) R.sketchs = R.sketchs.filter(sk => !sk.some(e => paysSeul(e.d || e.m || e.t || '')));
 })();
-
+// Dédé gardien pendant les tirs au but : une réaction de sa voix (clips tirs_*), dite seulement si le clip existe.
+(function () {
+  const R = window.REPLIQUES;
+  if (!R) return;
+  R.tirs = {
+  "debut": [
+    "Allez la team, tirez ! Je vous attends dans mes buts !",
+    "Un, deux ou trois ! Vous me battez pas, j'ai des gants !"
+  ],
+  "arret": [
+    "Arrêté ! Pas ce soir, les amis !",
+    "Dans ma poche ! Les autres, ça passe !",
+    "Même pas peur ! Sortis, les amis !"
+  ],
+  "rien": [
+    "Je les ai tous arrêtés ! Je suis un mur !",
+    "Personne ne passe ! Vous recommencez !",
+    "Zéro but ! On refait ça, et vite !"
+  ],
+  "tous": [
+    "Bien tiré, tout le monde ! J'ai rien vu venir !",
+    "Vous me faites mal, là ! Bien joué !"
+  ],
+  "duel": [
+    "Il n'en reste que deux ! Allez, montrez-moi ça !",
+    "Dernier duel ! Ça va être serré !"
+  ],
+  "champion": [
+    "Champion ! Bravo, t'as la classe !",
+    "Voilà le patron ! Applaudissements pour le champion !",
+    "Tu m'as battu, j'avoue ! Bien joué !"
+  ]
+};
+})();

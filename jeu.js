@@ -2180,6 +2180,16 @@ function enteteFinale(txt) {
   $('d2-eq-t').textContent = txt;
   $('eq-k').textContent = TF.vivants.size;
 }
+// Les annonces de la finale passent même quand des spectateurs attendent dans la file (niveau « appel » : sinon Nina restait muette pendant les tirs au but)
+const ninaFinale = t => speakerActif() ? direMicro(t, false, null, null, null, 'appel', { validite: 9000 }).catch(() => false) : Promise.resolve(false);
+// Dédé gardien réagit de sa voix enregistrée (jamais de voix de synthèse) ; renvoie vrai s'il a une phrase à dire
+function dedeFinale(cle, ton) {
+  const l = voixDedePrete() ? avecVoix(REPLIQUES.tirs && REPLIQUES.tirs[cle]) : null;
+  if (!l || arrete) return false;
+  expression(ton === 'crie' ? 'crie' : ton === 'fache' ? 'fache' : 'content');
+  parler(tirer(l), false, ton, undefined, { appel: true, validite: 9000 }).catch(() => 0);
+  return true;
+}
 async function finaleTirs(places) {
   TF.actif = true; TF.tour = 0; TF.vivants = new Map(places.map(p => [p.id, p]));
   places.forEach(p => { etatPlace(p.id, 'vivant'); });
@@ -2198,8 +2208,8 @@ async function finaleTirs(places) {
       cg.classList.toggle('dense', n > 6);
       majCages();
       son('sifflet');
-      if (TF.tour === 1) Promise.race([speakerineDit('Tirs au but ! Les onze joueurs écrivent un, deux ou trois !', false).catch(() => 0), attendre(6000)]);
-      else if (n === 2) Promise.race([speakerineDit('Dernier duel !', false).catch(() => 0), attendre(4000)]);
+      if (TF.tour === 1) { Promise.race([ninaFinale(n === EQ_TAILLE ? 'Tirs au but ! Les onze joueurs écrivent un, deux ou trois !' : 'Tirs au but ! Écrivez un, deux ou trois !'), attendre(6000)]); dedeFinale('debut', 'content'); }
+      else if (n === 2) { Promise.race([ninaFinale('Dernier duel !'), attendre(4000)]); dedeFinale('duel', 'content'); }
       const duree = TF.tour === 1 ? 11000 : (n > 3 && TF.tour < 4 ? 8000 : 5500), t0 = Date.now();
       while (!arrete && Date.now() - t0 < duree) {
         $('cg-chrono').textContent = Math.max(0, Math.ceil((t0 + duree - Date.now()) / 1000)) + ' s';
@@ -2222,13 +2232,14 @@ async function finaleTirs(places) {
       await attendre(900);
       if (!reste.length) {
         $('cg-txt').textContent = 'PERSONNE N\'A MARQUÉ · ON RECOMMENCE';
-        Promise.race([speakerineDit('Personne n\'a marqué, on recommence !', false).catch(() => 0), attendre(4500)]);
+        if (!dedeFinale('rien', 'crie')) Promise.race([ninaFinale('Personne n\'a marqué, on recommence !'), attendre(4500)]);
         son('choc'); expression('fache');
       } else {
         for (const id of [...TF.vivants.keys()]) if (!reste.includes(id)) { TF.vivants.delete(id); etatPlace(id, 'vivant', false); etatPlace(id, 'elimine'); }
         $('cg-txt').innerHTML = `<b>${reste.length}</b> joueur${reste.length > 1 ? 's' : ''} reste${reste.length > 1 ? 'nt' : ''} en jeu`;
         if (reste.length === n) expression('fache'); else expression('content');
         if (n - reste.length) son('refoule');
+        dedeFinale(reste.length === n ? 'tous' : 'arret', reste.length === n ? 'content' : 'fache');
       }
       enteteFinale('TIRS AU BUT · TOUR ' + TF.tour);
       // Duel à deux qui ne se décide pas (les deux marquent ou les deux sont arrêtés) : après 3 manches nulles, le sort tranche
@@ -2262,7 +2273,7 @@ async function coupDEnvoi(anticipe = false) {
     $('d2-equipe')?.classList.add('complete'); $('d2-eq-t').textContent = anticipe ? 'ÉQUIPE N°' + n + ' · À ' + nb + ' !' : 'ÉQUIPE N°' + n + ' COMPLÈTE !';
     montrerKick('⚽', anticipe ? 'ÉQUIPE N°' + n + ' · À ' + nb + ' !' : 'ÉQUIPE N°' + n + ' COMPLÈTE !', 'TIRS AU BUT');
     son('sifflet'); son('fanfare'); confettis(70); danser(); expression('joie');
-    await Promise.all([Promise.race([speakerineDit(anticipe ? `Pas assez de monde pour onze, alors c'est tirs au but à ${MOT_NB[nb]} !` : 'L\'équipe numéro ' + n + ' est complète. Bravo aux onze !', false).catch(() => 0), attendre(6000)]), attendre(3200)]);
+    await Promise.all([Promise.race([ninaFinale(anticipe ? `Pas assez de monde pour onze, alors c'est tirs au but à ${MOT_NB[nb]} !` : 'L\'équipe numéro ' + n + ' est complète. Bravo aux onze !'), attendre(6000)]), attendre(3200)]);
     $('d2-equipe')?.classList.remove('complete');
     champion = await finaleTirs(places);
     if (champion) {
@@ -2274,7 +2285,8 @@ async function coupDEnvoi(anticipe = false) {
       if (champion.pays) { EQ.coupes[champion.pays] = (EQ.coupes[champion.pays] || 0) + 1; majCoupes(); }
       son('fanfare'); son('sifflet'); confettis(140); danser(); expression('joie');
       montrerButeur(champion);
-      await Promise.race([speakerineDit(texteButeur(champion, indexChampion), false).catch(() => 0), attendre(6500)]);
+      dedeFinale('champion', 'content');
+      await Promise.race([ninaFinale(texteButeur(champion, indexChampion)), attendre(7500)]);
       await attendre(2200);
     }
   } finally {
@@ -3183,7 +3195,7 @@ async function jouerClips(ids, texte, ton, genre, opt) {
       return true;
     } finally { if (!signal.aborted) effacer(); }
   }, genre === 'verdict' ? 'verdict' : opt?.appel ? 'appel' : opt?.cadeau ? 'annonce' : 'ambiance',
-     genre === 'verdict' ? {validite:2000, max:9500} : undefined);
+     genre === 'verdict' ? {validite:2000, max:9500} : opt?.validite ? {validite:opt.validite, max:opt.max || 18000} : undefined);
 }
 // ton : 'crie', 'fache', 'content', 'lit' ou rien ; genre 'verdict' pour la réponse de Dédé à une fiche
 // opt.qui : le spectateur (Dédé dit son prénom avant) ; opt.morceaux : la phrase en plusieurs bouts enregistrés

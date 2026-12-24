@@ -146,3 +146,10 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - `repliques2.js` (fin du fichier) : on retire des réserves de Dédé et de Nina (attente 34→8, passants 15→10, colères 22→16, sketchs 66→63) les phrases qui parlent du pays sans parler de la raison (« Écris ton pays ! » tout seul). L'animateur les filtrait déjà ; les chemins de secours de `momentCalme` (jeu.js) ne les disent plus non plus. Les phrases de refus (`sansPays`, `sansRaison`) ne sont pas touchées.
 - `jeu.js` : consignes affichées à l'écran alignées (« Écris ton pays + pourquoi : Dédé décide ! », « Pays + raison obligatoires pour être sélectionné (+10) », dernière minute : « …ton pays et pourquoi… »).
 
+## Étape 12 · tirs au but : Nina parle file pleine, Dédé gardien réagit (24/12/2026)
+- **Bug trouvé et corrigé** : pendant la finale, les annonces de Nina (« équipe complète », « Tirs au but ! », « Dernier duel ! », « Et le buteur, c'est… ») étaient muettes dès que des spectateurs attendaient dans la file (la règle `permis()` de `auMicro` bloque les phrases de bas niveau quand la file n'est pas vide). Mesuré avant correction : 0 phrase dite pendant toute la finale avec 4 personnes en file. Maintenant `ninaFinale()` utilise le niveau « appel » (validité 9 s) : toutes les phrases sont dites.
+- **Dédé gardien parle** (`dedeFinale()` dans jeu.js, réserves `REPLIQUES.tirs` dans repliques2.js) : 15 nouvelles phrases enregistrées (`voix/tirs_*.mp3`, voix jeune validée) pour le début (2), un tir arrêté (3), personne n'a marqué (3), tout le monde marque (2), dernier duel (2), champion (3). Dites seulement si le clip existe (jamais de voix de synthèse). Quand Dédé a une phrase pour « personne n'a marqué », elle remplace celle de Nina.
+- Écartés après contrôle (mots mal prononcés ou ASR douteuse) : `tirs_arret_02` (« plongeon »), `tirs_duel_00` (« chaud » → « chou »).
+- Texte de Nina adapté quand l'équipe est partie à moins de onze : « Tirs au but ! Écrivez un, deux ou trois ! » (1 clip Nina de plus dans l'aperçu).
+- Versions des scripts mises à `?v=2026122307` dans index.html (cache de l'iPhone).
+
