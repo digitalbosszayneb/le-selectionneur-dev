@@ -900,3 +900,5 @@
 {"id": "fin_revoir_00", "ton": "content", "texte": "Merci d'être venus, la team ! À très vite, prenez soin de vous !", "entendu": "Merci d'être venu la team, à très vite, prenez soin de vous.", "score": 0.99}
 {"id": "fin_revoir_01", "ton": "content", "texte": "Bonne soirée les amis, et à très vite pour le prochain live !", "entendu": "Bonne soirée, les amis, et à très vite pour le prochain live.", "score": 1.0}
 {"id": "fin_vide_00", "ton": "content", "texte": "Personne n'a été sélectionné ce soir, mais on se rattrape au prochain live !", "entendu": "Personne n'a été sélectionné ce soir, mais on se rattrape au prochain live.", "score": 1.0}
+{"id": "follow3_00", "ton": "content", "texte": "Merci pour le follow ! Si tu veux jouer, mets ton pays et pourquoi dans le chat !", "entendu": "Merci pour le follow, si tu veux jouer, mets ton pays et pourquoi dans le chat.", "score": 1.0}
+{"id": "follow3_01", "ton": "content", "texte": "Merci de nous suivre ! Écris ton pays et pourquoi, et viens tenter ta chance !", "entendu": "Merci de nous suivre. Écris ton pays et pourquoi, et viens tenter ta chance.", "score": 1.0}

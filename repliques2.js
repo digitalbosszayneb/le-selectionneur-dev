@@ -548,4 +548,13 @@
   }
   if (Array.isArray(R.merciFollow)) R.merciFollow = R.merciFollow.filter(x => !sollicite(x));
 })();
+// Un follow ne demande plus que le pays : les remerciements invitent à écrire pays ET raison (règle du jeu), sans lier le follow à la sélection.
+(function () {
+  const R = window.REPLIQUES;
+  if (!R) return;
+  R.merciFollowSansPays = [
+    "Merci {p} pour le follow ! Si tu veux jouer, mets ton pays et pourquoi dans le chat !",
+    "Merci {p} de nous suivre ! Écris ton pays et pourquoi, et viens tenter ta chance !"
+  ];
+})();
 

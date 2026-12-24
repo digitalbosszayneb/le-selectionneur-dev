@@ -1318,7 +1318,7 @@ function surSuivi(u) {
   toast(`<span><b>${esc(v.nom)}</b> suit le live · merci !</span>`, 'suivi');
   if (Date.now() - dernierMerci > 20000 && annonces.length < 2) {
     dernierMerci = Date.now();
-    annonces.push({ cadeau: true, t: remplir(tirer(REPLIQUES.merciFollow), pseudoParle(v.nom, v.id), v.pays), expr: 'content', qui: v, micro: nomMicro(v) && tirer([`Merci pour ton abonnement, ${nomMicro(v)} !`, `${nomMicro(v)}, merci de t'être abonné !`]) });
+    annonces.push({ cadeau: true, t: remplir(tirer(v.pays ? REPLIQUES.merciFollow : REPLIQUES.merciFollowSansPays.concat(REPLIQUES.merciFollow)), pseudoParle(v.nom, v.id), v.pays), expr: 'content', qui: v, micro: nomMicro(v) && tirer([`Merci pour ton abonnement, ${nomMicro(v)} !`, `${nomMicro(v)}, merci de t'être abonné !`]) });
   }
 }
 function surPartage(u) {

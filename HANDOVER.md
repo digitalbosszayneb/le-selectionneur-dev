@@ -182,3 +182,9 @@ Problème (Zayneb) : Nina disait « Bienvenue, écris… » et s'arrêtait. Caus
 - GUIDE.html : section « Finir ton live proprement » réécrite pour la dernière équipe et la photo de la soirée.
 - Restent : `merciFollowSansPays` (2 phrases voixées) ne demande que le pays, pas la raison (à refaire si on veut un clip de plus) ; les remerciements spontanés (follow, abonnement, cadeau) sont conservés.
 - Scripts `?v=2026122311`.
+
+## Étape 17 · remerciements pour un follow (24/12/2026)
+- Constat : la réserve `merciFollowSansPays` (pays seul) n'était pas utilisée par le jeu (seule `merciFollow` l'était). Elle est maintenant remplacée par 2 phrases qui demandent le pays ET la raison, sans lier le follow à la sélection : « Merci {p} pour le follow ! Si tu veux jouer, mets ton pays et pourquoi dans le chat ! » et « Merci {p} de nous suivre ! Écris ton pays et pourquoi, et viens tenter ta chance ! » (clips `voix/follow3_00.mp3`, `follow3_01.mp3`, relus par reconnaissance vocale : mots justes, fin non coupée ; une première version disait « écrivez » et a été refaite).
+- `surSuivi` : un nouveau follower qui n'a pas encore de pays reçoit l'une de ces deux phrases ou « {p} nous suit, respect ! » ; celui qui a déjà un pays reçoit seulement « {p} nous suit, respect ! ». Aucun point, aucune place, aucun avantage pour un follow (inchangé).
+- Mesuré (mode réel, 6 follows simulés) : les deux nouvelles phrases sont dites avec le prénom, 0 erreur. Non écouté par une personne. L'aperçu privé n'a pas été mis à jour pour cette étape (il n'a pas d'événement « follow »).
+- Scripts `?v=2026122312`.
