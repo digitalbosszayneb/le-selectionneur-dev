@@ -54,7 +54,7 @@
     const page=document.getElementById('page');
     page.dataset.verdict=ok?'oui':'non';
     page.querySelector('#p-nom').textContent=e.nom;
-    page.querySelector('#p-raison').textContent=ok ? '+'+prime+' pts pour '+nom(e.pays) : e.pays ? 'Tu gardes tes points' : 'Écris ton pays ou ton drapeau';
+    page.querySelector('#p-raison').textContent=ok ? '+'+prime+' pts pour '+nom(e.pays) : e.pays ? 'Tu gardes tes points' : 'Écris ton pays et ta raison';
   };
 
   // ---- le tableau secondaire (compact, dans l'écran du haut) ----

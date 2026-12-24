@@ -2,7 +2,7 @@
 // mais une tâche interrompue n'a plus le droit de jouer, même si elle termine tard.
 (function (racine) {
   'use strict';
-  const niveau = Object.freeze({ accueil: 0, ambiance: 1, annonce: 2, appel: 3, verdict: 4, resultat: 4 });
+  const niveau = Object.freeze({ accueil: 0, ambiance: 1, annonce: 2, merci: 3, appel: 3, verdict: 4, resultat: 4 });
   function creer({etat = () => {}, incident = () => {}, capacite = 12} = {}) {
     const attente = [];
     let enCours = null, ferme = false, prochain = 0, suspendu = false;

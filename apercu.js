@@ -125,8 +125,12 @@
   }
   function merci() {
     if (!demarre) return;
-    const [id, nom, cadeau] = CADEAUX[kdo++ % CADEAUX.length];
-    jeu().recevoirBrut({ type: 'gift', data: { msgId: 'kdo_' + kdo + '_' + Date.now(), user: { uniqueId: id, nickname: nom }, giftName: cadeau, diamondCount: 1 } });
+    // Chaque appui : un cadeau, puis un nouvel abonné, puis des likes (Nina remercie ; rien ne change dans le jeu)
+    const [id, nom, cadeau] = CADEAUX[kdo++ % CADEAUX.length], genre = ['gift', 'follow', 'like'][(kdo - 1) % 3];
+    const base = { msgId: 'kdo_' + kdo + '_' + Date.now(), user: { uniqueId: id, nickname: nom } };
+    if (genre === 'gift') jeu().recevoirBrut({ type: 'gift', data: { ...base, giftName: cadeau, diamondCount: 1 } });
+    else if (genre === 'follow') jeu().recevoirBrut({ type: 'follow', data: base });
+    else jeu().recevoirBrut({ type: 'like', data: { ...base, likeCount: 45 } });
   }
   // Pendant un vote, de faux spectateurs écrivent OUI ou NON dans le chat (par le vrai chemin du jeu)
   let voteVu = false;
@@ -158,7 +162,7 @@
   }
   function depart() {
     const d = document.createElement('div'); d.id = 'ap-depart';
-    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne écrit son <b>pays ET pourquoi</b> Dédé doit la choisir, puis attend dans la file. Sans pays, ou avec le pays seul : refusé tout de suite (Sam et Noé te montrent ça).<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel et prend un maillot dans l’<b>équipe de la soirée</b>. ✕ RECALÉ : elle repart.<br><b>5.</b> À 11 maillots : <b>tirs au but</b> entre les onze (chacun écrit 1, 2 ou 3, le gardien plonge au hasard, les arrêtés sont éliminés). Le dernier gagne la <b>coupe pour son pays</b>, puis une nouvelle équipe commence.<br><span style="color:#9ab6dc">Boutons : « ⚽ 10/11 » = remplit l’équipe pour voir les tirs au but (tu tires pour le dernier joueur avec les boutons 1 2 3 en bas), « Allô » = gag, « Merci » = cadeau reçu (aucun effet sur le jeu).</span></div>' +
+    d.innerHTML = '<h2>LE SÉLECTIONNEUR<br>aperçu</h2><div style="text-align:left"><b>1.</b> Une personne écrit son <b>pays ET pourquoi</b> Dédé doit la choisir, puis attend dans la file. Sans pays, ou avec le pays seul : refusé tout de suite (Sam et Noé te montrent ça).<br><b>2.</b> Elle passe devant Dédé : sa fiche s’affiche.<br><b>3.</b> Dédé répond, parfois le chat vote.<br><b>4.</b> ✓ SÉLECTIONNÉ : elle entre dans le tunnel et prend un maillot dans l’<b>équipe de la soirée</b>. ✕ RECALÉ : elle repart.<br><b>5.</b> À 11 maillots : <b>tirs au but</b> entre les onze (chacun écrit 1, 2 ou 3, le gardien plonge au hasard, les arrêtés sont éliminés). Le dernier gagne la <b>coupe pour son pays</b>, puis une nouvelle équipe commence.<br><span style="color:#9ab6dc">Boutons : « ⚽ 10/11 » = remplit l’équipe pour voir les tirs au but (tu tires pour le dernier joueur avec les boutons 1 2 3 en bas), « Allô » = gag, « Merci » = un cadeau, puis un nouvel abonné, puis des likes : Nina remercie à chaque fois (aucun effet sur le jeu ; le merci pour les likes n’a lieu qu’une fois toutes les 3 minutes).</span></div>' +
       '<button id="ap-go" type="button">▶ Lancer la scène</button><small>Mets le volume et la sonnerie de l’iPhone (interrupteur sur le côté). Rien n’est envoyé, rien n’est publié. Faux joueurs et faux cadeaux : seulement dans cet aperçu.</small>';
     document.body.appendChild(d);
     $('ap-go').addEventListener('click', () => {

@@ -29,6 +29,20 @@
     const x = s.reste.pop(); s.dernier = x; s.vus.add(x);
     return x;
   }
+  // ---------- Invitation « ton pays + pourquoi tu veux être sélectionné » ----------
+  // Dite de temps en temps seulement : jamais deux fois en moins de 4 minutes (Nina, Dédé et l'accueil partagent le même compteur).
+  const INVITATIONS = [
+    'Écris ton pays, et dis-nous pourquoi tu veux être sélectionné !',
+    'Écris ton pays, et pourquoi tu veux faire partie de l\'équipe !',
+    'Ton pays, et pourquoi tu veux être sélectionné : écris-les dans le chat !'
+  ];
+  const PAUSE_INVITATION = 240000;
+  const invitationLibre = () => maintenant() - (window.DERNIERE_INVITATION || 0) > PAUSE_INVITATION;
+  const prendreInvitation = () => { window.DERNIERE_INVITATION = maintenant(); return sac('invit', INVITATIONS); };
+  window.INVITATION = { libre: invitationLibre, prendre: prendreInvitation };
+  // Une phrase de Dédé ou de Nina qui parle du pays n'est utilisable que si elle demande AUSSI la raison (le pays seul ne suffit plus)
+  const parlePays = x => /\bpays\b|drapeau/i.test(x);
+  const demandeRaison = x => /raison|pourquoi/i.test(x);
   const marquerVus = (nom, liste) => { const s = sacs[nom] || (sacs[nom] = { reste: [], dernier: null, vus: new Set() }); liste.forEach(x => s.vus.add(x)); };
   const voices = l => (X.avecVoix(l) || []).filter(Boolean);
   const nb = () => (S.nbSpect ? S.nbSpect() : 0);
@@ -59,28 +73,29 @@
   // ---------- 1) L'ouverture ----------
   const OUVERTURE_DEDE = [
     'Je suis sévère, mais juste. Enfin… surtout sévère.',
-    'Qui veut se faire recaler en direct ? Écris ton pays et pourquoi Dédé doit te choisir !',
-    'Allez, écris ton pays et ta raison. C\'est Dédé qui décide !'
+    'Allez, convaincs-moi ! Ton pays, et pourquoi toi.',
+    'Je veux des champions ! Pas des touristes ! Ton pays, et pourquoi toi !'
   ];
   const OUVERTURE_NINA = [
-    'Écris ton pays et pourquoi Dédé doit te choisir, dans le chat : il examine ta fiche tout de suite !',
-    'C\'est simple et gratuit : un pays ou un drapeau, un peu de suspense, et le verdict !',
+    'Bienvenue ! Écris ton pays, et dis-nous pourquoi tu veux être sélectionné : Dédé examine ta fiche tout de suite !',
+    'C\'est simple et gratuit : ton pays, ta raison, un peu de suspense, et le verdict !',
     'Sélectionné ou recalé ? Même règle pour tous les pays, sans exception.',
     'Les cadeaux restent spontanés et ne changent jamais une sélection.'
   ];
   // Une réplique de Dédé : celle prévue si elle a sa voix, sinon une autre phrase enregistrée qui explique la même chose
   function dedePour(texte, secours) {
     if (voices([texte]).length) return texte;
-    const v = voices(secours || (RP.attente || []));
+    const v = voices(secours || (RP.attente || [])).filter(x => !parlePays(x) || demandeRaison(x));
     return v.length ? v[Math.floor(Math.random() * v.length)] : texte;
   }
   A.intro = function () {
     A.debut = maintenant(); derniereParole = maintenant();
     const sk = [];
     // Entrée courte, naturelle et drôle entre Nina et Dédé.
+    window.DERNIERE_INVITATION = maintenant();
     sk.push({m:OUVERTURE_NINA[0]}, {d:dedePour(OUVERTURE_DEDE[0]),ton:'content'});
     sk.push({m:"Bon courage à tous… il a déjà son sifflet à la main."});
-    marquerVus('dede',[OUVERTURE_DEDE[0]]); marquerVus('regle',[REGLES[0]]);
+    marquerVus('dede',[OUVERTURE_DEDE[0]]);
     dernier.regle=A.debut;
     const debut = X.revision();
     return { sketch: sk, arret: () => S.file.length > 0 || X.revision() !== debut || X.accueilDisponible() || S.annonces.length > 0 };
@@ -88,13 +103,11 @@
 
   // ---------- 2) Le spectacle à vide ----------
   const REGLES = [
-    'Petit rappel : écris ton pays et pourquoi Dédé doit te choisir, et passe devant lui !',
-    'C\'est gratuit et rapide : ton pays, ta raison, puis verdict sélectionné ou recalé !',
+    'C\'est gratuit et rapide : un pays, une raison, puis verdict sélectionné ou recalé !',
     'Tout le monde a les mêmes chances, quel que soit le pays ou le drapeau.',
     'La file d\'attente est visible à l\'écran : une place par personne à la fois.',
     'Après ton passage, laisse un petit tour aux autres avant de repasser.',
     'Aucun cadeau n\'influence Dédé. Ici, c\'est son humeur et son sifflet !',
-    'Tu regardes ? Envoie ton pays et ta raison dans le chat pour tenter ta chance.',
     'Sélectionné ? Bravo, tu prends un maillot dans l\'équipe de la soirée.',
     'Recalé ? Pas grave, tu pourras retenter après la file.'
   ];
@@ -118,7 +131,9 @@
     if (p === p2) return nomPays(c) + ' et ' + nomPays(c2) + ' sont à égalité avec ' + pts(p) + ' ! Un drapeau peut tout changer.';
     return nomPays(c) + ' mène avec ' + pts(p) + ', devant ' + nomPays(c2) + '. L\'écart est de ' + pts(p - p2) + '.';
   }
-  const lignesDede = () => voices([].concat(RP.attente || [], RP.solo || []).filter(x => !/raison|pourquoi/i.test(x)));
+  // Dédé ne parle du pays que s'il demande aussi la raison, et pas plus d'une invitation toutes les 4 minutes
+  const lignesDede = () => voices([].concat(RP.attente || [], RP.solo || []).filter(x => !parlePays(x) || (demandeRaison(x) && invitationLibre())));
+  const dedeLigne = l => { const t = sac('dede', l); if (parlePays(t)) window.DERNIERE_INVITATION = maintenant(); return t; };
 
   // Nina et Dédé se parlent comme deux complices de longue date autour du football.
   // Les réponses de Dédé correspondent mot pour mot aux MP3 existants de voix/.
@@ -161,12 +176,12 @@
   const TYPES = {
     vestiaire:async()=>{if(banc.length) await X.jouerSketch(sac('vestiaire',banc),interrompre);},
     regle: async () => {
-      await X.speakerineDit(sac('regle', REGLES));
-      if (!interrompre() && Math.random() < 0.55) { await pause(350); const l = lignesDede(); if (l.length) await X.dedeDit(sac('dede', l), 'content'); }
+      await X.speakerineDit(invitationLibre() ? prendreInvitation() : sac('regle', REGLES));
+      if (!interrompre() && Math.random() < 0.55) { await pause(350); const l = lignesDede(); if (l.length) await X.dedeDit(dedeLigne(l), 'content'); }
     },
     dede: async () => {
       const l = lignesDede(); if (!l.length) return TYPES.regle();
-      await X.dedeDit(sac('dede', l), 'content');
+      await X.dedeDit(dedeLigne(l), 'content');
       if (!interrompre() && Math.random() < 0.3) { await pause(500); await X.speakerineDit(sac('regle', REGLES)); }
     },
     // Dédé et Nina se répondent, se taquinent, se contredisent (repliques2.js : chamailleries).
@@ -199,7 +214,7 @@
     passants: async () => {
       const n = nb(); if (n < 1) return TYPES.bilan();
       const qui = n === 1 ? 'une personne regarde' : n + ' personnes regardent';
-      await X.speakerineDit('Dans le stade, ' + qui + ' la sélection. Écris ton pays et pourquoi Dédé doit te choisir !', true);
+      await X.speakerineDit('Dans le stade, ' + qui + ' la sélection.' + (invitationLibre() ? ' ' + prendreInvitation() : ''), true);
       if (!interrompre()) { const l = voices((RP.passants || []).filter(x => !/raison/i.test(x))); if (l.length) { await pause(300); await X.dedeDit(sac('passants', l), Math.random() < 0.5 ? 'fache' : 'content', false); } }
     }
   };

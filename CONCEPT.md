@@ -28,3 +28,11 @@ Prise dans les données TikTok du commentaire (fiche, maillot, champion). Sinon 
 - Équilibre : taux de sélection (50 % par défaut) ; rivalité entre fans d'un même pays (modération).
 - Voix de Dédé pour les tirs au but (aujourd'hui : texte et animations, Nina parle) ; cérémonie complète de la coupe (`v2/coupe.js`, non branchée sur cette finale).
 - Écran de fin de soirée (récapitulatif des coupes).
+
+## Ce que dit Nina (la speakerine)
+- **Invitation** : « Écris ton pays, et dis-nous pourquoi tu veux être sélectionné » (3 formulations). Dite **de temps en temps seulement** : jamais deux invitations en moins de 4 minutes (Nina, Dédé et l'accueil partagent le même compteur). Dédé ne dit plus « Écris ton pays ! » tout seul : il ne parle du pays que s'il demande aussi la raison.
+- **Merci pour un cadeau** (spontané, par le prénom) ; Dédé peut avoir de grosses réactions, **et c'est tout** : aucun effet sur le jeu.
+- **Merci pour un nouvel abonné** (« Merci pour ton abonnement, … ») et **merci pour les likes** (seulement s'il y en a eu : au moins 30 depuis le dernier merci, et au plus un toutes les 3 minutes). Aucune promesse, aucune demande.
+- **Bienvenue** aux personnes qui viennent d'arriver (par leur nom si une seule, sinon « Bienvenue dans le stade »).
+- Les merci passent **entre deux fiches même quand la file est pleine** (au plus un toutes les 20 s) ; avant, ils étaient perdus quand la file ne se vidait pas.
+

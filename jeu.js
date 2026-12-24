@@ -26,7 +26,7 @@ const duMoment = l => {
   const ok = l.filter(x => !hors.test(typeof x === 'string' ? x : (x && x.t) || ''));
   return ok.length ? ok : l;
 };
-const bienvenue = () => (leSoir() ? 'Bonsoir' : 'Bonjour') + ' ! Écris ton pays et pourquoi Dédé doit te choisir. Il décide : sélectionné ou recalé !';
+const bienvenue = () => (leSoir() ? 'Bonsoir' : 'Bonjour') + ' ! Écris ton pays, et dis-nous pourquoi tu veux être sélectionné. Dédé décide : sélectionné ou recalé !';
 // Avec la voix enregistrée, Dédé choisit d'abord parmi les phrases qu'il sait dire
 let AVEC_VOIX = null;
 // Une liste de phrases, réduite à celles qui ont la voix de Dédé (null s'il n'y en a aucune : on prend une autre liste)
@@ -1070,7 +1070,8 @@ function merciPour(v, nomCadeau, sinon) {
   const merci = tirer(REPLIQUES.merciNom || ['Merci !']);
   const parle = pseudoParle(v.nom, v.id);
   const nm = nomMicro(v);
-  const micro = nm ? tirer([`Merci pour le cadeau, ${nm} !`, `${nm}, merci ! Dédé, t’as vu ça ?`, `Merci ${nm}, même le coach sourit !`]) : 'Merci pour ton cadeau !';
+  const abo = nomCadeau === 'un abonnement';
+  const micro = abo ? (nm ? `Merci pour ton abonnement, ${nm} !` : 'Merci pour ton abonnement !') : nm ? tirer([`Merci pour le cadeau, ${nm} !`, `${nm}, merci ! Dédé, t’as vu ça ?`, `Merci ${nm}, même le coach sourit !`]) : 'Merci pour ton cadeau !';
   if (!kdo && !sinon) return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)}`, morceaux: [merci], qui: v, micro, expr: 'content' };
   return { t: `${parle}, ${merci.charAt(0).toLowerCase() + merci.slice(1)} ${phrase}`, morceaux: [merci, phrase], qui: v, micro, expr: 'content' };
 }
@@ -1101,6 +1102,10 @@ function remercier(v,nomCadeau) {
   if (Date.now()-(v.merci||0) < 12000 || annonces.some(a => a.cadeau && a.qui === v)) return;
   v.merci=Date.now();
   const attentes = annonces.filter(a => a.cadeau);
+  if (nomCadeau === 'un abonnement' && attentes.length >= 1) {
+    if (attentes.length < 3) annonces.push({cadeau:true,microSeul:'Merci pour ton abonnement, '+(nomMicro(v)||'champion')+' !',expire:Date.now()+22000});
+    return;
+  }
   if (attentes.length >= 1) {
     const groupe=attentes.find(a=>a.groupe && a.groupe.length<4);
     if (groupe) {
@@ -1126,8 +1131,18 @@ function verserReserve(v, code) {
   toast(`${imgDrapeau(code, 48, 36)}<span><b>${esc(v.nom)}</b> joue pour ${esc(PAR_CODE[code])} : +${court(pts)} points du quiz</span>`);
   sauverJour();
 }
+// Merci spontané pour les likes, seulement s'il y en a eu, et au plus une fois toutes les 3 minutes (aucune promesse, aucun avantage)
+let likesPourMerci = 0, dernierMerciLikes = 0;
+const MERCI_LIKES = ['Merci pour les likes !', 'Merci pour tous ces likes, ça fait chaud au cœur !', 'Les likes arrivent, merci à tous !'];
+function merciLikes(n) {
+  likesPourMerci += n;
+  if (arrete || finLive || likesPourMerci < 30 || Date.now() - dernierMerciLikes < 180000 || annonces.length >= 2) return;
+  likesPourMerci = 0; dernierMerciLikes = Date.now();
+  annonces.push({ cadeau: true, microSeul: tirer(MERCI_LIKES), expire: Date.now() + 40000 });
+}
 function surLikes(n) {
   likes += n;
+  merciLikes(n);
   if (likes >= objectif) {
     likes = 0;
     objectif = Math.round(objectif * 1.5 / 50) * 50;
@@ -1181,7 +1196,7 @@ function accueillirSiLibre() {
   const seul=groupe.length===1;
   const nom=seul && nomMicro(groupe[0].v);
   const ligne=nom ? `Bienvenue ${nom} ! À toi de jouer !` :
-    tirer(['Bienvenue dans le stade, les nouveaux !','Bienvenue ! Écris ton pays pour jouer !','Bienvenue la team ! À toi de jouer !']);
+    (c => c === 'invit' && window.INVITATION && window.INVITATION.libre() ? 'Bienvenue ! ' + window.INVITATION.prendre() : c === 'team' ? 'Bienvenue la team ! À toi de jouer !' : 'Bienvenue dans le stade, les nouveaux !')(tirer(['stade', 'team', 'invit']));
   dernierAccueil=maintenant;
   accueilEnCours = groupe;
   const reste = FRAICHEUR - (maintenant-groupe[groupe.length-1].t);
@@ -1198,7 +1213,7 @@ function surSuivi(u) {
   toast(`<span><b>${esc(v.nom)}</b> suit le live · merci !</span>`, 'suivi');
   if (Date.now() - dernierMerci > 20000 && annonces.length < 2) {
     dernierMerci = Date.now();
-    annonces.push({ t: remplir(tirer(!v.pays && REPLIQUES.merciFollowSansPays ? REPLIQUES.merciFollowSansPays : REPLIQUES.merciFollow), pseudoParle(v.nom, v.id), v.pays), expr: 'content', qui: v, micro: nomMicro(v) && `${nomMicro(v)} rejoint le club !` });
+    annonces.push({ cadeau: true, t: remplir(tirer(REPLIQUES.merciFollow), pseudoParle(v.nom, v.id), v.pays), expr: 'content', qui: v, micro: nomMicro(v) && tirer([`Merci pour ton abonnement, ${nomMicro(v)} !`, `${nomMicro(v)}, merci de t'être abonné !`]) });
   }
 }
 function surPartage(u) {
@@ -1476,7 +1491,7 @@ function quizRate() {
     micro: `Personne a trouvé, sérieux ? C'était : ${PAR_CODE[code]} !` });
   finQuiz(7000);
 }
-let reveilJoueur;
+let reveilJoueur, dernierMerciDit = 0;
 function pauseEntreTours(ms) {
   if (file.length) return Promise.resolve();
   return new Promise(res=>{
@@ -1498,7 +1513,10 @@ async function boucle() {
     actualiserTerrain();
     if (ALLO.en.length && Date.now() >= ALLO.t0 && finLive!==2) { await gagAllo(); continue; } // « Allô coach ! » : seulement entre deux fiches
     if (EQ.places.length >= EQ_TAILLE && !EQ.coup && finLive!==2) { await coupDEnvoi(); continue; } // l'équipe est complète : coup d'envoi, puis nouvelle équipe
-    if (file.length && finLive!==2 && !annonces[0]?.demoForce) {
+    // Un merci (cadeau, nouvel abonné, likes) est dit entre deux fiches, même quand la file est pleine : au plus un toutes les 20 s, jamais devant une fiche déjà commencée
+    const iMerci = file.length && finLive!==2 && Date.now() - dernierMerciDit > 20000 ? annonces.findIndex(a => a.cadeau && !(a.expire && Date.now() > a.expire)) : -1;
+    if (iMerci >= 0) { annonces.unshift(annonces.splice(iMerci, 1)[0]); dernierMerciDit = Date.now(); }
+    if (file.length && finLive!==2 && !annonces[0]?.demoForce && iMerci < 0) {
       calme=0;
       const e=file.shift();
       prechargerMicro(e);
@@ -1517,7 +1535,7 @@ async function boucle() {
       if (o.sketch) { await jouerSketch(o.sketch, () => !valide(o) || (!o.demoForce && file.length) || o.arret?.()); await pauseEntreTours(300); continue; } // dialogue Dédé / Nina
       prechargerMicro();
       let opt = o;
-      const ditMicro = !!o.micro && await direMicro(o.micro,false,null,null,null,'annonce',{annonce:o});
+      const ditMicro = !!o.micro && await direMicro(o.micro,false,null,null,null,o.cadeau ? 'merci' : 'annonce',{annonce:o});
       if (!valide(o) || (verrouillee() && finLive!==2)) continue;
       if (ditMicro) opt = Object.assign({}, o, { qui: null }); // le speaker a dit le nom : Dédé ne le répète pas
       if (file.length && !o.faire) continue;
@@ -1715,7 +1733,8 @@ async function dedeDit(t, ton, sifflet) {
 function ninaVoix(texte, debut) { return direMicro(texte,false,null,null,debut); }
 const ninaPrepare = t => { if (speakerActif()) SPEAKER.preparer(t).catch(() => {}); };
 async function speakerineDit(t, gong, annonce) {
-  if (speakerActif()) return direMicro(t,gong,null,null,null,'annonce',{annonce});
+  // Un merci (cadeau, abonné, likes) a le droit de parler entre deux fiches même quand la file est pleine
+  if (speakerActif()) return direMicro(t,gong,null,null,null,annonce && annonce.cadeau ? 'merci' : 'annonce',{annonce});
   if (R.voix && R.speaker !== false && sonActif) return false;
   const m = $('micro');
   m.querySelector('span').textContent = t; m.classList.add('on');
