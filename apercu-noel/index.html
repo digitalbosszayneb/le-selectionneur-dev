@@ -19,6 +19,7 @@
   #verdict.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}
   #verdict.sage{background:#1f9d55;border:3px solid #b6f2cd}
   #verdict.pas{background:#a01822;border:3px solid #ffb3b8}
+  #verdict.neutre{background:#4b5d86;border:3px solid #c3d0f0;font-size:21px}
   #verdict.poison{background:#6b2d9e;border:3px solid #e0b8ff;font-size:23px}
   #cadeau.poison span{background:#c6f26b}
   #cadeau{position:fixed;left:62%;top:47%;transform:translate(-50%,-50%) scale(.3);opacity:0;text-align:center;z-index:7;pointer-events:none;transition:all .45s cubic-bezier(.2,1.7,.4,1)}
@@ -143,12 +144,17 @@
   /* ---- le Père Noël, assis ---- */
   const santa = new T.Group(); santa.position.set(0, .5, 0); monde.add(santa);
   const corps = new T.Group(); santa.add(corps);
+  const jambesAssis = new T.Group(); corps.add(jambesAssis);
   [-1, 1].forEach(s => {
-    bloc(corps, 1.55, 1.4, 3.1, C.rouge, s * .95, 2.75, .7);               // cuisse
-    bloc(corps, 1.4, 2.5, 1.4, C.rouge, s * .95, 1.45, 1.95);             // mollet
-    bloc(corps, 1.6, .3, 1.6, C.blanc, s * .95, .75, 1.95);                // revers
-    bloc(corps, 1.6, .75, 2.2, C.noir, s * .95, .38, 2.25);                // botte
+    bloc(jambesAssis, 1.55, 1.4, 3.1, C.rouge, s * .95, 2.75, .7);               // cuisse
+    bloc(jambesAssis, 1.4, 2.5, 1.4, C.rouge, s * .95, 1.45, 1.95);             // mollet
+    bloc(jambesAssis, 1.6, .3, 1.6, C.blanc, s * .95, .75, 1.95);                // revers
+    bloc(jambesAssis, 1.6, .75, 2.2, C.noir, s * .95, .38, 2.25);                // botte
   });
+  // jambes pour quand il se lève (cachées tant qu'il est assis)
+  const jambesDebout = new T.Group(); jambesDebout.visible = false; santa.add(jambesDebout); const piedsD = [];
+  [-1, 1].forEach(s => { const j = new T.Group(); j.position.set(s * .95, 0, .5); jambesDebout.add(j); piedsD.push(j);
+    bloc(j, 1.5, 3.1, 1.6, C.rouge, 0, 2.85, 0); bloc(j, 1.6, .3, 1.7, C.blanc, 0, 1.2, 0); bloc(j, 1.6, .75, 2.3, C.noir, 0, .38, .3); });
   const ventre = new T.Group(); corps.add(ventre);
   bloc(ventre, 4.7, 3.0, 2.9, C.rouge, 0, 4.9, .1);
   bloc(ventre, 4.0, 2.2, .8, C.rouge, 0, 4.7, 1.6);
@@ -224,7 +230,7 @@
   }
 
   /* ---- animation ---- */
-  let parle = 0, pose = 'repos', rot = 0, cibleRot = 0, glisse = false, retour = 0, dosFixe = false;
+  let lev = 0, parle = 0, pose = 'repos', rot = 0, cibleRot = 0, glisse = false, retour = 0, dosFixe = false;
   let tPrev = performance.now() / 1000;
   const lerp = (a, b, k) => a + (b - a) * k;
   function viser(arm, tz, tx, k) { arm.rotation.z = lerp(arm.rotation.z, tz, k); arm.rotation.x = lerp(arm.rotation.x, tx, k); }
@@ -238,22 +244,34 @@
     // père noël
     const joie = pose === 'joie';
     const pl = voixOn ? parleAudio : parle > 0, rit = pose === 'rit' && (!voixOn || parleAudio);
-    corps.position.y = Math.sin(t * 2.2) * .05 + (joie ? Math.abs(Math.sin(t * 9)) * .55 : 0);
+    const debout = pose === 'danse' || pose === 'leve'; lev += ((debout ? 1 : 0) - lev) * .14; if (lev < .004) lev = 0;
+    const eleve = lev > .35; jambesAssis.visible = !eleve; jambesDebout.visible = eleve;
+    const tempo = t * 6.5, pas = pose === 'danse' ? Math.abs(Math.sin(tempo)) : 0, mv = Math.floor(t * 1.5) % 3;
+    santa.position.set(Math.sin(tempo * .5) * (pose === 'danse' ? .35 : 0) * lev, .5, 1.15 * lev);
+    piedsD[0].position.y = pose === 'danse' ? Math.max(0, Math.sin(tempo)) * .45 : 0; piedsD[1].position.y = pose === 'danse' ? Math.max(0, -Math.sin(tempo)) * .45 : 0;
+    corps.rotation.z = pose === 'danse' ? Math.sin(tempo * .5) * .09 : 0; corps.rotation.y = pose === 'danse' ? Math.sin(tempo * .25) * .18 : 0;
+    corps.position.y = Math.sin(t * 2.2) * .05 + (joie ? Math.abs(Math.sin(t * 9)) * .55 : 0) + lev * 1.0 + pas * .22;
     ventre.scale.set(1 + (pl ? Math.sin(t * 14) * .02 : 0) + (rit ? Math.sin(t * 16) * .035 : 0), 1 + Math.sin(t * 2.2) * .008 + (rit ? Math.abs(Math.sin(t * 16)) * .03 : 0), 1);
     const k = .14;
-    if (pose === 'joie') { viser(brasG, Math.PI * .86 + Math.sin(t * 14) * .2, 0, k); viser(brasD, -Math.PI * .86 - Math.sin(t * 14) * .2, 0, k); }
+    if (pose === 'danse') {
+      if (mv === 0) { viser(brasG, Math.PI * .8 + Math.sin(tempo) * .35, 0, k); viser(brasD, -Math.PI * .8 - Math.sin(tempo) * .35, 0, k); }
+      else if (mv === 1) { viser(brasG, Math.PI * .85, 0, k); viser(brasD, -.9 + Math.sin(tempo) * .2, -.2, k); }
+      else { viser(brasG, .5 + Math.sin(tempo) * .5, -1.3, k); viser(brasD, -.5 - Math.sin(tempo) * .5, -1.3, k); }
+    }
+    else if (pose === 'leve') { viser(brasG, -1.0, -.6, k); viser(brasD, -1.95 + Math.sin(t * 9) * .1, -.4, k); }
+    else if (pose === 'joie') { viser(brasG, Math.PI * .86 + Math.sin(t * 14) * .2, 0, k); viser(brasD, -Math.PI * .86 - Math.sin(t * 14) * .2, 0, k); }
     else if (pose === 'pointe') { viser(brasG, -1.95 + Math.sin(t * 9) * .08, -.35, k); viser(brasD, .1, -.6, k); }
     else if (pose === 'salue') { viser(brasG, -.1, -.55, k); viser(brasD, 2.4 + Math.sin(t * 7) * .3, 0, k); }
     else if (pose === 'rit') { viser(brasG, -.3, -1.1, k); viser(brasD, .3, -1.1, k); }
     else { viser(brasG, -.14 + Math.sin(t * 1.4) * .03, -.6, k); viser(brasD, .14 + (pl ? Math.sin(t * 3) * .18 : 0), pl ? -.9 : -.6, k); }
-    tete.rotation.z = pl ? Math.sin(t * 12) * .05 : Math.sin(t * 1.3) * .02 + (pose === 'pointe' ? -.08 : 0);
+    tete.rotation.z = pose === 'danse' ? Math.sin(tempo * .5) * .16 : pl ? Math.sin(t * 12) * .05 : Math.sin(t * 1.3) * .02 + (pose === 'pointe' || pose === 'leve' ? -.08 : 0);
     tete.rotation.x = pose === 'pointe' ? .06 : 0;
-    tete.position.y = 7.5 + (pl ? Math.abs(Math.sin(t * 12)) * .09 : 0) + (rit ? Math.abs(Math.sin(t * 16)) * .12 : 0);
+    tete.position.y = 7.5 + (pose === 'danse' ? pas * .1 : 0) + (pl ? Math.abs(Math.sin(t * 12)) * .09 : 0) + (rit ? Math.abs(Math.sin(t * 16)) * .12 : 0);
     let ouv = 0;   // bouche : suit le volume réel de la voix (ou une animation simple quand il n'y a pas de son)
     if (voixOn) { if (parleAudio) { analyseur.getByteTimeDomainData(donnees); let q = 0; for (let i = 0; i < donnees.length; i++) { const v = (donnees[i] - 128) / 128; q += v * v; } ouv = Math.min(1, Math.sqrt(q / donnees.length) * 7); } }
     else if (pl) ouv = Math.abs(Math.sin(t * 13));
     bouche.scale.y = pose === 'pointe' && !pl ? .6 : 1 + ouv * 3.6; bouche.scale.x = 1 - ouv * .25;
-    sourcils.forEach((s, i) => { s.rotation.z = pose === 'pointe' ? (i ? -.35 : .35) : 0; s.position.y = .72 + (pose === 'joie' ? .1 : 0); });
+    sourcils.forEach((s, i) => { s.rotation.z = pose === 'pointe' || pose === 'leve' ? (i ? -.35 : .35) : 0; s.position.y = .72 + (pose === 'joie' ? .1 : 0); });
     const cl = (t % 4.4) > 4.25 ? .12 : 1; yeux.forEach(y => y.scale.y = cl);
     tip2.rotation.z = Math.sin(t * 2 + .5) * .05; tip3.rotation.z = Math.sin(t * 2 + 1) * .08; pom.position.y = 1.95 + Math.sin(t * 3) * .06;
     if (parle > 0) parle -= dt;
@@ -309,20 +327,44 @@
   const TX = window.NOEL_TEXTES;
   // On ne garde que les phrases qui ont leur voix enregistrée (si aucune voix n'est disponible, on garde tout)
   const VX = window.NOEL_VOIX || {}, avecVoix = l => { const f = l.filter(t => VX[t]); return f.length ? f : l; };
-  const SUSPENSE = avecVoix(TX.SUSPENSE), SAGE = avecVoix(TX.SAGE), ROAST = avecVoix(TX.ROAST), DEMANDE = avecVoix(TX.DEMANDE), INSULTE = avecVoix(TX.INSULTE), INS_PHYSIQUE = avecVoix(TX.INS_PHYSIQUE), INS_MERE = avecVoix(TX.INS_MERE), INS_GENERIQUE = avecVoix(TX.INS_GENERIQUE), INS_TOUT = avecVoix(TX.INS_GENERIQUE.concat(TX.INSULTE)), PCL_PH = avecVoix(TX.PCL_PH), PCL_ME = avecVoix(TX.PCL_ME), PCL_GE = avecVoix(TX.PCL_GE), ACCEPTE = avecVoix(TX.ACCEPTE), SALES = TX.SALES, DESTIN = avecVoix(TX.DESTIN), IDLE = avecVoix(TX.IDLE), ANNONCE = avecVoix(TX.ANNONCE), CADEAUX = TX.CADEAUX;
+  const SUSPENSE = avecVoix(TX.SUSPENSE), SAGE = avecVoix(TX.SAGE), ROAST = avecVoix(TX.ROAST), DEMANDE = avecVoix(TX.DEMANDE), INSULTE = avecVoix(TX.INSULTE), INS_PHYSIQUE = avecVoix(TX.INS_PHYSIQUE), INS_MERE = avecVoix(TX.INS_MERE), INS_GENERIQUE = avecVoix(TX.INS_GENERIQUE), INS_TOUT = avecVoix(TX.INS_GENERIQUE.concat(TX.INSULTE)),
+    CATS = { salut: [avecVoix(TX.SALUT), 'neutre'], emoji: [avecVoix(TX.EMOJI), 'neutre'], pub: [avecVoix(TX.PUB), 'pas'], faux: [avecVoix(TX.FAUX), 'clash'], ia: [avecVoix(TX.IA), 'clash'], question: [avecVoix(TX.QUESTION), 'neutre'], mechant: [avecVoix(TX.MECHANT), 'pas'], absurde: [avecVoix(TX.ABSURDE), 'sage'], grossier: [avecVoix(TX.GROSSIER), 'pas'], politique: [avecVoix(TX.POLITIQUE), 'neutre'], langue: [avecVoix(TX.LANGUE), 'neutre'], longue: [avecVoix(TX.LONGUE), 'neutre'], cris: [avecVoix(TX.CRIS), 'pas'], clav: [avecVoix(TX.CLAV), 'neutre'], premier: [avecVoix(TX.PREMIER), 'neutre'], rire: [avecVoix(TX.RIREL), 'neutre'], dedicace: [avecVoix(TX.DEDICACE), 'neutre'], compliment: [avecVoix(TX.COMPLIMENT), 'neutre'] }, PCL_PH = avecVoix(TX.PCL_PH), PCL_ME = avecVoix(TX.PCL_ME), PCL_GE = avecVoix(TX.PCL_GE), ACCEPTE = avecVoix(TX.ACCEPTE), SALES = TX.SALES, DESTIN = avecVoix(TX.DESTIN), IDLE = avecVoix(TX.IDLE), ANNONCE = avecVoix(TX.ANNONCE), CADEAUX = TX.CADEAUX;
   const EXTRA = TX.EXTRA.filter(e => !Object.keys(VX).length || VX[e[0]]).map(([t, re]) => [new RegExp(re, 'i'), t]);
   const NOM_QUI = 'Toi';
 
   function juge(r) {
-    const t = r.trim().toLowerCase(), s = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), mots = t.split(/\s+/).filter(Boolean);
-    // Insulte : il ne se laisse pas faire et renvoie la balle (sur l'insulte, jamais sur le physique ou la famille de la personne)
+    const t = r.trim().toLowerCase().replace(/’/g, "'"), s = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), mots = t.split(/\s+/).filter(Boolean);
+    const raison = /parce que|parceque|\bcar\b|\bj'?ai\b|\bjai\b|\bpour\b|\bquand\b|\bje suis\b|\bj'suis\b|\bje fais\b|\bje donne\b|\bje partage\b|\bje range\b|\bje respecte\b/.test(s), vraie = raison && mots.length >= 5;
+    const lettres = s.replace(/[^a-z]/g, '');
+    // 1. insultes : il ne se laisse pas faire et renvoie la balle (sur l'insulte, jamais sur le physique ou la famille de la personne)
     if (/\b(ta|ton) (mere|maman|daronne|famille)\b|\bta race\b|\bfils de\b|\bfdp\b|\bntm\b/.test(s)) return 'insulte_mere';
     if (/\b(t'?es|tu es|t es|tes)\s+(trop |si |tellement |vraiment |bien )?(moche|laid|laide|gros|grosse|vieux|vieille|chauve|ridicule)\b/.test(s)) return 'insulte_physique';
     if (/\b(con|connard|connasse|nul a chier|ta gueule|ferme ta|idiot|abruti|stupide|debile|bouffon|clown)\b/.test(s) || /\b(t'?es|tu es|t es|tes)\s+(trop |si |tellement )?(nul|nulle|bete|con|debile|naze)\b/.test(s)) return 'insulte';
-    if (/^(donne|donnez|je veux|j'veux|jveux|file|filez)\b/.test(t) && !/parce que|car |j'ai |j’ai /.test(t)) return 'demande';
+    // 2. commentaires farfelus de TikTok
+    if (/https?:|www\.|\.com\b|\.fr\b|@\w/.test(s) || (!vraie && /\b(abonne|abonnez|abonnes|follow|follows|subscribe|likez|like|partage|partagez|insta|snap|snapchat|youtube|telegram|code promo)\b|viens (sur|en) (mon )?live/.test(s))) return 'pub';
+    if (/\b(merde|putain|pute|bordel|chier|chiant|foutre|enculer?|nique|salope|batard)\b/.test(s)) return 'grossier';
+    if (/\b(israel|palestin\w*|gaza|hamas|ukraine|russie|poutine|zelensky|macron|trump|biden|le pen|melenchon|politique|president|elections?|guerre|allah|dieu|jesus|christ|pape|islam|musulman\w*|juif\w*|chretien\w*|religion|eglise|mosquee|synagogue)\b/.test(s)) return 'politique';
+    if (/n'?existe pas|existes pas|faux pere noel|pas le vrai|\bt'?es (un )?faux\b|\btu es (un )?faux\b|\bc'?est (un )?faux\b|pas reel/.test(s)) return 'faux';
+    if (!vraie && /\b(robot|ia|bot|chatgpt|gpt|intelligence artificielle|virtuel|ordinateur|programme|synthese)\b/.test(s)) return 'ia';
+    if (!vraie && (/\bdedicace\b|shout ?out|dis (bonjour|salut|coucou)|dis mon (prenom|nom|pseudo)|dites (bonjour|salut)|\bsalue /.test(s))) return 'dedicace';
+    const maj = r.replace(/[^A-ZÀ-Þ]/g, '').length, tot = r.replace(/[^A-Za-zÀ-ÿ]/g, '').length;
+    if (!vraie && tot >= 8 && maj / tot > .8) return 'cris';
+    if (!vraie && mots.length <= 4 && /^(m+d+r+|p?t+d+r+|l+o+l+|h[aeu]+h[aeu]+\w*|x+d+|hihi\w*|hehe\w*|lmao|mort)\b/.test(s)) return 'rire';
+    if (!vraie && /\b(premier|first|1er|qui est la|qui regarde|en 20\d\d|qui est encore la)\b/.test(s)) return 'premier';
+    if ((/^(donne|donnez|je veux|j'veux|jveux|file|filez)\b/.test(t) && !/parce que|car |j'ai |j’ai /.test(t)) || (!vraie && /\b(iphone|ps5|switch|robux|vbucks|v-bucks|argent|euros?|bitcoin|voiture|moto|carte cadeau)\b/.test(s) && /veux|donne|offre|envoie|cadeau|besoin/.test(s))) return 'demande';
+    if (/(j'?ai|je suis|j'suis|je l'ai) (pas|jamais) (ete )?(sage|gentil|gentille)|(je suis|j'suis) (un |une )?(mechant|mechante|nul|nulle)\b|j'?ai (ete )?(mechant|mechante)\b|(j'?ai|jai) rien fait/.test(s)) return 'mechant';
+    if (!vraie && /(\b(trop |si |tellement )?(beau|bg|belle|cool|genial|top|gentil|drole|fort|incroyable|magnifique)\b|le meilleur|la meilleure|t'?adore|\bmerci\b|\bbravo\b|felicitations|\bgg\b|joyeux noel|bon noel|meilleurs voeux)/.test(s) && mots.length <= 8) return 'compliment';
+    if (!vraie && (t.includes('?') || /^(quel|quelle|combien|comment|pourquoi|ou |qui |est-ce|t'?as |tu as |tu (es|vas|peux|connais|sais|habites|manges|dors)|t'?es )/.test(s))) return 'question';
+    if (/\b(licornes?|dragons?|aliens?|extraterrestres?|zombies?|pizzas?|kebabs?|burgers?|nutella|minecraft|roblox|fortnite|skibidi|mbapp\w*|messi|ronaldo|neymar|pokemon|goku|naruto|batman|spiderman|mrbeast|bitcoin|elon|pere fouettard|hamsters?|requins?|dinosaures?)\b/.test(s)) return 'absurde';
+    if (/[\u0370-\u03ff\u0400-\u04ff\u0590-\u06ff\u0700-\u08ff\u3040-\u30ff\u4e00-\u9fff]/.test(t) || (s.match(/\b(the|you|and|is|are|my|i|im|merry|because|good|was|have|for|with|santa|christmas|please|want|gift|gifts|dont|this|that)\b/g) || []).length >= 2) return 'langue';
+    if (/(.)\1{4,}/.test(s) || /\b[bcdfghjklmnpqrstvwxz]{6,}\b/.test(s)) return 'clav';
+    if (t.length > 110 && !raison) return 'longue';
+    if (!vraie && mots.length <= 4 && /^(bonjour|bonsoir|salut|slt|cc|coucou|hello|hey|hi|wesh|yo|salam|salem|bjr|bsr)\b/.test(s)) return 'salut';
+    if (lettres.length === 0) return 'emoji';
     if (t.length < 15 || mots.length < 4) return 'vide';
     return 'ok';
   }
+
 
 
   // Voix enregistrée du Père Noël : tous les clips sont chargés et décodés d'avance (lecture instantanée) ; la bouche suit le volume réel du son.
@@ -356,7 +398,7 @@
   const bulle = $('bulle'), verdict = $('verdict'), cadeau = $('cadeau');
   async function dire(txt, ms) { bulle.textContent = txt; bulle.classList.remove('cache'); const d = ms || Math.max(1500, 700 + txt.length * 48); if (voixOn && tampons[variante + clipDe(txt)]) { await jouer(txt); await attente(350); } else { parle = voixOn ? 0 : d / 1000; await attente(d); } }
 
-  const file = []; let sages = 0, pas = 0, poisons = 0, enCours = false;
+  const file = []; let sages = 0, pas = 0, poisons = 0, neutres = 0, enCours = false;
   const avHtml = v => '<span class="av" style="background:' + v.coulCss + '">' + v.emo + '</span>';
   function majFile() {
     const el = $('file'); let h = '<span class="lbl">File<br>d\'attente<br><b>' + file.length + '</b></span>';
@@ -364,7 +406,7 @@
     if (file.length > 5) h += '<span class="lbl">+' + (file.length - 5) + '</span>';
     el.innerHTML = h;
   }
-  const majScore = () => { $('score').textContent = '🎁 Sages : ' + sages + ' · 🪨 Pas sages : ' + pas + ' · ☠️ ' + poisons; };
+  const majScore = () => { $('score').textContent = '🎁 Sages : ' + sages + ' · 🪨 Pas sages : ' + pas + ' · ☠️ ' + poisons + ' · ❓ ' + neutres; };
   function ajouter(v, devant) { v.coulCss = v.coulCss || '#' + (Math.random() * 0xffffff | 0).toString(16).padStart(6, '0'); v.coul = parseInt(v.coulCss.slice(1), 16); devant ? file.unshift(v) : file.push(v); majFile(); replacer(); }
   function fauxViewer() { const f = pick(FAUX), ok = Math.random() < .55; return { pseudo: f[0], emo: f[1], coulCss: f[2], raison: pick(ok ? RAISONS_OK : RAISONS_KO) }; }
 
@@ -378,42 +420,49 @@
     $('courant').className = ''; $('courant').innerHTML = avHtml(v) + '<div><div class="qui">@' + v.pseudo + ' dit qu\'il a été sage parce que…</div><div class="raison"></div></div>';
     pose = 'repos'; const rEl = $('courant').querySelector('.raison'); await ecrire(rEl, v.raison);
     if (Math.random() < .34) await dire(pick(SUSPENSE), 1900); else await attente(1100);
-    const k = juge(v.raison), sage = k === 'ok';
+    const k = juge(v.raison), cat = CATS[k], mode = cat && cat[1], sage = k === 'ok' || mode === 'sage'; v.cat = k;
     if (sage) {
-      sages++; pose = 'joie'; kid.mode = 'joie';
+      sages++; pose = mode === 'sage' || Math.random() < .35 ? 'danse' : 'joie'; kid.mode = 'joie';
       verdict.className = 'on sage'; verdict.textContent = '🎁 SAGE !'; burst(-3.3, 4.5, 8.2); majScore();
-      const ex = EXTRA.find(e => e[0].test(v.raison)); const l = ex && Math.random() < .7 ? ex[1] : pick(SAGE);
+      const ex = EXTRA.find(e => e[0].test(v.raison)); const l = mode === 'sage' ? pick(cat[0]) : ex && Math.random() < .7 ? ex[1] : pick(SAGE);
       await dire(l, Math.max(2200, 700 + l.length * 46));
-      const gft = pick(CADEAUX); boite = creerBoite(-2.2, 9.6); await attente(650); boite.ouvert = true; boite.tOuv = performance.now(); burst(-2.2, 2.2, 9.6);
+      const rs = v.raison.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), th = THEMES.find(t => t[0].test(rs)), gft = th && Math.random() < .65 ? th[1] : pick(CADEAUX); boite = creerBoite(-2.2, 9.6); await attente(650); boite.ouvert = true; boite.tOuv = performance.now(); burst(-2.2, 2.2, 9.6);
       cadeau.querySelector('i').textContent = gft[0]; cadeau.querySelector('span').textContent = gft[1]; cadeau.classList.add('on');
-      pose = 'rit'; await dire(pick(ANNONCE), 2600); if (Math.random() < .25) await dire(TX.RIRE[0], 1500);
-    } else if (k.startsWith('insulte') && Math.random() < .5) {
+      pose = DANSEURS.includes(gft[0]) ? 'danse' : pose === 'danse' ? 'danse' : 'rit'; await dire(pick(ANNONCE), 2600); if (Math.random() < .25) await dire(TX.RIRE[0], 1500);
+    } else if ((k.startsWith('insulte') || mode === 'clash') && Math.random() < .5) {
       // il renvoie un clash, dit « ah ok, d'accord », puis offre un cadeau empoisonné (cadeau imaginaire du jeu)
-      poisons++; pose = 'pointe'; verdict.className = 'on poison'; verdict.textContent = '☠️ EMPOISONNÉ'; majScore();
-      const cl = k === 'insulte_physique' ? pick(PCL_PH) : k === 'insulte_mere' ? pick(PCL_ME) : pick(PCL_GE);
+      poisons++; pose = mode === 'clash' || Math.random() < .5 ? 'leve' : 'pointe'; verdict.className = 'on poison'; verdict.textContent = '☠️ EMPOISONNÉ'; majScore();
+      const cl = mode === 'clash' ? pick(cat[0]) : k === 'insulte_physique' ? pick(PCL_PH) : k === 'insulte_mere' ? pick(PCL_ME) : pick(PCL_GE);
       await dire(cl, Math.max(2600, 700 + cl.length * 50));
       pose = 'rit'; const ac = pick(ACCEPTE); await dire(ac, Math.max(2400, 700 + ac.length * 48));
       const gft = pick(SALES); boite = creerBoite(-2.2, 9.6); await attente(650); boite.ouvert = true; boite.tOuv = performance.now();
       cadeau.className = 'poison'; cadeau.querySelector('i').textContent = gft[0]; cadeau.querySelector('span').textContent = gft[1]; cadeau.classList.add('on');
       if (Math.random() < .25) await dire(TX.RIRE[0], 1500); await attente(1800); kid.poison = true;
+    } else if (mode === 'neutre') {
+      // message qui n'est pas une vraie raison (salut, smileys, question, politique…) : il répond gentiment et le viewer repart sans être jeté
+      neutres++; pose = 'repos'; verdict.className = 'on neutre'; verdict.textContent = '❓ UNE RAISON ?'; majScore();
+      const l = pick(cat[0]); await dire(l, Math.max(2600, 700 + l.length * 50)); await attente(500); kid.neutre = true;
     } else {
-      pas++; pose = 'pointe'; verdict.className = 'on pas'; verdict.textContent = '🪨 PAS SAGE'; majScore();
-      const l = k === 'insulte_physique' ? pick(INS_PHYSIQUE) : k === 'insulte_mere' ? pick(INS_MERE) : k === 'insulte' ? pick(INS_TOUT) : k === 'demande' ? pick(DEMANDE) : pick(ROAST);
+      pas++; pose = k === 'faux' || k === 'ia' || k === 'pub' ? 'leve' : 'pointe'; verdict.className = 'on pas'; verdict.textContent = '🪨 PAS SAGE'; majScore();
+      const l = mode === 'pas' || mode === 'clash' ? pick(cat[0]) : k === 'insulte_physique' ? pick(INS_PHYSIQUE) : k === 'insulte_mere' ? pick(INS_MERE) : k === 'insulte' ? pick(INS_TOUT) : k === 'demande' ? pick(DEMANDE) : pick(ROAST);
       await dire(l, Math.max(2600, 700 + l.length * 50));
       kid.mode = 'attend'; const dest = pick(DESTIN); pose = 'rit'; const fl = jeter(kid); await dire(dest, 2600); await fl;
     }
     verdict.classList.remove('on'); cadeau.classList.remove('on'); cadeau.classList.remove('poison'); bulle.classList.add('cache'); pose = 'repos';
     if (boite) { monde.remove(boite.g); boite = null; }
-    if (sage || kid.poison) { kid.mode = 'attend'; await allerA(kid, -13, 8.2); }
+    if (sage || kid.poison || kid.neutre) { kid.mode = 'attend'; await allerA(kid, -13, 8.2); }
     retirerEnfant(kid);
     $('courant').className = 'vide'; $('courant').innerHTML = '<span class="av" style="background:#555">🎄</span><div><div class="qui">Personne devant le Père Noël</div><div class="raison">Au suivant !</div></div>';
     enCours = false;
   }
+  // cadeaux « sur mesure » : si la raison parle de quelque chose de précis, le cadeau y répond (cadeaux imaginaires du jeu)
+  const THEMES = [[/\b(chien|chiot|toutou)\b/, ['🦴', 'Un os en or massif pour ton meilleur ami']], [/\b(chat|chaton|minou)\b/, ['🐱', 'Un panier doré pour ton chat, qui préférera le carton']], [/\b(mamie|papi|grand-?mere|grand-?pere|grands-?parents)\b/, ['🧶', 'Un pull tricoté main par mes lutins']], [/\b(devoirs?|ecole|college|lycee|maths?|prof|exam\w*|controle)\b/, ['📚', 'Un stylo magique qui connaît les bonnes réponses (en rêve)']], [/\b(chambre|range\w*|vaisselle|menage|poubelles?)\b/, ['🧹', 'Un aspirateur qui chante pendant qu\'il travaille']], [/\b(foot|ballon|match|but|goal|basket|sport)\b/, ['⚽', 'Un ballon dédicacé par un renne attaquant']], [/\b(gateau|crepes?|cuisine|gouter|chocolat|cookies?|bonbons?)\b/, ['🍪', 'Un four à cookies qui ne brûle jamais']], [/\b(frere|soeur|petit frere|petite soeur|cousin|cousine)\b/, ['🏅', 'Un badge « meilleur grand de la famille »']], [/\b(maman|papa|parents?|mere|pere)\b/, ['💐', 'Un bouquet à offrir à tes parents, de ma part']], [/\b(jeu|jeux|console|manette|jouer)\b/, ['🎮', 'Une manette qui ne lag jamais (à imaginer très fort)']], [/\b(musique|chanson|guitare|chant|chanter|piano)\b/, ['🎸', 'Une guitare en glace qui joue toute seule']], [/\b(ami|amie|copain|copine|potes?)\b/, ['🤝', 'Un ticket « pote de l\'année » à partager']], [/\b(dessin\w*|peinture|peindre)\b/, ['🎨', 'Un pinceau qui ne dépasse jamais']]];
+  const DANSEURS = ['🪩', '🎤', '🎻', '🎺', '🦩', '🐧', '🎸', '🎶'];
   let dernierIdle = 0;
   async function jeu() {
     for (;;) {
       if (file.length) { const v = file.shift(); majFile(); await traiter(v); await attente(500); }
-      else { if (Date.now() - dernierIdle > 15000) { dernierIdle = Date.now(); pose = 'rit'; await dire(pick(IDLE)); pose = 'repos'; bulle.classList.add('cache'); } await attente(400); }
+      else { if (Date.now() - dernierIdle > 15000) { dernierIdle = Date.now(); pose = Math.random() < .3 ? 'danse' : 'rit'; await dire(pick(IDLE)); pose = 'repos'; bulle.classList.add('cache'); } await attente(400); }
     }
   }
   setInterval(() => { if (document.hidden) return; if (file.length < 3 && fauxOn) ajouter(fauxViewer()); }, 5200);
@@ -432,7 +481,7 @@
     await dire(TX.ACCUEIL[0], 4200); pose = 'repos'; bulle.classList.add('cache'); await attente(300); jeu();
   }
   $('go-voix').onclick = () => demarrer(true); $('go-muet').onclick = () => demarrer(false);
-  window.__noel = { demarrer, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
+  window.__noel = { demarrer, pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
 })();
 </script>
 </body>
