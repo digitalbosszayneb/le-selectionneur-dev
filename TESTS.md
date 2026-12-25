@@ -122,3 +122,8 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - Mesuré (Chromium 430×932, photo de 4 équipes = 44 sélectionnés + 4 champions, confettis et feux d'artifice) : processeur normal → médiane 16,7 ms par image (60 images/s), jamais plus de 33 ms ; processeur ralenti 4 fois (simule un vieux PC) → environ 30 images/s pendant l'arrivée de la photo, retour à 60 après quelques secondes ; 0 erreur. La photo tient dans le cadre avec 44 sélectionnés (au-delà de 52 : « +N »).
 - Pour les essais : `SELECTION.soiree` (mémoire des équipes) et `SELECTION.montrerFinSoiree()` sont exposés.
 - NON vérifié : un vrai vieux PC, un iPhone, de vraies photos de profil (images distantes plus lentes que l'avatar dessiné).
+
+## Père Noël (`noel.html`)
+- `node tests/noel-juge.cjs` : classification de 60 commentaires types (60/60).
+- Simulation `?live` avec faux WebSocket (Playwright) : file, doublons, masquage, filtrage, ignorés (cadeaux/likes) → OK, 0 erreur. Réel TikTok : non testé.
+

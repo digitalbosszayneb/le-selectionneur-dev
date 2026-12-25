@@ -50,6 +50,9 @@
   #start b{display:block;font-size:20px;margin:6px 0 2px}#start p{margin:0 0 18px;opacity:.7;font-size:13px}
   #start button{font-size:17px;padding:14px 22px;background:#c4161c;border-radius:16px}
   #start a{display:block;margin-top:14px;font-size:13px;opacity:.7;text-decoration:underline;cursor:pointer}
+  .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+  #haut.ko small{color:#ffb3b8}
+  .live #saisie{display:none}
   #note{font-size:10px;opacity:.55;text-align:center;margin-top:3px}
 </style>
 </head>
@@ -66,14 +69,17 @@
   <div id="file"></div>
   <form id="saisie" autocomplete="off"><input id="champ" maxlength="120" placeholder="Pourquoi tu as été sage ?" enterkeyhint="send"><button type="submit">Envoyer</button></form>
   <div id="pied"><span id="score">🎁 Sages : 0 · 🪨 Pas sages : 0</span><span class="b"><button id="b-voix" type="button">🔊 Voix</button><button id="b-dos" type="button">🔄 De dos</button></span></div>
-  <div id="note">Cadeaux imaginaires du jeu · aucun lien avec les cadeaux TikTok · même règle pour tout le monde</div>
+  <div id="note">Voix générée par ordinateur · cadeaux imaginaires du jeu · aucun lien avec les cadeaux TikTok · même règle pour tout le monde</div>
 </div>
-<script src="three.min.js"></script>
-<script src="noel-textes.js"></script>
-<script src="noel-voix.js"></script>
+<script src="noel/three.min.js"></script>
+<script src="noel/noel-textes.js"></script>
+<script src="noel/noel-voix.js"></script>
+<script src="noel/noel-mots.js"></script>
+<script src="noel/noel-live.js"></script>
 <script>
 (function () {
   'use strict';
+  if (window.NOEL_LIVE) { document.body.classList.add('live'); document.querySelector('#start p').textContent = 'En direct · les commentaires du live passent devant lui'; }
   const T = THREE, $ = id => document.getElementById(id);
   const bacs = new Map(), pick = l => { let b = bacs.get(l); if (!b || !b.reste.length) { const reste = l.map((_, i) => i).sort(() => Math.random() - .5); if (b && reste.length > 1 && reste[reste.length - 1] === b.dernier) { const t = reste[0]; reste[0] = reste.pop(); reste.push(t); } b = { reste, dernier: b ? b.dernier : -1 }; bacs.set(l, b); } const i = b.reste.pop(); b.dernier = i; return l[i]; }, attente = ms => new Promise(r => setTimeout(r, ms));
 
@@ -198,7 +204,7 @@
     g.position.set(-13, 0, 8.2); g.rotation.y = Math.PI / 2;
     const k = { g, bg, bd, th, v, mode: 'attend', cible: new T.Vector3(-13, 0, 8.2), vel: new T.Vector3(), fini: null, tag: null };
     const et = document.createElement('div'); et.className = 'etiq'; et.innerHTML = '<span class="av"></span><span class="n"></span>'; $('etiqs').appendChild(et);
-    et.querySelector('.av').textContent = v.emo; et.querySelector('.av').style.background = v.coulCss; et.querySelector('.n').textContent = '@' + v.pseudo; k.tag = et;
+    et.querySelector('.av').innerHTML = avHtml(v).replace(/^<span[^>]*>|<\/span>$/g, ''); et.querySelector('.av').style.background = v.coulCss; et.querySelector('.n').textContent = '@' + v.pseudo; k.tag = et;
     enfants.push(k); return k;
   }
   function retirerEnfant(k) { monde.remove(k.g); k.tag.remove(); const i = enfants.indexOf(k); if (i >= 0) enfants.splice(i, 1); }
@@ -376,7 +382,7 @@
     try { if (ctx.state === 'suspended') await ctx.resume(); } catch (e) {}
     const fichiers = [...new Set(Object.values(window.NOEL_VOIX || {}))]; let n = 0;
     await Promise.all(fichiers.map(async f => {
-      if (!tampons[variante + f]) { try { const r = await fetch('voix/' + f); const ab = await r.arrayBuffer(); tampons[variante + f] = await new Promise((ok, ko) => { const p = ctx.decodeAudioData(ab, ok, ko); if (p && p.catch) p.catch(ko); }); } catch (e) {} }
+      if (!tampons[variante + f]) { try { const r = await fetch('noel/voix/' + f); const ab = await r.arrayBuffer(); tampons[variante + f] = await new Promise((ok, ko) => { const p = ctx.decodeAudioData(ab, ok, ko); if (p && p.catch) p.catch(ko); }); } catch (e) {} }
       n++; $('b-voix').textContent = '⏳ ' + n + '/' + fichiers.length;
     }));
     return true;
@@ -399,7 +405,7 @@
   async function dire(txt, ms) { bulle.textContent = txt; bulle.classList.remove('cache'); const d = ms || Math.max(1500, 700 + txt.length * 48); if (voixOn && tampons[variante + clipDe(txt)]) { await jouer(txt); await attente(350); } else { parle = voixOn ? 0 : d / 1000; await attente(d); } }
 
   const file = []; let sages = 0, pas = 0, poisons = 0, neutres = 0, enCours = false;
-  const avHtml = v => '<span class="av" style="background:' + v.coulCss + '">' + v.emo + '</span>';
+  const avHtml = v => '<span class="av" style="background:' + v.coulCss + '">' + (v.photo ? '<img src="' + v.photo.replace(/"/g, '%22') + '" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(\'' + v.emo + '\'))">' : v.emo) + '</span>';
   function majFile() {
     const el = $('file'); let h = '<span class="lbl">File<br>d\'attente<br><b>' + file.length + '</b></span>';
     file.slice(0, 5).forEach(v => { h += '<span class="chip">' + avHtml(v) + '<span>@' + v.pseudo + '</span></span>'; });
@@ -418,9 +424,9 @@
     pose = 'salue'; bulle.classList.add('cache');
     replacer(); await allerA(kid, SLOTS[0][0], SLOTS[0][1]);
     $('courant').className = ''; $('courant').innerHTML = avHtml(v) + '<div><div class="qui">@' + v.pseudo + ' dit qu\'il a été sage parce que…</div><div class="raison"></div></div>';
-    pose = 'repos'; const rEl = $('courant').querySelector('.raison'); await ecrire(rEl, v.raison);
+    pose = 'repos'; courantId = v.id; const k = v.force || juge(v.raison); const rEl = $('courant').querySelector('.raison'); await ecrire(rEl, MASQUES.has(k) ? '🤐 message masqué' : v.raison);
     if (Math.random() < .34) await dire(pick(SUSPENSE), 1900); else await attente(1100);
-    const k = juge(v.raison), cat = CATS[k], mode = cat && cat[1], sage = k === 'ok' || mode === 'sage'; v.cat = k;
+    const cat = CATS[k], mode = cat && cat[1], sage = k === 'ok' || mode === 'sage'; v.cat = k;
     if (sage) {
       sages++; pose = mode === 'sage' || Math.random() < .35 ? 'danse' : 'joie'; kid.mode = 'joie';
       verdict.className = 'on sage'; verdict.textContent = '🎁 SAGE !'; burst(-3.3, 4.5, 8.2); majScore();
@@ -457,6 +463,7 @@
   }
   // cadeaux « sur mesure » : si la raison parle de quelque chose de précis, le cadeau y répond (cadeaux imaginaires du jeu)
   const THEMES = [[/\b(chien|chiot|toutou)\b/, ['🦴', 'Un os en or massif pour ton meilleur ami']], [/\b(chat|chaton|minou)\b/, ['🐱', 'Un panier doré pour ton chat, qui préférera le carton']], [/\b(mamie|papi|grand-?mere|grand-?pere|grands-?parents)\b/, ['🧶', 'Un pull tricoté main par mes lutins']], [/\b(devoirs?|ecole|college|lycee|maths?|prof|exam\w*|controle)\b/, ['📚', 'Un stylo magique qui connaît les bonnes réponses (en rêve)']], [/\b(chambre|range\w*|vaisselle|menage|poubelles?)\b/, ['🧹', 'Un aspirateur qui chante pendant qu\'il travaille']], [/\b(foot|ballon|match|but|goal|basket|sport)\b/, ['⚽', 'Un ballon dédicacé par un renne attaquant']], [/\b(gateau|crepes?|cuisine|gouter|chocolat|cookies?|bonbons?)\b/, ['🍪', 'Un four à cookies qui ne brûle jamais']], [/\b(frere|soeur|petit frere|petite soeur|cousin|cousine)\b/, ['🏅', 'Un badge « meilleur grand de la famille »']], [/\b(maman|papa|parents?|mere|pere)\b/, ['💐', 'Un bouquet à offrir à tes parents, de ma part']], [/\b(jeu|jeux|console|manette|jouer)\b/, ['🎮', 'Une manette qui ne lag jamais (à imaginer très fort)']], [/\b(musique|chanson|guitare|chant|chanter|piano)\b/, ['🎸', 'Une guitare en glace qui joue toute seule']], [/\b(ami|amie|copain|copine|potes?)\b/, ['🤝', 'Un ticket « pote de l\'année » à partager']], [/\b(dessin\w*|peinture|peindre)\b/, ['🎨', 'Un pinceau qui ne dépasse jamais']]];
+  const MASQUES = new Set(['grossier', 'politique', 'pub']); let courantId = null;
   const DANSEURS = ['🪩', '🎤', '🎻', '🎺', '🦩', '🐧', '🎸', '🎶'];
   let dernierIdle = 0;
   async function jeu() {
@@ -466,10 +473,22 @@
     }
   }
   setInterval(() => { if (document.hidden) return; if (file.length < 3 && fauxOn) ajouter(fauxViewer()); }, 5200);
-  let fauxOn = true;
+  const LIVE = !!window.NOEL_LIVE; let fauxOn = !LIVE;
+  const couleurDe = id => { let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return '#' + ((x & 0x7f7f7f) + 0x303030).toString(16).padStart(6, '0'); };
+  const derniers = new Map();
+  window.NOEL_RECU = u => {
+    const t = String(u.texte || '').trim().slice(0, 120); if (!t) return;
+    if (file.some(v => v.id === u.id) || (enCours && courantId === u.id)) return;       // une seule place dans la file par personne
+    if (Date.now() - (derniers.get(u.id) || 0) < 45000) return; derniers.set(u.id, Date.now());
+    if (file.length >= 10) return;
+    const gros = window.noelGrossier && window.noelGrossier(t);
+    ajouter({ id: u.id, pseudo: u.nom, photo: u.photo, emo: '🙂', coulCss: couleurDe(u.id), raison: gros ? 'message masqué' : t, force: gros ? 'grossier' : null });
+  };
+  window.noelEtat = (t, ok) => { const s = document.querySelector('#haut small'); if (s) s.textContent = 'TikTok : ' + t; $('haut').classList.toggle('ko', !ok); };
   $('saisie').addEventListener('submit', e => {
     e.preventDefault(); const t = $('champ').value.trim(); if (!t) return; $('champ').value = '';
-    ajouter({ pseudo: NOM_QUI.toLowerCase(), emo: '😎', coulCss: '#1f9d55', raison: t }, true);
+    if (LIVE) return;
+    ajouter({ id: 'moi', pseudo: NOM_QUI.toLowerCase(), emo: '😎', coulCss: '#1f9d55', raison: t }, true);
   });
   majFile(); majScore(); boucle();
   let lance = false;
@@ -477,7 +496,8 @@
     if (lance) return; lance = true;
     if (avecSon) { $('go-voix').textContent = '⏳ Chargement de la voix…'; try { await $('b-voix').onclick(); } catch (e) {} }
     $('start').style.display = 'none';
-    await attente(500); pose = 'salue'; ajouter(fauxViewer());
+    if (LIVE && window.noelConnecter) window.noelConnecter();
+    await attente(500); pose = 'salue'; if (!LIVE) ajouter(fauxViewer());
     await dire(TX.ACCUEIL[0], 4200); pose = 'repos'; bulle.classList.add('cache'); await attente(300); jeu();
   }
   $('go-voix').onclick = () => demarrer(true); $('go-muet').onclick = () => demarrer(false);

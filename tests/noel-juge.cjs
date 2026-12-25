@@ -1,4 +1,4 @@
-const fs = require('fs'); const h = fs.readFileSync('index.html', 'utf8');
+const fs = require('fs'); const h = fs.readFileSync('noel.html', 'utf8');
 const a = h.indexOf('  function juge(r) {'), b = h.indexOf('\n  }\n', a) + 4;
 const juge = new Function(h.slice(a, b) + '; return juge;')();
 const T = [
