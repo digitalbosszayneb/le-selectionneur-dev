@@ -45,10 +45,15 @@
   #pied{display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.82;gap:6px}
   #pied .b{display:flex;gap:6px}
   #pied button{font-size:12px;padding:5px 9px;background:#3b5a99;border-radius:10px}
+  #start{position:fixed;inset:0;z-index:50;background:rgba(14,10,28,.9);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-family:-apple-system,Rubik,Arial,sans-serif}
+  #start b{display:block;font-size:20px;margin:6px 0 2px}#start p{margin:0 0 18px;opacity:.7;font-size:13px}
+  #start button{font-size:17px;padding:14px 22px;background:#c4161c;border-radius:16px}
+  #start a{display:block;margin-top:14px;font-size:13px;opacity:.7;text-decoration:underline;cursor:pointer}
   #note{font-size:10px;opacity:.55;text-align:center;margin-top:3px}
 </style>
 </head>
 <body>
+<div id="start"><div class="sc"><div style="font-size:54px">🎅</div><b>Le Père Noël du Sélectionneur</b><p>Aperçu privé · viewers fictifs</p><button id="go-voix" type="button">▶ Commencer avec la voix</button><a id="go-muet">ou sans la voix</a></div></div>
 <div id="fond"></div>
 <div id="haut"><b>🎅 LE PÈRE NOËL · sage ou pas sage ?</b><small>écris pourquoi tu as été sage · aperçu avec des viewers fictifs</small></div>
 <div id="bulle" class="cache"></div>
@@ -59,7 +64,7 @@
   <div id="courant" class="vide"><span class="av" style="background:#555">🎄</span><div><div class="qui">Personne devant le Père Noël</div><div class="raison">La file se remplit…</div></div></div>
   <div id="file"></div>
   <form id="saisie" autocomplete="off"><input id="champ" maxlength="120" placeholder="Pourquoi tu as été sage ?" enterkeyhint="send"><button type="submit">Envoyer</button></form>
-  <div id="pied"><span id="score">🎁 Sages : 0 · 🪨 Pas sages : 0</span><span class="b"><button id="b-var" type="button" style="display:none" title="Essayer une autre version de la voix">🎙 Voix 1/3</button><button id="b-voix" type="button">🔊 Voix</button><button id="b-dos" type="button">🔄 De dos</button></span></div>
+  <div id="pied"><span id="score">🎁 Sages : 0 · 🪨 Pas sages : 0</span><span class="b"><button id="b-voix" type="button">🔊 Voix</button><button id="b-dos" type="button">🔄 De dos</button></span></div>
   <div id="note">Cadeaux imaginaires du jeu · aucun lien avec les cadeaux TikTok · même règle pour tout le monde</div>
 </div>
 <script src="three.min.js"></script>
@@ -69,7 +74,7 @@
 (function () {
   'use strict';
   const T = THREE, $ = id => document.getElementById(id);
-  const pick = l => l[Math.floor(Math.random() * l.length)], attente = ms => new Promise(r => setTimeout(r, ms));
+  const bacs = new Map(), pick = l => { let b = bacs.get(l); if (!b || !b.reste.length) { const reste = l.map((_, i) => i).sort(() => Math.random() - .5); if (b && reste.length > 1 && reste[reste.length - 1] === b.dernier) { const t = reste[0]; reste[0] = reste.pop(); reste.push(t); } b = { reste, dernier: b ? b.dernier : -1 }; bacs.set(l, b); } const i = b.reste.pop(); b.dernier = i; return l[i]; }, attente = ms => new Promise(r => setTimeout(r, ms));
 
   /* ================= 3D ================= */
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
@@ -304,7 +309,7 @@
   const TX = window.NOEL_TEXTES;
   // On ne garde que les phrases qui ont leur voix enregistrée (si aucune voix n'est disponible, on garde tout)
   const VX = window.NOEL_VOIX || {}, avecVoix = l => { const f = l.filter(t => VX[t]); return f.length ? f : l; };
-  const SUSPENSE = avecVoix(TX.SUSPENSE), SAGE = avecVoix(TX.SAGE), ROAST = avecVoix(TX.ROAST), DEMANDE = avecVoix(TX.DEMANDE), INSULTE = avecVoix(TX.INSULTE), INS_PHYSIQUE = avecVoix(TX.INS_PHYSIQUE), INS_MERE = avecVoix(TX.INS_MERE), INS_GENERIQUE = avecVoix(TX.INS_GENERIQUE), PCL_PH = avecVoix(TX.PCL_PH), PCL_ME = avecVoix(TX.PCL_ME), PCL_GE = avecVoix(TX.PCL_GE), ACCEPTE = avecVoix(TX.ACCEPTE), SALES = TX.SALES, DESTIN = avecVoix(TX.DESTIN), IDLE = avecVoix(TX.IDLE), ANNONCE = avecVoix(TX.ANNONCE), CADEAUX = TX.CADEAUX;
+  const SUSPENSE = avecVoix(TX.SUSPENSE), SAGE = avecVoix(TX.SAGE), ROAST = avecVoix(TX.ROAST), DEMANDE = avecVoix(TX.DEMANDE), INSULTE = avecVoix(TX.INSULTE), INS_PHYSIQUE = avecVoix(TX.INS_PHYSIQUE), INS_MERE = avecVoix(TX.INS_MERE), INS_GENERIQUE = avecVoix(TX.INS_GENERIQUE), INS_TOUT = avecVoix(TX.INS_GENERIQUE.concat(TX.INSULTE)), PCL_PH = avecVoix(TX.PCL_PH), PCL_ME = avecVoix(TX.PCL_ME), PCL_GE = avecVoix(TX.PCL_GE), ACCEPTE = avecVoix(TX.ACCEPTE), SALES = TX.SALES, DESTIN = avecVoix(TX.DESTIN), IDLE = avecVoix(TX.IDLE), ANNONCE = avecVoix(TX.ANNONCE), CADEAUX = TX.CADEAUX;
   const EXTRA = TX.EXTRA.filter(e => !Object.keys(VX).length || VX[e[0]]).map(([t, re]) => [new RegExp(re, 'i'), t]);
   const NOM_QUI = 'Toi';
 
@@ -329,17 +334,16 @@
     try { if (ctx.state === 'suspended') await ctx.resume(); } catch (e) {}
     const fichiers = [...new Set(Object.values(window.NOEL_VOIX || {}))]; let n = 0;
     await Promise.all(fichiers.map(async f => {
-      if (!tampons[variante + f]) { try { const r = await fetch('v' + variante + '/' + f); const ab = await r.arrayBuffer(); tampons[variante + f] = await new Promise((ok, ko) => { const p = ctx.decodeAudioData(ab, ok, ko); if (p && p.catch) p.catch(ko); }); } catch (e) {} }
+      if (!tampons[variante + f]) { try { const r = await fetch('voix/' + f); const ab = await r.arrayBuffer(); tampons[variante + f] = await new Promise((ok, ko) => { const p = ctx.decodeAudioData(ab, ok, ko); if (p && p.catch) p.catch(ko); }); } catch (e) {} }
       n++; $('b-voix').textContent = '⏳ ' + n + '/' + fichiers.length;
     }));
     return true;
   }
   $('b-voix').onclick = async () => {
-    if (voixOn) { voixOn = false; parleAudio = false; $('b-voix').textContent = '🔊 Voix'; $('b-var').style.display = 'none'; return; }
+    if (voixOn) { voixOn = false; parleAudio = false; $('b-voix').textContent = '🔊 Voix'; return; }
     $('b-voix').disabled = true; $('b-voix').textContent = '⏳ …'; await chargerVoix(); $('b-voix').disabled = false;
-    voixOn = true; $('b-voix').textContent = '🔇 Couper'; $('b-var').style.display = '';
+    voixOn = true; $('b-voix').textContent = '🔇 Couper';
   };
-  $('b-var').onclick = async () => { variante = variante % 3 + 1; $('b-var').disabled = true; $('b-var').textContent = '⏳ …'; parleAudio = false; await chargerVoix(); $('b-var').disabled = false; $('b-var').textContent = '🎙 Voix ' + variante + '/3'; };
   function jouer(txt) {
     const f = voixOn && clipDe(txt), buf = f && tampons[variante + f]; if (!buf) return Promise.resolve(0);
     return new Promise(res => {
@@ -373,7 +377,7 @@
     replacer(); await allerA(kid, SLOTS[0][0], SLOTS[0][1]);
     $('courant').className = ''; $('courant').innerHTML = avHtml(v) + '<div><div class="qui">@' + v.pseudo + ' dit qu\'il a été sage parce que…</div><div class="raison"></div></div>';
     pose = 'repos'; const rEl = $('courant').querySelector('.raison'); await ecrire(rEl, v.raison);
-    await dire(pick(SUSPENSE), 1900);
+    if (Math.random() < .34) await dire(pick(SUSPENSE), 1900); else await attente(1100);
     const k = juge(v.raison), sage = k === 'ok';
     if (sage) {
       sages++; pose = 'joie'; kid.mode = 'joie';
@@ -394,7 +398,7 @@
       if (Math.random() < .25) await dire(TX.RIRE[0], 1500); await attente(1800); kid.poison = true;
     } else {
       pas++; pose = 'pointe'; verdict.className = 'on pas'; verdict.textContent = '🪨 PAS SAGE'; majScore();
-      const l = k === 'insulte_physique' ? pick(INS_PHYSIQUE) : k === 'insulte_mere' ? pick(INS_MERE) : k === 'insulte' ? pick(INS_GENERIQUE.concat(INSULTE)) : k === 'demande' ? pick(DEMANDE) : pick(ROAST);
+      const l = k === 'insulte_physique' ? pick(INS_PHYSIQUE) : k === 'insulte_mere' ? pick(INS_MERE) : k === 'insulte' ? pick(INS_TOUT) : k === 'demande' ? pick(DEMANDE) : pick(ROAST);
       await dire(l, Math.max(2600, 700 + l.length * 50));
       kid.mode = 'attend'; const dest = pick(DESTIN); pose = 'rit'; const fl = jeter(kid); await dire(dest, 2600); await fl;
     }
@@ -419,8 +423,16 @@
     ajouter({ pseudo: NOM_QUI.toLowerCase(), emo: '😎', coulCss: '#1f9d55', raison: t }, true);
   });
   majFile(); majScore(); boucle();
-  setTimeout(() => { pose = 'salue'; dire(TX.ACCUEIL[0], 4200).then(() => { pose = 'repos'; bulle.classList.add('cache'); }); ajouter(fauxViewer()); setTimeout(jeu, 4300); }, 600);
-  window.__noel = { bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
+  let lance = false;
+  async function demarrer(avecSon) {
+    if (lance) return; lance = true;
+    if (avecSon) { $('go-voix').textContent = '⏳ Chargement de la voix…'; try { await $('b-voix').onclick(); } catch (e) {} }
+    $('start').style.display = 'none';
+    await attente(500); pose = 'salue'; ajouter(fauxViewer());
+    await dire(TX.ACCUEIL[0], 4200); pose = 'repos'; bulle.classList.add('cache'); await attente(300); jeu();
+  }
+  $('go-voix').onclick = () => demarrer(true); $('go-muet').onclick = () => demarrer(false);
+  window.__noel = { demarrer, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
 })();
 </script>
 </body>
