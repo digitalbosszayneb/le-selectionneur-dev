@@ -49,20 +49,27 @@
   #start{position:fixed;inset:0;z-index:50;background:rgba(14,10,28,.9);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-family:-apple-system,Rubik,Arial,sans-serif}
   #start b{display:block;font-size:20px;margin:6px 0 2px}#start p{margin:0 0 18px;opacity:.7;font-size:13px}
   #start button{font-size:17px;padding:14px 22px;background:#c4161c;border-radius:16px}
+  #start .sc{width:min(330px,88vw)}
+  #rg{text-align:left;margin:0 0 16px}#rg label{display:block;font-size:12px;opacity:.85;margin:9px 0 3px}
+  #rg input,#rg select{width:100%;box-sizing:border-box;font-size:16px;padding:11px 12px;border-radius:10px;border:0;background:#fff;color:#111}
+  #rg small{display:block;margin-top:10px;font-size:12px;opacity:.9;min-height:15px}#rg small.ko{color:#ffb3b8}#rg small.ok{color:#9be7b0}
   #start a{display:block;margin-top:14px;font-size:13px;opacity:.7;text-decoration:underline;cursor:pointer}
   .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+  #merci{position:fixed;top:84px;left:50%;transform:translateX(-50%) scale(.9);background:#f4c430;color:#3b2a00;border-radius:16px;padding:6px 14px;font:800 14px -apple-system,Rubik,Arial,sans-serif;z-index:8;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  #merci.on{opacity:1;transform:translateX(-50%) scale(1)}
   #haut.ko small{color:#ffb3b8}
-  .live #saisie{display:none}
+  .live #saisie,.live #pied .b,.live #note{display:none}
   #note{font-size:10px;opacity:.55;text-align:center;margin-top:3px}
 </style>
 </head>
 <body>
-<div id="start"><div class="sc"><div style="font-size:54px">🎅</div><b>Le Père Noël du Sélectionneur</b><p>Aperçu privé · viewers fictifs</p><button id="go-voix" type="button">▶ Commencer avec la voix</button><a id="go-muet">ou sans la voix</a></div></div>
+<div id="start"><div class="sc"><div style="font-size:54px">🎅</div><b>Le Père Noël du Sélectionneur</b><p>Aperçu privé · viewers fictifs</p><div id="rg" hidden><label>Service<select id="rg-src"><option value="euler">Euler Stream</option><option value="tiktools">tik.tools</option><option value="tikfinity">TikFinity (ordinateur)</option></select></label><label>Ton pseudo TikTok<input id="rg-pseudo" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="sans le @"></label><label id="rg-cle-l">Ta clé<input id="rg-cle" type="password" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="colle ta clé ici"></label><small id="rg-msg"></small></div><button id="go-voix" type="button">▶ Commencer avec la voix</button><a id="go-muet">ou sans la voix</a></div></div>
 <div id="fond"></div>
 <div id="haut"><b>🎅 LE PÈRE NOËL · sage ou pas sage ?</b><small>écris pourquoi tu as été sage · aperçu avec des viewers fictifs</small></div>
 <div id="bulle" class="cache"></div>
 <div id="verdict"></div>
 <div id="cadeau"><i></i><span></span></div>
+<div id="merci"></div>
 <div id="etiqs"></div>
 <div id="bas">
   <div id="courant" class="vide"><span class="av" style="background:#555">🎄</span><div><div class="qui">Personne devant le Père Noël</div><div class="raison">La file se remplit…</div></div></div>
@@ -79,8 +86,13 @@
 <script>
 (function () {
   'use strict';
-  if (window.NOEL_LIVE) { document.body.classList.add('live'); document.querySelector('#start p').textContent = 'En direct · les commentaires du live passent devant lui'; }
+
   const T = THREE, $ = id => document.getElementById(id);
+  if (window.NOEL_LIVE) { document.body.classList.add('live'); document.querySelector('#start p').textContent = 'En direct · les commentaires de ton live passent devant lui'; document.querySelector('#haut small').textContent = 'écris en commentaire pourquoi tu as été sage'; $('rg').hidden = false;
+    const R0 = window.noelReglages.lire(); $('rg-src').value = R0.source || 'euler'; $('rg-pseudo').value = R0.pseudo || ''; $('rg-cle').value = R0.cleLive || '';
+    const maj = () => { const tf = $('rg-src').value === 'tikfinity'; $('rg-cle-l').style.display = tf ? 'none' : ''; $('rg-pseudo').parentNode.style.display = tf ? 'none' : ''; };
+    $('rg-src').onchange = maj; maj();
+    if (R0.pseudo && R0.cleLive) { $('rg-msg').className = 'ok'; $('rg-msg').textContent = '✓ Réglages retrouvés'; } }
   const bacs = new Map(), pick = l => { let b = bacs.get(l); if (!b || !b.reste.length) { const reste = l.map((_, i) => i).sort(() => Math.random() - .5); if (b && reste.length > 1 && reste[reste.length - 1] === b.dernier) { const t = reste[0]; reste[0] = reste.pop(); reste.push(t); } b = { reste, dernier: b ? b.dernier : -1 }; bacs.set(l, b); } const i = b.reste.pop(); b.dernier = i; return l[i]; }, attente = ms => new Promise(r => setTimeout(r, ms));
 
   /* ================= 3D ================= */
@@ -333,7 +345,7 @@
   const TX = window.NOEL_TEXTES;
   // On ne garde que les phrases qui ont leur voix enregistrée (si aucune voix n'est disponible, on garde tout)
   const VX = window.NOEL_VOIX || {}, avecVoix = l => { const f = l.filter(t => VX[t]); return f.length ? f : l; };
-  const SUSPENSE = avecVoix(TX.SUSPENSE), SAGE = avecVoix(TX.SAGE), ROAST = avecVoix(TX.ROAST), DEMANDE = avecVoix(TX.DEMANDE), INSULTE = avecVoix(TX.INSULTE), INS_PHYSIQUE = avecVoix(TX.INS_PHYSIQUE), INS_MERE = avecVoix(TX.INS_MERE), INS_GENERIQUE = avecVoix(TX.INS_GENERIQUE), INS_TOUT = avecVoix(TX.INS_GENERIQUE.concat(TX.INSULTE)),
+  const SUSPENSE = avecVoix(TX.SUSPENSE), SAGE = avecVoix(TX.SAGE), ROAST = avecVoix(TX.ROAST), DEMANDE = avecVoix(TX.DEMANDE), INSULTE = avecVoix(TX.INSULTE), INS_PHYSIQUE = avecVoix(TX.INS_PHYSIQUE), INS_MERE = avecVoix(TX.INS_MERE), INS_GENERIQUE = avecVoix(TX.INS_GENERIQUE), INS_TOUT = avecVoix(TX.INS_GENERIQUE.concat(TX.INSULTE)), MERCI = avecVoix(TX.MERCI),
     CATS = { salut: [avecVoix(TX.SALUT), 'neutre'], emoji: [avecVoix(TX.EMOJI), 'neutre'], pub: [avecVoix(TX.PUB), 'pas'], faux: [avecVoix(TX.FAUX), 'clash'], ia: [avecVoix(TX.IA), 'clash'], question: [avecVoix(TX.QUESTION), 'neutre'], mechant: [avecVoix(TX.MECHANT), 'pas'], absurde: [avecVoix(TX.ABSURDE), 'sage'], grossier: [avecVoix(TX.GROSSIER), 'pas'], politique: [avecVoix(TX.POLITIQUE), 'neutre'], langue: [avecVoix(TX.LANGUE), 'neutre'], longue: [avecVoix(TX.LONGUE), 'neutre'], cris: [avecVoix(TX.CRIS), 'pas'], clav: [avecVoix(TX.CLAV), 'neutre'], premier: [avecVoix(TX.PREMIER), 'neutre'], rire: [avecVoix(TX.RIREL), 'neutre'], dedicace: [avecVoix(TX.DEDICACE), 'neutre'], compliment: [avecVoix(TX.COMPLIMENT), 'neutre'] }, PCL_PH = avecVoix(TX.PCL_PH), PCL_ME = avecVoix(TX.PCL_ME), PCL_GE = avecVoix(TX.PCL_GE), ACCEPTE = avecVoix(TX.ACCEPTE), SALES = TX.SALES, DESTIN = avecVoix(TX.DESTIN), IDLE = avecVoix(TX.IDLE), ANNONCE = avecVoix(TX.ANNONCE), CADEAUX = TX.CADEAUX;
   const EXTRA = TX.EXTRA.filter(e => !Object.keys(VX).length || VX[e[0]]).map(([t, re]) => [new RegExp(re, 'i'), t]);
   const NOM_QUI = 'Toi';
@@ -465,9 +477,19 @@
   const THEMES = [[/\b(chien|chiot|toutou)\b/, ['🦴', 'Un os en or massif pour ton meilleur ami']], [/\b(chat|chaton|minou)\b/, ['🐱', 'Un panier doré pour ton chat, qui préférera le carton']], [/\b(mamie|papi|grand-?mere|grand-?pere|grands-?parents)\b/, ['🧶', 'Un pull tricoté main par mes lutins']], [/\b(devoirs?|ecole|college|lycee|maths?|prof|exam\w*|controle)\b/, ['📚', 'Un stylo magique qui connaît les bonnes réponses (en rêve)']], [/\b(chambre|range\w*|vaisselle|menage|poubelles?)\b/, ['🧹', 'Un aspirateur qui chante pendant qu\'il travaille']], [/\b(foot|ballon|match|but|goal|basket|sport)\b/, ['⚽', 'Un ballon dédicacé par un renne attaquant']], [/\b(gateau|crepes?|cuisine|gouter|chocolat|cookies?|bonbons?)\b/, ['🍪', 'Un four à cookies qui ne brûle jamais']], [/\b(frere|soeur|petit frere|petite soeur|cousin|cousine)\b/, ['🏅', 'Un badge « meilleur grand de la famille »']], [/\b(maman|papa|parents?|mere|pere)\b/, ['💐', 'Un bouquet à offrir à tes parents, de ma part']], [/\b(jeu|jeux|console|manette|jouer)\b/, ['🎮', 'Une manette qui ne lag jamais (à imaginer très fort)']], [/\b(musique|chanson|guitare|chant|chanter|piano)\b/, ['🎸', 'Une guitare en glace qui joue toute seule']], [/\b(ami|amie|copain|copine|potes?)\b/, ['🤝', 'Un ticket « pote de l\'année » à partager']], [/\b(dessin\w*|peinture|peindre)\b/, ['🎨', 'Un pinceau qui ne dépasse jamais']]];
   const MASQUES = new Set(['grossier', 'politique', 'pub']); let courantId = null;
   const DANSEURS = ['🪩', '🎤', '🎻', '🎺', '🦩', '🐧', '🎸', '🎶'];
+  // Remerciement spontané quand quelqu'un envoie un vrai cadeau TikTok : une petite danse + « merci », jamais annoncé, jamais demandé.
+  // Aucun effet sur la file, le verdict ou l'ordre de passage. Au plus un remerciement toutes les 20 s (le plus ancien en attente).
+  let merci = null, dernierMerci = 0;
+  window.NOEL_CADEAU = u => { if (!merci) merci = { nom: String(u.nom || 'un lutin').slice(0, 24) }; };
+  async function remercier(m) {
+    dernierMerci = Date.now(); const el = $('merci'); el.textContent = '🎁 Merci @' + m.nom + ' !'; el.classList.add('on');
+    pose = 'danse'; await dire(pick(MERCI), 2600); await attente(1300);
+    pose = 'repos'; bulle.classList.add('cache'); el.classList.remove('on'); await attente(300);
+  }
   let dernierIdle = 0;
   async function jeu() {
     for (;;) {
+      if (merci && Date.now() - dernierMerci > 20000) { const m = merci; merci = null; await remercier(m); continue; }
       if (file.length) { const v = file.shift(); majFile(); await traiter(v); await attente(500); }
       else { if (Date.now() - dernierIdle > 15000) { dernierIdle = Date.now(); pose = Math.random() < .3 ? 'danse' : 'rit'; await dire(pick(IDLE)); pose = 'repos'; bulle.classList.add('cache'); } await attente(400); }
     }
@@ -484,7 +506,12 @@
     const gros = window.noelGrossier && window.noelGrossier(t);
     ajouter({ id: u.id, pseudo: u.nom, photo: u.photo, emo: '🙂', coulCss: couleurDe(u.id), raison: gros ? 'message masqué' : t, force: gros ? 'grossier' : null });
   };
-  window.noelEtat = (t, ok) => { const s = document.querySelector('#haut small'); if (s) s.textContent = 'TikTok : ' + t; $('haut').classList.toggle('ko', !ok); };
+  const SOUS = 'écris en commentaire pourquoi tu as été sage'; let tEtat = 0;
+  window.noelEtat = (t, ok) => {   // à l'écran : seulement un problème de connexion (puis retour au texte normal)
+    const s = document.querySelector('#haut small'); clearTimeout(tEtat); if (!s) return;
+    $('haut').classList.toggle('ko', !ok); s.textContent = ok ? '✓ connecté à TikTok' : 'TikTok : ' + t;
+    if (ok) tEtat = setTimeout(() => { s.textContent = SOUS; }, 3000);
+  };
   $('saisie').addEventListener('submit', e => {
     e.preventDefault(); const t = $('champ').value.trim(); if (!t) return; $('champ').value = '';
     if (LIVE) return;
@@ -492,8 +519,14 @@
   });
   majFile(); majScore(); boucle();
   let lance = false;
+  function reglagesOk() {
+    if (!LIVE) return true;
+    const src = $('rg-src').value, ps = $('rg-pseudo').value.trim(), cl = $('rg-cle').value.trim(), m = $('rg-msg');
+    if (src !== 'tikfinity' && (!ps || !cl)) { m.className = 'ko'; m.textContent = !ps ? 'Écris ton pseudo TikTok.' : 'Colle ta clé.'; return false; }
+    window.noelReglages.sauver(src, ps, cl); return true;
+  }
   async function demarrer(avecSon) {
-    if (lance) return; lance = true;
+    if (lance || !reglagesOk()) return; lance = true;
     if (avecSon) { $('go-voix').textContent = '⏳ Chargement de la voix…'; try { await $('b-voix').onclick(); } catch (e) {} }
     $('start').style.display = 'none';
     if (LIVE && window.noelConnecter) window.noelConnecter();
@@ -501,7 +534,7 @@
     await dire(TX.ACCUEIL[0], 4200); pose = 'repos'; bulle.classList.add('cache'); await attente(300); jeu();
   }
   $('go-voix').onclick = () => demarrer(true); $('go-muet').onclick = () => demarrer(false);
-  window.__noel = { demarrer, pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
+  window.__noel = { demarrer, cadeau: n => window.NOEL_CADEAU({ nom: n }), pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
 })();
 </script>
 </body>

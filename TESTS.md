@@ -126,4 +126,4 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 ## Père Noël (`noel.html`)
 - `node tests/noel-juge.cjs` : classification de 60 commentaires types (60/60).
 - Simulation `?live` avec faux WebSocket (Playwright) : file, doublons, masquage, filtrage, ignorés (cadeaux/likes) → OK, 0 erreur. Réel TikTok : non testé.
-
+- `tests/noel-formulaire.cjs` (Playwright, faux WebSocket, serveur local port 8341) : formulaire pseudo/clé (messages d'erreur, enregistrement, réglages du jeu conservés), bas d'écran épuré en live, cadeau → remerciement « 🎁 Merci @Zed ! » sans changer le score → OK, 0 erreur. Vrai live TikTok : non testé.

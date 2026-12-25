@@ -1,15 +1,20 @@
 // Père Noël : connexion au live TikTok (mode ?live). Réutilise les réglages enregistrés par le jeu principal
 // (même navigateur, même site) : source (TikFinity / Euler / tik.tools), pseudo TikTok, clé.
-// Ne lit QUE les commentaires. Aucun cadeau, like ou abonnement ne change quoi que ce soit au jeu.
+// Les commentaires alimentent la file. Un cadeau déclenche seulement un remerciement spontané (danse + « merci ») :
+// il ne change jamais la file, le verdict ou l'ordre de passage. Likes, abonnements, partages : ignorés.
 (function () {
   'use strict';
   const q = new URLSearchParams(location.search);
   window.NOEL_LIVE = q.has('live');
   if (!window.NOEL_LIVE) return;
-  let R = {};
-  try { R = JSON.parse(localStorage.getItem('selection.reglages') || '{}'); } catch (e) { /* stockage indisponible */ }
-  const source = R.source || 'tikfinity';
-  const pseudo = String(R.pseudo || '').replace(/^@/, '').trim(), cle = String(R.cleLive || '').trim();
+  // Réglages partagés avec le jeu principal (même clé de stockage du navigateur). La clé reste dans CE navigateur, jamais dans un fichier.
+  const CLE_STOCK = 'selection.reglages';
+  const lire = () => { let R = {}; try { R = JSON.parse(localStorage.getItem(CLE_STOCK) || '{}') || {}; } catch (e) { /* stockage indisponible */ } return R; };
+  const sauver = (src, pseudo, cle) => { const R = lire(); R.source = src; R.pseudo = String(pseudo || '').replace(/^@/, '').trim(); R.cleLive = String(cle || '').trim(); try { localStorage.setItem(CLE_STOCK, JSON.stringify(R)); } catch (e) { /* rien */ } };
+  window.noelReglages = { lire, sauver };
+  let R = lire(), source = 'tikfinity', pseudo = '', cle = '', enLigne = false;
+  const charger = () => { R = lire(); source = R.source || 'euler'; pseudo = String(R.pseudo || '').replace(/^@/, '').trim(); cle = String(R.cleLive || '').trim(); enLigne = source === 'tiktools' || source === 'euler'; };
+  charger();
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const liste = l => (l || []).map(norm).filter(Boolean);
   const INTERDITS = liste(window.MOTS_INTERDITS), GROSSIERS = liste(window.MOTS_GROSSIERS);
@@ -30,7 +35,7 @@
     if (!window.noelPropre(nom) || window.noelGrossier(nom)) nom = 'Petit lutin';
     return { id, nom: nom.slice(0, 30), photo: photoDe(d) };
   }
-  const TYPES = { comment: 'chat', WebcastChatMessage: 'chat' };
+  const TYPES = { comment: 'chat', WebcastChatMessage: 'chat', WebcastGiftMessage: 'gift' };
   const vus = new Set();
   function recevoirBrut(o) {
     if (!o) return;
@@ -40,9 +45,10 @@
     const d = o.data || o;
     if (!d || typeof d !== 'object') return;
     type = TYPES[type] || type;
-    if (type !== 'chat') return;           // on ignore tout le reste (cadeaux, likes, abonnements…)
+    if (type !== 'chat' && type !== 'gift') return;   // on ignore tout le reste (likes, abonnements, partages…)
     const mid = d.common && d.common.msgId || d.msgId || o.msgId;
-    if (mid && String(mid) !== '0') { const k = 'chat:' + mid; if (vus.has(k)) return; vus.add(k); if (vus.size > 1500) vus.delete(vus.values().next().value); }
+    if (mid && String(mid) !== '0') { const k = type + ':' + mid; if (vus.has(k)) return; vus.add(k); if (vus.size > 1500) vus.delete(vus.values().next().value); }
+    if (type === 'gift') { const g = lireUser(d); if (g.id !== 'anonyme' && window.NOEL_CADEAU) window.NOEL_CADEAU({ id: g.id, nom: g.nom }); return; }
     const texte = String(d.comment || d.content || '').trim();
     const u = lireUser(d);
     if (!texte || u.id === 'anonyme') return;
@@ -57,11 +63,11 @@
     if (source === 'euler') return `wss://ws.eulerstream.com?uniqueId=${u}&apiKey=${k}&features.bundleEvents=true&features.rawMessages=false`;
     return R.ws || 'ws://localhost:21213/';
   }
-  const enLigne = source === 'tiktools' || source === 'euler';
   const FERMETURES = { 4401: 'clé refusée', 4403: 'cette clé n\'a pas accès', 4404: 'pas en live pour l\'instant', 4429: 'trop de connexions', 4555: 'durée maximale atteinte' };
   let essais = 0, ws = null;
   function connecter() {
-    if (enLigne && (!pseudo || !cle)) { etat('écris ton pseudo et ta clé dans les réglages du jeu'); return; }
+    charger();
+    if (enLigne && (!pseudo || !cle)) { etat('pseudo ou clé manquant'); return; }
     let moi; try { moi = ws = new WebSocket(adresse()); } catch (e) { etat('adresse invalide'); return; }
     etat('connexion…');
     const garde = setTimeout(() => { if (moi === ws && moi.readyState === 0) moi.close(); }, 12000);
