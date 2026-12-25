@@ -79,7 +79,7 @@
 </style>
 </head>
 <body>
-<div id="start"><div class="sc"><div style="font-size:54px">🎅</div><b>Le Père Noël du Sélectionneur</b><p>Aperçu privé · viewers fictifs</p><div id="rg" hidden><label>Service<select id="rg-src"><option value="euler">Euler Stream</option><option value="tiktools">tik.tools</option><option value="tikfinity">TikFinity (ordinateur)</option></select></label><label>Ton pseudo TikTok<input id="rg-pseudo" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="sans le @"></label><label id="rg-cle-l">Ta clé<input id="rg-cle" type="password" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="colle ta clé ici"></label><small id="rg-msg"></small></div><button id="go-voix" type="button">▶ Commencer avec la voix</button><a id="go-muet">ou sans la voix</a></div></div>
+<div id="start"><div class="sc"><div style="position:absolute;top:6px;right:10px;font:600 10px sans-serif;opacity:.45">v4 · son renforcé</div><div style="font-size:54px">🎅</div><b>Le Père Noël du Sélectionneur</b><p>Aperçu privé · viewers fictifs</p><div id="rg" hidden><label>Service<select id="rg-src"><option value="euler">Euler Stream</option><option value="tiktools">tik.tools</option><option value="tikfinity">TikFinity (ordinateur)</option></select></label><label>Ton pseudo TikTok<input id="rg-pseudo" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="sans le @"></label><label id="rg-cle-l">Ta clé<input id="rg-cle" type="password" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="colle ta clé ici"></label><small id="rg-msg"></small></div><button id="go-voix" type="button">▶ Commencer avec la voix</button><a id="go-muet">ou sans la voix</a></div></div>
 <div id="fond"></div>
 <div id="haut"><b>🎅 Mérites-tu un cadeau du Père Noël ?</b><small>écris ce que tu as fait de bien cette année · aperçu avec des viewers fictifs</small></div>
 <div id="bulle" class="cache"></div>
@@ -421,18 +421,40 @@
   // Voix enregistrée du Père Noël : tous les clips sont chargés et décodés d'avance (lecture instantanée) ; la bouche suit le volume réel du son.
   let voixOn = false, hauteur = 1, variante = 1, ctx = null, analyseur = null, donnees = null, parleAudio = false; const tampons = {};
   const clipDe = txt => (window.NOEL_VOIX || {})[txt];
-  // Le téléphone peut couper le son tout seul (écran verrouillé, passage sur TikTok, notification, appel) : on le relance dès qu'on le peut et on prévient à l'écran.
-  const sonOk = () => !!(voixOn && ctx && ctx.state === 'running');
-  const majSon = () => $('sonoff').classList.toggle('on', !!(voixOn && ctx && ctx.state !== 'running'));
-  async function reveiller() { if (!ctx || ctx.state === 'running') { majSon(); return; } try { await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 700))]); } catch (e) {} majSon(); }
-  ['visibilitychange', 'pageshow', 'focus'].forEach(e => window.addEventListener(e, () => { if (document.visibilityState !== 'hidden') { reveiller(); garderEveille(); } }));
-  ['pointerdown', 'touchend', 'click'].forEach(e => document.addEventListener(e, () => { if (voixOn) reveiller(); }, true));
-  setInterval(() => { if (voixOn) reveiller(); }, 2500);
+  // Le téléphone peut couper le son tout seul (écran verrouillé, passage sur TikTok pour couper le micro, notification, appel) : on le détecte, on le relance, et si le téléphone ne le rend pas on repart sur un son neuf.
+  let fige = false, horloge = 0, tempsVu = 0, enReveil = null; window.__nbCtx = 0;
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  function creerCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext, vieux = ctx; window.__nbCtx++;
+    ctx = new AC(); analyseur = ctx.createAnalyser(); analyseur.fftSize = 512; donnees = new Uint8Array(analyseur.fftSize); analyseur.connect(ctx.destination); ctx.onstatechange = majSon;
+    fige = false; horloge = 0; tempsVu = 0;
+    if (vieux) { try { vieux.onstatechange = null; vieux.close(); } catch (e) {} }
+  }
+  function debloquer() { try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); } catch (e) {} }
+  const sonOk = () => !!(voixOn && ctx && ctx.state === 'running' && !fige);
+  const majSon = () => $('sonoff').classList.toggle('on', !!(voixOn && ctx && (ctx.state !== 'running' || fige)));
+  async function reveilBrut(geste) {
+    if (!ctx) return;
+    if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), pause(700)]); } catch (e) {} }
+    if (ctx.state === 'running' && !fige) { majSon(); return; }
+    if (geste || fige || ctx.state === 'closed') { creerCtx(); try { await Promise.race([ctx.resume(), pause(700)]); } catch (e) {} debloquer(); }
+    majSon();
+  }
+  function reveiller(geste) { if (!geste && enReveil) return enReveil; const r = reveilBrut(geste).finally(() => { if (enReveil === r) enReveil = null; }); if (!geste) enReveil = r; return r; }
+  ['visibilitychange', 'pageshow', 'focus'].forEach(e => window.addEventListener(e, () => { if (document.visibilityState !== 'hidden') { tempsVu = 0; reveiller(); garderEveille(); } }));
+  ['pointerdown', 'touchend', 'click'].forEach(e => document.addEventListener(e, () => { if (voixOn) reveiller(true); }, true));
+  // surveillance : si l'horloge du son n'avance plus alors que le téléphone dit « ça marche », le son est bloqué
+  setInterval(() => {
+    if (!voixOn || !ctx) return; const t = ctx.currentTime, maintenant = performance.now();
+    if (ctx.state === 'running' && tempsVu) { const reel = (maintenant - tempsVu) / 1000; fige = reel > .8 && (t - horloge) < reel * .3; } else fige = false;
+    horloge = t; tempsVu = maintenant;
+    if (ctx.state !== 'running' || fige) reveiller(); else majSon();
+  }, 1000);
   let verrou = null;   // empêche l'écran de s'éteindre pendant le live (sinon le téléphone coupe le son)
   async function garderEveille() { try { if (navigator.wakeLock && !verrou && document.visibilityState === 'visible') { verrou = await navigator.wakeLock.request('screen'); verrou.addEventListener('release', () => { verrou = null; }); } } catch (e) { verrou = null; } }
   async function chargerVoix() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    if (!ctx) { ctx = new AC(); analyseur = ctx.createAnalyser(); analyseur.fftSize = 512; donnees = new Uint8Array(analyseur.fftSize); analyseur.connect(ctx.destination); ctx.onstatechange = majSon; }
+    if (!ctx) creerCtx();
     try { if (ctx.state === 'suspended') await ctx.resume(); } catch (e) {}
     const fichiers = [...new Set(Object.values(window.NOEL_VOIX || {}))]; let n = 0;
     await Promise.all(fichiers.map(async f => {
@@ -655,7 +677,7 @@
     bulle.classList.add('cache'); $('ptitre').querySelector('b').textContent = 'À TOUT DE SUITE !'; $('ptitre').querySelector('span').textContent = 'Le Père Noël te juge en direct';
     await attente(1800); window.__promoFini = true;
   }
-  window.__noel = { sonEtat: () => (ctx ? ctx.state : 'aucun'), couperSon: () => ctx && ctx.suspend(), promo, demarrer, arrivee: n => window.NOEL_ARRIVEE({ id: 'a' + n, nom: n }), fin: () => finDuLive(), finEtat: () => finEtat, cadeau: n => window.NOEL_CADEAU({ nom: n }), pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
+  window.__noel = { sonEtat: () => (ctx ? ctx.state : 'aucun'), sonOk, nbCtx: () => window.__nbCtx, couperSon: () => ctx && ctx.suspend(), figerSon: () => Object.defineProperty(ctx, 'currentTime', { get: () => 5, configurable: true }), casserSon: () => { ctx.resume = () => Promise.resolve(); return ctx.suspend(); }, promo, demarrer, arrivee: n => window.NOEL_ARRIVEE({ id: 'a' + n, nom: n }), fin: () => finDuLive(), finEtat: () => finEtat, cadeau: n => window.NOEL_CADEAU({ nom: n }), pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
 })();
 </script>
 </body>
