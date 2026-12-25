@@ -56,13 +56,15 @@
   #start a{display:block;margin-top:14px;font-size:13px;opacity:.7;text-decoration:underline;cursor:pointer}
   .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
   #merci{position:fixed;bottom:calc(205px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) scale(.9);background:#f4c430;color:#3b2a00;border-radius:16px;padding:6px 14px;font:800 14px -apple-system,Rubik,Arial,sans-serif;z-index:8;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  #bienvenue{position:fixed;bottom:calc(205px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) scale(.9);background:#1f9d55;color:#fff;border-radius:16px;padding:6px 14px;font:800 14px -apple-system,Rubik,Arial,sans-serif;z-index:8;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  #bienvenue.on{opacity:1;transform:translateX(-50%) scale(1)}
   #dernier{position:fixed;bottom:calc(248px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#c4161c;color:#fff;border-radius:16px;padding:6px 14px;font:900 14px -apple-system,Rubik,Arial,sans-serif;z-index:8;display:none;white-space:nowrap;box-shadow:0 3px 0 #0006}
   #adieu{position:fixed;left:50%;bottom:calc(200px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(.9);width:min(320px,86vw);background:rgba(14,10,28,.9);border:3px solid #f4c430;border-radius:22px;padding:14px 18px;text-align:center;color:#fff;font-family:-apple-system,Rubik,Arial,sans-serif;z-index:9;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none}
   #adieu.on{opacity:1;transform:translateX(-50%) scale(1)}
   #adieu b{display:block;font-size:28px;font-weight:900;color:#f4c430;letter-spacing:.5px}#adieu span{display:block;margin-top:5px;font-size:14px;opacity:.9}
   #merci.on{opacity:1;transform:translateX(-50%) scale(1)}
   #pbadge,#ptitre,#pnote{display:none}
-  .annonce #start,.annonce #bas,.annonce #haut,.annonce #file,.annonce #courant,.annonce #etiqs,.annonce #merci,.annonce #dernier,.annonce #adieu{display:none!important}
+  .annonce #start,.annonce #bas,.annonce #haut,.annonce #file,.annonce #courant,.annonce #etiqs,.annonce #merci,.annonce #bienvenue,.annonce #dernier,.annonce #adieu{display:none!important}
   .annonce #bulle{top:96px}
   .annonce #pbadge{display:block;position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#e0102a;color:#fff;border-radius:999px;padding:5px 16px;font:900 17px -apple-system,Rubik,Arial,sans-serif;letter-spacing:1px;z-index:8;box-shadow:0 3px 0 #0006;animation:pls 1s infinite}
   @keyframes pls{50%{transform:translateX(-50%) scale(1.07)}}
@@ -77,11 +79,12 @@
 <body>
 <div id="start"><div class="sc"><div style="font-size:54px">🎅</div><b>Le Père Noël du Sélectionneur</b><p>Aperçu privé · viewers fictifs</p><div id="rg" hidden><label>Service<select id="rg-src"><option value="euler">Euler Stream</option><option value="tiktools">tik.tools</option><option value="tikfinity">TikFinity (ordinateur)</option></select></label><label>Ton pseudo TikTok<input id="rg-pseudo" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="sans le @"></label><label id="rg-cle-l">Ta clé<input id="rg-cle" type="password" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="colle ta clé ici"></label><small id="rg-msg"></small></div><button id="go-voix" type="button">▶ Commencer avec la voix</button><a id="go-muet">ou sans la voix</a></div></div>
 <div id="fond"></div>
-<div id="haut"><b>🎅 LE PÈRE NOËL · sage ou pas sage ?</b><small>écris pourquoi tu as été sage · aperçu avec des viewers fictifs</small></div>
+<div id="haut"><b>🎅 Mérites-tu un cadeau du Père Noël ?</b><small>écris ce que tu as fait de bien cette année · aperçu avec des viewers fictifs</small></div>
 <div id="bulle" class="cache"></div>
 <div id="verdict"></div>
 <div id="cadeau"><i></i><span></span></div>
 <div id="merci"></div>
+<div id="bienvenue"></div>
 <div id="pbadge">🔴 EN LIVE</div>
 <div id="ptitre"><b>SAGE OU PAS SAGE ?</b><span>Écris pourquoi tu as été sage</span></div>
 <div id="pnote">Père Noël numérique · voix générée par ordinateur</div>
@@ -91,7 +94,7 @@
 <div id="bas">
   <div id="courant" class="vide"><span class="av" style="background:#555">🎄</span><div><div class="qui">Personne devant le Père Noël</div><div class="raison">La file se remplit…</div></div></div>
   <div id="file"></div>
-  <form id="saisie" autocomplete="off"><input id="champ" maxlength="120" placeholder="Pourquoi tu as été sage ?" enterkeyhint="send"><button type="submit">Envoyer</button></form>
+  <form id="saisie" autocomplete="off"><input id="champ" maxlength="120" placeholder="Ce que tu as fait de bien cette année ?" enterkeyhint="send"><button type="submit">Envoyer</button></form>
   <div id="pied"><span id="score">🎁 Sages : 0 · 🪨 Pas sages : 0</span><span class="b"><button id="b-voix" type="button">🔊 Voix</button><button id="b-dos" type="button">🔄 De dos</button></span></div>
   <div id="note">Voix générée par ordinateur · cadeaux imaginaires du jeu · aucun lien avec les cadeaux TikTok · même règle pour tout le monde</div>
 </div>
@@ -105,7 +108,7 @@
   'use strict';
 
   const T = THREE, $ = id => document.getElementById(id);
-  if (window.NOEL_LIVE) { document.body.classList.add('live'); document.querySelector('#start p').textContent = 'En direct · les commentaires de ton live passent devant lui'; document.querySelector('#haut small').textContent = 'écris en commentaire pourquoi tu as été sage'; $('rg').hidden = false;
+  if (window.NOEL_LIVE) { document.body.classList.add('live'); document.querySelector('#start p').textContent = 'En direct · les commentaires de ton live passent devant lui'; document.querySelector('#haut small').textContent = 'écris en commentaire ce que tu as fait de bien cette année'; $('rg').hidden = false;
     const R0 = window.noelReglages.lire(); $('rg-src').value = R0.source || 'euler'; $('rg-pseudo').value = R0.pseudo || ''; $('rg-cle').value = R0.cleLive || '';
     const maj = () => { const tf = $('rg-src').value === 'tikfinity'; $('rg-cle-l').style.display = tf ? 'none' : ''; $('rg-pseudo').parentNode.style.display = tf ? 'none' : ''; };
     $('rg-src').onchange = maj; maj();
@@ -362,8 +365,8 @@
   const TX = window.NOEL_TEXTES;
   // On ne garde que les phrases qui ont leur voix enregistrée (si aucune voix n'est disponible, on garde tout)
   const VX = window.NOEL_VOIX || {}, avecVoix = l => { const f = l.filter(t => VX[t]); return f.length ? f : l; };
-  const SUSPENSE = avecVoix(TX.SUSPENSE), SAGE = avecVoix(TX.SAGE), ROAST = avecVoix(TX.ROAST), DEMANDE = avecVoix(TX.DEMANDE), INSULTE = avecVoix(TX.INSULTE), INS_PHYSIQUE = avecVoix(TX.INS_PHYSIQUE), INS_MERE = avecVoix(TX.INS_MERE), INS_GENERIQUE = avecVoix(TX.INS_GENERIQUE), INS_TOUT = avecVoix(TX.INS_GENERIQUE.concat(TX.INSULTE)), MERCI = avecVoix(TX.MERCI), FIN = avecVoix(TX.FIN), ADIEU = avecVoix(TX.ADIEU),
-    CATS = { salut: [avecVoix(TX.SALUT), 'neutre'], emoji: [avecVoix(TX.EMOJI), 'neutre'], pub: [avecVoix(TX.PUB), 'pas'], faux: [avecVoix(TX.FAUX), 'clash'], ia: [avecVoix(TX.IA), 'clash'], question: [avecVoix(TX.QUESTION), 'neutre'], mechant: [avecVoix(TX.MECHANT), 'pas'], absurde: [avecVoix(TX.ABSURDE), 'sage'], grossier: [avecVoix(TX.GROSSIER), 'pas'], politique: [avecVoix(TX.POLITIQUE), 'neutre'], langue: [avecVoix(TX.LANGUE), 'neutre'], longue: [avecVoix(TX.LONGUE), 'neutre'], cris: [avecVoix(TX.CRIS), 'pas'], clav: [avecVoix(TX.CLAV), 'neutre'], premier: [avecVoix(TX.PREMIER), 'neutre'], rire: [avecVoix(TX.RIREL), 'neutre'], dedicace: [avecVoix(TX.DEDICACE), 'neutre'], compliment: [avecVoix(TX.COMPLIMENT), 'neutre'] }, PCL_PH = avecVoix(TX.PCL_PH), PCL_ME = avecVoix(TX.PCL_ME), PCL_GE = avecVoix(TX.PCL_GE), ACCEPTE = avecVoix(TX.ACCEPTE), SALES = TX.SALES, DESTIN = avecVoix(TX.DESTIN), IDLE = avecVoix(TX.IDLE.concat(TX.IDLE2 || [], TX.IDLE3 || [])), HINTS = ['✍️ Écris en commentaire pourquoi tu as été sage', '🎅 Sage ou pas sage ? Convaincs-moi en commentaire', '😂 Fais-moi rire : une vraie raison, pas juste « cadeau »', '🎄 Même règle pour tout le monde', '👀 La file est ouverte : à toi de jouer'], ANNONCE = avecVoix(TX.ANNONCE), CADEAUX = TX.CADEAUX;
+  const SUSPENSE = avecVoix(TX.SUSPENSE), SAGE = avecVoix(TX.SAGE), ROAST = avecVoix(TX.ROAST), DEMANDE = avecVoix(TX.DEMANDE), INSULTE = avecVoix(TX.INSULTE), INS_PHYSIQUE = avecVoix(TX.INS_PHYSIQUE), INS_MERE = avecVoix(TX.INS_MERE), INS_GENERIQUE = avecVoix(TX.INS_GENERIQUE), INS_TOUT = avecVoix(TX.INS_GENERIQUE.concat(TX.INSULTE)), MERCI = avecVoix(TX.MERCI), BIEN = avecVoix(TX.BIENVENUE || []), SUITE = avecVoix(TX.SUITE || []), FIN = avecVoix(TX.FIN), ADIEU = avecVoix(TX.ADIEU),
+    CATS = { deuil: [avecVoix(TX.DEUIL), 'neutre', '💙 AVEC TOI'], triste: [avecVoix(TX.TRISTE), 'neutre', '💙 JE SUIS LÀ'], detresse: [avecVoix(TX.DETRESSE), 'neutre', '💙 JE SUIS LÀ'], touchant: [avecVoix(TX.TOUCHANT), 'sage'], anniv: [avecVoix(TX.ANNIV), 'sage'], gain: [avecVoix(TX.GAIN), 'neutre', '📜 LA RÈGLE'], adieu: [avecVoix(TX.ADIEU_VIEWER), 'neutre', '👋 À BIENTÔT'], ennui: [avecVoix(TX.ENNUI), 'neutre'], explique: [avecVoix(TX.EXPLIQUE), 'neutre', '📜 LA RÈGLE'], salut: [avecVoix(TX.SALUT), 'neutre'], emoji: [avecVoix(TX.EMOJI), 'neutre'], pub: [avecVoix(TX.PUB), 'pas'], faux: [avecVoix(TX.FAUX), 'clash'], ia: [avecVoix(TX.IA), 'clash'], question: [avecVoix(TX.QUESTION), 'neutre'], mechant: [avecVoix(TX.MECHANT), 'pas'], absurde: [avecVoix(TX.ABSURDE), 'sage'], grossier: [avecVoix(TX.GROSSIER), 'pas'], politique: [avecVoix(TX.POLITIQUE), 'neutre'], langue: [avecVoix(TX.LANGUE), 'neutre'], longue: [avecVoix(TX.LONGUE), 'neutre'], cris: [avecVoix(TX.CRIS), 'pas'], clav: [avecVoix(TX.CLAV), 'neutre'], premier: [avecVoix(TX.PREMIER), 'neutre'], rire: [avecVoix(TX.RIREL), 'neutre'], dedicace: [avecVoix(TX.DEDICACE), 'neutre'], compliment: [avecVoix(TX.COMPLIMENT), 'neutre'] }, PCL_PH = avecVoix(TX.PCL_PH), PCL_ME = avecVoix(TX.PCL_ME), PCL_GE = avecVoix(TX.PCL_GE), ACCEPTE = avecVoix(TX.ACCEPTE), SALES = TX.SALES, DESTIN = avecVoix(TX.DESTIN), IDLE = avecVoix(TX.IDLE.concat(TX.IDLE2 || [], TX.IDLE3 || [], TX.EXPLIQUE || [])), HINTS = ['✍️ Écris ce que tu as fait de bien cette année', '🎁 Convaincs le Père Noël : il décide si tu mérites un cadeau', '😂 Une bonne action, une bonne excuse ou une bonne blague', '🎄 Même règle pour tout le monde', '👀 La file est ouverte : à toi de jouer'], ANNONCE = avecVoix(TX.ANNONCE), CADEAUX = TX.CADEAUX;
   const EXTRA = TX.EXTRA.filter(e => !Object.keys(VX).length || VX[e[0]]).map(([t, re]) => [new RegExp(re, 'i'), t]);
   const NOM_QUI = 'Toi';
 
@@ -375,11 +378,21 @@
     if (/\b(ta|ton) (mere|maman|daronne|famille)\b|\bta race\b|\bfils de\b|\bfdp\b|\bntm\b/.test(s)) return 'insulte_mere';
     if (/\b(t'?es|tu es|t es|tes)\s+(trop |si |tellement |vraiment |bien )?(moche|laid|laide|gros|grosse|vieux|vieille|chauve|ridicule)\b/.test(s)) return 'insulte_physique';
     if (/\b(con|connard|connasse|nul a chier|ta gueule|ferme ta|idiot|abruti|stupide|debile|bouffon|clown)\b/.test(s) || /\b(t'?es|tu es|t es|tes)\s+(trop |si |tellement )?(nul|nulle|bete|con|debile|naze)\b/.test(s)) return 'insulte';
+    // 1bis. situations délicates : jamais de blague ni de verdict (deuil, tristesse, détresse), bienveillance avant tout
+    if (/\b(suicid\w*|me tuer|veux mourir|envie de mourir|vouloir mourir|en finir avec (la vie|tout)|me faire du mal|me scarifi\w*|automutil\w*|plus envie de vivre|veux disparaitre)\b/.test(s) && !/mourir de (rire|faim|honte|peur|fatigue)/.test(s)) return 'detresse';
+    if (/\b(j'?ai perdu|ai perdu|perdu|decede\w*|est mort\w*|sont mort\w*|est morte|morts?|disparu\w*|au ciel|nous a quitte\w*|enterrement|deuil)\b/.test(s) && /\b(mon|ma|mes|notre|nos) (pere|mere|papa|maman|parents?|mamie|papi|grand-?(mere|pere|parents?)|frere|soeur|oncle|tante|cousin\w*|mari|epouse|femme|fils|fille|chien|chat|lapin|hamster|meilleur(e)? ami(e)?|ami(e)?|bebe|grand-?\w+)\b/.test(s) && !/mort de (rire|faim|fatigue|peur|honte)/.test(s)) return 'deuil';
+    if (/\b(aide|aider|m'?occupe|occupe|soigne\w*|veille|accompagne\w*|prends? soin|pris soin|rends? visite)\b.{0,30}\b(mon|ma|mes) (pere|mere|papa|maman|parents?|mamie|papi|grand-?\w+|frere|soeur)\b.{0,30}\b(malade|age\w*|hospital\w*|fatigue\w*|seul\w*|handicap\w*)|\b(merci a|je remercie|remercie) (mes parents|mon papa|ma maman|mon pere|ma mere|mamie|papi)\b/.test(s)) return 'touchant';
+    if (/\b(je suis|je me sens|suis|me sens) (tres |trop |si |un peu |vraiment )?(triste|seul|seule|mal|deprime\w*|harcele\w*)\b|\bj'?ai (le )?cafard\b|\bje pleure\b|\b(harcele\w*|harcelement|depression|divorce\w*|se separent|cancer|hospitalise\w*|a l'hopital|est malade|sont malades|suis malade|tres malade)\b|pas d'amis|personne (ne )?m'?aime|\bme (bat|battent|frappe\w*)\b/.test(s)) return 'triste';
+    if (/\b(c'?est mon anniversaire|j'?ai anniversaire|mon anniv\w*|aujourd'?hui j'?ai \d+ ans|j'?ai fete mes)\b/.test(s) || /\bje fete mon anniv/.test(s)) return 'anniv';
+    if (!vraie && /\b(on gagne|je gagne|gagner quoi|gagne quoi|c'?est quoi (le|mon|les) (cadeau|prix|lot)x?|quel(s)? (cadeau|prix|lot)x?|(un )?vrais? cadeaux?|c'?est vrai (les|le) cadeau)/.test(s)) return 'gain';
+    if (!vraie && mots.length <= 6 && !/\b(aider|aide|pour|parce|car)\b/.test(s) && /^(bye|a (demain|bientot|plus|tout a l'heure)|bonne (nuit|soiree)|je (pars|m'en vais|dois y aller|dois partir|vais dormir|file)|ciao|au revoir|adieu)\b/.test(s)) return 'adieu';
+    if (!vraie && !/\b(merde|putain|pute|bordel|chier|chiant|foutre|enculer?|nique|salope|batard)\b/.test(s) && /\b(je m'?ennuie|ennui|c'?est long|il se passe rien)\b/.test(s)) return 'ennui';
     // 2. commentaires farfelus de TikTok
     if (/https?:|www\.|\.com\b|\.fr\b|@\w/.test(s) || (!vraie && /\b(abonne|abonnez|abonnes|follow|follows|subscribe|likez|like|partage|partagez|insta|snap|snapchat|youtube|telegram|code promo)\b|viens (sur|en) (mon )?live/.test(s))) return 'pub';
     if (/\b(merde|putain|pute|bordel|chier|chiant|foutre|enculer?|nique|salope|batard)\b/.test(s)) return 'grossier';
     if (/\b(israel|palestin\w*|gaza|hamas|ukraine|russie|poutine|zelensky|macron|trump|biden|le pen|melenchon|politique|president|elections?|guerre|allah|dieu|jesus|christ|pape|islam|musulman\w*|juif\w*|chretien\w*|religion|eglise|mosquee|synagogue)\b/.test(s)) return 'politique';
     if (/n'?existe pas|existes pas|faux pere noel|pas le vrai|\bt'?es (un )?faux\b|\btu es (un )?faux\b|\bc'?est (un )?faux\b|pas reel/.test(s)) return 'faux';
+    if (!/parce que|\bcar\b/.test(s) && /\b(faut|dois[- ]?je|doit[- ]?on|on doit|je dois|tu veux) (faire|ecrire|dire|mettre|taper)\b.{0,6}\bquoi\b|\bfaire quoi\b|\bquoi (faire|ecrire|dire|mettre|taper)\b|\bcomment (ca|on|je)\b.{0,14}\b(marche|joue|jouer|participer|fait|fais|gagne|gagner)\b|\bc.?est quoi (le|ce|la|l.?) ?(jeu|principe|but|regle)|\b(je )?(comprends?|pige|capte) (pas|rien)\b|\bexplique\w*|\bregle du jeu\b|\bon joue comment\b|\bca sert a quoi\b|\bje (fais|dis|ecris) quoi\b/.test(s)) return 'explique';
     if (!vraie && /\b(robot|ia|bot|chatgpt|gpt|intelligence artificielle|virtuel|ordinateur|programme|synthese)\b/.test(s)) return 'ia';
     if (!vraie && (/\bdedicace\b|shout ?out|dis (bonjour|salut|coucou)|dis mon (prenom|nom|pseudo)|dites (bonjour|salut)|\bsalue /.test(s))) return 'dedicace';
     const maj = r.replace(/[^A-ZÀ-Þ]/g, '').length, tot = r.replace(/[^A-Za-zÀ-ÿ]/g, '').length;
@@ -452,18 +465,18 @@
     const kid = v.kid || creerEnfant(v); kid.slot = 0; kid.tag.classList.remove('att');
     pose = 'salue'; bulle.classList.add('cache');
     replacer(); await allerA(kid, SLOTS[0][0], SLOTS[0][1]);
-    $('courant').className = ''; $('courant').innerHTML = avHtml(v) + '<div><div class="qui">@' + v.pseudo + ' dit qu\'il a été sage parce que…</div><div class="raison"></div></div>';
-    pose = 'repos'; courantId = v.id; const k = v.force || juge(v.raison); const rEl = $('courant').querySelector('.raison'); await ecrire(rEl, MASQUES.has(k) ? '🤐 message masqué' : v.raison);
-    if (Math.random() < .34) await dire(pick(SUSPENSE), 1900); else await attente(1100);
+    $('courant').className = ''; $('courant').innerHTML = avHtml(v) + '<div><div class="qui">@' + v.pseudo + ' a écrit :</div><div class="raison"></div></div>';
+    pose = 'repos'; courantId = v.id; const k = v.force || juge(v.raison); const rEl = $('courant').querySelector('.raison'); await ecrire(rEl, MASQUES.has(k) ? (k === 'detresse' ? '💙 message privé' : '🤐 message masqué') : v.raison);
+    if (!SENSIBLES.has(k) && Math.random() < .34) await dire(pick(SUSPENSE), 1900); else await attente(SENSIBLES.has(k) ? 1500 : 1100);
     const cat = CATS[k], mode = cat && cat[1], sage = k === 'ok' || mode === 'sage'; v.cat = k;
     if (sage) {
-      sages++; pose = mode === 'sage' || Math.random() < .35 ? 'danse' : 'joie'; kid.mode = 'joie';
+      sages++; pose = (mode === 'sage' && k !== 'touchant') || Math.random() < .35 ? 'danse' : 'joie'; kid.mode = 'joie';
       verdict.className = 'on sage'; verdict.textContent = '🎁 SAGE !'; burst(-3.3, 4.5, 8.2); majScore();
       const ex = EXTRA.find(e => e[0].test(v.raison)); const l = mode === 'sage' ? pick(cat[0]) : ex && Math.random() < .7 ? ex[1] : pick(SAGE);
       await dire(l, Math.max(2200, 700 + l.length * 46));
-      const rs = v.raison.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), th = THEMES.find(t => t[0].test(rs)), gft = th && Math.random() < .65 ? th[1] : pick(CADEAUX); boite = creerBoite(-2.2, 9.6); await attente(650); boite.ouvert = true; boite.tOuv = performance.now(); burst(-2.2, 2.2, 9.6);
+      const rs = v.raison.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), th = THEMES.find(t => t[0].test(rs)), gft = k === 'touchant' ? ['🤗', 'Un énorme câlin du Père Noël, avec le cœur'] : th && Math.random() < .65 ? th[1] : pick(CADEAUX); boite = creerBoite(-2.2, 9.6); await attente(650); boite.ouvert = true; boite.tOuv = performance.now(); burst(-2.2, 2.2, 9.6);
       cadeau.querySelector('i').textContent = gft[0]; cadeau.querySelector('span').textContent = gft[1]; cadeau.classList.add('on');
-      pose = DANSEURS.includes(gft[0]) ? 'danse' : pose === 'danse' ? 'danse' : 'rit'; await dire(pick(ANNONCE), 2600); if (Math.random() < .25) await dire(TX.RIRE[0], 1500);
+      pose = DANSEURS.includes(gft[0]) ? 'danse' : pose === 'danse' ? 'danse' : 'rit'; await dire(pick(ANNONCE), 2600); if (k !== 'touchant' && Math.random() < .25) await dire(TX.RIRE[0], 1500);
     } else if ((k.startsWith('insulte') || mode === 'clash') && Math.random() < .5) {
       // il renvoie un clash, dit « ah ok, d'accord », puis offre un cadeau empoisonné (cadeau imaginaire du jeu)
       poisons++; pose = mode === 'clash' || Math.random() < .5 ? 'leve' : 'pointe'; verdict.className = 'on poison'; verdict.textContent = '☠️ EMPOISONNÉ'; majScore();
@@ -475,7 +488,7 @@
       if (Math.random() < .25) await dire(TX.RIRE[0], 1500); await attente(1800); kid.poison = true;
     } else if (mode === 'neutre') {
       // message qui n'est pas une vraie raison (salut, smileys, question, politique…) : il répond gentiment et le viewer repart sans être jeté
-      neutres++; pose = 'repos'; verdict.className = 'on neutre'; verdict.textContent = '❓ UNE RAISON ?'; majScore();
+      neutres++; pose = 'repos'; verdict.className = 'on neutre'; verdict.textContent = cat[2] || '❓ UNE RAISON ?'; majScore(); derniers.delete(v.id);   // après une question, la personne peut aussitôt écrire sa vraie raison
       const l = pick(cat[0]); await dire(l, Math.max(2600, 700 + l.length * 50)); await attente(500); kid.neutre = true;
     } else {
       pas++; pose = k === 'faux' || k === 'ia' || k === 'pub' ? 'leve' : 'pointe'; verdict.className = 'on pas'; verdict.textContent = '🪨 PAS SAGE'; majScore();
@@ -492,7 +505,7 @@
   }
   // cadeaux « sur mesure » : si la raison parle de quelque chose de précis, le cadeau y répond (cadeaux imaginaires du jeu)
   const THEMES = [[/\b(chien|chiot|toutou)\b/, ['🦴', 'Un os en or massif pour ton meilleur ami']], [/\b(chat|chaton|minou)\b/, ['🐱', 'Un panier doré pour ton chat, qui préférera le carton']], [/\b(mamie|papi|grand-?mere|grand-?pere|grands-?parents)\b/, ['🧶', 'Un pull tricoté main par mes lutins']], [/\b(devoirs?|ecole|college|lycee|maths?|prof|exam\w*|controle)\b/, ['📚', 'Un stylo magique qui connaît les bonnes réponses (en rêve)']], [/\b(chambre|range\w*|vaisselle|menage|poubelles?)\b/, ['🧹', 'Un aspirateur qui chante pendant qu\'il travaille']], [/\b(foot|ballon|match|but|goal|basket|sport)\b/, ['⚽', 'Un ballon dédicacé par un renne attaquant']], [/\b(gateau|crepes?|cuisine|gouter|chocolat|cookies?|bonbons?)\b/, ['🍪', 'Un four à cookies qui ne brûle jamais']], [/\b(frere|soeur|petit frere|petite soeur|cousin|cousine)\b/, ['🏅', 'Un badge « meilleur grand de la famille »']], [/\b(maman|papa|parents?|mere|pere)\b/, ['💐', 'Un bouquet à offrir à tes parents, de ma part']], [/\b(jeu|jeux|console|manette|jouer)\b/, ['🎮', 'Une manette qui ne lag jamais (à imaginer très fort)']], [/\b(musique|chanson|guitare|chant|chanter|piano)\b/, ['🎸', 'Une guitare en glace qui joue toute seule']], [/\b(ami|amie|copain|copine|potes?)\b/, ['🤝', 'Un ticket « pote de l\'année » à partager']], [/\b(dessin\w*|peinture|peindre)\b/, ['🎨', 'Un pinceau qui ne dépasse jamais']]];
-  const MASQUES = new Set(['grossier', 'politique', 'pub']); let courantId = null;
+  const MASQUES = new Set(['grossier', 'politique', 'pub', 'detresse']), SENSIBLES = new Set(['deuil', 'triste', 'detresse']); let courantId = null;
   const DANSEURS = ['🪩', '🎤', '🎻', '🎺', '🦩', '🐧', '🎸', '🎶'];
   // Remerciement spontané quand quelqu'un envoie un vrai cadeau TikTok : une petite danse + « merci », jamais annoncé, jamais demandé.
   // Aucun effet sur la file, le verdict ou l'ordre de passage. Au plus un remerciement toutes les 20 s (le plus ancien en attente).
@@ -523,11 +536,31 @@
       if (n - dtT < 450 && Math.hypot(e.clientX - dtX, e.clientY - dtY) < 40) { dtT = 0; pt.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(pt, camera); if (ray.intersectObject(corps, true).length) finDuLive(); }
       else { dtT = n; dtX = e.clientX; dtY = e.clientY; }
     }); }
+  // Arrivées dans le live : le Père Noël dit bonjour. Le pseudo s'affiche à l'écran ; à voix haute, seulement un prénom courant dont la voix est enregistrée
+  // (jamais un pseudo brut). Au plus un bonjour toutes les 12 s, seulement quand la file est vide ; les arrivées trop anciennes sont oubliées.
+  const arrivees = [], salues = new Set(); let dernierAccueil = 0;
+  const nn = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  window.NOEL_ARRIVEE = u => {
+    if (finEtat || salues.has(u.id) || derniers.has(u.id)) return; salues.add(u.id); if (salues.size > 4000) salues.delete(salues.values().next().value);
+    if (arrivees.length < 3) arrivees.push({ id: u.id, nom: String(u.nom || 'un lutin'), t: Date.now() });
+  };
+  function prenomDe(nom) {
+    const VXn = window.NOEL_VOIX || {}, map = {}; for (const k of Object.keys(VXn)) { const m = k.match(/^Bonjour (\S+) !$/); if (m) map[nn(m[1])] = k; }
+    for (const tok of String(nom).replace(/([a-zà-ÿ])([A-ZÀ-Þ])/g, '$1 $2').split(/[^A-Za-zÀ-ÿ]+/)) { const c = map[nn(tok)]; if (tok.length > 1 && c) return c; }
+    return null;
+  }
+  async function accueillir(u) {
+    dernierAccueil = Date.now(); const el = $('bienvenue'); el.textContent = '👋 Bienvenue @' + u.nom.slice(0, 22) + ' !'; el.classList.add('on');
+    pose = 'salue'; const cle = prenomDe(u.nom);
+    if (cle) { await dire(cle, 1700); await dire(pick(SUITE.length ? SUITE : BIEN)); } else await dire(pick(BIEN));
+    pose = 'repos'; bulle.classList.add('cache'); el.classList.remove('on'); await attente(300);
+  }
   let dernierIdle = 0, prochainIdle = 0;
   async function jeu() {
     for (;;) {
       if (finEtat === 1) { finEtat = 2; if (file.length && !finSkip) { pose = 'salue'; await dire(pick(FIN)); pose = 'repos'; bulle.classList.add('cache'); } continue; }
       if (finEtat === 2 && (!file.length || finSkip)) { await auRevoir(); return; }
+      if (!file.length && !enCours && arrivees.length && Date.now() - dernierAccueil > 12000) { const u = arrivees.shift(); if (Date.now() - u.t < 45000 && !derniers.has(u.id) && BIEN.length) { await accueillir(u); continue; } }
       if (merci && Date.now() - dernierMerci > 20000) { const m = merci; merci = null; await remercier(m); continue; }
       if (file.length) { const v = file.shift(); majFile(); await traiter(v); await attente(500); }
       else {
@@ -553,10 +586,10 @@
     if (file.some(v => v.id === u.id) || (enCours && courantId === u.id)) return;       // une seule place dans la file par personne
     if (Date.now() - (derniers.get(u.id) || 0) < 45000) return; derniers.set(u.id, Date.now());
     if (file.length >= 10) return;
-    const gros = window.noelGrossier && window.noelGrossier(t);
-    ajouter({ id: u.id, pseudo: u.nom, photo: u.photo, emo: '🙂', coulCss: couleurDe(u.id), raison: gros ? 'message masqué' : t, force: gros ? 'grossier' : null });
+    const gros = window.noelGrossier && window.noelGrossier(t), det = u.sensible === 'detresse';
+    ajouter({ id: u.id, pseudo: u.nom, photo: u.photo, emo: '🙂', coulCss: couleurDe(u.id), raison: det ? 'message privé' : gros ? 'message masqué' : t, force: det ? 'detresse' : gros ? 'grossier' : null });
   };
-  const SOUS = 'écris en commentaire pourquoi tu as été sage'; let tEtat = 0;
+  const SOUS = 'écris en commentaire ce que tu as fait de bien cette année'; let tEtat = 0;
   window.noelEtat = (t, ok) => {   // à l'écran : seulement un problème de connexion (puis retour au texte normal)
     const s = document.querySelector('#haut small'); clearTimeout(tEtat); if (!s) return;
     $('haut').classList.toggle('ko', !ok); s.textContent = ok ? '✓ connecté à TikTok' : 'TikTok : ' + t;
@@ -582,7 +615,7 @@
     $('start').style.display = 'none';
     if (LIVE && window.noelConnecter) window.noelConnecter();
     await attente(500); pose = 'salue'; if (!LIVE) ajouter(fauxViewer());
-    await dire(TX.ACCUEIL[0], 4200); pose = 'repos'; bulle.classList.add('cache'); await attente(300); jeu();
+    await dire((TX.ACCUEIL2 && avecVoix(TX.ACCUEIL2)[0]) || TX.ACCUEIL[0], 6500); pose = 'repos'; bulle.classList.add('cache'); await attente(300); jeu();
   }
   $('go-voix').onclick = () => demarrer(true); $('go-muet').onclick = () => demarrer(false);
   // Vidéo d'annonce (outil de fabrication, page ouverte avec ?annonce) : scène seule, sans spectateur ni commentaire, pilotée de l'extérieur
@@ -600,7 +633,7 @@
     bulle.classList.add('cache'); $('ptitre').querySelector('b').textContent = 'À TOUT DE SUITE !'; $('ptitre').querySelector('span').textContent = 'Le Père Noël te juge en direct';
     await attente(1800); window.__promoFini = true;
   }
-  window.__noel = { promo, demarrer, fin: () => finDuLive(), finEtat: () => finEtat, cadeau: n => window.NOEL_CADEAU({ nom: n }), pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
+  window.__noel = { promo, demarrer, arrivee: n => window.NOEL_ARRIVEE({ id: 'a' + n, nom: n }), fin: () => finDuLive(), finEtat: () => finEtat, cadeau: n => window.NOEL_CADEAU({ nom: n }), pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
 })();
 </script>
 </body>

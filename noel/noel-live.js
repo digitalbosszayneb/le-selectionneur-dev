@@ -1,6 +1,6 @@
 // Père Noël : connexion au live TikTok (mode ?live). Réutilise les réglages enregistrés par le jeu principal
 // (même navigateur, même site) : source (TikFinity / Euler / tik.tools), pseudo TikTok, clé.
-// Les commentaires alimentent la file. Un cadeau déclenche seulement un remerciement spontané (danse + « merci ») :
+// Les commentaires alimentent la file. Une arrivée déclenche un bonjour, un cadeau un remerciement spontané (danse + « merci ») :
 // il ne change jamais la file, le verdict ou l'ordre de passage. Likes, abonnements, partages : ignorés.
 (function () {
   'use strict';
@@ -35,7 +35,7 @@
     if (!window.noelPropre(nom) || window.noelGrossier(nom)) nom = 'Petit lutin';
     return { id, nom: nom.slice(0, 30), photo: photoDe(d) };
   }
-  const TYPES = { comment: 'chat', WebcastChatMessage: 'chat', WebcastGiftMessage: 'gift' };
+  const TYPES = { comment: 'chat', WebcastChatMessage: 'chat', WebcastGiftMessage: 'gift', join: 'member', WebcastMemberMessage: 'member' };
   const vus = new Set();
   function recevoirBrut(o) {
     if (!o) return;
@@ -45,15 +45,19 @@
     const d = o.data || o;
     if (!d || typeof d !== 'object') return;
     type = TYPES[type] || type;
-    if (type !== 'chat' && type !== 'gift') return;   // on ignore tout le reste (likes, abonnements, partages…)
+    if (type !== 'chat' && type !== 'gift' && type !== 'member') return;   // on ignore tout le reste (likes, abonnements, partages…)
     const mid = d.common && d.common.msgId || d.msgId || o.msgId;
     if (mid && String(mid) !== '0') { const k = type + ':' + mid; if (vus.has(k)) return; vus.add(k); if (vus.size > 1500) vus.delete(vus.values().next().value); }
+    if (type === 'member') { const g = lireUser(d); if (g.id !== 'anonyme' && window.NOEL_ARRIVEE) window.NOEL_ARRIVEE({ id: g.id, nom: g.nom }); return; }   // arrivée : sert seulement à dire bonjour
     if (type === 'gift') { const g = lireUser(d); if (g.id !== 'anonyme' && window.NOEL_CADEAU) window.NOEL_CADEAU({ id: g.id, nom: g.nom }); return; }
     const texte = String(d.comment || d.content || '').trim();
     const u = lireUser(d);
     if (!texte || u.id === 'anonyme') return;
-    if (!window.noelPropre(texte)) return;  // lien ou mot interdit : jamais affiché
-    if (window.NOEL_RECU) window.NOEL_RECU({ id: u.id, nom: u.nom, photo: u.photo, texte: texte.slice(0, 150) });
+    // détresse (idées noires…) : le message n'est jamais affiché, mais le Père Noël répond avec bienveillance au lieu de l'ignorer
+    const nt = norm(texte), detresse = /\b(suicid\w*|me tuer|veux mourir|envie de mourir|vouloir mourir|en finir avec (la vie|tout)|me faire du mal|me scarifi\w*|automutil\w*|plus envie de vivre|veux disparaitre)\b/.test(nt) && !/mourir de (rire|faim|honte|peur|fatigue)/.test(nt);
+    if (!detresse && !window.noelPropre(texte)) return;  // lien ou mot interdit : jamais affiché
+    if (window.NOEL_RECU) window.NOEL_RECU({ id: u.id, nom: u.nom, photo: u.photo, texte: detresse ? 'message privé' : texte.slice(0, 150), sensible: detresse ? 'detresse' : '' });
+    return;
   }
   window.noelRecevoirBrut = recevoirBrut;   // pour les tests
   const etat = (t, ok) => { if (window.noelEtat) window.noelEtat(t, !!ok); };
