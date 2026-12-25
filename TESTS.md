@@ -129,3 +129,7 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 - `tests/noel-formulaire.cjs` (Playwright, faux WebSocket, serveur local port 8341) : formulaire pseudo/clé (messages d'erreur, enregistrement, réglages du jeu conservés), bas d'écran épuré en live, cadeau → remerciement « 🎁 Merci @Zed ! » sans changer le score → OK, 0 erreur. Vrai live TikTok : non testé.
 - `tests/noel-fin.cjs` (Playwright, faux WebSocket) : double-tap sur le Père Noël → file fermée, commentaire tardif ignoré, annonce puis au revoir, rien après ; 2e double-tap = au revoir rapide ; double-tap hors du Père Noël = rien → OK, 0 erreur. Vrai double-tap sur iPhone : non testé.
 - `tests/noel-attente.cjs` : file vide pendant 130 s, 11 bulles différentes, 0 erreur (faux WebSocket). Vidéo d'annonce : durée, résolution, calage de la voix vérifiés par analyse du son ; pas écoutée par une personne.
+
+### Père Noël : son coupé par le téléphone (`tests/noel-son.cjs`)
+Simulation (Chromium) : démarrage avec voix, `AudioContext` suspendu en plein jeu → pastille « Son coupé » visible, jeu qui continue, son relancé automatiquement (≤ 3 s) ou au toucher, 0 erreur. Non testé sur un vrai iPhone (interruption audio iOS).
+

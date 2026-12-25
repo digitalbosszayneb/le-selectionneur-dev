@@ -55,6 +55,8 @@
   #rg small{display:block;margin-top:10px;font-size:12px;opacity:.9;min-height:15px}#rg small.ko{color:#ffb3b8}#rg small.ok{color:#9be7b0}
   #start a{display:block;margin-top:14px;font-size:13px;opacity:.7;text-decoration:underline;cursor:pointer}
   .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+  #sonoff{position:fixed;bottom:calc(255px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) scale(.9);background:#1d2a44;color:#fff;border:2px solid #f4c430;border-radius:16px;padding:7px 14px;font:800 13px -apple-system,Rubik,Arial,sans-serif;z-index:9;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;max-width:92vw}
+  #sonoff.on{opacity:1;transform:translateX(-50%) scale(1);pointer-events:auto}
   #merci{position:fixed;bottom:calc(205px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) scale(.9);background:#f4c430;color:#3b2a00;border-radius:16px;padding:6px 14px;font:800 14px -apple-system,Rubik,Arial,sans-serif;z-index:8;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   #bienvenue{position:fixed;bottom:calc(205px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) scale(.9);background:#1f9d55;color:#fff;border-radius:16px;padding:6px 14px;font:800 14px -apple-system,Rubik,Arial,sans-serif;z-index:8;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   #bienvenue.on{opacity:1;transform:translateX(-50%) scale(1)}
@@ -84,6 +86,7 @@
 <div id="verdict"></div>
 <div id="cadeau"><i></i><span></span></div>
 <div id="merci"></div>
+<div id="sonoff">🔇 Son coupé par le téléphone : touche l'écran</div>
 <div id="bienvenue"></div>
 <div id="pbadge">🔴 EN LIVE</div>
 <div id="ptitre"><b>SAGE OU PAS SAGE ?</b><span>Écris pourquoi tu as été sage</span></div>
@@ -418,9 +421,18 @@
   // Voix enregistrée du Père Noël : tous les clips sont chargés et décodés d'avance (lecture instantanée) ; la bouche suit le volume réel du son.
   let voixOn = false, hauteur = 1, variante = 1, ctx = null, analyseur = null, donnees = null, parleAudio = false; const tampons = {};
   const clipDe = txt => (window.NOEL_VOIX || {})[txt];
+  // Le téléphone peut couper le son tout seul (écran verrouillé, passage sur TikTok, notification, appel) : on le relance dès qu'on le peut et on prévient à l'écran.
+  const sonOk = () => !!(voixOn && ctx && ctx.state === 'running');
+  const majSon = () => $('sonoff').classList.toggle('on', !!(voixOn && ctx && ctx.state !== 'running'));
+  async function reveiller() { if (!ctx || ctx.state === 'running') { majSon(); return; } try { await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 700))]); } catch (e) {} majSon(); }
+  ['visibilitychange', 'pageshow', 'focus'].forEach(e => window.addEventListener(e, () => { if (document.visibilityState !== 'hidden') { reveiller(); garderEveille(); } }));
+  ['pointerdown', 'touchend', 'click'].forEach(e => document.addEventListener(e, () => { if (voixOn) reveiller(); }, true));
+  setInterval(() => { if (voixOn) reveiller(); }, 2500);
+  let verrou = null;   // empêche l'écran de s'éteindre pendant le live (sinon le téléphone coupe le son)
+  async function garderEveille() { try { if (navigator.wakeLock && !verrou && document.visibilityState === 'visible') { verrou = await navigator.wakeLock.request('screen'); verrou.addEventListener('release', () => { verrou = null; }); } } catch (e) { verrou = null; } }
   async function chargerVoix() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    if (!ctx) { ctx = new AC(); analyseur = ctx.createAnalyser(); analyseur.fftSize = 512; donnees = new Uint8Array(analyseur.fftSize); analyseur.connect(ctx.destination); }
+    if (!ctx) { ctx = new AC(); analyseur = ctx.createAnalyser(); analyseur.fftSize = 512; donnees = new Uint8Array(analyseur.fftSize); analyseur.connect(ctx.destination); ctx.onstatechange = majSon; }
     try { if (ctx.state === 'suspended') await ctx.resume(); } catch (e) {}
     const fichiers = [...new Set(Object.values(window.NOEL_VOIX || {}))]; let n = 0;
     await Promise.all(fichiers.map(async f => {
@@ -435,7 +447,7 @@
     voixOn = true; $('b-voix').textContent = '🔇 Couper';
   };
   function jouer(txt) {
-    const f = voixOn && clipDe(txt), buf = f && tampons[variante + f]; if (!buf) return Promise.resolve(0);
+    const f = voixOn && clipDe(txt), buf = f && tampons[variante + f]; if (!buf || !sonOk()) return Promise.resolve(0);
     return new Promise(res => {
       const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = hauteur; s.connect(analyseur);
       const d = buf.duration / hauteur; let fini = false; const fin = () => { if (fini) return; fini = true; parleAudio = false; res(d); };
@@ -444,7 +456,7 @@
   }
 
   const bulle = $('bulle'), verdict = $('verdict'), cadeau = $('cadeau');
-  async function dire(txt, ms) { bulle.textContent = txt; bulle.classList.remove('cache'); const d = ms || Math.max(1500, 700 + txt.length * 48); if (voixOn && tampons[variante + clipDe(txt)]) { await jouer(txt); await attente(350); } else { parle = voixOn ? 0 : d / 1000; await attente(d); } }
+  async function dire(txt, ms) { bulle.textContent = txt; bulle.classList.remove('cache'); const d = ms || Math.max(1500, 700 + txt.length * 48); if (voixOn && tampons[variante + clipDe(txt)]) { await reveiller(); if (sonOk()) { await jouer(txt); await attente(350); return; } } parle = voixOn ? 0 : d / 1000; await attente(d); }
 
   const file = []; let sages = 0, pas = 0, poisons = 0, neutres = 0, enCours = false;
   const avHtml = v => '<span class="av" style="background:' + v.coulCss + '">' + (v.photo ? '<img src="' + v.photo.replace(/"/g, '%22') + '" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(\'' + v.emo + '\'))">' : v.emo) + '</span>';
@@ -622,7 +634,7 @@
   async function demarrer(avecSon) {
     if (lance || !reglagesOk()) return; lance = true;
     if (avecSon) { $('go-voix').textContent = '⏳ Chargement de la voix…'; try { await $('b-voix').onclick(); } catch (e) {} }
-    $('start').style.display = 'none';
+    $('start').style.display = 'none'; garderEveille();
     if (LIVE && window.noelConnecter) window.noelConnecter();
     await attente(500); pose = 'salue'; if (!LIVE) ajouter(fauxViewer());
     await dire((TX.ACCUEIL2 && avecVoix(TX.ACCUEIL2)[0]) || TX.ACCUEIL[0], 6500); pose = 'repos'; bulle.classList.add('cache'); await attente(300); jeu();
@@ -643,7 +655,7 @@
     bulle.classList.add('cache'); $('ptitre').querySelector('b').textContent = 'À TOUT DE SUITE !'; $('ptitre').querySelector('span').textContent = 'Le Père Noël te juge en direct';
     await attente(1800); window.__promoFini = true;
   }
-  window.__noel = { promo, demarrer, arrivee: n => window.NOEL_ARRIVEE({ id: 'a' + n, nom: n }), fin: () => finDuLive(), finEtat: () => finEtat, cadeau: n => window.NOEL_CADEAU({ nom: n }), pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
+  window.__noel = { sonEtat: () => (ctx ? ctx.state : 'aucun'), couperSon: () => ctx && ctx.suspend(), promo, demarrer, arrivee: n => window.NOEL_ARRIVEE({ id: 'a' + n, nom: n }), fin: () => finDuLive(), finEtat: () => finEtat, cadeau: n => window.NOEL_CADEAU({ nom: n }), pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
 })();
 </script>
 </body>
