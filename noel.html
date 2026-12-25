@@ -490,6 +490,11 @@
       // message qui n'est pas une vraie raison (salut, smileys, question, politique…) : il répond gentiment et le viewer repart sans être jeté
       neutres++; pose = 'repos'; verdict.className = 'on neutre'; verdict.textContent = cat[2] || '❓ UNE RAISON ?'; majScore(); derniers.delete(v.id);   // après une question, la personne peut aussitôt écrire sa vraie raison
       const l = pick(cat[0]); await dire(l, Math.max(2600, 700 + l.length * 50)); await attente(500); kid.neutre = true;
+      if (DOUX[k]) {   // un petit cadeau tout doux, sans confettis ni blague
+        const g = pick(DOUX[k]); boite = creerBoite(-2.2, 9.6); await attente(650); boite.ouvert = true; boite.tOuv = performance.now();
+        cadeau.querySelector('i').textContent = g[0]; cadeau.querySelector('span').textContent = g[1]; cadeau.classList.add('on');
+        await dire('Tiens, un cadeau rien que pour toi !', 2600); await attente(1200);
+      }
     } else {
       pas++; pose = k === 'faux' || k === 'ia' || k === 'pub' ? 'leve' : 'pointe'; verdict.className = 'on pas'; verdict.textContent = '🪨 PAS SAGE'; majScore();
       const l = mode === 'pas' || mode === 'clash' ? pick(cat[0]) : k === 'insulte_physique' ? pick(INS_PHYSIQUE) : k === 'insulte_mere' ? pick(INS_MERE) : k === 'insulte' ? pick(INS_TOUT) : k === 'demande' ? pick(DEMANDE) : pick(ROAST);
@@ -505,6 +510,11 @@
   }
   // cadeaux « sur mesure » : si la raison parle de quelque chose de précis, le cadeau y répond (cadeaux imaginaires du jeu)
   const THEMES = [[/\b(chien|chiot|toutou)\b/, ['🦴', 'Un os en or massif pour ton meilleur ami']], [/\b(chat|chaton|minou)\b/, ['🐱', 'Un panier doré pour ton chat, qui préférera le carton']], [/\b(mamie|papi|grand-?mere|grand-?pere|grands-?parents)\b/, ['🧶', 'Un pull tricoté main par mes lutins']], [/\b(devoirs?|ecole|college|lycee|maths?|prof|exam\w*|controle)\b/, ['📚', 'Un stylo magique qui connaît les bonnes réponses (en rêve)']], [/\b(chambre|range\w*|vaisselle|menage|poubelles?)\b/, ['🧹', 'Un aspirateur qui chante pendant qu\'il travaille']], [/\b(foot|ballon|match|but|goal|basket|sport)\b/, ['⚽', 'Un ballon dédicacé par un renne attaquant']], [/\b(gateau|crepes?|cuisine|gouter|chocolat|cookies?|bonbons?)\b/, ['🍪', 'Un four à cookies qui ne brûle jamais']], [/\b(frere|soeur|petit frere|petite soeur|cousin|cousine)\b/, ['🏅', 'Un badge « meilleur grand de la famille »']], [/\b(maman|papa|parents?|mere|pere)\b/, ['💐', 'Un bouquet à offrir à tes parents, de ma part']], [/\b(jeu|jeux|console|manette|jouer)\b/, ['🎮', 'Une manette qui ne lag jamais (à imaginer très fort)']], [/\b(musique|chanson|guitare|chant|chanter|piano)\b/, ['🎸', 'Une guitare en glace qui joue toute seule']], [/\b(ami|amie|copain|copine|potes?)\b/, ['🤝', 'Un ticket « pote de l\'année » à partager']], [/\b(dessin\w*|peinture|peindre)\b/, ['🎨', 'Un pinceau qui ne dépasse jamais']]];
+  // cadeaux tout doux pour les messages de deuil ou de tristesse (cadeaux imaginaires du jeu, jamais de blague)
+  const DOUX = {
+    deuil: [['⭐', 'Une étoile qui veille sur eux, rien que pour toi'], ['🕯️', 'Une petite bougie, pour penser à eux'], ['🤗', 'Un énorme câlin du Père Noël'], ['🌷', 'Un bouquet de fleurs tout doux'], ['💙', 'Un cœur en or, pour te rappeler que tu comptes']],
+    triste: [['🧸', 'Un gros nounours pour te tenir compagnie'], ['🤗', 'Un énorme câlin du Père Noël'], ['☕', 'Un chocolat chaud et un plaid bien douillet'], ['💌', 'Une lettre pleine de tendresse'], ['🧣', 'Une écharpe toute douce'], ['💙', 'Un cœur en or, pour te rappeler que tu comptes']] };
+  DOUX.detresse = DOUX.triste;
   const MASQUES = new Set(['grossier', 'politique', 'pub', 'detresse']), SENSIBLES = new Set(['deuil', 'triste', 'detresse']); let courantId = null;
   const DANSEURS = ['🪩', '🎤', '🎻', '🎺', '🦩', '🐧', '🎸', '🎶'];
   // Remerciement spontané quand quelqu'un envoie un vrai cadeau TikTok : une petite danse + « merci », jamais annoncé, jamais demandé.
