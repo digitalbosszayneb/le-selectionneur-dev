@@ -61,6 +61,14 @@
   #adieu.on{opacity:1;transform:translateX(-50%) scale(1)}
   #adieu b{display:block;font-size:28px;font-weight:900;color:#f4c430;letter-spacing:.5px}#adieu span{display:block;margin-top:5px;font-size:14px;opacity:.9}
   #merci.on{opacity:1;transform:translateX(-50%) scale(1)}
+  #pbadge,#ptitre,#pnote{display:none}
+  .annonce #start,.annonce #bas,.annonce #haut,.annonce #file,.annonce #courant,.annonce #etiqs,.annonce #merci,.annonce #dernier,.annonce #adieu{display:none!important}
+  .annonce #bulle{top:96px}
+  .annonce #pbadge{display:block;position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#e0102a;color:#fff;border-radius:999px;padding:5px 16px;font:900 17px -apple-system,Rubik,Arial,sans-serif;letter-spacing:1px;z-index:8;box-shadow:0 3px 0 #0006;animation:pls 1s infinite}
+  @keyframes pls{50%{transform:translateX(-50%) scale(1.07)}}
+  .annonce #ptitre{display:block;position:fixed;left:6vw;right:6vw;bottom:190px;text-align:center;z-index:8;font-family:-apple-system,Rubik,Arial,sans-serif;background:rgba(14,10,28,.82);border:3px solid #ffd23c;border-radius:18px;padding:9px 18px 10px}
+  .annonce #ptitre b{display:block;white-space:nowrap;font:900 29px/1.05 Impact,'Arial Black',sans-serif;color:#ffd23c;letter-spacing:1px}.annonce #ptitre span{display:block;margin-top:5px;font-weight:800;font-size:15px;color:#fff}
+  .annonce #pnote{display:block;position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;bottom:142px;background:rgba(14,10,28,.82);border-radius:999px;padding:4px 13px;text-align:center;font:700 11px -apple-system,Arial,sans-serif;color:#fff;z-index:8}
   #haut.ko small{color:#ffb3b8}
   .live #saisie,.live #pied .b,.live #note{display:none}
   #note{font-size:10px;opacity:.55;text-align:center;margin-top:3px}
@@ -74,6 +82,9 @@
 <div id="verdict"></div>
 <div id="cadeau"><i></i><span></span></div>
 <div id="merci"></div>
+<div id="pbadge">🔴 EN LIVE</div>
+<div id="ptitre"><b>SAGE OU PAS SAGE ?</b><span>Écris pourquoi tu as été sage</span></div>
+<div id="pnote">Père Noël numérique · voix générée par ordinateur</div>
 <div id="dernier">🎄 DERNIER TOUR · la file est fermée</div>
 <div id="adieu"><b>À BIENTÔT ! 🎅</b><span></span></div>
 <div id="etiqs"></div>
@@ -103,14 +114,14 @@
 
   /* ================= 3D ================= */
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, /[?&]annonce/.test(location.search) ? 3 : 2));
   document.body.appendChild(renderer.domElement);
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(34, 1, .1, 200);
   function taille() {
     const w = innerWidth, h = innerHeight, a = w / h; renderer.setSize(w, h); camera.aspect = a;
-    const dist = Math.max(13.4 / (2 * Math.tan(17 * Math.PI / 180) * a), 45);
-    camera.position.set(0, 7.5, dist); camera.lookAt(0, 2.7 + (dist - 46) * .06, 0); camera.updateProjectionMatrix();
+    let dist = Math.max(13.4 / (2 * Math.tan(17 * Math.PI / 180) * a), 45); const VID = /[?&]annonce/.test(location.search); if (VID) dist *= .8;   // vidéo : cadrage plus serré
+    camera.position.set(0, 7.5, dist); camera.lookAt(0, 2.7 + (dist - 46) * .06 + (VID ? 2.2 : 0), 0); camera.updateProjectionMatrix();
   }
   addEventListener('resize', taille); taille();
   scene.add(new T.HemisphereLight(0xffffff, 0x5a6a90, 1.0));
@@ -127,7 +138,7 @@
   const monde = new T.Group(); scene.add(monde);
 
   // sol, estrade, tapis
-  bloc(monde, 40, .3, 40, C.neige, 0, -.15, 0);
+  bloc(monde, 60, .3, 120, C.neige, 0, -.15, 40);   // le sol s'étend jusque sous la caméra (plus de bande bleue en bas)
   bloc(monde, 3.8, .06, 15, C.tapis, -2.6, .03, 10.5);
   bloc(monde, 11.4, .5, 8.6, C.estrade, 0, .25, 1.1);
   bloc(monde, 11.8, .14, 9.0, C.or, 0, .07, 1.1);
@@ -352,7 +363,7 @@
   // On ne garde que les phrases qui ont leur voix enregistrée (si aucune voix n'est disponible, on garde tout)
   const VX = window.NOEL_VOIX || {}, avecVoix = l => { const f = l.filter(t => VX[t]); return f.length ? f : l; };
   const SUSPENSE = avecVoix(TX.SUSPENSE), SAGE = avecVoix(TX.SAGE), ROAST = avecVoix(TX.ROAST), DEMANDE = avecVoix(TX.DEMANDE), INSULTE = avecVoix(TX.INSULTE), INS_PHYSIQUE = avecVoix(TX.INS_PHYSIQUE), INS_MERE = avecVoix(TX.INS_MERE), INS_GENERIQUE = avecVoix(TX.INS_GENERIQUE), INS_TOUT = avecVoix(TX.INS_GENERIQUE.concat(TX.INSULTE)), MERCI = avecVoix(TX.MERCI), FIN = avecVoix(TX.FIN), ADIEU = avecVoix(TX.ADIEU),
-    CATS = { salut: [avecVoix(TX.SALUT), 'neutre'], emoji: [avecVoix(TX.EMOJI), 'neutre'], pub: [avecVoix(TX.PUB), 'pas'], faux: [avecVoix(TX.FAUX), 'clash'], ia: [avecVoix(TX.IA), 'clash'], question: [avecVoix(TX.QUESTION), 'neutre'], mechant: [avecVoix(TX.MECHANT), 'pas'], absurde: [avecVoix(TX.ABSURDE), 'sage'], grossier: [avecVoix(TX.GROSSIER), 'pas'], politique: [avecVoix(TX.POLITIQUE), 'neutre'], langue: [avecVoix(TX.LANGUE), 'neutre'], longue: [avecVoix(TX.LONGUE), 'neutre'], cris: [avecVoix(TX.CRIS), 'pas'], clav: [avecVoix(TX.CLAV), 'neutre'], premier: [avecVoix(TX.PREMIER), 'neutre'], rire: [avecVoix(TX.RIREL), 'neutre'], dedicace: [avecVoix(TX.DEDICACE), 'neutre'], compliment: [avecVoix(TX.COMPLIMENT), 'neutre'] }, PCL_PH = avecVoix(TX.PCL_PH), PCL_ME = avecVoix(TX.PCL_ME), PCL_GE = avecVoix(TX.PCL_GE), ACCEPTE = avecVoix(TX.ACCEPTE), SALES = TX.SALES, DESTIN = avecVoix(TX.DESTIN), IDLE = avecVoix(TX.IDLE), ANNONCE = avecVoix(TX.ANNONCE), CADEAUX = TX.CADEAUX;
+    CATS = { salut: [avecVoix(TX.SALUT), 'neutre'], emoji: [avecVoix(TX.EMOJI), 'neutre'], pub: [avecVoix(TX.PUB), 'pas'], faux: [avecVoix(TX.FAUX), 'clash'], ia: [avecVoix(TX.IA), 'clash'], question: [avecVoix(TX.QUESTION), 'neutre'], mechant: [avecVoix(TX.MECHANT), 'pas'], absurde: [avecVoix(TX.ABSURDE), 'sage'], grossier: [avecVoix(TX.GROSSIER), 'pas'], politique: [avecVoix(TX.POLITIQUE), 'neutre'], langue: [avecVoix(TX.LANGUE), 'neutre'], longue: [avecVoix(TX.LONGUE), 'neutre'], cris: [avecVoix(TX.CRIS), 'pas'], clav: [avecVoix(TX.CLAV), 'neutre'], premier: [avecVoix(TX.PREMIER), 'neutre'], rire: [avecVoix(TX.RIREL), 'neutre'], dedicace: [avecVoix(TX.DEDICACE), 'neutre'], compliment: [avecVoix(TX.COMPLIMENT), 'neutre'] }, PCL_PH = avecVoix(TX.PCL_PH), PCL_ME = avecVoix(TX.PCL_ME), PCL_GE = avecVoix(TX.PCL_GE), ACCEPTE = avecVoix(TX.ACCEPTE), SALES = TX.SALES, DESTIN = avecVoix(TX.DESTIN), IDLE = avecVoix(TX.IDLE.concat(TX.IDLE2 || [], TX.IDLE3 || [])), HINTS = ['✍️ Écris en commentaire pourquoi tu as été sage', '🎅 Sage ou pas sage ? Convaincs-moi en commentaire', '😂 Fais-moi rire : une vraie raison, pas juste « cadeau »', '🎄 Même règle pour tout le monde', '👀 La file est ouverte : à toi de jouer'], ANNONCE = avecVoix(TX.ANNONCE), CADEAUX = TX.CADEAUX;
   const EXTRA = TX.EXTRA.filter(e => !Object.keys(VX).length || VX[e[0]]).map(([t, re]) => [new RegExp(re, 'i'), t]);
   const NOM_QUI = 'Toi';
 
@@ -512,18 +523,28 @@
       if (n - dtT < 450 && Math.hypot(e.clientX - dtX, e.clientY - dtY) < 40) { dtT = 0; pt.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(pt, camera); if (ray.intersectObject(corps, true).length) finDuLive(); }
       else { dtT = n; dtX = e.clientX; dtY = e.clientY; }
     }); }
-  let dernierIdle = 0;
+  let dernierIdle = 0, prochainIdle = 0;
   async function jeu() {
     for (;;) {
       if (finEtat === 1) { finEtat = 2; if (file.length && !finSkip) { pose = 'salue'; await dire(pick(FIN)); pose = 'repos'; bulle.classList.add('cache'); } continue; }
       if (finEtat === 2 && (!file.length || finSkip)) { await auRevoir(); return; }
       if (merci && Date.now() - dernierMerci > 20000) { const m = merci; merci = null; await remercier(m); continue; }
       if (file.length) { const v = file.shift(); majFile(); await traiter(v); await attente(500); }
-      else { if (Date.now() - dernierIdle > 15000) { dernierIdle = Date.now(); pose = Math.random() < .3 ? 'danse' : 'rit'; await dire(pick(IDLE)); pose = 'repos'; bulle.classList.add('cache'); } await attente(400); }
+      else {
+        // File vide : il ne répète pas la même chose. Phrases variées (sac mélangé), panneaux muets, petites danses en silence, délais aléatoires.
+        if (Date.now() >= prochainIdle) {
+          prochainIdle = Date.now() + 7000 + Math.random() * 7000; const r = Math.random();
+          if (r < .18) { pose = pick(['salue', 'rit', 'danse', 'pointe']); await dire(pick(HINTS), 3600); }
+          else if (r < .32) { pose = pick(['danse', 'rit', 'salue']); await attente(2200 + Math.random() * 2000); }
+          else { pose = Math.random() < .25 ? 'danse' : Math.random() < .5 ? 'rit' : 'salue'; await dire(pick(IDLE)); }
+          pose = 'repos'; bulle.classList.add('cache');
+        }
+        await attente(400);
+      }
     }
   }
   setInterval(() => { if (document.hidden) return; if (file.length < 3 && fauxOn) ajouter(fauxViewer()); }, 5200);
-  const LIVE = !!window.NOEL_LIVE; let fauxOn = !LIVE;
+  const LIVE = !!window.NOEL_LIVE; let fauxOn = !LIVE && !/[?&]annonce/.test(location.search);
   const couleurDe = id => { let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return '#' + ((x & 0x7f7f7f) + 0x303030).toString(16).padStart(6, '0'); };
   const derniers = new Map();
   window.NOEL_RECU = u => {
@@ -564,7 +585,22 @@
     await dire(TX.ACCUEIL[0], 4200); pose = 'repos'; bulle.classList.add('cache'); await attente(300); jeu();
   }
   $('go-voix').onclick = () => demarrer(true); $('go-muet').onclick = () => demarrer(false);
-  window.__noel = { demarrer, fin: () => finDuLive(), finEtat: () => finEtat, cadeau: n => window.NOEL_CADEAU({ nom: n }), pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
+  // Vidéo d'annonce (outil de fabrication, page ouverte avec ?annonce) : scène seule, sans spectateur ni commentaire, pilotée de l'extérieur
+  if (/[?&]annonce/.test(location.search)) document.body.classList.add('annonce');
+  async function promo(ms) {
+    const L = TX.PROMO, poses = ['salue', 'pointe', 'rit', 'danse']; window.__promoLog = []; window.__promoFini = false;
+    await attente(700);
+    for (let i = 0; i < L.length; i++) {
+      window.__promoLog.push({ i, t: performance.now() }); pose = poses[i];
+      if (i === 1) { setTimeout(() => { verdict.className = 'on sage'; verdict.textContent = '🎁 SAGE !'; burst(-3.3, 4.5, 8.2); }, ms[1] * .42); setTimeout(() => { verdict.className = 'on pas'; verdict.textContent = '🪨 PAS SAGE'; }, ms[1] * .78); }
+      if (i === 2) verdict.classList.remove('on');
+      if (i === 3) { burst(-3.3, 4.5, 8.2); setTimeout(() => burst(3.5, 4.5, 8.2), 700); }
+      await dire(L[i], ms[i]); await attente(350);
+    }
+    bulle.classList.add('cache'); $('ptitre').querySelector('b').textContent = 'À TOUT DE SUITE !'; $('ptitre').querySelector('span').textContent = 'Le Père Noël te juge en direct';
+    await attente(1800); window.__promoFini = true;
+  }
+  window.__noel = { promo, demarrer, fin: () => finDuLive(), finEtat: () => finEtat, cadeau: n => window.NOEL_CADEAU({ nom: n }), pose: p => { pose = p; }, bouche: () => bouche.scale.y, parlant: () => (voixOn ? parleAudio : parle > 0), voix: () => ({ on: voixOn, tampons: Object.keys(tampons).length, variante }), ajouter: (p, r) => ajouter({ pseudo: p, emo: '😎', coulCss: '#2f6fd0', raison: r }, true), fauxOff: () => { fauxOn = false; }, file, etat: () => ({ sages, pas, enCours, file: file.length }), monde, camera };
 })();
 </script>
 </body>
