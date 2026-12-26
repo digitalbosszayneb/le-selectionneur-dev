@@ -17,3 +17,6 @@ Fusion sur codex/dede-candidature-simple après divergence. Le jeu publié, son 
 
 ## 26 décembre 2026 — Passage devant Dédé
 Ajout de selection.html et de la scène 9:16 centrée sur les visages existants. Les statuts de la file, le verdict et les points accompagnent les prises lues par un seul micro. Pays seul, don facultatif hors score, Nina sur invitation ou en réaction. Les références vocales sont reconstruites par identifiant stable. La connexion Euler est isolée du simulateur.
+
+### Simulation privée sur téléphone
+Export statique autonome par outils/construire-selection.cjs. Les accès Euler, la régie réseau et le modèle lourd sont exclus du paquet. Les 341 graphies enregistrées utilisent Dédé, les autres pseudos passent par la voix française locale si elle existe. Ajout du rang et de la rotation des noms pour les grandes files.

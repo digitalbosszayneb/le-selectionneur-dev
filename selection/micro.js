@@ -76,12 +76,19 @@ function microDuStade(sousTitre){
     if(!e||!ac)return;
     const id=nom(e);
     if(id)charger(clip(id));
-    else if(e.dit)SPEAKER.preparer(e.dit+' !',2).catch(()=>{});
+    else if(e.dit&&!SPEAKER.local)SPEAKER.preparer(e.dit+' !',2).catch(()=>{});
   }
   function appeler(e){
     const id=nom(e);
     if(!e.dit)return Promise.resolve(false);
     return micro.confier('appel',async signal=>{
+      if(!id&&SPEAKER.local){
+        const lu=await SPEAKER.local(e,signal,modeMuet?0:etat.volume,()=>{
+          etat.lectures++;etat.derniere='Voix locale · '+e.nom;sousTitre('Stade',e.nom,1);
+        });
+        if(!lu&&!signal.aborted)etat.erreur='Voix française locale indisponible · pseudo affiché';
+        return lu;
+      }
       const b=await limite(id?charger(clip(id)):dynamique(e.dit+' !'),id?1250:1800);
       if(!b&&!signal.aborted)etat.erreur='Pseudo indisponible · fiche maintenue';
       return lire(b,signal,id?'Dédé':'Nina',e.nom);
@@ -114,7 +121,7 @@ function microDuStade(sousTitre){
   const changer=()=>micro.changerManche();
   return {activer,niveau,etat,effet,volume,appeler,dede,nina,preparer,changer,
     prevoir:l=>charger(clip(l.id)),annonce:id=>charger(prise(id)),nom,
-    muet(m){modeMuet=m;volume(etat.volume);},
+    muet(m){modeMuet=m;if(m&&SPEAKER.local)SPEAKER.arreter();volume(etat.volume);},
     bilan:()=>({...micro.etat(),sources:Number(!!source),cache:fichiers.size,muet:modeMuet}),
     stop(){micro.fermer();SPEAKER.arreter();fichiers.clear();ac?.close().catch(()=>{});}
   };

@@ -44,16 +44,23 @@ function fiche(e){
 function file(){
   const l=s.file.length;
   $('prochain').textContent=l?'EN FILE  ·  '+l:'PROCHAIN PASSAGE';
-  const sec=Math.ceil(s.file.reduce((n,e,i)=>n+M.durees[s.rythme==='auto'?(l-i>3?'court':'moyen'):s.rythme],s.actif?4:0));
-  $('delai').textContent=l>=100?'FILE COMPLÈTE':l?'Fin estimée ~ '+horloge(sec*1000):'';
-  $('attente').replaceChildren();
-  for(const e of s.file.slice(0,3)){
-    const item=noeud('span','');item.append(drapeau(e.code),noeud('b',e.nom));$('attente').append(item);
-  }
-  if(!l)$('attente').textContent=s.termine?'Fin du jeu':'La place est libre';
+  const sec=Math.ceil(s.file.reduce((n,e,i)=>n+({court:6,moyen:9,long:13})[s.rythme==='auto'?(l-i>3?'court':'moyen'):s.rythme],s.actif?4:0));
+  $('delai').textContent=l>=100?'Complète · ~ '+horloge(sec*1000):l?'Fin estimée ~ '+horloge(sec*1000):'';
+  afficherRangs();
   if($('options').open)moderation();
   micro.preparer(s.file[0]);
 }
+let pageFile=0;
+function afficherRangs(){
+  const l=s.file.length;
+  const debut=l>6?(pageFile%Math.ceil(l/3))*3:0;
+  $('attente').replaceChildren();
+  for(const [i,e] of s.file.slice(debut,debut+3).entries()){
+    const item=noeud('span','');if(l>6)item.append(noeud('small',String(i+1+debut)));else item.append(drapeau(e.code));item.append(noeud('b',e.nom));$('attente').append(item);
+  }
+  if(!l)$('attente').textContent=s.termine?'Fin du jeu':'La place est libre';
+}
+setInterval(()=>{if(s.file.length>6&&!s.pause){pageFile++;afficherRangs();}else pageFile=0;},2300);
 function tableau(){
   const c=M.classe(s.scores);
   $('scores').replaceChildren(noeud('b','PAYS'));
@@ -203,6 +210,7 @@ function auto(){
 }
 function commencer(avec=true){
   if(s.termine){if(demo)location.reload();return;}
+  if(SPEAKER.local)window.speechSynthesis?.getVoices();
   micro.activer();
   if(demarre)return;
   demarre=true;document.body.classList.add('jeu');$('start').hidden=true;

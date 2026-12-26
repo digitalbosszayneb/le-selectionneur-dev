@@ -139,3 +139,6 @@ Le 26 décembre après fusion, cinq scénarios de logique réussis et 229 chemin
 
 ## Sélection, 26 décembre 2026
 Tests Node du moteur 5/5, dont 100 candidatures et égalité des pays. Inventaire vérifié de 229 MP3 utilisés. Dans tests/scene-selection.cjs, Chromium court et long et WebKit moyen ont tous joué les deux premières fiches, une acceptée puis une refusée, et traité un don, une pause et un arrêt. Le deuxième essai a mesuré des passages complets de 4,5 à 6,2 s en court, 7,1 à 13,7 s en moyen et 11,1 à 14,6 s en long. Le délai varie selon le dialogue. Écran simulé 390 × 844, son contrôlé par démarrages et fins de lecture. Écoute sur iPhone physique et capture TikTok à vérifier.
+
+### Export léger
+Les trois scénarios de tests/scene-selection.cjs ont aussi réussi sur le paquet statique. tests/demo-selection.cjs a vérifié sur Chromium qu’une URL avec ?live reste isolée, que Salma est appelée et remerciée sans créer de candidature ni démarrer le chrono, que le drapeau belge place Lina une seule fois et que 100 candidatures simultanées donnent une fiche active et 99 en file. Estimation affichée de 10 min 07 pour tout le groupe. L’arrêt vide la file et coupe la source. Aucun serveur tiers ni WebSocket pendant ce test. Le débit de 100 lectures complètes en temps réel reste à mesurer.

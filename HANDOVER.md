@@ -273,3 +273,6 @@ Reprendre codex/dede-candidature-simple. Au réveil, main et codex/dede-selectio
 
 ## Scène intégrée
 Ouvrir selection.html avec un serveur HTTP pour le mode simulé. selection/emission.js pilote la fiche, les prises et la modération. selection/scene.js anime les pièces v2. selection/liaison.js ne contacte Euler qu’avec ?live et une action humaine. Étape suivante, régie tablette puis distribution de la simulation seule.
+
+### Démonstration seule
+Générer avec `node outils/construire-selection.cjs DOSSIER_VIDE`. Servir la racine obtenue. Aucun paramètre ne bascule cette copie en LIVE. La version complète du dépôt conserve le worker Piper. Ne jamais ajouter les secrets dans un export.

@@ -8,3 +8,6 @@ Réutiliser les MP3 de Dédé et le moteur Piper local de Nina (speaker/LICENCES
 
 ## Émission • sélection
 Le fichier selection/catalogue.js est produit par node selection/catalogue.cjs à partir du manifeste. 16 admissions, 18 refus, 4 mercis et les 167 clips de prénoms de Dédé sont réutilisés. Ne pas renuméroter le manifeste sans réexaminer les associations. 24 nouvelles réponses de Nina dans selection/nina/ sont produites sur place, avec le modèle SIWIS déjà présent. Sources dans selection/nina.json. En cas de manque, selection/preparer_nina.py avec piper_tts et FFmpeg ne génère que les absents. Aucune clé. Les pseudos inconnus sont réservés au moteur local, à défaut la fiche reste visible. Aucun texte du chat lu intégralement.
+
+### Export du 26 décembre
+Le paquet de test emploie 205 fichiers distincts dans voix/ (167 appels pour 341 graphies, 16 sélections, 18 refus, 4 mercis) et 24 MP3 de Nina. Un pseudo sans clip peut être lu par la voix française locale du téléphone. Si elle manque ou tarde, la fiche et le verdict sont conservés. Les prises enregistrées et le moteur Piper sont conservés dans le dépôt.
