@@ -13,3 +13,6 @@ Maintenir README.md, AGENTS.md, ROADMAP.md, CHANGELOG.md, HANDOVER.md, TESTS.md,
 8. Budget et validation : réutiliser les voix existantes au maximum. Démonstration fonctionnelle sur iPhone avec son, animations, simulation réaliste des commentaires, candidatures, refus, sélections, Nina et cadeaux spontanés. Ne pas publier en production. Livrer une version jouable, pas uniquement un rapport.
 ## Reprise
 Auditer l'état réel du code avant modification. Les deux correctifs annoncés par Codex restent à identifier par leurs commits. Ne pas présumer que des changements locaux non poussés sont récupérables. Ne pas redémarrer le serveur privé Code Liberté sans autorisation. Communiquer en français simple, utilisatrice sur iPhone.
+
+## Branche à reprendre pour le pays seul
+Utiliser codex/dede-candidature-simple. Lire le dernier bloc de HANDOVER.md et distinguer selection.html du parcours historique index.html. Conserver main, le jeu de Noël et les autres branches. Les correctifs 546f57f et 4cb0df7 se trouvent dans l’historique Git.

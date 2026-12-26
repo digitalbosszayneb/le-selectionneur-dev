@@ -133,3 +133,6 @@ Exécuter `node tests/selection.cjs`. Cinq scénarios de logique avec horloge co
 ### Père Noël : son coupé par le téléphone (`tests/noel-son.cjs`)
 Simulation (Chromium) : démarrage avec voix, `AudioContext` suspendu en plein jeu → pastille « Son coupé » visible, jeu qui continue, son relancé automatiquement (≤ 3 s) ou au toucher, 0 erreur. Non testé sur un vrai iPhone (interruption audio iOS).
 
+Le contrôle `node tests/voix-selection.cjs` vérifie les chemins et les associations. Les 24 nouvelles prises de Nina ont été décodées par FFmpeg avec un pic non nul inférieur à la pleine échelle. Écoute humaine encore nécessaire.
+
+Le 26 décembre après fusion, cinq scénarios de logique réussis et 229 chemins du catalogue présents. Les 38 textes retenus ont leur référence dans le manifeste distant.
