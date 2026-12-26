@@ -16,3 +16,6 @@ Auditer l'état réel du code avant modification. Les deux correctifs annoncés 
 
 ## Branche à reprendre pour le pays seul
 Utiliser codex/dede-candidature-simple. Lire le dernier bloc de HANDOVER.md et distinguer selection.html du parcours historique index.html. Conserver main, le jeu de Noël et les autres branches. Les correctifs 546f57f et 4cb0df7 se trouvent dans l’historique Git.
+
+## Distribution et essais
+La démo privée de sélection se reconstruit avec outils/construire-selection.cjs. Ne jamais y inclure de lien de contrôle, d’accès Euler ni de clé. Pour la régie complète, utiliser selection-regie.html. Contrôler les commandes et la perte de liaison avec tests/liaison-selection.cjs. Ne pas confondre le relais de test local et un LIVE réel. Ne présenter aucun don comme un raccourci vers la sélection.

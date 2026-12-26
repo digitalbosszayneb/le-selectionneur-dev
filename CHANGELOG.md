@@ -20,3 +20,6 @@ Ajout de selection.html et de la scène 9:16 centrée sur les visages existants.
 
 ### Simulation privée sur téléphone
 Export statique autonome par outils/construire-selection.cjs. Les accès Euler, la régie réseau et le modèle lourd sont exclus du paquet. Les 341 graphies enregistrées utilisent Dédé, les autres pseudos passent par la voix française locale si elle existe. Ajout du rang et de la rotation des noms pour les grandes files.
+
+### Régie de la séance
+Ajout de selection-regie.html et selection/regie.js pour la tablette. Confirmation des ordres par le jeu, expiration des commandes et du statut, pause et reprise, modération, invitation de Nina, coupure et retour du son, arrêt du jeu. Le code disparaît à la fermeture et à la mise en arrière-plan. L’essai du jumelage reste local.

@@ -1,6 +1,8 @@
 // La démo n’ouvre ni Euler ni la régie distante. La clé n’entre jamais dans le journal.
 function relierStade(injecter,changer,etat){
-  let socket,tentative=0,timer,garde,arret=false,canal,periodique;
+  let socket,tentative=0,timer,garde,arret=false,canal,periodique,accuse='';
+  const ordres=new Set(['pause','reprise','moderation','stop','muet','son','nina']);
+  const retour=()=>({...etat(),accuse});
   const reseau={etat:'Non relié',dernier:'—',recus:0};
   function lier(compte,cle) {
     if(arret)return;
@@ -38,12 +40,20 @@ function relierStade(injecter,changer,etat){
     if(arret)return;
     canal?.fermer();clearInterval(periodique);
     const code=CANAL.nouveauCode();
-    canal=CANAL.ouvrir(code,{role:'jeu',surMessage:(type,d,m)=>{
-      if(type==='ordre'&&m&&Math.abs(Date.now()-m.t)<12000)changer(d?.action,d?.n);
+    const courant=canal=CANAL.ouvrir(code,{role:'jeu',surMessage:(type,d,m)=>{
+      if(arret||canal!==courant||type!=='ordre'||!m||!(Math.abs(Date.now()-m.t)<6000)||!ordres.has(d?.action))return;
+      accuse=String(d.demande||'').slice(0,40);
+      changer(d.action,d.n);
+      if(!arret)courant.envoyer('stade',retour()).catch(()=>{});
     }});
-    periodique=setInterval(()=>{if(canal.etat==='connecté')canal.envoyer('stade',etat());},1200);
+    periodique=setInterval(()=>{if(canal.etat==='connecté')canal.envoyer('stade',retour()).catch(()=>{});},1200);
     return CANAL.joliCode(code);
   }
-  function stop(){arret=true;clearTimeout(timer);clearTimeout(garde);clearInterval(periodique);socket?.close();canal?.fermer();reseau.etat='Coupé';}
+  function stop(){arret=true;clearTimeout(timer);clearTimeout(garde);clearInterval(periodique);socket?.close();reseau.etat='Coupé';
+    if(canal){
+      const dernier=canal;
+      const fin=setTimeout(()=>dernier.fermer(),1000);
+      dernier.envoyer('stade',retour()).catch(()=>{}).finally(()=>{clearTimeout(fin);dernier.fermer();});
+    }}
   return {reseau,lier,jumeler,stop};
 }

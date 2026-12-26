@@ -276,3 +276,10 @@ Ouvrir selection.html avec un serveur HTTP pour le mode simulé. selection/emiss
 
 ### Démonstration seule
 Générer avec `node outils/construire-selection.cjs DOSSIER_VIDE`. Servir la racine obtenue. Aucun paramètre ne bascule cette copie en LIVE. La version complète du dépôt conserve le worker Piper. Ne jamais ajouter les secrets dans un export.
+
+## Dernière passation du 26 décembre 2026
+Récupérer `git fetch origin codex/dede-candidature-simple` et utiliser la branche `codex/dede-candidature-simple` du dépôt de développement. Les premières sections de ce journal et les noms des anciennes branches sont historiques. Ne jamais écraser une avancée distante. Les étapes de la scène et du paquet d’essai se trouvent dans ace21e4 et d1f3dd1.
+
+[Démo privée](https://dede-selection-zayneb-terrain.tastyleaf1.chatgpt.site) réservée au compte propriétaire, construite avec la scène de d1f3dd1. Pas d’intégration TikTok dans cette copie. Le jeu complet utilise selection.html?live et la tablette selection-regie.html. Les ajouts après d1f3dd1 concernent la régie, les diagnostics, les tests et cette documentation. Relire README, TESTS et TIKTOK_COMPLIANCE avant tout essai.
+
+Prochaine étape, observer le premier passage et le refus dans Safari avec le son puis, seulement si autorisé, vérifier le parcours de la branche sur deux appareils en HTTPS sans afficher de secret. Aucun déploiement du jeu réel, aucune modification de main ou du dépôt de production. Les anciens modes restent indépendants.

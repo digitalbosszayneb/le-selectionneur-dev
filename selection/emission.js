@@ -256,7 +256,7 @@ function commande(action,n){
   }
 }
 function resume(){
-  return {pause:s.pause,phase:s.phase,stats:s.stats,reseau:lien.reseau,voix:micro.etat,ordre:[s.actif,...s.file].filter(Boolean).map(e=>({n:e.n,nom:e.nom})).slice(0,12),places:s.file.length};
+  return {pause:s.pause,phase:s.phase,stats:s.stats,reseau:lien.reseau,muet:micro.bilan().muet,voix:micro.etat,ordre:[s.actif,...s.file].filter(Boolean).map(e=>({n:e.n,nom:e.nom})).slice(0,12),places:s.file.length};
 }
 function moderation(){
   $('moderation').replaceChildren();
@@ -307,7 +307,12 @@ if(!demo){
   document.querySelector('h1').textContent='Régie';
   $('acces').hidden=false;
   $('acces').innerHTML='<h3>EulerStream</h3><label>Compte<input autocomplete="off" id="compte"></label><label>Clé<input autocomplete="off" id="secret" type="password"></label><button id="lier">Relier le chat</button><button id="jumeler">Relier la tablette</button><p id="code"></p>';
-  $('lier').onclick=()=>{commencer(false);lien.lier($('compte').value,$('secret').value);};
+  $('lier').onclick=()=>{commencer(false);lien.lier($('compte').value,$('secret').value);$('secret').value='';};
+  const masquer=()=>{$('code').textContent='';$('secret').value='';};
+  document.querySelector('#options form').addEventListener('submit',masquer);
+  for(const ev of ['cancel','close'])$('options').addEventListener(ev,masquer);
+  $('plein').addEventListener('click',masquer);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)masquer();});
   $('jumeler').onclick=()=>{$('code').textContent='Régie sélection · '+lien.jumeler();};
   $('nom').textContent='À toi de jouer';$('pays').textContent='Écris ton pays';$('drapeau').hidden=true;
 }

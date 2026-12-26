@@ -12,3 +12,8 @@ Lecture des pages officielles en français le 22 décembre 2026. Revoir les text
 - Restent volontairement : les remerciements spontanés (cadeau, follow, abonnement, likes) sans promesse ni contrepartie, et les blagues sur les donuts/roses (réactions, pas des demandes).
 - La photo de la soirée contient tous les sélectionnés, dans l'ordre d'arrivée : aucun cadeau, like ou abonnement n'y change rien.
 
+
+## Démo du 26 décembre 2026
+La démo privée indique DÉMO et identifie les personnages virtuels et voix de synthèse. Ne jamais diffuser les réactions simulées comme un véritable chat. La simulation est retirée du parcours de connexion au chat. Les commentaires et drapeaux suffisent. Le don ne déclenche ni invitation, ni promotion, ni bonus. Un remerciement bref peut passer si les candidats laissent le temps. Aucune animation d’attente ne simule une arrivée.
+
+La télécommande est facultative et utilise les relais publics du module canal.js. En cas de jumelage volontaire, seules les informations de séance nécessaires au contrôle (dont les pseudos affichés) transitent chiffrées. L’hôte doit protéger le code et ses appareils. Ne jamais présenter cette régie comme une validation des règles de monétisation. Prévoir une vraie présence humaine, vérifier l’étiquette IA, les règles locales et les autorisations du compte avant tout essai réel. Les restrictions observées sur Arena ne prouvent pas la cause d’une éventuelle décision sur Dédé.

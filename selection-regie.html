@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Dédé • Régie du recrutement</title>
+<link rel="stylesheet" href="selection/stade.css">
+<style>
+body{max-width:710px;min-height:100dvh;margin:auto;padding:24px 16px}
+h1{display:block!important;font-size:25px;color:var(--or);margin-bottom:0}h2{font-size:17px}
+section{margin-top:18px;padding:16px;border:1px solid #fff2;background:#021d1c;border-radius:18px}
+label{display:grid;gap:8px}input{width:100%;font-size:16px}
+button{min-height:46px;font-size:15px;margin:5px 3px 0 0}
+button:disabled{opacity:.45}#etat{color:var(--menthe);font-weight:bold}#couper{background:#8c342a}
+#filettes div{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #fff2;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;font:inherit;line-height:1.55;overflow-wrap:anywhere}
+</style></head>
+<body><h1>Régie de Dédé</h1><p>Sur la tablette uniquement. Garde cette page hors du partage d’écran.</p>
+<section><label>Code temporaire du jeu<input id="entree" type="password" autocomplete="off" spellcheck="false" maxlength="44"></label>
+<button id="connexion" class="fort">Jumeler</button><button id="sortir" hidden>Déconnecter</button>
+<p id="etat" role="status">Dans le jeu, touche Réglages puis Relier la tablette avant de partager l’écran. La clé EulerStream reste sur le téléphone.</p></section>
+<section><h2>Sur le terrain</h2><pre id="infos">En attente du jeu</pre>
+<div id="ordres">
+<button data-action="pause">Pause</button><button data-action="reprise">Reprendre</button>
+<button data-action="nina">Donner la parole à Nina</button>
+<button data-action="muet">Couper le son</button><button data-action="son">Remettre le son</button>
+<button data-action="stop" id="couper">Arrêter le jeu</button></div>
+<p id="retour" role="status"></p>
+<small>Si tu t’absentes, mets le jeu en pause. L’arrêt du jeu laisse la diffusion TikTok ouverte.</small></section>
+<section><h2>Premières fiches · modération</h2><div id="filettes"></div></section>
+<script src="canal.js"></script><script src="selection/regie.js"></script>
+</body></html>
