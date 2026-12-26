@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dédé le Sélectionneur • Le recrutement</title>
+<meta name="theme-color" content="#061e1c"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icone.png"><link rel="stylesheet" href="selection/stade.css">
+</head><body>
+<main>
+<section id="terrain" aria-label="Terrain de sélection">
+<div id="cadre">
+<div id="stade"></div><div class="lampes"></div><div class="lampes droite"></div>
+<header><svg viewBox="0 0 52 57" role="img" aria-label="Blason du club"><path d="M3 7L26 2 49 7V29Q48 44 26 55Q4 44 3 29Z" fill="#ffce49"/><path d="M7 10L26 6 45 10V29Q44 42 26 50Q8 42 7 29Z" fill="#0e3630"/><circle cx="26" cy="26" r="15" fill="#fff7dd"/><path d="M26 19l7 5-3 8h-8l-3-8zM21 12l5 3 5-3M12 22l4 3-3 6M40 22l-4 3 3 6M17 37l6-2 2 5M35 37l-6-2-2 5" fill="#0e3630"/></svg>
+<div id="marque">DÉDÉ<small>LE SÉLECTIONNEUR</small></div>
+<div id="badge">DÉMO</div><time id="chrono">5:00</time></header>
+<div id="consigne">Écris <strong>ton pays</strong> ou son drapeau</div>
+<div id="manche">SÉLECTION OU RECALAGE ?</div>
+<div id="dede"></div><div id="nina" hidden></div>
+<div id="don" hidden></div>
+<div id="bulle"><b id="qui">COACH DÉDÉ</b><div id="texte">Alors, je te prends dans mon équipe ?</div></div>
+<article id="fiche">
+<div class="identite"><img id="drapeau" src="drapeaux/ma.svg" alt=""><div><b id="nom">@Karim</b><span id="pays">Maroc</span></div><div id="numero">FICHE<strong>001</strong></div></div>
+<div id="decision" aria-live="polite">À TOI DE JOUER</div>
+</article>
+<div id="file"><div><b id="prochain">PROCHAINS</b><span id="delai"></span></div><div id="attente">Une candidature par personne</div></div>
+<div id="scores"></div>
+<div id="mention">Personnages virtuels · Voix de synthèse</div>
+<button id="start"><svg viewBox="0 0 24 24"><path d="M4 8h4l6-5v18l-6-5H4Z" fill="currentColor"/><path d="M17 8q4 4 0 8m2-11q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2"/></svg>Jouer avec le son</button>
+<div id="pauseEcran" hidden>PAUSE</div></div>
+</section>
+<aside id="pupitre">
+<div class="barre"><h1>Mode démo</h1><button id="ouvrir">Réglages</button><button id="pause">Pause</button><button id="stop">Arrêter</button></div>
+<section id="banc"><p class="explication">Choisis un pays ou envoie ta candidature. Les commentaires et les cadeaux sont simulés.</p>
+<div id="flux" aria-live="polite"></div>
+<div id="exemples"></div>
+<form id="postuler"><input aria-label="Pseudo" id="pseudo" placeholder="@Pseudo" maxlength="30" autocorrect="off" spellcheck="false" autocomplete="off"><input aria-label="Pays ou drapeau" id="souhait" placeholder="Pays ou drapeau" maxlength="90" required><button aria-label="Envoyer" class="fort">➜</button></form>
+<div class="actions"><button id="vague">+ 10 joueurs</button><button id="invite">Micro Nina</button><button id="cadeau">Simuler un don</button></div></section>
+<output id="avis" aria-live="polite">Simulation privée · Aucun compte requis</output>
+</aside>
+</main>
+<dialog id="options"><form method="dialog"><button class="fermer">Fermer</button></form><h2>Régie privée</h2>
+<label>Rythme<select id="rythme"><option value="auto">Automatique</option><option value="court">Court</option><option value="moyen">Moyen</option><option value="long">Long</option></select></label>
+<label>Volume<input id="volume" type="range" min="0" max="100" value="91"></label>
+<button id="son">Tester le son</button><button id="plein">Masquer les commandes</button>
+<p>En mode terrain, touche le chrono pour revenir. Maintiens le centre deux secondes pour couper le jeu.</p>
+<div id="blocDemo"><label><input type="checkbox" id="auto" checked> Commentaires simulés</label><button id="cent">Tester 100 candidatures</button><button id="forcerOui">Essai sélection</button><button id="forcerNon">Essai refus</button></div>
+<div id="acces" hidden></div><h3>File et modération</h3><div id="moderation"></div>
+<h3>Diagnostic</h3><pre id="diagnostic"></pre><button id="stop2">Arrêt immédiat</button></dialog>
+<script src="pays.js"></script><script src="repliques.js"></script><script src="interventions.js"></script>
+<script src="speaker/speaker.js"></script><script src="selection/catalogue.js"></script>
+<script src="selection/moteur.js"></script><script src="selection/micro.js"></script><script src="selection/scene.js"></script>
+<script src="canal.js"></script><script src="selection/liaison.js"></script><script src="selection/emission.js"></script>
+</body></html>

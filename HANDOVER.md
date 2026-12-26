@@ -270,3 +270,6 @@ selection/micro.js et catalogue prêts. Brancher le rendu, vérifier la parole e
 
 ## 26/12 • Piste indépendante « pays seul »
 Reprendre codex/dede-candidature-simple. Au réveil, main et codex/dede-selection pointent vers 7e40157, avec 59 commits absents de la copie de travail précédente. Fusion du seul commit vocal local 98ab4f1 avec les 59 commits distants. Conservation des deux historiques et des huit documents. L’ancienne consigne « pays + raison obligatoire » dans CONCEPT.md concerne index.html uniquement. Le nouvel essai utilise selection.html, le moteur sélection, les prises actuelles du dépôt et aucun fichier du Père Noël. Prochaine tâche, connecter la scène.
+
+## Scène intégrée
+Ouvrir selection.html avec un serveur HTTP pour le mode simulé. selection/emission.js pilote la fiche, les prises et la modération. selection/scene.js anime les pièces v2. selection/liaison.js ne contacte Euler qu’avec ?live et une action humaine. Étape suivante, régie tablette puis distribution de la simulation seule.

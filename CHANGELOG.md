@@ -14,3 +14,6 @@ Réemploi du micro partagé, fondu anti-clic, délai maximal, secours par verdic
 
 ## 26 décembre • Continuité
 Fusion sur codex/dede-candidature-simple après divergence. Le jeu publié, son accueil et le jeu de Noël restent inchangés. Vérification des 229 chemins audio et des 5 contrôles moteur sur cette base.
+
+## 26 décembre 2026 — Passage devant Dédé
+Ajout de selection.html et de la scène 9:16 centrée sur les visages existants. Les statuts de la file, le verdict et les points accompagnent les prises lues par un seul micro. Pays seul, don facultatif hors score, Nina sur invitation ou en réaction. Les références vocales sont reconstruites par identifiant stable. La connexion Euler est isolée du simulateur.

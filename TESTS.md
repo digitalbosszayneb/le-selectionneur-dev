@@ -136,3 +136,6 @@ Simulation (Chromium) : démarrage avec voix, `AudioContext` suspendu en plein j
 Le contrôle `node tests/voix-selection.cjs` vérifie les chemins et les associations. Les 24 nouvelles prises de Nina ont été décodées par FFmpeg avec un pic non nul inférieur à la pleine échelle. Écoute humaine encore nécessaire.
 
 Le 26 décembre après fusion, cinq scénarios de logique réussis et 229 chemins du catalogue présents. Les 38 textes retenus ont leur référence dans le manifeste distant.
+
+## Sélection, 26 décembre 2026
+Tests Node du moteur 5/5, dont 100 candidatures et égalité des pays. Inventaire vérifié de 229 MP3 utilisés. Dans tests/scene-selection.cjs, Chromium court et long et WebKit moyen ont tous joué les deux premières fiches, une acceptée puis une refusée, et traité un don, une pause et un arrêt. Le deuxième essai a mesuré des passages complets de 4,5 à 6,2 s en court, 7,1 à 13,7 s en moyen et 11,1 à 14,6 s en long. Le délai varie selon le dialogue. Écran simulé 390 × 844, son contrôlé par démarrages et fins de lecture. Écoute sur iPhone physique et capture TikTok à vérifier.
